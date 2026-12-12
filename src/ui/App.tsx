@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { sound } from '../audio/sound';
 import type { Level } from '../bots/ai';
 import { ACHIEVEMENTS } from '../state/achievements';
+import { collectionProgress } from '../state/catalog';
 import type { MatchSummary } from '../state/controller';
 import {
   BETS,
@@ -118,6 +119,13 @@ export function App() {
     },
     [update],
   );
+
+  // conquistas de coleção (categoria completa e coleção inteira)
+  useEffect(() => {
+    const c = collectionProgress(save.owned);
+    for (const k of c.byKind) if (k.total > 0 && k.have === k.total) onAchievement(`colecao-${k.kind}`);
+    if (c.have === c.total) onAchievement('colecao');
+  }, [save.owned, onAchievement]);
 
   const startGame = (setup: Omit<GameSetup, 'key'>) => {
     if (setup.stake !== null) {

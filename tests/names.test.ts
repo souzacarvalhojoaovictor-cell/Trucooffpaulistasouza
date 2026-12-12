@@ -70,3 +70,18 @@ describe('coerência entre nome e avatar', () => {
     }
   });
 });
+
+import { ALL_ITEMS, SHOP_AVATAR_NAMES } from '../src/state/catalog';
+
+describe('nomes dos avatares da loja', () => {
+  it('combinam com o gênero do desenho e não se repetem', () => {
+    const av = ALL_ITEMS.filter((i) => i.kind === 'avatar');
+    const names = new Set<string>();
+    for (const it of av) {
+      const g = AVATAR_GENDER[it.avatar!];
+      expect(SHOP_AVATAR_NAMES[g], `${it.name} (${it.avatar}, ${g})`).toContain(it.name);
+      expect(names.has(it.name), it.name).toBe(false);
+      names.add(it.name);
+    }
+  });
+});

@@ -1,8 +1,8 @@
-import { Backpack, Sparkle } from '@phosphor-icons/react';
-import { useState } from 'react';
+import { Backpack, CalendarBlank, Clock, Sparkle } from '@phosphor-icons/react';
+import { useEffect, useState } from 'react';
 import { sound } from '../../audio/sound';
-import { CATEGORIES, dailyHighlights, isOwned, itemsOf, RARITY, RARITY_ORDER, type ItemKind, type ShopItem } from '../../state/catalog';
-import { localDate, type SaveData } from '../../state/store';
+import { isOwned, nextRotation, RARITY, rotatingShop, type ShopItem, type ShopRotation } from '../../state/catalog';
+import type { SaveData } from '../../state/store';
 import { Header } from '../App';
 import { Coins, Modal, RarityTag } from '../common';
 import { ItemThumb, KitBuilder, PreviewTable } from './ItemPreview';
@@ -16,9 +16,28 @@ interface Props {
 }
 
 /** Cartão de item na prateleira, com a borda da raridade. */
-export function ShelfItem({ it, save, onOpen, footer }: { it: ShopItem; save: SaveData; onOpen: () => void; footer: React.ReactNode }) {
+export function ShelfItem({
+  it,
+  save,
+  onOpen,
+  footer,
+  sold,
+  locked,
+}: {
+  it: ShopItem;
+  save: SaveData;
+  onOpen: () => void;
+  footer: React.ReactNode;
+  sold?: boolean;
+  locked?: boolean;
+}) {
   return (
-    <button className={`shelf-item r-${it.rarity} ${it.animated ? 'is-animated' : ''}`} style={{ ['--rar' as string]: RARITY[it.rarity].color }} onClick={onOpen}>
+    <button
+      className={`shelf-item r-${it.rarity} ${it.animated ? 'is-animated' : ''} ${sold ? 'sold' : ''} ${locked ? 'locked' : ''}`}
+      style={{ ['--rar' as string]: RARITY[it.rarity].color }}
+      onClick={onOpen}
+    >
+      {sold && <span className="sold-stamp">COMPRADO</span>}
       <span className="shelf-preview">
         <ItemThumb it={it} save={save} />
       </span>
@@ -29,8 +48,21 @@ export function ShelfItem({ it, save, onOpen, footer }: { it: ShopItem; save: Sa
   );
 }
 
+/** "5h 12min" / "2d 5h" até a próxima troca. */
+export function countdown(to: Date, now = new Date()): string {
+  const min = Math.max(1, Math.ceil((to.getTime() - now.getTime()) / 60000));
+  const d = Math.floor(min / 1440);
+  const h = Math.floor((min % 1440) / 60);
+  const m = min % 60;
+  return d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}min` : `${m}min`;
+}
+
 export function Shop({ save, update, onBack, onInventory, flash }: Props) {
-  const [tab, setTab] = useState<ItemKind>('avatar');
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(new Date()), 20000);
+    return () => window.clearInterval(t);
+  }, []);
   const [open, setOpen] = useState<ShopItem | null>(null);
   const [builder, setBuilder] = useState<string | null>(null);
   const has = (it: ShopItem) => isOwned(save.owned, it.id);
@@ -46,11 +78,25 @@ export function Shop({ save, update, onBack, onInventory, flash }: Props) {
     if (it.kind === 'kit') setBuilder(it.id);
     setOpen(null);
   };
-  const items = itemsOf(tab)
-    .filter((i) => i.price > 0)
-    .sort((a, b) => RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity) || a.price - b.price);
-  const highlights = dailyHighlights(localDate());
-  const priceTag = (it: ShopItem) => (has(it) ? <span className="small ok">No inventário</span> : <Coins n={it.price} />);
+  const priceTag = (it: ShopItem) => (has(it) ? <span className="small muted">Já é seu</span> : <Coins n={it.price} />);
+  const section = (kind: ShopRotation) => (
+    <section className={`rot rot-${kind}`} key={kind}>
+      <div className="rot-head">
+        <h3 className="shelf-title">
+          {kind === 'dia' ? <Sparkle size={18} weight="duotone" /> : <CalendarBlank size={18} weight="duotone" />}
+          {kind === 'dia' ? 'Loja do dia' : 'Loja da semana'}
+        </h3>
+        <span className="rot-timer">
+          <Clock size={14} weight="bold" /> Nova loja em {countdown(nextRotation(kind, now), now)}
+        </span>
+      </div>
+      <div className="shelf grid">
+        {rotatingShop(kind, now).map((it) => (
+          <ShelfItem key={it.id} it={it} save={save} sold={has(it)} onOpen={() => setOpen(it)} footer={priceTag(it)} />
+        ))}
+      </div>
+    </section>
+  );
   return (
     <div className="screen shop">
       <Header title="Loja" onBack={onBack} />
@@ -64,27 +110,8 @@ export function Shop({ save, update, onBack, onInventory, flash }: Props) {
       </div>
       <p className="center small muted">Só cosméticos: nada aqui dá vantagem no jogo.</p>
 
-      <h3 className="shelf-title">
-        <Sparkle size={18} weight="duotone" /> Destaques do dia
-      </h3>
-      <div className="shelf highlights-row">
-        {highlights.map((it) => (
-          <ShelfItem key={it.id} it={it} save={save} onOpen={() => setOpen(it)} footer={priceTag(it)} />
-        ))}
-      </div>
-
-      <div className="cat-chips" role="tablist">
-        {CATEGORIES.map((c) => (
-          <button key={c.kind} role="tab" aria-selected={tab === c.kind} className={`chip ${tab === c.kind ? 'on' : ''}`} onClick={() => setTab(c.kind)}>
-            {c.label}
-          </button>
-        ))}
-      </div>
-      <div className="shelf grid">
-        {items.map((it) => (
-          <ShelfItem key={it.id} it={it} save={save} onOpen={() => setOpen(it)} footer={priceTag(it)} />
-        ))}
-      </div>
+      {section('dia')}
+      {section('semana')}
 
       {open && (
         <Modal onClose={() => setOpen(null)} className="sheet item-detail">
@@ -99,9 +126,14 @@ export function Shop({ save, update, onBack, onInventory, flash }: Props) {
               Fechar
             </button>
             {has(open) ? (
-              <button className="btn primary" onClick={onInventory}>
-                No inventário
-              </button>
+              <>
+                <button className="btn" onClick={onInventory}>
+                  Ver no inventário
+                </button>
+                <button className="btn gold" disabled>
+                  Comprado
+                </button>
+              </>
             ) : (
               <button className="btn gold" disabled={save.coins < open.price} onClick={() => buy(open)}>
                 Comprar · <Coins n={open.price} />

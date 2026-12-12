@@ -1,3 +1,4 @@
+import { makeRng } from '../engine/rng';
 /**
  * Catálogo de cosméticos: 10 categorias, 5 raridades, cada item com nome próprio.
  * Nada aqui dá vantagem no jogo.
@@ -57,20 +58,32 @@ export const AVATARS: string[] = AV_ROWS.map((a) => a.id);
 /** Gênero de cada avatar, classificado pelos traços na geração (barba, cabelo…). */
 export const AVATAR_GENDER: Record<string, 'm' | 'f' | 'u'> = Object.fromEntries(AV_ROWS.map((a) => [a.id, a.gender]));
 export const FREE_AVATARS = AV_ROWS.filter((a) => a.tier === 'free').map((a) => a.id);
-const AVATAR_NAMES = `Bia Malandra, Seu Tonico, Lia do Bar, Dona Zefa, Rafa Sortudo, Nina Blefe, Caio Mão Leve, Duda Zap,
-Tita Espadilha, Léo Copas, Juju Pica-fumo, Beto Vira, Gabi Coringa, Rui Sereno, Vavá, Mila Truqueira, Dedé, Cacá,
-Lulu Seis, Fafá Nove, Rosa dos Ventos, Marina Bruma, Iara do Rio, Helena Vinho, Tereza Mar, Joana Esmeralda, Celeste,
-Flora Noite, Ana Brasa, Duna, Íris, Aurora, Bela Ouro, Dama Dourada, Rainha de Copas, Lady Zap, Princesa Vira,
-Condessa, Baronesa, Imperatriz, Madame Sorte, Diva do Truco, Estrela`
-  .split(',')
-  .map((s) => s.trim());
+/** Nomes dos avatares da loja, separados pelo gênero do desenho (mesma regra dos bots). */
+const SHOP_AVATAR_NAMES_RAW: Record<'m' | 'f' | 'u', string> = {
+  m: `Seu Tonico, Rafa Sortudo, Caio Mão Leve, Beto Vira, Léo Copas, Rui Sereno, Vavá, Dedé, Juca Blefe, Tião Nove,
+Chico Baralho, Nando Pé, Zeca Espadilha, Capitão Seis, Doutor Truco, Barão do Zap, Conde Coringa, Duque de Ouros,
+Rei de Copas, Marquês da Vira, Lorde Manilha, Mestre Truqueiro, Sultão do Baralho, Imperador`,
+  f: `Bia Malandra, Lia do Bar, Dona Zefa, Nina Blefe, Mila Truqueira, Fafá Nove, Juju Pica-fumo, Tita Espadilha, Lulu Seis,
+Rosa dos Ventos, Marina Bruma, Iara do Rio, Helena Vinho, Tereza Mar, Flora Noite, Ana Brasa, Bela Ouro, Dama Dourada,
+Rainha de Copas, Lady Zap, Princesa Vira, Condessa, Baronesa, Madame Sorte, Diva do Truco, Imperatriz`,
+  u: `Duda Zap, Gabi Coringa, Cacá, Dani Sorte, Sasha, Kim Copas, Ariel, Alex Vira, Estrela, Cometa, Sombra, Trovão`,
+};
+const splitNames = (t: string) => t.split(',').map((x) => x.trim());
+export const SHOP_AVATAR_NAMES: Record<'m' | 'f' | 'u', string[]> = {
+  m: splitNames(SHOP_AVATAR_NAMES_RAW.m),
+  f: splitNames(SHOP_AVATAR_NAMES_RAW.f),
+  u: splitNames(SHOP_AVATAR_NAMES_RAW.u),
+};
+const nameUse = { m: 0, f: 0, u: 0 };
 const avatarItems: ShopItem[] = AV_ROWS.filter((a) => a.tier !== 'free').map((a, i) => {
+  const list = SHOP_AVATAR_NAMES[a.gender];
+  const name = list[nameUse[a.gender]++] ?? `Avatar ${i + 1}`;
   const rarity: Rarity = a.tier === 'free' ? 'comum' : a.tier;
   const r = RARITY[rarity];
   return {
     id: `avatar:${a.id}`,
     kind: 'avatar',
-    name: AVATAR_NAMES[i] ?? `Avatar ${i + 1}`,
+    name,
     rarity,
     price: Math.round((r.min + ((i * 37) % (r.max - r.min))) / 10) * 10,
     avatar: a.id,
@@ -239,6 +252,15 @@ export function ownedAvatars(owned: string[]): string[] {
   return [...FREE_AVATARS, ...SHOP_AVATARS.filter((a) => owned.includes(`avatar:${a}`))];
 }
 
+/** Progresso da coleção: por categoria e total (todos os itens do jogo). */
+export function collectionProgress(owned: string[]) {
+  const byKind = CATEGORIES.map((c) => {
+    const all = itemsOf(c.kind);
+    return { kind: c.kind, label: c.label, have: all.filter((i) => isOwned(owned, i.id)).length, total: all.length };
+  });
+  return { byKind, have: byKind.reduce((a, k) => a + k.have, 0), total: byKind.reduce((a, k) => a + k.total, 0) };
+}
+
 /** Nome do time no placar ("Nós x Eles" é o padrão gratuito). */
 export function teamName(id: string, fallback: string): string {
   const it = itemById(id);
@@ -248,22 +270,64 @@ export function teamName(id: string, fallback: string): string {
 /** Montagem padrão de um kit: desenhos 0–3 em ♦ ♠ ♥ ♣. */
 export const DEFAULT_KIT_MAP: [number, number, number, number] = [0, 1, 2, 3];
 
-/** 4 itens em destaque no dia (rotativos, iguais para o dia inteiro). */
-export function dailyHighlights(date: string): ShopItem[] {
+// ------------------------------------------------------------- loja rotativa
+
+/** Chance relativa de cada raridade no sorteio (quanto mais raro, menor). */
+export const RARITY_WEIGHT: Record<Rarity, number> = { comum: 50, incomum: 28, raro: 14, epico: 6, lendario: 2 };
+export type ShopRotation = 'dia' | 'semana';
+export const ROTATION_SIZE: Record<ShopRotation, number> = { dia: 6, semana: 8 };
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+const ymd = (d: Date) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+
+/** Início do período (meia-noite local de hoje, ou da segunda-feira desta semana). */
+export function rotationStart(kind: ShopRotation, now = new Date()): Date {
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if (kind === 'semana') d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d;
+}
+
+/** Próxima troca: meia-noite local (dia) ou segunda-feira à meia-noite (semana). */
+export function nextRotation(kind: ShopRotation, now = new Date()): Date {
+  const d = rotationStart(kind, now);
+  d.setDate(d.getDate() + (kind === 'dia' ? 1 : 7));
+  return d;
+}
+
+function seedOf(text: string): number {
   let h = 2166136261;
-  for (const ch of date) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return h >>> 0;
+}
+
+/**
+ * Itens à venda no período, sorteados com semente fixa pela data (iguais o dia/semana
+ * inteiro, mesmo offline). Peso por raridade; itens já possuídos também podem vir;
+ * nunca o mesmo item duas vezes na mesma loja. A da semana favorece kits e animados
+ * e tem pelo menos 1 épico ou lendário.
+ */
+export function rotatingShop(kind: ShopRotation, now = new Date()): ShopItem[] {
+  const rng = makeRng(seedOf(`${kind}:${ymd(rotationStart(kind, now))}`));
   const pool = ALL_ITEMS.filter((i) => i.price > 0);
+  const weight = (i: ShopItem) => RARITY_WEIGHT[i.rarity] * (kind === 'semana' && (i.kind === 'kit' || i.animated) ? 3 : 1);
+  // o peso é da raridade: escolhe a raridade e depois um item dela
+  const pickFrom = (items: ShopItem[]) => {
+    const byRarity = RARITY_ORDER.map((r) => items.filter((i) => i.rarity === r)).filter((l) => l.length);
+    const w = byRarity.map((l) => l.reduce((a, i) => a + weight(i), 0) / l.length);
+    let x = rng() * w.reduce((a, b) => a + b, 0);
+    let k = 0;
+    while (k < w.length - 1 && x >= w[k]) x -= w[k++];
+    const list = byRarity[k];
+    let y = rng() * list.reduce((a, i) => a + weight(i), 0);
+    for (const it of list) if ((y -= weight(it)) < 0) return it;
+    return list[list.length - 1];
+  };
   const out: ShopItem[] = [];
-  const kinds = new Set<ItemKind>();
-  let x = h >>> 0;
-  for (let guard = 0; out.length < 4 && guard < 500; guard++) {
-    x = (Math.imul(x, 1103515245) + 12345) >>> 0;
-    const it = pool[x % pool.length];
-    if (out.includes(it) || kinds.has(it.kind)) continue;
-    kinds.add(it.kind);
-    out.push(it);
-  }
-  return out;
+  const left = () => pool.filter((i) => !out.includes(i));
+  if (kind === 'semana') out.push(pickFrom(left().filter((i) => i.rarity === 'epico' || i.rarity === 'lendario')));
+  while (out.length < ROTATION_SIZE[kind]) out.push(pickFrom(left()));
+  // mostra do mais raro para o mais comum
+  return out.sort((a, b) => RARITY_ORDER.indexOf(b.rarity) - RARITY_ORDER.indexOf(a.rarity) || b.price - a.price);
 }
 
 export const AVATAR_CREDITS = avatarData.credits;

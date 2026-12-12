@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makeRng } from '../src/engine/rng';
-import { ALL_ITEMS, AVATARS, CATEGORIES, dailyHighlights, itemById, KITS, RARITY } from '../src/state/catalog';
+import { ALL_ITEMS, AVATARS, CATEGORIES, nextRotation, rotatingShop, itemById, KITS, RARITY } from '../src/state/catalog';
 import { botCosmetics, lobbyRarities } from '../src/state/cosmetics';
 
 describe('catálogo da loja', () => {
@@ -29,10 +29,44 @@ describe('catálogo da loja', () => {
     expect(AVATARS.length).toBeGreaterThanOrEqual(48);
     for (let n = 33; n <= 48; n++) expect(AVATARS).not.toContain(`av${n}`);
   });
-  it('destaques do dia: 4 itens, estáveis no dia', () => {
-    const a = dailyHighlights('2026-12-12');
-    expect(a.length).toBe(4);
-    expect(dailyHighlights('2026-12-12')).toEqual(a);
+  it('loja do dia: 6 itens sem repetir, iguais o dia todo, trocam à meia-noite', () => {
+    const a = rotatingShop('dia', new Date(2026, 11, 12, 0, 5));
+    expect(a.length).toBe(6);
+    expect(new Set(a.map((i) => i.id)).size).toBe(6);
+    expect(rotatingShop('dia', new Date(2026, 11, 12, 23, 59))).toEqual(a);
+    expect(rotatingShop('dia', new Date(2026, 11, 13, 0, 1))).not.toEqual(a);
+    expect(nextRotation('dia', new Date(2026, 11, 12, 15)).getTime()).toBe(new Date(2026, 11, 13).getTime());
+  });
+  it('loja da semana: 8 itens, troca na segunda, sempre com épico ou lendário', () => {
+    // 12/12/2026 é sábado; a semana começou na segunda 07/12
+    const sat = rotatingShop('semana', new Date(2026, 11, 12, 10));
+    expect(rotatingShop('semana', new Date(2026, 11, 7, 0, 1))).toEqual(sat);
+    expect(rotatingShop('semana', new Date(2026, 11, 14, 0, 1))).not.toEqual(sat);
+    expect(nextRotation('semana', new Date(2026, 11, 12)).getTime()).toBe(new Date(2026, 11, 14).getTime());
+    for (let w = 0; w < 60; w++) {
+      const s = rotatingShop('semana', new Date(2026, 0, 5 + w * 7));
+      expect(s.length).toBe(8);
+      expect(new Set(s.map((i) => i.id)).size).toBe(8);
+      expect(s.some((i) => i.rarity === 'epico' || i.rarity === 'lendario')).toBe(true);
+    }
+  });
+  it('sorteio com peso por raridade e rodízio por todo o catálogo', () => {
+    const count: Record<string, number> = {};
+    const seen = new Set<string>();
+    for (let d = 0; d < 1500; d++)
+      for (const it of rotatingShop('dia', new Date(2026, 0, 1 + d))) {
+        count[it.rarity] = (count[it.rarity] ?? 0) + 1;
+        seen.add(it.id);
+      }
+    expect(count.comum).toBeGreaterThan(count.incomum);
+    expect(count.incomum).toBeGreaterThan(count.raro);
+    expect(count.raro).toBeGreaterThan(count.epico);
+    expect(count.epico).toBeGreaterThan(count.lendario ?? 0);
+    expect(count.lendario ?? 0).toBeGreaterThan(0);
+    // todos os itens à venda aparecem em algum momento (inclusive kits)
+    const forSale = ALL_ITEMS.filter((i) => i.price > 0);
+    const missing = forSale.filter((i) => !seen.has(i.id));
+    expect(missing.map((i) => i.id)).toEqual([]);
   });
   it('bots de lobby caro usam cosméticos mais raros', () => {
     const rng = makeRng(3);

@@ -18,6 +18,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `09-ajuste-sinais.md` | Sinais como mini cartas de manilha genéricas (sem kits), A/2/3 e joinha para baixo, vetoriais. |
 | `10-ajuste-mesa-e-loja.md` | Sobreposições na mesa (iPhones pequenos e grandes), barra de categorias, nome × avatar na loja, loja rotativa do dia/semana. |
 | `11-correcao-loja-e-inventario.md` | Corrige o 10: inventário como coleção completa, sorteio com peso por raridade incluindo itens já possuídos, carimbo COMPRADO. |
+| `12-bugs-build-publicada.md` | Bugs da build publicada: destaque de manilha, nomes invisíveis, sobreposições na mesa, voto do parceiro, carta selecionada. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

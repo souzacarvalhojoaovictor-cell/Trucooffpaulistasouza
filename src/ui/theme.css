@@ -1029,3 +1029,124 @@ h3,
 .felt.compact .seat .pname {
   font-size: 0.68rem;
 }
+
+/* ------------------------------------------------------------ loja rotativa */
+.rot {
+  flex: none;
+  margin-top: 6px;
+}
+.rot-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rot-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ouro-1);
+  background: var(--tinta);
+  border: 1px solid rgba(201, 160, 74, 0.45);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.shelf-item {
+  position: relative;
+}
+.shelf-item.sold > :not(.sold-stamp) {
+  filter: grayscale(1) brightness(0.8);
+}
+.shelf-item.sold {
+  border-color: rgba(245, 235, 215, 0.35) !important;
+  box-shadow: none !important;
+}
+.sold-stamp {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 38%;
+  transform: translate(-50%, -50%) rotate(-18deg);
+  padding: 3px 8px;
+  border: 2.5px solid #c8102e;
+  border-radius: 6px;
+  color: #c8102e;
+  background: rgba(245, 235, 215, 0.85);
+  font-family: var(--serif);
+  font-weight: 900;
+  font-size: 0.82rem;
+  letter-spacing: 1.5px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------ inventário como coleção */
+.collection-total {
+  flex: none;
+  background: var(--tinta);
+  border: 1px solid rgba(201, 160, 74, 0.5);
+  border-radius: 14px;
+  padding: 8px 12px;
+  margin-bottom: 4px;
+}
+.coll-line {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 2px 0 6px;
+}
+.coll-line b {
+  font-family: var(--serif);
+  color: var(--ouro-1);
+}
+.coll-bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.coll-bar.thin {
+  height: 5px;
+  max-width: 55%;
+}
+.coll-bar i {
+  display: block;
+  height: 100%;
+  background: var(--ouro);
+  border-radius: inherit;
+}
+.cat-chips .chip small {
+  opacity: 0.75;
+  margin-left: 3px;
+  font-weight: 600;
+}
+.cat-chips .chip.done:not(.on) {
+  border-color: var(--ouro-1);
+  color: var(--ouro-1);
+}
+.shelf-item.locked {
+  border-color: rgba(245, 235, 215, 0.18) !important;
+  box-shadow: none !important;
+  background: rgba(0, 0, 0, 0.35) !important;
+}
+.shelf-item.locked .shelf-preview {
+  filter: grayscale(1) brightness(0.35) contrast(0.8);
+  opacity: 0.8;
+}
+.shelf-item.locked .shelf-name {
+  color: rgba(245, 235, 215, 0.6);
+}
+.shelf-item.locked .rarity-tag {
+  filter: saturate(0.6);
+}
+.shelf-item.locked .shelf-foot svg {
+  vertical-align: -1px;
+}
