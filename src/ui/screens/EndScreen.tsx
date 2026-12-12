@@ -1,0 +1,63 @@
+import { ACHIEVEMENTS } from '../../state/achievements';
+import type { MatchSummary } from '../../state/controller';
+import type { GameSetup } from '../App';
+import { LEVEL_LABEL } from '../App';
+import { Coins } from '../common';
+
+export function EndScreen({ summary, setup, coinsDelta, unlocked, coins, onAgain, onMenu }: { summary: MatchSummary; setup: GameSetup; coinsDelta: number; unlocked: string[]; coins: number; onAgain: () => void; onMenu: () => void }) {
+  const canAgain = setup.stake === null || coins >= setup.stake;
+  return (
+    <div className={`screen end ${summary.won ? 'won' : 'lost'}`}>
+      <div className="end-title">{summary.won ? '🏆 VITÓRIA!' : summary.aborted ? 'Partida abandonada' : 'Derrota'}</div>
+      <div className="end-score">
+        <div>
+          <small>NÓS</small>
+          <b>{summary.scores[0]}</b>
+        </div>
+        <span>x</span>
+        <div>
+          <small>ELES</small>
+          <b>{summary.scores[1]}</b>
+        </div>
+      </div>
+      <p className="muted">
+        {setup.mode} · {LEVEL_LABEL[setup.level]}
+        {setup.aggressive ? ' agressivo' : ''}
+        {setup.stake !== null ? ` · aposta ${setup.stake}` : ''}
+      </p>
+      {setup.stake !== null && (
+        <p className={`end-coins ${coinsDelta >= 0 ? 'ok' : 'bad'}`}>
+          {coinsDelta >= 0 ? '+' : ''}
+          {coinsDelta} moedas · saldo <Coins n={coins} />
+        </p>
+      )}
+      {summary.highlights.length > 0 && (
+        <ul className="highlights">
+          {summary.highlights.map((h) => (
+            <li key={h}>{h}</li>
+          ))}
+        </ul>
+      )}
+      {unlocked.length > 0 && (
+        <ul className="highlights">
+          {unlocked.map((id) => {
+            const a = ACHIEVEMENTS.find((x) => x.id === id)!;
+            return (
+              <li key={id}>
+                🏆 {a.name} (+{a.reward})
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <div className="end-actions">
+        <button className="btn big primary" disabled={!canAgain} onClick={onAgain}>
+          Jogar de novo
+        </button>
+        <button className="btn big" onClick={onMenu}>
+          Menu
+        </button>
+      </div>
+    </div>
+  );
+}

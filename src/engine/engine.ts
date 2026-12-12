@@ -1,0 +1,441 @@
+import { fullDeck, strength, type Card } from './cards';
+import { makeRng, randomSeed, shuffle, type Rng } from './rng';
+import { handOutcome, resolveRound } from './rules';
+import {
+  DEFAULT_RULES,
+  nextValue,
+  teamOf,
+  type Action,
+  type ChatEvent,
+  type GameConfig,
+  type GameEvent,
+  type HandResult,
+  type LoggedEvent,
+  type Phase,
+  type PlayerView,
+  type RoundResult,
+  type Seat,
+  type SignalEvent,
+  type SignalType,
+  type TeamId,
+  type TrucoState,
+} from './types';
+
+interface Play {
+  seat: Seat;
+  card: Card;
+  covered: boolean;
+}
+
+interface Round {
+  starter: Seat;
+  plays: Play[];
+  result: RoundResult | null;
+  winnerSeat: Seat | null;
+}
+
+/** Estado completo (secreto). Nunca sai do motor: use getViewFor(). */
+interface FullState {
+  scores: [number, number];
+  handNo: number;
+  dealer: Seat;
+  vira: Card;
+  hands: Card[][];
+  rounds: Round[];
+  currentSeat: Seat;
+  phase: Phase;
+  truco: TrucoState;
+  mao11Team: TeamId | null;
+  mao11Decider: Seat | null;
+  ferro: boolean;
+  signals: SignalEvent[];
+  chat: ChatEvent[];
+  handResult: HandResult | null;
+  winnerTeam: TeamId | null;
+  log: LoggedEvent[];
+  /** Cartas iniciais da mão (para estatísticas/conquistas do próprio jogador). */
+  initialHands: Card[][];
+}
+
+export class IllegalActionError extends Error {}
+
+/**
+ * Motor puro de Truco Paulista (sem UI). Guarda o estado completo e só
+ * expõe o que cada cadeira pode saber via getViewFor(seat).
+ */
+export class GameEngine {
+  readonly config: Required<Pick<GameConfig, 'numPlayers' | 'rules' | 'targetScore'>> & GameConfig;
+  private s: FullState;
+  private rng: Rng;
+  private seq = 0;
+  private clock = 0;
+  readonly seed: number;
+
+  constructor(config: GameConfig, seed: number = randomSeed()) {
+    this.seed = seed;
+    this.rng = makeRng(seed);
+    this.config = {
+      ...config,
+      rules: { ...DEFAULT_RULES, ...config.rules },
+      targetScore: config.targetScore ?? 12,
+    };
+    const n = config.numPlayers;
+    const dealer = config.firstDealer ?? Math.floor(this.rng() * n);
+    this.s = {
+      scores: config.initialScores ? [...config.initialScores] : [0, 0],
+      handNo: 0,
+      // começa com o pé "anterior" para que startHand avance para o pé correto
+      dealer: (dealer - 1 + n) % n,
+      vira: { rank: '4', suit: 'o' },
+      hands: [],
+      rounds: [],
+      currentSeat: 0,
+      phase: 'handEnd',
+      truco: { value: 1, pending: null, lastRaiseTeam: null },
+      mao11Team: null,
+      mao11Decider: null,
+      ferro: false,
+      signals: [],
+      chat: [],
+      handResult: null,
+      winnerTeam: null,
+      log: [],
+      initialHands: [],
+    };
+    this.startNextHand();
+  }
+
+  get numPlayers(): number {
+    return this.config.numPlayers;
+  }
+
+  get phase(): Phase {
+    return this.s.phase;
+  }
+
+  get handNo(): number {
+    return this.s.handNo;
+  }
+
+  get scores(): [number, number] {
+    return [...this.s.scores];
+  }
+
+  /** Cartas iniciais de uma cadeira na mão atual (só para quem já as viu: a própria cadeira). */
+  initialHandOf(seat: Seat): Card[] {
+    return [...(this.s.initialHands[seat] ?? [])];
+  }
+
+  private emit(ev: GameEvent) {
+    this.s.log.push({ seq: ++this.seq, handNo: this.s.handNo, ev });
+  }
+
+  /** Quem precisa agir agora (jogar, responder truco ou decidir mão de 11). */
+  actor(): Seat | null {
+    const s = this.s;
+    if (s.phase === 'playing') return s.currentSeat;
+    if (s.phase === 'truco') return s.truco.pending!.responder;
+    if (s.phase === 'mao11') return s.mao11Decider;
+    return null;
+  }
+
+  // ---------------------------------------------------------------- mão
+
+  startNextHand(): void {
+    const s = this.s;
+    if (s.phase === 'gameOver') return;
+    const n = this.numPlayers;
+    s.handNo += 1;
+    s.dealer = (s.dealer + 1) % n;
+    let deck: Card[];
+    if (this.config.presetDeck && s.handNo === 1) {
+      deck = this.config.presetDeck.slice();
+    } else {
+      deck = shuffle(fullDeck(), this.rng);
+    }
+    s.hands = Array.from({ length: n }, () => [] as Card[]);
+    // distribui a partir do "mão" (à direita do pé), no sentido anti-horário
+    let k = 0;
+    for (let c = 0; c < 3; c++) {
+      for (let i = 1; i <= n; i++) {
+        s.hands[(s.dealer + i) % n].push(deck[k++]);
+      }
+    }
+    s.vira = deck[k++];
+    s.initialHands = s.hands.map((h) => h.slice());
+    const starter = (s.dealer + 1) % n;
+    s.rounds = [{ starter, plays: [], result: null, winnerSeat: null }];
+    s.currentSeat = starter;
+    s.truco = { value: 1, pending: null, lastRaiseTeam: null };
+    s.mao11Team = null;
+    s.mao11Decider = null;
+    s.ferro = false;
+    s.handResult = null;
+    s.signals = [];
+    this.emit({ type: 'deal', handNo: s.handNo, dealer: s.dealer, vira: s.vira });
+
+    const t = this.config.targetScore - 1;
+    const at11 = [s.scores[0] === t, s.scores[1] === t];
+    if (at11[0] && at11[1]) {
+      if (this.config.rules.maoDeFerro) {
+        s.ferro = true;
+        this.emit({ type: 'ferro' });
+      }
+      s.phase = 'playing';
+    } else if (at11[0] || at11[1]) {
+      const team: TeamId = at11[0] ? 0 : 1;
+      s.mao11Team = team;
+      s.mao11Decider = this.chooseDecider(team);
+      s.truco.value = 3;
+      s.phase = 'mao11';
+      this.emit({ type: 'mao11', team, decider: s.mao11Decider });
+    } else {
+      s.phase = 'playing';
+    }
+  }
+
+  /** Quem decide pelo time: o humano, se estiver no time; senão o bot com a mão mais forte. */
+  private chooseDecider(team: TeamId): Seat {
+    const h = this.config.humanSeat;
+    if (h !== undefined && teamOf(h) === team) return h;
+    let best: Seat = team;
+    let bestScore = -Infinity;
+    for (let seat = team; seat < this.numPlayers; seat += 2) {
+      const sc = this.s.hands[seat].reduce((a, c) => a + strength(c, this.s.vira) ** 2, 0);
+      if (sc > bestScore) {
+        bestScore = sc;
+        best = seat;
+      }
+    }
+    return best;
+  }
+
+  // ---------------------------------------------------------------- ações
+
+  act(seat: Seat, action: Action): void {
+    const s = this.s;
+    switch (action.type) {
+      case 'mao11': {
+        if (s.phase !== 'mao11' || seat !== s.mao11Decider) throw new IllegalActionError('Não é decisão de mão de 11');
+        const team = s.mao11Team!;
+        this.emit({ type: 'mao11Decision', team, seat, play: action.play });
+        if (action.play) {
+          s.phase = 'playing';
+        } else {
+          this.endHand({ winnerTeam: (1 - team) as TeamId, points: 1, reason: 'mao11run', bySeat: seat });
+        }
+        return;
+      }
+      case 'play':
+        return this.play(seat, action.index, !!action.covered);
+      case 'truco':
+        return this.requestTruco(seat);
+      case 'accept':
+      case 'run':
+      case 'raise':
+        return this.respond(seat, action.type);
+      case 'fold': {
+        if (s.phase !== 'playing' || seat !== s.currentSeat) throw new IllegalActionError('Não é sua vez');
+        const team = teamOf(seat);
+        this.emit({ type: 'fold', seat, team });
+        this.endHand({ winnerTeam: (1 - team) as TeamId, points: s.truco.value, reason: 'fold', bySeat: seat });
+        return;
+      }
+    }
+  }
+
+  private canTruco(seat: Seat): boolean {
+    const s = this.s;
+    return (
+      s.phase === 'playing' &&
+      seat === s.currentSeat &&
+      s.mao11Team === null &&
+      !s.ferro &&
+      !this.anyAt11() &&
+      nextValue(s.truco.value) !== null &&
+      s.truco.lastRaiseTeam !== teamOf(seat)
+    );
+  }
+
+  private anyAt11(): boolean {
+    const t = this.config.targetScore - 1;
+    return this.s.scores[0] === t || this.s.scores[1] === t;
+  }
+
+  private canCover(seat: Seat): boolean {
+    const s = this.s;
+    return (
+      this.config.rules.cartaCoberta &&
+      !s.ferro &&
+      s.phase === 'playing' &&
+      seat === s.currentSeat &&
+      s.rounds.length >= 2
+    );
+  }
+
+  private requestTruco(seat: Seat) {
+    const s = this.s;
+    if (!this.canTruco(seat)) throw new IllegalActionError('Não pode pedir truco agora');
+    const team = teamOf(seat);
+    const value = nextValue(s.truco.value)!;
+    const other = (1 - team) as TeamId;
+    s.truco.pending = { value, byTeam: team, bySeat: seat, responder: this.chooseDecider(other) };
+    s.phase = 'truco';
+    this.emit({ type: 'truco', seat, team, value });
+  }
+
+  private respond(seat: Seat, kind: 'accept' | 'run' | 'raise') {
+    const s = this.s;
+    const p = s.truco.pending;
+    if (s.phase !== 'truco' || !p || seat !== p.responder) throw new IllegalActionError('Não há truco para responder');
+    const team = teamOf(seat);
+    if (kind === 'accept') {
+      s.truco.value = p.value;
+      s.truco.lastRaiseTeam = p.byTeam;
+      s.truco.pending = null;
+      s.phase = 'playing';
+      this.emit({ type: 'accept', seat, team, value: p.value });
+    } else if (kind === 'run') {
+      this.emit({ type: 'run', seat, team, value: p.value });
+      s.truco.pending = null;
+      this.endHand({ winnerTeam: p.byTeam, points: s.truco.value, reason: 'run', bySeat: seat });
+    } else {
+      const nv = nextValue(p.value);
+      if (nv === null) throw new IllegalActionError('Não dá para aumentar além de doze');
+      // aumentar = aceitar o pedido anterior + pedir o próximo
+      s.truco.value = p.value;
+      s.truco.lastRaiseTeam = p.byTeam;
+      s.truco.pending = { value: nv, byTeam: team, bySeat: seat, responder: this.chooseDecider(p.byTeam) };
+      this.emit({ type: 'raise', seat, team, value: nv });
+    }
+  }
+
+  private play(seat: Seat, index: number, covered: boolean) {
+    const s = this.s;
+    if (s.phase !== 'playing' || seat !== s.currentSeat) throw new IllegalActionError('Não é sua vez');
+    const hand = s.hands[seat];
+    if (index < 0 || index >= hand.length) throw new IllegalActionError('Carta inválida');
+    if (covered && !this.canCover(seat)) throw new IllegalActionError('Não pode cobrir agora');
+    const [card] = hand.splice(index, 1);
+    const round = s.rounds[s.rounds.length - 1];
+    round.plays.push({ seat, card, covered });
+    this.emit({ type: 'play', seat, card: covered ? null : card, covered, round: s.rounds.length - 1 });
+
+    if (round.plays.length < this.numPlayers) {
+      s.currentSeat = (seat + 1) % this.numPlayers;
+      return;
+    }
+    const { result, winnerSeat } = resolveRound(round.plays, s.vira);
+    round.result = result;
+    round.winnerSeat = winnerSeat;
+    this.emit({ type: 'roundEnd', round: s.rounds.length - 1, result, winnerSeat });
+
+    const outcome = handOutcome(s.rounds.map((r) => r.result!));
+    if (outcome === null) {
+      const starter = result === 'tie' ? round.starter : winnerSeat!;
+      s.rounds.push({ starter, plays: [], result: null, winnerSeat: null });
+      s.currentSeat = starter;
+      return;
+    }
+    if (outcome === 'tie') {
+      if (this.config.rules.tripleTie === 'pe') {
+        this.endHand({ winnerTeam: teamOf(s.dealer), points: s.truco.value, reason: 'rounds' });
+      } else {
+        this.endHand({ winnerTeam: null, points: 0, reason: 'tie' });
+      }
+      return;
+    }
+    this.endHand({ winnerTeam: outcome, points: s.truco.value, reason: 'rounds' });
+  }
+
+  private endHand(result: HandResult) {
+    const s = this.s;
+    s.handResult = result;
+    if (result.winnerTeam !== null) {
+      s.scores[result.winnerTeam] = Math.min(this.config.targetScore, s.scores[result.winnerTeam] + result.points);
+    }
+    s.phase = 'handEnd';
+    this.emit({ type: 'handEnd', result, scores: [...s.scores] });
+    const w = s.scores[0] >= this.config.targetScore ? 0 : s.scores[1] >= this.config.targetScore ? 1 : null;
+    if (w !== null) {
+      s.winnerTeam = w;
+      s.phase = 'gameOver';
+      this.emit({ type: 'gameOver', winnerTeam: w, scores: [...s.scores] });
+    }
+  }
+
+  // ---------------------------------------------------------------- mesa
+
+  /** Sinal privado para o time. Não existe no 1x1. */
+  signal(seat: Seat, type: SignalType): void {
+    if (this.numPlayers === 2) throw new IllegalActionError('Sem sinais no 1x1');
+    this.s.signals.push({ seat, type, handNo: this.s.handNo, round: this.s.rounds.length - 1, t: ++this.clock });
+  }
+
+  chat(seat: Seat, phrase: string): void {
+    this.s.chat.push({ seat, phrase, handNo: this.s.handNo, round: this.s.rounds.length - 1, t: ++this.clock });
+    if (this.s.chat.length > 80) this.s.chat.splice(0, this.s.chat.length - 80);
+  }
+
+  // ---------------------------------------------------------------- visão
+
+  /** Única porta de dados para bots e UI: só o que a cadeira pode saber. */
+  getViewFor(seat: Seat): PlayerView {
+    const s = this.s;
+    const team = teamOf(seat);
+    const n = this.numPlayers;
+    const myTurn = s.phase === 'playing' && s.currentSeat === seat;
+    const pending = s.truco.pending;
+    const mustRespond = s.phase === 'truco' && !!pending && pending.responder === seat;
+    const canTruco = this.canTruco(seat);
+    const partnerHands =
+      s.mao11Team === team && n > 2
+        ? Array.from({ length: n }, (_, i) => i)
+            .filter((i) => i !== seat && teamOf(i) === team)
+            .map((i) => ({ seat: i, cards: s.hands[i].map((c) => ({ ...c })) }))
+        : [];
+    return {
+      seat,
+      team,
+      numPlayers: n,
+      rules: { ...this.config.rules },
+      targetScore: this.config.targetScore,
+      scores: [...s.scores],
+      handNo: s.handNo,
+      dealer: s.dealer,
+      vira: { ...s.vira },
+      hand: s.hands[seat].map((c) => (s.ferro ? null : { ...c })),
+      handSizes: s.hands.map((h) => h.length),
+      rounds: s.rounds.map((r) => ({
+        starter: r.starter,
+        result: r.result,
+        winnerSeat: r.winnerSeat,
+        plays: r.plays.map((p) => ({ seat: p.seat, covered: p.covered, card: p.covered ? null : { ...p.card } })),
+      })),
+      currentRound: s.rounds.length - 1,
+      currentSeat: s.currentSeat,
+      phase: s.phase,
+      truco: { value: s.truco.value, lastRaiseTeam: s.truco.lastRaiseTeam, pending: pending ? { ...pending } : null },
+      mao11Team: s.mao11Team,
+      mao11Decider: s.mao11Decider,
+      ferro: s.ferro,
+      partnerHands,
+      signals: n > 2 ? s.signals.filter((x) => teamOf(x.seat) === team).map((x) => ({ ...x })) : [],
+      chat: s.chat.map((c) => ({ ...c })),
+      handResult: s.handResult ? { ...s.handResult } : null,
+      winnerTeam: s.winnerTeam,
+      log: s.log.slice(-60).map((e) => structuredClone(e)),
+      legal: {
+        canPlay: myTurn,
+        canCover: this.canCover(seat),
+        canTruco,
+        trucoValue: canTruco ? nextValue(s.truco.value) : null,
+        canFold: myTurn,
+        mustRespond,
+        canRaise: mustRespond && nextValue(pending!.value) !== null,
+        raiseValue: mustRespond ? nextValue(pending!.value) : null,
+        mao11Decision: s.phase === 'mao11' && s.mao11Decider === seat,
+      },
+    };
+  }
+}

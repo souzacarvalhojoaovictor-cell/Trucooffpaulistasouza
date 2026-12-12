@@ -1,0 +1,127 @@
+# Truco Offline
+
+Truco Paulista para o navegador do celular. É instalável como PWA e funciona **100% offline**. Você joga com e contra bots em **1x1, 2x2 e 3x3**. Não tem servidor, login, compras, anúncios nem rastreamento: todo o progresso fica no aparelho (`localStorage`).
+
+| Menu | Mesa 3x3 | Sinais | Mão de 11 | Tutorial |
+|---|---|---|---|---|
+| ![](docs/screenshots/menu.png) | ![](docs/screenshots/mesa-3x3.png) | ![](docs/screenshots/sinais.png) | ![](docs/screenshots/mao-de-11.png) | ![](docs/screenshots/tutorial.png) |
+
+## Como rodar
+
+Requisitos: Node 20+ (testado com Node 22).
+
+```bash
+npm install
+npm run dev        # servidor de desenvolvimento (http://localhost:5173)
+npm test           # testes automatizados (regras, bots, economia)
+npm run build      # gera os avatares, checa os tipos e gera o build em dist/
+npm run preview    # serve o build localmente (http://localhost:4173)
+```
+
+## Como publicar
+
+O build em `dist/` é um site estático com `base: './'` (caminhos relativos). Basta copiar a pasta para qualquer host estático:
+
+- **GitHub Pages:** publique o conteúdo de `dist/` (por exemplo, com a action `actions/deploy-pages`).
+- **Netlify / Vercel / Cloudflare Pages:** comando de build `npm run build`, pasta de publicação `dist`.
+
+O service worker (Workbox, via `vite-plugin-pwa`) guarda todos os assets na primeira visita. Depois disso o jogo abre e roda em modo avião. O PWA só pode ser instalado quando o site é servido via HTTPS (ou `localhost`).
+
+## Arquitetura
+
+```
+src/
+  engine/        Motor puro, sem UI
+    cards.ts       baralho de 40 cartas, vira, manilhas, força
+    rules.ts       quem ganha a rodada e a mão (regras de empate)
+    engine.ts      GameEngine: máquina de estados + getViewFor(seat)
+    types.ts       PlayerView, ações, eventos
+    rng.ts         RNG com seed (mulberry32)
+  bots/          IA (só recebe PlayerView)
+    ai.ts          Monte Carlo honesto + heurísticas + níveis
+    worker.ts      Web Worker (o Monte Carlo não trava a UI)
+    client.ts      cliente do worker (com fallback síncrono)
+    phrases.ts     frases do chat
+  state/
+    controller.ts  liga motor + bots + tempos + chat/sinais + estatísticas
+    store.ts       save versionado, moedas diárias, apostas
+    catalog.ts     loja (versos, mesas, avatares, molduras, frases)
+  ui/            React (telas, mesa, cartas, tutorial)
+  audio/         efeitos e música sintetizados com Web Audio
+scripts/
+  gen-assets.ts  gera os avatares DiceBear na build (checa se a licença é CC0)
+```
+
+### Honestidade dos bots
+
+O `GameEngine` guarda o estado completo e só expõe `getViewFor(seat)`. Esse é o objeto que o bot recebe: a própria mão, a vira, as cartas visíveis (as cobertas aparecem como `null`), o placar, o histórico de truco, os sinais **do próprio time**, o chat e, na mão de 11, as cartas dos parceiros. A UI do jogador humano também só usa `getViewFor(0)`.
+
+O Monte Carlo sorteia as **cartas ainda não vistas** entre os outros jogadores. Esse sorteio respeita os sinais do parceiro (que são verdadeiros) e trata o chat dos adversários e os pedidos de truco como "pistas", com peso igual à credibilidade do nível. Um teste automatizado garante que nenhum arquivo de `src/bots/` importe o motor.
+
+### Níveis
+
+| | Fácil | Médio | Difícil | Mestre |
+|---|---|---|---|---|
+| Simulações por carta | 0 (heurística) | 50 | 300 | 1000 |
+| Erro proposital | 25% | 10% | 3% | 0,5% |
+| Esquece cartas jogadas | 35% | não | não | não |
+| Credibilidade do chat adversário | total | 60% | 30% | conforme o histórico de blefes do humano |
+
+O **Mestre agressivo** (aposta de 100) blefa mais e aumenta com mais frequência. Ele não trapaceia.
+
+## Regras implementadas
+
+Truco Paulista com:
+
+- baralho de 40 cartas;
+- vira e manilhas variáveis (circular: vira 3 → manilha 4) na ordem ♦ < ♠ < ♥ < ♣ (Zap);
+- melhor de 3 rodadas, com as regras de empate (cangou);
+- truco → seis → nove → doze, correr e ir ao baralho;
+- mão de 11 (o time vê as cartas do parceiro; jogar vale 3, sem truco; correr dá 1 ao adversário);
+- mão de ferro (11 x 11 às cegas, sem truco);
+- carta coberta (a partir da 2ª rodada; vale zero).
+
+Em **Configurações → Regras da casa** dá para desligar a mão de ferro e a carta coberta, e escolher o critério do empate triplo ("ninguém pontua" ou "pé ganha").
+
+Detalhes:
+
+- Quando as duas cartas da rodada estão cobertas, a rodada é tratada como empate.
+- Com o tempo por jogada ligado, quando o tempo acaba o jogo joga a carta sugerida (ou a mais baixa). Num truco pendente, o jogo corre; na mão de 11, também corre.
+
+## Créditos e licenças dos assets
+
+| Asset | Fonte | Licença |
+|---|---|---|
+| Cartas (frentes) | Desenhos clássicos de **Adrian Kennard** (https://www.me.uk/cards/), convertidos em componentes React pelo pacote npm [`@letele/playing-cards`](https://github.com/letele/playing-cards) (Letele Motebang) | **CC0 1.0** (domínio público) |
+| Versos das cartas | Desenhados para este projeto (SVG/CSS em `src/ui/CardView.tsx` e `src/state/catalog.ts`) | Original deste projeto |
+| Avatares | [DiceBear](https://www.dicebear.com), estilos **Lorelei** (Lisa Wischofsky) e **Pixel Art** (DiceBear), gerados na build com seeds fixos | **CC0 1.0**: o script `scripts/gen-assets.ts` aborta se a licença do estilo não for CC0 |
+| Sons e música | Sintetizados em tempo real com Web Audio (`src/audio/sound.ts`). O grito de "TRUCO!" usa a voz do sistema (`speechSynthesis`) quando há uma voz em português disponível | Original deste projeto |
+| Ícones do app | Desenhados para este projeto | Original deste projeto |
+
+Os mesmos créditos aparecem na tela **Créditos** do app.
+
+## Checklist de aceite
+
+| Critério | Onde está garantido |
+|---|---|
+| Manilha correta para as 10 viras (vira 3 → 4) | `tests/engine.test.ts` → "manilhas" |
+| Ordem ♦ < ♠ < ♥ < ♣ | `tests/engine.test.ts` |
+| Regras de empate (2.6) | `tests/engine.test.ts` → "handOutcome (cangou)" e testes do motor |
+| Truco / seis / nove / doze, correr, ir ao baralho | `tests/engine.test.ts` |
+| Mão de 11 (ver parceiros, jogar valendo 3 / correr dando 1, sem truco) | `tests/engine.test.ts` + modal na mesa |
+| Mão de ferro: às cegas, sem truco | `tests/engine.test.ts` + mão virada na UI |
+| Carta coberta: proibida na 1ª rodada, vale zero | `tests/engine.test.ts` |
+| Bots não acessam o estado completo | `tests/bots.test.ts` → "honestidade dos bots" |
+| Sinais só para parceiros, ausentes no 1x1 | `tests/engine.test.ts` + botão escondido no 1x1 |
+| Chat altera os bots (8.4) | `tests/bots.test.ts` → "chat altera a decisão do bot parceiro" |
+| Destaque dourado nas manilhas e reforçado no Zap | `src/ui/CardView.tsx` + `styles.css` (`.manilha`, `.zap`) |
+| 100 moedas por dia sem acumular; saldo nunca negativo | `tests/store.test.ts` |
+| Funciona em modo avião | service worker com precache de todos os assets |
+| Nenhuma chamada de rede depois de instalado | não existe nenhum `fetch` no código; os avatares e as cartas vêm empacotados |
+
+## Limitações conhecidas
+
+- **Vibração:** o Safari do iPhone não implementa a API de vibração, então a opção some quando não é suportada.
+- **Voz do "TRUCO!":** depende de o aparelho ter uma voz pt-BR offline. Sem ela, toca só o efeito sonoro.
+- **Moedas diárias:** usam a data local do aparelho. Mudar o relógio burla o sistema, o que é aceitável num jogo single-player sem valor real.
+- **Depuração:** `?debug&scores=11,7` na URL começa a partida com o placar indicado (útil para testar a mão de 11 e a mão de ferro).

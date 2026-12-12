@@ -1,0 +1,114 @@
+import { useState } from 'react';
+import { canVibrate } from '../../audio/sound';
+import { resetAll, type SaveData, type Settings } from '../../state/store';
+import { Header } from '../App';
+import { Modal, Segmented, Toggle } from '../common';
+
+export function SettingsPanel({ settings, onChange, inGame = false }: { settings: Settings; onChange: (s: Settings) => void; inGame?: boolean }) {
+  const set = <K extends keyof Settings>(k: K, v: Settings[K]) => onChange({ ...settings, [k]: v });
+  return (
+    <div className="settings">
+      <Toggle label="Efeitos sonoros" value={settings.sfx} onChange={(v) => set('sfx', v)} />
+      {settings.sfx && (
+        <label className="row">
+          <span>Volume dos efeitos</span>
+          <input type="range" min={0} max={1} step={0.05} value={settings.sfxVolume} onChange={(e) => set('sfxVolume', Number(e.target.value))} />
+        </label>
+      )}
+      <Toggle label="Música" value={settings.music} onChange={(v) => set('music', v)} />
+      {settings.music && (
+        <label className="row">
+          <span>Volume da música</span>
+          <input type="range" min={0} max={1} step={0.05} value={settings.musicVolume} onChange={(e) => set('musicVolume', Number(e.target.value))} />
+        </label>
+      )}
+      {canVibrate() && <Toggle label="Vibração" value={settings.vibration} onChange={(v) => set('vibration', v)} />}
+      <Segmented
+        label="Velocidade dos bots"
+        value={settings.botSpeed}
+        options={[
+          { v: 'lenta', l: 'Lenta' },
+          { v: 'normal', l: 'Normal' },
+          { v: 'rapida', l: 'Rápida' },
+        ]}
+        onChange={(v) => set('botSpeed', v)}
+      />
+      <Toggle label="Destaque de manilhas" hint="Desligado = modo raiz" value={settings.highlightManilhas} onChange={(v) => set('highlightManilhas', v)} />
+      <Toggle label="Modo dica" hint="Só no modo Normal" value={settings.hints} onChange={(v) => set('hints', v)} />
+      <Toggle label="Confirmar carta antes de jogar" value={settings.confirmCard} onChange={(v) => set('confirmCard', v)} />
+      <Segmented
+        label="Tempo por jogada"
+        value={settings.turnTimer}
+        options={[
+          { v: 0, l: 'Sem limite' },
+          { v: 30, l: '30 s' },
+          { v: 15, l: '15 s' },
+        ]}
+        onChange={(v) => set('turnTimer', v)}
+      />
+      {!inGame && (
+        <>
+          <h3>Regras da casa</h3>
+          <Toggle label="Mão de ferro (11 x 11 às cegas)" value={settings.rules.maoDeFerro} onChange={(v) => set('rules', { ...settings.rules, maoDeFerro: v })} />
+          <Toggle label="Carta coberta (a partir da 2ª rodada)" value={settings.rules.cartaCoberta} onChange={(v) => set('rules', { ...settings.rules, cartaCoberta: v })} />
+          <Segmented
+            label="Empate nas 3 rodadas"
+            value={settings.rules.tripleTie}
+            options={[
+              { v: 'none', l: 'Ninguém pontua' },
+              { v: 'pe', l: 'Pé ganha' },
+            ]}
+            onChange={(v) => set('rules', { ...settings.rules, tripleTie: v })}
+          />
+        </>
+      )}
+    </div>
+  );
+}
+
+export function SettingsScreen({ save, update, onBack, flash, onReset }: { save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onBack: () => void; flash: (t: string) => void; onReset: () => void }) {
+  const [confirm, setConfirm] = useState(0);
+  return (
+    <div className="screen">
+      <Header title="Configurações" onBack={onBack} />
+      <SettingsPanel settings={save.settings} onChange={(st) => update((s) => ({ ...s, settings: st }))} />
+      <button className="btn danger" onClick={() => setConfirm(1)}>
+        Resetar progresso
+      </button>
+      {confirm > 0 && (
+        <Modal onClose={() => setConfirm(0)}>
+          {confirm === 1 ? (
+            <>
+              <h3>Resetar todo o progresso?</h3>
+              <p>Nome, moedas, estatísticas, conquistas e itens da loja serão apagados.</p>
+              <div className="modal-actions">
+                <button className="btn" onClick={() => setConfirm(0)}>Cancelar</button>
+                <button className="btn danger" onClick={() => setConfirm(2)}>Sim, resetar</button>
+              </div>
+            </>
+          ) : (
+            <>
+              <h3>Tem certeza mesmo?</h3>
+              <p>Não dá para desfazer.</p>
+              <div className="modal-actions">
+                <button className="btn" onClick={() => setConfirm(0)}>Cancelar</button>
+                <button
+                  className="btn danger"
+                  onClick={() => {
+                    const fresh = resetAll();
+                    update(() => fresh);
+                    setConfirm(0);
+                    flash('Progresso apagado');
+                    onReset();
+                  }}
+                >
+                  Apagar tudo
+                </button>
+              </div>
+            </>
+          )}
+        </Modal>
+      )}
+    </div>
+  );
+}

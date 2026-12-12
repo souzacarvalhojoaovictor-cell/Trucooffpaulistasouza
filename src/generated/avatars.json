@@ -1,0 +1,264 @@
+{
+  "avatars": [
+    {
+      "id": "av01",
+      "style": "lorelei",
+      "seed": "truco-lorelei-0"
+    },
+    {
+      "id": "av02",
+      "style": "lorelei",
+      "seed": "truco-lorelei-1"
+    },
+    {
+      "id": "av03",
+      "style": "lorelei",
+      "seed": "truco-lorelei-2"
+    },
+    {
+      "id": "av04",
+      "style": "lorelei",
+      "seed": "truco-lorelei-3"
+    },
+    {
+      "id": "av05",
+      "style": "lorelei",
+      "seed": "truco-lorelei-4"
+    },
+    {
+      "id": "av06",
+      "style": "lorelei",
+      "seed": "truco-lorelei-5"
+    },
+    {
+      "id": "av07",
+      "style": "lorelei",
+      "seed": "truco-lorelei-6"
+    },
+    {
+      "id": "av08",
+      "style": "lorelei",
+      "seed": "truco-lorelei-7"
+    },
+    {
+      "id": "av09",
+      "style": "lorelei",
+      "seed": "truco-lorelei-8"
+    },
+    {
+      "id": "av10",
+      "style": "lorelei",
+      "seed": "truco-lorelei-9"
+    },
+    {
+      "id": "av11",
+      "style": "lorelei",
+      "seed": "truco-lorelei-10"
+    },
+    {
+      "id": "av12",
+      "style": "lorelei",
+      "seed": "truco-lorelei-11"
+    },
+    {
+      "id": "av13",
+      "style": "lorelei",
+      "seed": "truco-lorelei-12"
+    },
+    {
+      "id": "av14",
+      "style": "lorelei",
+      "seed": "truco-lorelei-13"
+    },
+    {
+      "id": "av15",
+      "style": "lorelei",
+      "seed": "truco-lorelei-14"
+    },
+    {
+      "id": "av16",
+      "style": "lorelei",
+      "seed": "truco-lorelei-15"
+    },
+    {
+      "id": "av17",
+      "style": "lorelei",
+      "seed": "truco-lorelei-16"
+    },
+    {
+      "id": "av18",
+      "style": "lorelei",
+      "seed": "truco-lorelei-17"
+    },
+    {
+      "id": "av19",
+      "style": "lorelei",
+      "seed": "truco-lorelei-18"
+    },
+    {
+      "id": "av20",
+      "style": "lorelei",
+      "seed": "truco-lorelei-19"
+    },
+    {
+      "id": "av21",
+      "style": "lorelei",
+      "seed": "truco-lorelei-20"
+    },
+    {
+      "id": "av22",
+      "style": "lorelei",
+      "seed": "truco-lorelei-21"
+    },
+    {
+      "id": "av23",
+      "style": "lorelei",
+      "seed": "truco-lorelei-22"
+    },
+    {
+      "id": "av24",
+      "style": "lorelei",
+      "seed": "truco-lorelei-23"
+    },
+    {
+      "id": "av25",
+      "style": "lorelei",
+      "seed": "truco-lorelei-24"
+    },
+    {
+      "id": "av26",
+      "style": "lorelei",
+      "seed": "truco-lorelei-25"
+    },
+    {
+      "id": "av27",
+      "style": "lorelei",
+      "seed": "truco-lorelei-26"
+    },
+    {
+      "id": "av28",
+      "style": "lorelei",
+      "seed": "truco-lorelei-27"
+    },
+    {
+      "id": "av29",
+      "style": "lorelei",
+      "seed": "truco-lorelei-28"
+    },
+    {
+      "id": "av30",
+      "style": "lorelei",
+      "seed": "truco-lorelei-29"
+    },
+    {
+      "id": "av31",
+      "style": "lorelei",
+      "seed": "truco-lorelei-30"
+    },
+    {
+      "id": "av32",
+      "style": "lorelei",
+      "seed": "truco-lorelei-31"
+    },
+    {
+      "id": "av33",
+      "style": "pixel-art",
+      "seed": "truco-pixel-art-0"
+    },
+    {
+      "id": "av34",
+      "style": "pixel-art",
+      "seed": "truco-pixel-art-1"
+    },
+    {
+      "id": "av35",
+      "style": "pixel-art",
+      "seed": "truco-pixel-art-2"
+    },
+    {
+      "id": "av36",
+      "style": "pixel-art",
+      "seed": "truco-pixel-art-3"
+    },
+    {
+      "id": "av37",
+      "style": "pixel-art",
+      "seed": "truco-pixel-art-4"
+    },
+    {
+      "id": "av38",
+      "style": "pixel-art",
+      "seed": "truco-pixel-art-5"
+    },
+    {
+      "id": "av39",
+      "style": "pixel-art",
+      "seed": "truco-pixel-art-6"
+    },
+    {
+      "id": "av40",
+      "style": "pixel-art",
+      "seed": "truco-pixel-art-7"
+    },
+    {
+      "id": "av41",
+      "style": "pixel-art",
+      "seed": "truco-pixel-art-8"
+    },
+    {
+      "id": "av42",
+      "style": "pixel-art",
+      "seed": "truco-pixel-art-9"
+    },
+    {
+      "id": "av43",
+      "style": "pixel-art",
+      "seed": "truco-pixel-art-10"
+    },
+    {
+      "id": "av44",
+      "style": "pixel-art",
+      "seed": "truco-pixel-art-11"
+    },
+    {
+      "id": "av45",
+      "style": "pixel-art",
+      "seed": "truco-pixel-art-12"
+    },
+    {
+      "id": "av46",
+      "style": "pixel-art",
+      "seed": "truco-pixel-art-13"
+    },
+    {
+      "id": "av47",
+      "style": "pixel-art",
+      "seed": "truco-pixel-art-14"
+    },
+    {
+      "id": "av48",
+      "style": "pixel-art",
+      "seed": "truco-pixel-art-15"
+    }
+  ],
+  "credits": {
+    "lorelei": {
+      "title": "Lorelei",
+      "creator": "Lisa Wischofsky",
+      "source": "https://www.figma.com/community/file/1198749693280469639",
+      "license": {
+        "name": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    },
+    "pixel-art": {
+      "title": "Pixel Art",
+      "creator": "DiceBear",
+      "source": "https://www.figma.com/community/file/1198754108850888330",
+      "license": {
+        "name": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    }
+  }
+}

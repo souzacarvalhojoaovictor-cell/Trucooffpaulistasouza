@@ -1,0 +1,64 @@
+import { useEffect, useState } from 'react';
+import { FREE_AVATARS } from '../../state/catalog';
+import { Avatar } from '../common';
+
+export function Onboarding({ onDone }: { onDone: (name: string, avatar: string, tutorial: boolean) => void }) {
+  const [step, setStep] = useState<'splash' | 'name' | 'tutorial'>('splash');
+  const [name, setName] = useState('');
+  const [avatar, setAvatar] = useState(FREE_AVATARS[0]);
+
+  useEffect(() => {
+    if (step === 'splash') {
+      const t = window.setTimeout(() => setStep('name'), 1400);
+      return () => window.clearTimeout(t);
+    }
+  }, [step]);
+
+  if (step === 'splash')
+    return (
+      <div className="screen splash" onClick={() => setStep('name')}>
+        <div className="logo big-logo">
+          <span className="logo-suits">♣ ♥ ♠ ♦</span>
+          <h1>TRUCO</h1>
+          <p>Paulista · Offline</p>
+        </div>
+      </div>
+    );
+
+  if (step === 'name')
+    return (
+      <div className="screen onboarding">
+        <h2>Bem-vindo à mesa!</h2>
+        <label className="field">
+          <span>Seu nome</span>
+          <input value={name} maxLength={12} placeholder="Até 12 letras" onChange={(e) => setName(e.target.value)} autoFocus />
+        </label>
+        <p className="muted">Escolha seu avatar</p>
+        <div className="avatar-grid">
+          {FREE_AVATARS.map((a) => (
+            <button key={a} className={`avatar-pick ${a === avatar ? 'on' : ''}`} onClick={() => setAvatar(a)} aria-label={`Avatar ${a}`}>
+              <Avatar id={a} size={56} />
+            </button>
+          ))}
+        </div>
+        <button className="btn big primary" disabled={!name.trim()} onClick={() => setStep('tutorial')}>
+          Continuar
+        </button>
+      </div>
+    );
+
+  return (
+    <div className="screen onboarding center">
+      <Avatar id={avatar} size={96} />
+      <h2>Prazer, {name.trim()}!</h2>
+      <p>Você ganhou <b>100 moedas</b> de boas-vindas. Todo dia tem mais 100 esperando por você.</p>
+      <p className="muted">Quer aprender as regras com um tutorial rápido (≈3 min)?</p>
+      <button className="btn big primary" onClick={() => onDone(name.trim(), avatar, true)}>
+        Fazer o tutorial
+      </button>
+      <button className="btn big" onClick={() => onDone(name.trim(), avatar, false)}>
+        Pular, já sei jogar
+      </button>
+    </div>
+  );
+}

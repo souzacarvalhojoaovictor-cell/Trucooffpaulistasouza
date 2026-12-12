@@ -1,0 +1,38 @@
+import { useState } from 'react';
+import { ownedAvatars } from '../../state/catalog';
+import type { SaveData } from '../../state/store';
+import { Header } from '../App';
+import { Avatar } from '../common';
+
+export function ProfileScreen({ save, update, onBack }: { save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onBack: () => void }) {
+  const [name, setName] = useState(save.profile?.name ?? '');
+  const avatars = ownedAvatars(save.owned);
+  const current = save.profile?.avatar ?? avatars[0];
+  const setProfile = (patch: Partial<NonNullable<SaveData['profile']>>) =>
+    update((s) => ({ ...s, profile: { ...(s.profile ?? { name: '', avatar: avatars[0], createdAt: new Date().toISOString() }), ...patch } }));
+  return (
+    <div className="screen">
+      <Header title="Perfil" onBack={onBack} />
+      <div className="center">
+        <Avatar id={current} size={96} frame={save.equipped.frame} />
+      </div>
+      <label className="field">
+        <span>Nome</span>
+        <input
+          value={name}
+          maxLength={12}
+          onChange={(e) => setName(e.target.value)}
+          onBlur={() => name.trim() && setProfile({ name: name.trim() })}
+        />
+      </label>
+      <p className="muted">Avatar ({avatars.length} liberados — mais na loja)</p>
+      <div className="avatar-grid">
+        {avatars.map((a) => (
+          <button key={a} className={`avatar-pick ${a === current ? 'on' : ''}`} onClick={() => setProfile({ avatar: a })} aria-label={`Avatar ${a}`}>
+            <Avatar id={a} size={56} />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
