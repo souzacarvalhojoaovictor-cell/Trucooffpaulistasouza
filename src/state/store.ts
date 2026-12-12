@@ -56,6 +56,8 @@ export interface SaveData {
   kitMaps: Record<string, [number, number, number, number]>;
   /** Lista de desejos ("Quero esse"). */
   wishlist: string[];
+  /** Hashes dos códigos de presente já resgatados (uso único por conta). */
+  redeemed: string[];
   stats: Record<ModeKey, ModeStats>;
   achievements: Record<string, string>; // id → data
   settings: Settings;
@@ -150,6 +152,7 @@ export function defaultSave(): SaveData {
     equipped: { ...DEFAULT_EQUIPPED },
     kitMaps: {},
     wishlist: [],
+    redeemed: [],
     stats: { '1x1': emptyStats(), '2x2': emptyStats(), '3x3': emptyStats() },
     achievements: {},
     settings: { ...DEFAULT_SETTINGS, rules: { ...DEFAULT_RULES } },
@@ -202,6 +205,7 @@ export function migrate(raw: unknown): SaveData {
     owned: Array.from(new Set([...(base.owned), ...(r.owned ?? [])])),
     equipped: { ...base.equipped, ...(r.equipped ?? {}) },
     kitMaps: { ...(r.kitMaps ?? {}) },
+    redeemed: Array.isArray(r.redeemed) ? r.redeemed.filter((x) => typeof x === 'string') : [],
     wishlist: Array.isArray(r.wishlist) ? r.wishlist.filter((x) => typeof x === 'string') : [],
     stats,
     settings: {

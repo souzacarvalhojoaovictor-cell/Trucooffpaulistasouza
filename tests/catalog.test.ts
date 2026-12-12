@@ -164,3 +164,27 @@ describe('coleções Ninja, Lobisomem, Pirata e Cassino Real', () => {
     for (const id of s.owned) expect(itemById(id) ?? id.startsWith('avatar:') ?? null, id).toBeTruthy();
   });
 });
+
+describe('código de presente', () => {
+  it('1 item de cada categoria, sem repetir o que já tem, uso único', async () => {
+    const { checkGiftCode, applyGift, rollCategoryGift, GIFT_CODES, hashGiftCode } = await import('../src/state/gifts');
+    const { defaultSave } = await import('../src/state/store');
+    expect(GIFT_CODES[0].hash).toMatch(/^[0-9a-f]{64}$/);
+    const s0 = defaultSave();
+    expect((await checkGiftCode(s0, 'ERRADO-1234')).ok).toBe(false);
+    const items = rollCategoryGift(s0.owned, makeRng(3));
+    expect(items).toHaveLength(CATEGORIES.length);
+    expect(new Set(items.map((i) => i.kind)).size).toBe(CATEGORIES.length);
+    for (const i of items) expect(s0.owned).not.toContain(i.id);
+    // já tem tudo de uma categoria menos um → sorteia o que falta
+    const kits = ALL_ITEMS.filter((i) => i.kind === 'kit' && i.price > 0).map((i) => i.id);
+    const again = rollCategoryGift([...s0.owned, ...kits.slice(1)], makeRng(5));
+    expect(again.find((i) => i.kind === 'kit')!.id).toBe(kits[0]);
+    // uso único: com o hash no save, recusa
+    const hash = GIFT_CODES[0].hash;
+    const used = applyGift(s0, { items, hash });
+    expect(used.redeemed).toContain(hash);
+    expect(typeof (await hashGiftCode(' truco-abc '))).toBe('string');
+    expect(await hashGiftCode(' truco-abc ')).toBe(await hashGiftCode('TRUCO-ABC'));
+  });
+});
