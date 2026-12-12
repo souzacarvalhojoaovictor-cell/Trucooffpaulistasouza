@@ -54,7 +54,7 @@ export function TutorialIntro({ onBack, onPractice }: { onBack: () => void; onPr
             </div>
           </div>
           <p>
-            Entre as manilhas a ordem é fixa: <b>♦ Pica-fumo &lt; ♠ Espadilha &lt; ♥ Copas &lt; ♣ ZAP</b>. Na sua mão elas brilham em dourado, e o Zap pulsa.
+            Entre as manilhas a ordem é fixa: <b>♦ Pica-fumo &lt; ♠ Espadilha &lt; ♥ Copas &lt; ♣ ZAP</b>. Na sua mão elas ganham uma borda dourada, e o Zap pulsa mais forte (dá para desligar em Configurações).
           </p>
           <div className="segmented small">
             {ORDER.map((r) => (

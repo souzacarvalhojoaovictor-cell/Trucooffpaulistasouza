@@ -14,7 +14,9 @@ type Sfx =
   | 'lose'
   | 'click'
   | 'signal'
-  | 'chat';
+  | 'chat'
+  | 'tick'
+  | 'epic';
 
 class SoundEngine {
   private ctx: AudioContext | null = null;
@@ -143,12 +145,22 @@ class SoundEngine {
       case 'chat':
         this.tone(700, 0.05, 'sine', 0.1);
         break;
+      case 'tick':
+        this.tone(1500, 0.04, 'square', 0.08);
+        break;
+      case 'epic':
+        [110, 147, 196, 262].forEach((f, i) => this.tone(f, 0.9, 'sawtooth', 0.14, i * 0.06, f * 2));
+        this.noise(0.9, 0.25, 0.05, 200);
+        [523, 659, 784, 1046, 1318].forEach((f, i) => this.tone(f, 0.35, 'triangle', 0.15, 0.4 + i * 0.08));
+        break;
     }
   }
 
   /** "Grito" de truco: tenta voz sintetizada do aparelho (offline quando disponível) + efeito. */
-  shout(word: string) {
+  shout(word: string, value = 3) {
     this.play('truco');
+    if (value >= 9) this.play('truco');
+    if (value >= 12) this.play('epic');
     if (!this.sfxOn) return;
     try {
       const synth = window.speechSynthesis;
@@ -156,7 +168,8 @@ class SoundEngine {
       const u = new SpeechSynthesisUtterance(word + '!');
       u.lang = 'pt-BR';
       u.rate = 1.15;
-      u.pitch = 0.8;
+      u.pitch = value >= 12 ? 0.6 : 0.8;
+      u.rate = value >= 9 ? 1.0 : 1.15;
       u.volume = this.sfxVolume;
       const v = synth.getVoices().find((x) => x.lang?.toLowerCase().startsWith('pt') && x.localService);
       if (v) u.voice = v;

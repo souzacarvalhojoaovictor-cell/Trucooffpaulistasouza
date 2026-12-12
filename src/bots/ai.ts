@@ -39,6 +39,8 @@ export interface BotDecision {
   chat?: string[];
   /** Probabilidade estimada de ganhar a mão. */
   p?: number;
+  /** Quão difícil foi a decisão (define quanto o bot "pensa" antes de agir). */
+  think?: 'quick' | 'normal' | 'hard';
 }
 
 interface LevelCfg {
@@ -71,6 +73,7 @@ type Constraint =
   | { seat: Seat; kind: 'card'; card: Card }
   | { seat: Seat; kind: 'rank'; rank: Rank }
   | { seat: Seat; kind: 'weak' }
+  | { seat: Seat; kind: 'noStrong' }
   | { seat: Seat; kind: 'strong' }
   | { seat: Seat; kind: 'decent' };
 
@@ -131,9 +134,41 @@ function signalConstraint(seat: Seat, sig: SignalType, vira: Card): Constraint {
   }
 }
 
-function bluffRate(profile?: OpponentProfile): number {
-  if (!profile) return 0.25;
-  return (profile.weakTrucoCalls + 1) / (profile.trucoCalls + 4);
+/**
+ * Leitura do jogador humano por nível (só com informação pública: cartas jogadas
+ * abertas, mãos mostradas, frequência de truco e frases conferidas depois).
+ * Retorna a chance estimada de um truco do humano ser blefe.
+ */
+export function humanBluffBelief(level: Level, profile: OpponentProfile | undefined, view?: PlayerView, humanSeat?: Seat): number {
+  const base = 0.25;
+  if (!profile || level === 'facil') return base;
+  const trucoRate = profile.hands > 5 ? profile.trucoCalls / profile.hands : 0.2;
+  if (level === 'medio') {
+    // noção básica: "ele truca muito"
+    return trucoRate > 0.35 ? 0.4 : trucoRate < 0.12 ? 0.15 : base;
+  }
+  // Difícil e Mestre: taxa de blefe observada (com suavização)
+  let br = (profile.weakTrucoCalls + 1) / (profile.knownCalls + 4);
+  if (trucoRate > 0.4) br += 0.05;
+  if (level === 'mestre' && view && humanSeat !== undefined) {
+    // contexto: placar, frases ditas nesta mão
+    const ht = teamOf(humanSeat);
+    const behind = view.scores[1 - ht] - view.scores[ht];
+    if (behind >= 5) br += 0.07; // atrás no placar: blefa mais
+    if (behind <= -5) br -= 0.05;
+    const lieRate = (profile.chatLies + 0.5) / (profile.chatClaims + 2);
+    const saidNada = view.chat.some((c) => c.seat === humanSeat && c.handNo === view.handNo && c.phrase === 'nada');
+    if (saidNada) br = br * (1 - lieRate) + lieRate * 0.2; // disse "nada" e trucou: ou mente ou blefa
+  }
+  return Math.max(0.03, Math.min(0.85, br));
+}
+
+/** Credibilidade das frases do humano sobre a própria mão. */
+function humanChatCredibility(level: Level, base: number, profile?: OpponentProfile): number {
+  if (!profile || level === 'facil' || level === 'medio') return base;
+  const lieRate = (profile.chatLies + 0.5) / (profile.chatClaims + 2);
+  const c = 1 - lieRate * (level === 'mestre' ? 1.4 : 1.1);
+  return Math.max(0.05, Math.min(0.9, c));
 }
 
 function buildKnowledge(input: BotInput, rng: Rng): Knowledge {
@@ -174,14 +209,21 @@ function buildKnowledge(input: BotInput, rng: Rng): Knowledge {
   }
   // chat da mesa
   const isHuman = (s: Seat) => input.humanSeat !== undefined && s === input.humanSeat;
-  let cred = cfg.credibility;
-  if (params.level === 'mestre' && input.profile) cred = Math.max(0.1, Math.min(0.9, 1 - bluffRate(input.profile) * 1.5));
   for (const c of handChat(view)) {
     if (c.seat === me) continue;
     const partner = partners.has(c.seat);
+    const cred = isHuman(c.seat) ? humanChatCredibility(params.level, cfg.credibility, input.profile) : cfg.credibility;
     const weight = partner ? 1 : cred;
     if (c.phrase === 'nada') constraints.push({ c: { seat: c.seat, kind: 'weak' }, prob: weight });
     if (c.phrase === 'deixa' || c.phrase === 'eufaco') constraints.push({ c: { seat: c.seat, kind: 'strong' }, prob: weight * 0.8 });
+  }
+  // votos do time no truco pendente: bots votam com honestidade; voto humano é pista
+  for (const v of view.votes) {
+    if (v.seat === me) continue;
+    const w = isHuman(v.seat) ? (params.level === 'dificil' || params.level === 'mestre' ? 0.7 : 0) : 1;
+    if (!w) continue;
+    if (v.vote === 'run') constraints.push({ c: { seat: v.seat, kind: 'noStrong' }, prob: w });
+    if (v.vote === 'raise') constraints.push({ c: { seat: v.seat, kind: 'strong' }, prob: w });
   }
   // inferência de quem pediu / aceitou truco nesta mão (adversários)
   if (cfg.infer > 0) {
@@ -189,7 +231,7 @@ function buildKnowledge(input: BotInput, rng: Rng): Knowledge {
       if (le.handNo !== view.handNo) continue;
       const ev = le.ev;
       if ((ev.type === 'truco' || ev.type === 'raise') && teamOf(ev.seat) !== view.team) {
-        const br = isHuman(ev.seat) && params.level === 'mestre' ? bluffRate(input.profile) : 0.25;
+        const br = isHuman(ev.seat) ? humanBluffBelief(params.level, input.profile, view, input.humanSeat) : 0.25;
         constraints.push({ c: { seat: ev.seat, kind: 'strong' }, prob: cfg.infer * (1 - br) });
       }
       if (ev.type === 'accept' && teamOf(ev.seat) !== view.team) {
@@ -213,6 +255,8 @@ function satisfies(c: Constraint, hand: Card[], k: Knowledge): boolean {
       return !all.some((x) => x.rank === m || x.rank === '3' || x.rank === '2' || x.rank === 'A');
     case 'strong':
       return all.some((x) => x.rank === m || x.rank === '3');
+    case 'noStrong':
+      return !all.some((x) => x.rank === m || x.rank === '3');
     case 'decent':
       return all.some((x) => x.rank === m || x.rank === '3' || x.rank === '2');
   }
@@ -258,7 +302,7 @@ function sampleWorld(view: PlayerView, k: Knowledge, rng: Rng): Card[][] | null 
       // mão de ferro: nem a própria mão é conhecida — já sorteada acima
     }
     for (const c of active) {
-      if (c.kind === 'weak' || c.kind === 'strong' || c.kind === 'decent') {
+      if (c.kind === 'weak' || c.kind === 'strong' || c.kind === 'decent' || c.kind === 'noStrong') {
         if (!k.known.has(c.seat) && !satisfies(c, hands[c.seat], k)) {
           ok = false;
           break;
@@ -552,6 +596,19 @@ function respondTruco(input: BotInput, p: number, rng: Rng): { action: Action; r
   const said = partnerSaid(view, ['aceita', 'corre']);
   if (said === 'aceita') pp += 0.25;
   if (said === 'corre') pp -= 0.25;
+  // voto do humano parceiro: Fácil segue quase sempre; Médio segue se não for absurdo.
+  // Difícil e Mestre já usaram o voto como pista da mão dele (na simulação) e decidem pela conta.
+  const hv = view.votes.find((v) => input.humanSeat !== undefined && v.seat === input.humanSeat && teamOf(v.seat) === view.team);
+  if (hv && (params.level === 'facil' || params.level === 'medio')) {
+    const follow =
+      params.level === 'facil'
+        ? rng() < 0.9
+        : !((hv.vote === 'run' && pp > 0.75) || (hv.vote === 'raise' && pp < 0.35) || (hv.vote === 'accept' && pp < 0.18));
+    if (follow) {
+      const t = hv.vote === 'raise' && !view.legal.canRaise ? 'accept' : hv.vote;
+      return { action: { type: t }, reason: 'Seguiu o voto do parceiro' };
+    }
+  }
   if (params.level === 'facil') {
     if (view.legal.canRaise && pp > 0.88) return { action: { type: 'raise' }, reason: 'Mão muito forte' };
     const ok = pp > 0.5 || rng() < 0.2;
@@ -575,6 +632,21 @@ function respondTruco(input: BotInput, p: number, rng: Rng): { action: Action; r
   return { action: { type: 'run' }, reason: `Chance ~${Math.round(p * 100)}%: melhor correr` };
 }
 
+/** Voto honesto de um bot no truco pendente, pela própria mão. */
+export function botVote(view: PlayerView): 'run' | 'accept' | 'raise' {
+  const sc = handScore(view.hand.filter((c): c is Card => !!c), view.vira);
+  const canRaise = view.truco.pending ? view.truco.pending.value < 12 : false;
+  if (sc >= 0.8 && canRaise) return 'raise';
+  if (sc < 0.4) return 'run';
+  return 'accept';
+}
+
+function thinkFor(p: number | undefined, close: boolean, nCards: number): 'quick' | 'normal' | 'hard' {
+  if (nCards <= 1) return 'quick';
+  if (p !== undefined && (p >= 0.93 || p <= 0.05)) return 'quick';
+  return close ? 'hard' : 'normal';
+}
+
 /** Ponto de entrada: decide a ação de um bot a partir da sua visão da mesa. */
 export function decide(input: BotInput): BotDecision {
   const { view } = input;
@@ -584,7 +656,7 @@ export function decide(input: BotInput): BotDecision {
   // mão de ferro: todos às cegas
   if (view.ferro && L.canPlay) {
     const i = Math.floor(rng() * view.hand.length);
-    return { action: { type: 'play', index: i }, reason: 'Mão de ferro: às cegas' };
+    return { action: { type: 'play', index: i }, reason: 'Mão de ferro: às cegas', think: 'normal' };
   }
 
   const k = buildKnowledge(input, rng);
@@ -593,13 +665,13 @@ export function decide(input: BotInput): BotDecision {
     const p = winProb(input, k, rng);
     const thr = input.params.level === 'facil' ? 0.45 : 0.36;
     const play = p >= thr;
-    return { action: { type: 'mao11', play }, reason: play ? `Mão de 11: joga (~${Math.round(p * 100)}%)` : 'Mão de 11: corre', p };
+    return { action: { type: 'mao11', play }, reason: play ? `Mão de 11: joga (~${Math.round(p * 100)}%)` : 'Mão de 11: corre', p, think: Math.abs(p - thr) < 0.12 ? 'hard' : 'normal' };
   }
 
   if (L.mustRespond) {
     const p = winProb(input, k, rng);
     const r = respondTruco(input, p, rng);
-    return { ...r, p };
+    return { ...r, p, think: p > 0.3 && p < 0.7 ? 'hard' : p >= 0.9 || p <= 0.1 ? 'quick' : 'normal' };
   }
 
   if (L.canPlay) {
@@ -608,13 +680,16 @@ export function decide(input: BotInput): BotDecision {
     if (t.yes) {
       const chat: string[] = [];
       if (t.bluff && rng() < 0.3) chat.push('vemPau');
-      return { action: { type: 'truco' }, reason: t.reason, p: choice.p, chat };
+      return { action: { type: 'truco' }, reason: t.reason, p: choice.p, chat, think: t.bluff ? 'hard' : 'normal' };
     }
+    const cur = view.rounds[view.rounds.length - 1];
+    const close = view.currentRound >= 1 && cur.plays.length > 0 && choice.p > 0.2 && choice.p < 0.8;
     return {
       action: { type: 'play', index: choice.index, covered: choice.covered },
       reason: choice.reason,
       p: choice.p,
       chat: choice.chat,
+      think: thinkFor(choice.p, close, view.hand.length),
     };
   }
   throw new Error('Bot chamado sem ação possível');

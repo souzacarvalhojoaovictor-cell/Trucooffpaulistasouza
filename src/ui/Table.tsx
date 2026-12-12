@@ -1,16 +1,26 @@
+import {
+  ChatCircleText,
+  Eye,
+  EyeSlash,
+  Flag,
+  HandPointing,
+  Lightbulb,
+  Pause,
+  ThumbsDown,
+  ThumbsUp,
+  TrendUp,
+} from '@phosphor-icons/react';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import type { SignalType } from '../engine/types';
-import { manilhaRank } from '../engine/cards';
-import { nextValue, valueName, type Seat } from '../engine/types';
 import { PHRASES } from '../bots/phrases';
-import { itemById } from '../state/catalog';
-import { HUMAN, MatchController, SIGNAL_LABEL, type MatchSummary, type UiState } from '../state/controller';
-import type { OpponentProfile } from '../engine/types';
+import { manilhaRank, type Card } from '../engine/cards';
+import { nextValue, teamOf, valueName, type OpponentProfile, type Seat, type SignalType, type TrucoVote } from '../engine/types';
+import { itemById, teamName } from '../state/catalog';
+import { HUMAN, MatchController, SIGNAL_LABEL, type MatchSummary, type PlayerInfo, type UiState } from '../state/controller';
 import type { SaveData, Settings } from '../state/store';
 import type { GameSetup } from './App';
 import { LEVEL_LABEL } from './App';
 import { CardBack, CardView } from './CardView';
-import { Avatar, Modal } from './common';
+import { Avatar, Modal, PlayerName } from './common';
 import { SettingsPanel } from './screens/Settings';
 import { tutorialDeck } from './screens/Tutorial';
 
@@ -27,21 +37,48 @@ interface Props {
 type Pos = { x: number; y: number };
 /** Posições (em % da mesa), sentido anti-horário a partir de você (embaixo). */
 const SEAT_POS: Record<number, Pos[]> = {
-  2: [{ x: 50, y: 92 }, { x: 50, y: 11 }],
-  4: [{ x: 50, y: 92 }, { x: 87, y: 47 }, { x: 50, y: 11 }, { x: 13, y: 47 }],
+  2: [{ x: 50, y: 104 }, { x: 50, y: 11 }],
+  4: [{ x: 50, y: 104 }, { x: 86, y: 47 }, { x: 50, y: 11 }, { x: 14, y: 47 }],
   6: [
-    { x: 50, y: 92 },
-    { x: 86, y: 66 },
-    { x: 86, y: 28 },
+    { x: 50, y: 104 },
+    { x: 85, y: 68 },
+    { x: 85, y: 28 },
     { x: 50, y: 10 },
-    { x: 14, y: 28 },
-    { x: 14, y: 66 },
+    { x: 15, y: 28 },
+    { x: 15, y: 68 },
   ],
 };
-const CENTER: Pos = { x: 50, y: 47 };
+const CENTER: Pos = { x: 50, y: 46 };
 
 const SIGNALS: SignalType[] = ['A', '2', '3', 'nada', 'ouros', 'espadas', 'copas', 'zap'];
-const SIGNAL_ICON: Record<SignalType, string> = { A: 'A', '2': '2', '3': '3', nada: '👎', ouros: '♦', espadas: '♠', copas: '♥', zap: '♣' };
+const SIGNAL_GLYPH: Record<SignalType, string> = { A: 'A', '2': '2', '3': '3', nada: '', ouros: '♦', espadas: '♠', copas: '♥', zap: '♣' };
+const VOTE_LABEL: Record<TrucoVote, string> = { run: 'Correr', accept: 'Aceitar', raise: 'Aumentar' };
+
+function VoteIcon({ v, size = 16 }: { v: TrucoVote; size?: number }) {
+  if (v === 'run') return <ThumbsDown size={size} weight="fill" />;
+  if (v === 'raise') return <TrendUp size={size} weight="bold" />;
+  return <ThumbsUp size={size} weight="fill" />;
+}
+
+/** Anel de tempo: verde → amarelo → vermelho, piscando nos últimos 5 s. */
+function TimeRing({ start, duration, size }: { start: number; duration: number; size: number }) {
+  const [mount] = useState(() => Date.now());
+  const delay = start - mount; // negativo se já começou (constante entre renders)
+  const r = size / 2 - 3;
+  const c = 2 * Math.PI * r;
+  const style = {
+    ['--ring-c' as string]: `${c}`,
+    ['--ring-dur' as string]: `${duration}ms`,
+    ['--ring-delay' as string]: `${delay}ms`,
+    ['--blink-delay' as string]: `${delay + duration - 5000}ms`,
+  } as CSSProperties;
+  return (
+    <svg className="time-ring" width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={style} aria-hidden>
+      <circle className="ring-bg" cx={size / 2} cy={size / 2} r={r} />
+      <circle className="ring-fg" cx={size / 2} cy={size / 2} r={r} strokeDasharray={c} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
+    </svg>
+  );
+}
 
 export function Table({ setup, save, onAchievement, onProfile, onSettings, onFinish, onExit }: Props) {
   const [ui, setUi] = useState<UiState | null>(null);
@@ -50,14 +87,13 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const [panel, setPanel] = useState<null | 'signal' | 'chat' | 'pause' | 'fold' | 'quit' | 'log'>(null);
   const [peek, setPeek] = useState<Seat | null>(null);
   const [coachSeen, setCoachSeen] = useState<Set<string>>(new Set());
-  const [, setTick] = useState(0);
   const ctrlRef = useRef<MatchController | null>(null);
-  const settingsRef = useRef(save.settings);
-  settingsRef.current = save.settings;
+  const dealMount = useRef<{ handNo: number; t: number }>({ handNo: -1, t: 0 });
   const cbRef = useRef({ onAchievement, onProfile, onFinish });
   cbRef.current = { onAchievement, onProfile, onFinish };
 
   useEffect(() => {
+    const kit = save.equipped.kit;
     const ctrl = new MatchController({
       mode: setup.mode,
       level: setup.level,
@@ -65,12 +101,14 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       stake: setup.stake,
       playerName: save.profile?.name ?? 'Você',
       playerAvatar: save.profile?.avatar ?? 'av01',
+      playerLook: { frame: save.equipped.frame, nameFx: save.equipped.nameFx, kit, kitMap: save.kitMaps[kit] ?? null },
       settings: { ...save.settings, hints: save.settings.hints && setup.stake === null },
       humanProfile: save.humanProfile,
       tutorial: setup.tutorial,
       presetDeck: setup.tutorial ? tutorialDeck() : undefined,
       firstDealer: setup.tutorial ? 3 : undefined,
       initialScores: debugScores(),
+      fastDeal: new URLSearchParams(location.search).has('fastdeal'),
       onAchievement: (id) => cbRef.current.onAchievement(id),
       onProfile: (p) => cbRef.current.onProfile(p),
       onFinish: (s) => cbRef.current.onFinish(s),
@@ -86,29 +124,26 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // atualiza configurações durante a partida (pausa)
+  // configurações alteradas na pausa
   useEffect(() => {
     const c = ctrlRef.current;
     if (c) c.cfg.settings = { ...save.settings, rules: c.cfg.settings.rules, hints: save.settings.hints && setup.stake === null };
   }, [save.settings, setup.stake]);
 
-  // relógio para o cronômetro de jogada
+  // pausa o jogo enquanto o menu de pausa está aberto
   useEffect(() => {
-    if (!ui?.deadline) return;
-    const t = window.setInterval(() => setTick((x) => x + 1), 250);
-    return () => window.clearInterval(t);
-  }, [ui?.deadline]);
+    ctrlRef.current?.setPaused(panel === 'pause' || panel === 'quit');
+  }, [panel]);
 
   useEffect(() => {
     setSelected(null);
-  }, [ui?.view.currentRound, ui?.view.handNo, ui?.view.phase]);
+  }, [ui?.view.currentRound, ui?.view.handNo, ui?.view.phase, ui?.view.hand.length]);
 
   useEffect(() => {
     if (ui && !ui.view.legal.canCover) setCover(false);
   }, [ui]);
 
   const tableBg = itemById(save.equipped.table)?.css;
-  const back = save.equipped.back;
   const style = useMemo(() => ({ ['--table-bg' as string]: tableBg }) as CSSProperties, [tableBg]);
 
   if (!ui) return <div className="screen" />;
@@ -116,20 +151,45 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const { view, players } = ui;
   const n = view.numPlayers;
   const pos = SEAT_POS[n];
+  const back = save.equipped.back;
+  const front = save.equipped.front;
+  const suits = save.equipped.suits;
   const highlight = save.settings.highlightManilhas;
-  const bars = setup.level === 'facil' || (save.settings.hints && setup.stake === null);
+  const reduced = save.settings.reducedEffects;
   const actor: Seat | null =
     view.phase === 'playing' ? view.currentSeat : view.phase === 'truco' ? view.truco.pending!.responder : view.phase === 'mao11' ? view.mao11Decider : null;
   const shownRoundIdx = ui.holdRound ?? view.currentRound;
   const shownRound = view.rounds[shownRoundIdx];
-  const myTurn = view.legal.canPlay;
-  const ownPhrases = PHRASES.filter((p) => (n > 2 || !p.team) && (!p.pack || save.owned.includes('phrases:extra')));
+  const dealing = ui.dealing;
+  const myTurn = view.legal.canPlay && !dealing && !ui.paused;
+  const ownPhrases = PHRASES.filter((p) => (n > 2 || !p.team) && (!p.pack || save.owned.includes(`phrases:${p.pack}`)));
   const bubblesFor = (seat: Seat) => ui.bubbles.filter((b) => b.seat === seat);
-  const shaking = !!ui.banner;
+  const lookOf = (p: PlayerInfo) => p.look;
+  const kitFor = (seat: Seat) => {
+    const p = players[seat];
+    if (!p.human && !save.settings.showBotKits) return undefined;
+    return p.look.kit !== 'kit:classico' ? { kit: p.look.kit, map: p.look.kitMap } : undefined;
+  };
+  const myKit = kitFor(HUMAN);
+  const banner = ui.banner;
+  const shake = banner && !reduced ? `shake-${banner.value >= 12 ? 4 : banner.value >= 9 ? 3 : banner.value >= 6 ? 2 : 1}` : '';
+  const ourName = teamName(save.equipped.teamUs, 'NÓS');
+  const theirName = teamName(save.equipped.teamThem, 'ELES');
+
+  // tempos da distribuição, fixos por mão (não mudam entre renders)
+  const deal = ui.deal;
+  if (deal && dealMount.current.handNo !== deal.handNo) dealMount.current = { handNo: deal.handNo, t: Date.now() };
+  const dealDelay = (ms: number) => (deal ? deal.start + ms - dealMount.current.t : 0);
+  const arrivalOf = (seat: Seat, c: number) => {
+    if (!deal) return 0;
+    const k = deal.order.findIndex((s, i) => s === seat && Math.floor(i / n) === c);
+    return deal.shuffleMs + k * deal.perCardMs;
+  };
+  const showDealAnim = !!deal && dealing && deal.perCardMs > 0;
 
   const playCard = (i: number) => {
     if (!myTurn) return;
-    if (save.settings.confirmCard && selected !== i) {
+    if (selected !== i) {
       setSelected(i);
       return;
     }
@@ -138,21 +198,19 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     setCover(false);
   };
 
-  const timeLeft = ui.deadline ? Math.max(0, ui.deadline - Date.now()) : 0;
-  const timerPct = ui.deadline ? (timeLeft / (save.settings.turnTimer * 1000)) * 100 : 0;
-
   // ---------------------------------------------------------- coach (tutorial)
   let coach: { id: string; text: string } | null = null;
-  if (setup.tutorial && view.handNo === 1) {
+  if (setup.tutorial && view.handNo === 1 && !dealing) {
     const partnerSig = view.signals.some((s) => s.seat !== HUMAN);
     const mySig = view.signals.some((s) => s.seat === HUMAN);
     const tips: { id: string; when: boolean; text: string }[] = [
-      { id: 'start', when: view.currentRound === 0 && view.phase === 'playing', text: 'Esta é a sua mão. A vira é 7♦, então as manilhas são as Damas (Q). Sua Q♣ é o ZAP, a carta mais forte: veja a borda dourada pulsando!' },
-      { id: 'signal', when: partnerSig && !mySig && view.currentRound === 0, text: 'Seu parceiro mandou um sinal (balão sobre o avatar). Só o seu time vê. Toque em 👁 Sinal e avise que você tem o Zap (♣).' },
-      { id: 'play1', when: view.currentRound === 0 && myTurn && mySig, text: 'Agora jogue. Dica: abra com o 3♥ e guarde o Zap para depois.' },
+      { id: 'start', when: view.currentRound === 0 && view.phase === 'playing', text: 'Esta é a sua mão. A vira é 7♦ (atravessada embaixo do monte), então as manilhas são as Damas (Q). Sua Q♣ é o Zap, a carta mais forte: veja o brilho dourado pulsando.' },
+      { id: 'signal', when: partnerSig && !mySig && view.currentRound === 0, text: 'Seu parceiro mandou um sinal (balão ao lado do avatar). Só o seu time vê. Toque em Sinal e avise que você tem o Zap (♣).' },
+      { id: 'play1', when: view.currentRound === 0 && myTurn && mySig, text: 'Para jogar, toque numa carta (ela sobe) e toque de novo para soltar na mesa. Dica: abra com o 3♥ e guarde o Zap.' },
       { id: 'truco', when: view.currentRound >= 1 && myTurn && view.legal.canTruco, text: 'Você tem o Zap guardado: hora de apertar TRUCO! Se aceitarem, a mão vale 3.' },
+      { id: 'vote', when: view.legal.canVote || view.legal.mustRespond, text: 'Pediram truco! No time, cada um vota (Correr, Aceitar ou Aumentar) e quem joga em seguida decide. Só o seu time vê os votos.' },
       { id: 'cover', when: view.currentRound >= 1 && myTurn && view.legal.canCover && !view.legal.canTruco, text: 'Da 2ª rodada em diante dá para jogar uma carta coberta (botão Cobrir). Ela vale zero, mas esconde informação.' },
-      { id: 'end', when: view.phase === 'handEnd', text: 'Mão concluída! Continue jogando a partida para treinar, ou saia pelo ⏸.' },
+      { id: 'reveal', when: ui.revealWindow, text: 'Mão concluída! Você pode tocar em "Mostrar a mão" para exibir as cartas que sobraram. Os bots lembram disso para saber se você blefa.' },
     ];
     const t = tips.find((x) => x.when && !coachSeen.has(x.id));
     if (t) coach = { id: t.id, text: t.text };
@@ -165,13 +223,37 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   });
 
   const seatName = (s: Seat) => players[s].name;
+  const myVote = view.votes.find((v) => v.seat === HUMAN);
+  const pending = view.truco.pending;
+  const weAreTrucoed = !!pending && pending.byTeam !== view.team;
+  const voteChip = (seat: Seat) => {
+    if (!weAreTrucoed) return null;
+    const v = view.votes.find((x) => x.seat === seat);
+    if (!v) return null;
+    return (
+      <span className={`vote-chip ${v.vote}`} title={`Votou ${VOTE_LABEL[v.vote]}`}>
+        <VoteIcon v={v.vote} size={14} />
+        {v.vote === 'raise' && pending ? valueName(nextValue(pending.value) ?? 12) : VOTE_LABEL[v.vote]}
+      </span>
+    );
+  };
+  const ringFor = (seat: Seat, size: number) =>
+    ui.turn && ui.turn.seat === seat && !ui.paused && !dealing ? <TimeRing key={ui.turn.key} start={ui.turn.start} duration={ui.turn.duration} size={size} /> : null;
+  const avatarSize = n === 6 ? 50 : 56;
 
   return (
-    <div className={`game n${n} ${shaking ? 'shake' : ''}`} style={style} data-phase={view.phase}>
+    <div
+      className={`game n${n} ${shake} ${reduced ? 'reduced' : ''}`}
+      style={style}
+      data-phase={view.phase}
+      onClick={(e) => {
+        if (!(e.target as HTMLElement).closest('.hand-slot')) setSelected(null);
+      }}
+    >
       {/* placar */}
       <div className="scorebar">
         <div className="score us">
-          <small>NÓS</small>
+          <small>{ourName}</small>
           <b>{view.scores[view.team]}</b>
         </div>
         <div className="score-mid">
@@ -179,78 +261,155 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           <div className="round-dots" aria-label="Rodadas">{roundDots}</div>
         </div>
         <div className="score them">
-          <small>ELES</small>
+          <small>{theirName}</small>
           <b>{view.scores[1 - view.team]}</b>
         </div>
         <button className="btn icon pause-btn" aria-label="Pausa" onClick={() => setPanel('pause')}>
-          <span className="pause-ico" aria-hidden>❚❚</span>
+          <Pause size={20} weight="fill" />
         </button>
       </div>
-      {setup.stake !== null && <div className="stake-chip">Aposta {setup.stake} · {LEVEL_LABEL[setup.level]}</div>}
+      {setup.stake !== null && (
+        <div className="stake-chip">
+          Aposta {setup.stake} · {LEVEL_LABEL[setup.level]}
+        </div>
+      )}
 
       {/* mesa */}
       <div className="felt">
+        <div className="felt-light" aria-hidden />
         {players.map((p) => {
           if (p.human) return null;
           const pp = pos[p.seat];
           const partner = p.team === view.team;
           const ph = ui.showPartners ? view.partnerHands.find((x) => x.seat === p.seat) : undefined;
+          const rev = view.revealed.find((r) => r.seat === p.seat);
+          const side = pp.y < 20 ? 'top' : pp.x > 60 ? 'right' : 'left';
           return (
             <div
               key={p.seat}
-              className={`seat ${partner ? 'partner' : 'opp'} ${actor === p.seat ? 'turn' : ''} ${pp.y < 20 ? 'top' : ''} ${pp.x > 70 ? 'right' : pp.x < 30 ? 'left' : ''}`}
+              className={`seat ${partner ? 'partner' : 'opp'} ${actor === p.seat ? 'turn' : ''} side-${side}`}
               style={{ left: `${pp.x}%`, top: `${pp.y}%` }}
             >
-              <button className="seat-avatar" onClick={() => partner && n > 2 && setPeek(peek === p.seat ? null : p.seat)} aria-label={`${p.name}${partner ? ', parceiro' : ', adversário'}`}>
-                <Avatar id={p.avatar} size={n === 6 ? 46 : 52} />
-                {actor === p.seat && <span className="turn-ring" />}
-                {view.dealer === p.seat && <span className="dealer-chip" title="Pé">P</span>}
+              <button className="seat-avatar" onClick={() => setPeek(peek === p.seat ? null : p.seat)} aria-label={`${p.name}${partner ? ', parceiro' : ', adversário'}`}>
+                <Avatar id={p.avatar} size={avatarSize} frame={lookOf(p).frame} team={partner ? 'us' : 'them'} />
+                {ringFor(p.seat, avatarSize + 14)}
+                {view.dealer === p.seat && <span className="dealer-chip" title="Pé (quem deu as cartas)">Pé</span>}
                 {ui.thinking === p.seat && <span className="thinking">…</span>}
               </button>
-              <span className="seat-name">{p.name}</span>
+              <PlayerName name={p.name} fx={lookOf(p).nameFx} />
               <div className="mini-hand" aria-label={`${view.handSizes[p.seat]} cartas`}>
                 {ph
-                  ? ph.cards.map((c, i) => <CardView key={i} card={c} vira={view.vira} highlight={highlight} className="mini face" />)
-                  : Array.from({ length: view.handSizes[p.seat] }, (_, i) => <CardBack key={i} back={back} className="mini" />)}
+                  ? ph.cards.map((c, i) => <CardView key={i} card={c} vira={view.vira} highlight={highlight} front={front} suits={suits} className="mini face" />)
+                  : Array.from({ length: view.handSizes[p.seat] }, (_, i) => (
+                      <CardBack
+                        key={`${view.handNo}-${i}`}
+                        back={back}
+                        light
+                        className={`mini ${showDealAnim ? 'deal-arrive' : ''}`}
+                        style={showDealAnim ? ({ animationDelay: `${dealDelay(arrivalOf(p.seat, i) + 380)}ms` } as CSSProperties) : undefined}
+                      />
+                    ))}
               </div>
-              {bubblesFor(p.seat).map((b) => (
-                <div key={b.id} className={`bubble ${b.kind}`}>
-                  {b.kind === 'signal' && <span className="sig-eye">👁 </span>}
-                  {b.text}
+              {voteChip(p.seat)}
+              <div className="bubble-stack">
+                {bubblesFor(p.seat).map((b) => (
+                  <div key={b.id} className={`bubble ${b.kind}`}>
+                    {b.kind === 'signal' && <Eye size={13} weight="bold" className="sig-eye" />}
+                    {b.text}
+                  </div>
+                ))}
+              </div>
+              {rev && (
+                <div className="revealed-row">
+                  {rev.cards.map((c, i) => (
+                    <CardView key={i} card={c} vira={view.vira} highlight={highlight} front={front} suits={suits} kit={kitFor(p.seat)} className="mini face" />
+                  ))}
                 </div>
-              ))}
+              )}
               {peek === p.seat && (
                 <div className="peek" onClick={() => setPeek(null)}>
-                  <b>Sinais nesta mão</b>
-                  {view.signals.filter((s) => s.seat === p.seat).length === 0 && <span className="muted">Nenhum</span>}
-                  {view.signals
-                    .filter((s) => s.seat === p.seat)
-                    .map((s) => (
-                      <span key={s.t}>{SIGNAL_LABEL[s.type]}</span>
-                    ))}
+                  <Avatar id={p.avatar} size={44} frame={p.look.frame} />
+                  <PlayerName name={p.name} fx={p.look.nameFx} />
+                  <span className="muted small">{partner ? 'Parceiro' : 'Adversário'}</span>
+                  <span className="small">Moldura: {itemById(p.look.frame)?.name ?? 'Nenhuma'}</span>
+                  <span className="small">Nome: {itemById(p.look.nameFx)?.name ?? 'Padrão'}</span>
+                  <span className="small">Kit: {itemById(p.look.kit)?.name ?? 'Clássico'}</span>
+                  {partner && n > 2 && (
+                    <>
+                      <b className="small">Sinais nesta mão</b>
+                      {view.signals.filter((s) => s.seat === p.seat).length === 0 && <span className="muted small">Nenhum</span>}
+                      {view.signals
+                        .filter((s) => s.seat === p.seat)
+                        .map((s) => (
+                          <span key={s.t} className="small">
+                            {SIGNAL_LABEL[s.type]}
+                          </span>
+                        ))}
+                    </>
+                  )}
                 </div>
               )}
             </div>
           );
         })}
 
-        {/* centro: monte + vira */}
+        {/* centro: monte + vira atravessada embaixo */}
         <div className="center-pile">
           <div className="deck">
-            <CardBack back={back} className="pile" />
-            <CardView card={view.vira} className="vira" label={`Vira: ${view.vira.rank}`} />
+            <CardView
+              key={`vira-${view.handNo}`}
+              card={view.vira}
+              front={front}
+              suits={suits}
+              className={`vira ${showDealAnim ? 'vira-in' : ''}`}
+              style={showDealAnim ? ({ animationDelay: `${dealDelay(deal!.viraAt - deal!.start)}ms` } as CSSProperties) : undefined}
+              label={`Vira: ${view.vira.rank}`}
+            />
+            <div
+              key={`pile-${view.handNo}`}
+              className={`pile ${showDealAnim ? 'riffle' : ''}`}
+              style={showDealAnim ? ({ ['--d' as string]: `${dealDelay(0)}ms` } as CSSProperties) : undefined}
+            >
+              <CardBack back={back} className="pile-a" />
+              <CardBack back={back} className="pile-b" />
+            </div>
           </div>
-          <div className="manilha-label">
+          <div
+            key={`ml-${view.handNo}`}
+            className={`manilha-label ${showDealAnim ? 'vira-label-in' : ''}`}
+            style={showDealAnim ? ({ animationDelay: `${dealDelay(deal!.viraAt - deal!.start + 300)}ms` } as CSSProperties) : undefined}
+          >
             Manilha: <b>{manilhaRank(view.vira)}</b>
           </div>
         </div>
+
+        {/* cartas voando na distribuição */}
+        {showDealAnim &&
+          deal!.order.map((seat, k) => {
+            const pp = pos[seat];
+            return (
+              <div
+                key={`fly-${deal!.handNo}-${k}`}
+                className="flying"
+                style={
+                  {
+                    ['--tx' as string]: `${pp.x}%`,
+                    ['--ty' as string]: `${Math.min(pp.y, 98)}%`,
+                    animationDelay: `${dealDelay(deal!.shuffleMs + k * deal!.perCardMs)}ms`,
+                  } as CSSProperties
+                }
+              >
+                <CardBack back={back} light />
+              </div>
+            );
+          })}
 
         {/* cartas jogadas */}
         {shownRound?.plays.map((pl, i) => {
           const pp = pos[pl.seat];
           const k = n === 2 ? 0.42 : n === 4 ? 0.5 : 0.52;
           const x = CENTER.x + (pp.x - CENTER.x) * k;
-          const y = CENTER.y + (pp.y - CENTER.y) * k + (pl.seat === HUMAN ? -6 : 0);
+          const y = pl.seat === HUMAN ? 68 : CENTER.y + (pp.y - CENTER.y) * k;
           const winner = shownRound.winnerSeat === pl.seat;
           return (
             <div
@@ -258,119 +417,190 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               className={`played ${winner ? 'winner' : ''} ${shownRound.result !== null && !winner ? 'faded' : ''}`}
               style={{ left: `${x}%`, top: `${y}%`, zIndex: 10 + i, ['--from-x' as string]: `${(pp.x - x) * 3}px`, ['--from-y' as string]: `${(pp.y - y) * 4}px` }}
             >
-              {pl.covered ? <CardBack back={back} /> : <CardView card={pl.card} vira={view.vira} />}
+              {pl.covered ? <CardBack back={back} /> : <CardView card={pl.card} vira={view.vira} highlight={highlight} front={front} suits={suits} kit={kitFor(pl.seat)} />}
             </div>
           );
         })}
 
-        {ui.banner && (
-          <div key={ui.banner.id} className={`truco-banner ${players[ui.banner.seat].team === view.team ? 'ours' : 'theirs'}`}>
-            <span>{ui.banner.text}</span>
-            <small>{seatName(ui.banner.seat)}</small>
-          </div>
-        )}
+        {/* mão mostrada pelo jogador */}
+        {view.revealed
+          .filter((r) => r.seat === HUMAN)
+          .map((r) => (
+            <div key="rev-me" className="revealed-me">
+              {r.cards.map((c, i) => (
+                <CardView key={i} card={c} vira={view.vira} highlight={highlight} front={front} suits={suits} kit={myKit} />
+              ))}
+            </div>
+          ))}
+
         {ui.toast && (
           <div key={ui.toast.id} className="table-toast">
             {ui.toast.text}
           </div>
         )}
-        {view.ferro && <div className="ferro-tag">MÃO DE FERRO</div>}
+        {view.ferro && !dealing && <div className="ferro-tag">MÃO DE FERRO</div>}
+        {ui.revealWindow && (
+          <button className="btn reveal-btn" onClick={() => ctrl.revealHand()}>
+            <Eye size={18} weight="bold" /> Mostrar a mão
+          </button>
+        )}
       </div>
 
       {/* você */}
       <div className="me-area">
         <div className={`me-tag ${actor === HUMAN ? 'turn' : ''}`}>
-          <Avatar id={players[HUMAN].avatar} size={34} frame={save.equipped.frame} />
-          <span>{players[HUMAN].name}</span>
-          {view.dealer === HUMAN && <span className="dealer-chip static">P</span>}
-          {bubblesFor(HUMAN).map((b) => (
-            <div key={b.id} className={`bubble mine ${b.kind}`}>
-              {b.text}
-            </div>
-          ))}
-        </div>
-        {ui.hint && myTurn && <div className="hint-text">💡 {ui.hint.reason}</div>}
-        {myTurn && !ui.hint && <div className="your-turn">Sua vez!</div>}
-        {ui.deadline && (
-          <div className="timer" aria-label="Tempo restante">
-            <i style={{ width: `${timerPct}%` }} />
+          <span className="me-avatar">
+            <Avatar id={players[HUMAN].avatar} size={40} frame={save.equipped.frame} team="us" />
+            {ringFor(HUMAN, 54)}
+          </span>
+          <PlayerName name={players[HUMAN].name} fx={save.equipped.nameFx} />
+          {view.dealer === HUMAN && <span className="dealer-chip static">Pé</span>}
+          {voteChip(HUMAN)}
+          <div className="bubble-stack mine">
+            {bubblesFor(HUMAN).map((b) => (
+              <div key={b.id} className={`bubble ${b.kind}`}>
+                {b.text}
+              </div>
+            ))}
           </div>
-        )}
+        </div>
+        <div className="status-line">
+          {ui.hint && myTurn ? (
+            <span className="hint-text">
+              <Lightbulb size={16} weight="fill" /> {ui.hint.reason}
+            </span>
+          ) : myTurn ? (
+            <span className="your-turn">{selected !== null ? 'Toque de novo para jogar' : 'Sua vez: toque numa carta'}</span>
+          ) : dealing ? (
+            <span className="muted">Distribuindo…</span>
+          ) : null}
+        </div>
         <div className={`hand ${myTurn ? 'active' : ''} ${cover ? 'covering' : ''}`}>
-          {view.hand.map((c, i) => (
-            <div key={`${view.handNo}-${c ? c.rank + c.suit : 'x' + i}`} className="hand-slot" style={{ ['--i' as string]: i, ['--n' as string]: view.hand.length }}>
-              {ui.hint?.index === i && myTurn && <span className="hint-arrow">▼</span>}
-              <CardView
-                card={c}
-                vira={view.vira}
-                highlight={highlight}
-                strengthBars={bars}
-                back={back}
-                onClick={() => playCard(i)}
-                disabled={!myTurn}
-                selected={selected === i}
-                label={c ? undefined : 'Carta às cegas'}
-              />
-              {selected === i && myTurn && (
-                <button className="btn small primary confirm-play" onClick={() => playCard(i)}>
-                  {cover ? 'Jogar coberta' : 'Jogar'}
-                </button>
-              )}
-            </div>
-          ))}
+          {view.hand.map((c, i) => {
+            const arrive = showDealAnim ? dealDelay(arrivalOf(HUMAN, i) + 380) : 0;
+            return (
+              <div
+                key={`${view.handNo}-${c ? c.rank + c.suit : 'x' + i}`}
+                className={`hand-slot ${selected === i ? 'is-selected' : ''} ${showDealAnim ? 'deal-flip' : ''}`}
+                style={{ ['--i' as string]: i, ['--n' as string]: view.hand.length, ['--arrive' as string]: `${arrive}ms` } as CSSProperties}
+              >
+                {ui.hint?.index === i && myTurn && <HandPointing className="hint-arrow" size={22} weight="fill" />}
+                <CardView
+                  card={c}
+                  vira={view.vira}
+                  highlight={highlight}
+                  back={back}
+                  front={front}
+                  suits={suits}
+                  kit={myKit}
+                  onClick={() => playCard(i)}
+                  disabled={!myTurn}
+                  selected={selected === i}
+                  label={c ? undefined : 'Carta às cegas'}
+                />
+              </div>
+            );
+          })}
         </div>
         <div className="actions">
           <button
-            className={`btn truco-btn ${view.legal.canTruco ? '' : 'off'}`}
-            disabled={!view.legal.canTruco}
+            className={`btn truco-btn ${view.legal.canTruco && !dealing ? '' : 'off'}`}
+            disabled={!view.legal.canTruco || dealing}
             onClick={() => ctrl.humanAct({ type: 'truco' })}
           >
             {valueName(view.legal.trucoValue ?? (view.truco.lastRaiseTeam === null ? 3 : nextValue(view.truco.value) ?? 12))}
           </button>
           {n > 2 && (
             <button className="btn act" onClick={() => setPanel('signal')} aria-label="Sinal">
-              👁<small>Sinal</small>
+              <Eye size={22} weight="duotone" />
+              <small>Sinal</small>
             </button>
           )}
           <button className="btn act" onClick={() => setPanel('chat')} aria-label="Chat">
-            💬<small>Chat</small>
+            <ChatCircleText size={22} weight="duotone" />
+            <small>Chat</small>
           </button>
           {view.rules.cartaCoberta && (
-            <button
-              className={`btn act ${cover ? 'on' : ''}`}
-              disabled={!view.legal.canCover}
-              aria-pressed={cover}
-              onClick={() => setCover(!cover)}
-            >
-              🂠<small>Cobrir</small>
+            <button className={`btn act ${cover ? 'on' : ''}`} disabled={!view.legal.canCover || dealing} aria-pressed={cover} aria-label="Cobrir" onClick={() => setCover(!cover)}>
+              <EyeSlash size={22} weight="duotone" />
+              <small>Cobrir</small>
             </button>
           )}
-          <button className="btn act" disabled={!view.legal.canFold} onClick={() => setPanel('fold')}>
-            🏳<small>Correr</small>
+          <button className="btn act" disabled={!view.legal.canFold || dealing} aria-label="Correr" onClick={() => setPanel('fold')}>
+            <Flag size={22} weight="duotone" />
+            <small>Correr</small>
           </button>
         </div>
       </div>
 
-      {/* resposta de truco */}
-      {view.legal.mustRespond && view.truco.pending && (
+      {/* voto do humano quando quem decide é um bot do time */}
+      {view.legal.canVote && pending && !ui.paused && (
+        <div className="vote-panel" role="dialog" aria-label="Votação do truco">
+          <div className="vote-title">
+            {seatName(pending.bySeat)} pediu <b className="gold-text">{valueName(pending.value)}</b>. Quem decide é {seatName(pending.responder)}.
+          </div>
+          <div className="vote-sub muted small">{myVote ? `Seu voto: ${VOTE_LABEL[myVote.vote]}. Pode mudar.` : 'Dê seu voto (só o seu time vê):'}</div>
+          <div className="vote-buttons">
+            {(['run', 'accept', 'raise'] as TrucoVote[]).map((v) =>
+              v === 'raise' && nextValue(pending.value) === null ? null : (
+                <button key={v} className={`btn vote ${v} ${myVote?.vote === v ? 'on' : ''}`} onClick={() => ctrl.humanVote(v)}>
+                  <VoteIcon v={v} size={18} />
+                  {v === 'raise' ? valueName(nextValue(pending.value)!) : VOTE_LABEL[v]}
+                </button>
+              ),
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* resposta de truco (o humano decide pelo time) */}
+      {view.legal.mustRespond && pending && !ui.paused && (
         <Modal className="truco-modal">
           <div className="truco-ask">
-            <Avatar id={players[view.truco.pending.bySeat].avatar} size={56} />
+            <Avatar id={players[pending.bySeat].avatar} size={56} frame={players[pending.bySeat].look.frame} />
             <h2>
-              {seatName(view.truco.pending.bySeat)} pediu <span className="gold-text">{valueName(view.truco.pending.value)}!</span>
+              {seatName(pending.bySeat)} pediu <span className="gold-text">{valueName(pending.value)}!</span>
             </h2>
             <p className="muted">
-              Aceitar: a mão vale {view.truco.pending.value}. Correr: eles ganham {view.truco.value}.
+              Aceitar: a mão vale {pending.value}. Correr: eles ganham {view.truco.value}.
             </p>
+            {ui.turn && <TimeBar start={ui.turn.start} duration={ui.turn.duration} key={ui.turn.key} />}
             <div className="mini-hand-row">
               {view.hand.map((c, i) => (
-                <CardView key={i} card={c} vira={view.vira} highlight={highlight} className="small-card" />
+                <CardView key={i} card={c} vira={view.vira} highlight={highlight} front={front} suits={suits} kit={myKit} className="small-card" />
               ))}
             </div>
-            {ui.hint && <div className="hint-text">💡 {ui.hint.reason}</div>}
+            {n > 2 && (
+              <div className="team-votes">
+                <b className="small">Votos do seu time</b>
+                {players
+                  .filter((p) => p.team === view.team && !p.human)
+                  .map((p) => {
+                    const v = view.votes.find((x) => x.seat === p.seat);
+                    return (
+                      <span key={p.seat} className="team-vote-row">
+                        <Avatar id={p.avatar} size={24} />
+                        {p.name}:{' '}
+                        {v ? (
+                          <span className={`vote-chip inline ${v.vote}`}>
+                            <VoteIcon v={v.vote} size={13} /> {v.vote === 'raise' ? valueName(nextValue(pending.value) ?? 12) : VOTE_LABEL[v.vote]}
+                          </span>
+                        ) : (
+                          <span className="muted">pensando…</span>
+                        )}
+                      </span>
+                    );
+                  })}
+              </div>
+            )}
+            {ui.hint && (
+              <div className="hint-text">
+                <Lightbulb size={16} weight="fill" /> {ui.hint.reason}
+              </div>
+            )}
           </div>
           <div className="modal-actions three">
-            <button className="btn big" onClick={() => ctrl.humanAct({ type: 'run' })}>
+            <button className="btn big danger" onClick={() => ctrl.humanAct({ type: 'run' })}>
               Correr
             </button>
             <button className="btn big primary" onClick={() => ctrl.humanAct({ type: 'accept' })}>
@@ -386,16 +616,17 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       )}
 
       {/* mão de 11 */}
-      {view.legal.mao11Decision && (
+      {view.legal.mao11Decision && !dealing && !ui.paused && (
         <Modal className="mao11-modal">
           <h2>Mão de 11!</h2>
           <p className="muted">Jogar vale 3 pontos (sem truco). Correr dá 1 ponto ao adversário.</p>
+          {ui.turn && <TimeBar start={ui.turn.start} duration={ui.turn.duration} key={ui.turn.key} />}
           <div className="mao11-hands">
             <div>
               <small>Você</small>
               <div className="mini-hand-row">
                 {view.hand.map((c, i) => (
-                  <CardView key={i} card={c} vira={view.vira} highlight={highlight} className="small-card" />
+                  <CardView key={i} card={c} vira={view.vira} highlight={highlight} front={front} suits={suits} kit={myKit} className="small-card" />
                 ))}
               </div>
             </div>
@@ -404,16 +635,22 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                 <small>{seatName(ph.seat)}</small>
                 <div className="mini-hand-row">
                   {ph.cards.map((c, i) => (
-                    <CardView key={i} card={c} vira={view.vira} highlight={highlight} className="small-card" />
+                    <CardView key={i} card={c} vira={view.vira} highlight={highlight} front={front} suits={suits} className="small-card" />
                   ))}
                 </div>
               </div>
             ))}
           </div>
-          <p className="small">Vira: {view.vira.rank} · Manilha: {manilhaRank(view.vira)}</p>
-          {ui.hint && <div className="hint-text">💡 {ui.hint.reason}</div>}
+          <p className="small">
+            Vira: {view.vira.rank} · Manilha: {manilhaRank(view.vira)}
+          </p>
+          {ui.hint && (
+            <div className="hint-text">
+              <Lightbulb size={16} weight="fill" /> {ui.hint.reason}
+            </div>
+          )}
           <div className="modal-actions">
-            <button className="btn big" onClick={() => ctrl.humanAct({ type: 'mao11', play: false })}>
+            <button className="btn big danger" onClick={() => ctrl.humanAct({ type: 'mao11', play: false })}>
               Correr
             </button>
             <button className="btn big primary" onClick={() => ctrl.humanAct({ type: 'mao11', play: true })}>
@@ -438,8 +675,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                   setPanel(null);
                 }}
               >
-                <b>{SIGNAL_ICON[s]}</b>
-                <small>{SIGNAL_LABEL[s].replace(/^[^ ]+ /, s === 'A' || s === '2' || s === '3' ? 'Tenho ' : '')}</small>
+                <b>{s === 'nada' ? <ThumbsDown size={26} weight="fill" /> : SIGNAL_GLYPH[s]}</b>
+                <small>{s === 'A' || s === '2' || s === '3' ? SIGNAL_LABEL[s] : SIGNAL_LABEL[s].replace(/^[♦♠♥♣] /, '')}</small>
               </button>
             ))}
           </div>
@@ -487,9 +724,11 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       {panel === 'fold' && (
         <Modal onClose={() => setPanel(null)}>
           <h3>Ir ao baralho?</h3>
-          <p>Seu time desiste desta mão e o adversário ganha {view.truco.value} {view.truco.value === 1 ? 'ponto' : 'pontos'}.</p>
+          <p>
+            Seu time desiste desta mão e o adversário ganha {view.truco.value} {view.truco.value === 1 ? 'ponto' : 'pontos'}.
+          </p>
           <div className="modal-actions">
-            <button className="btn" onClick={() => setPanel(null)}>
+            <button className="btn secondary" onClick={() => setPanel(null)}>
               Cancelar
             </button>
             <button
@@ -521,9 +760,15 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       {panel === 'quit' && (
         <Modal onClose={() => setPanel(null)}>
           <h3>Sair da partida?</h3>
-          {setup.stake !== null ? <p>Abandonar uma partida apostada conta como <b>derrota</b> (−{setup.stake} moedas).</p> : <p>O progresso desta partida será perdido.</p>}
+          {setup.stake !== null ? (
+            <p>
+              Abandonar uma partida apostada conta como <b>derrota</b> (−{setup.stake} moedas).
+            </p>
+          ) : (
+            <p>O progresso desta partida será perdido.</p>
+          )}
           <div className="modal-actions">
-            <button className="btn" onClick={() => setPanel(null)}>
+            <button className="btn secondary" onClick={() => setPanel(null)}>
               Continuar jogando
             </button>
             <button
@@ -547,9 +792,24 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           </button>
         </div>
       )}
-      {ui.summary && !ui.summary.aborted && (
-        <div className={`final-flash ${ui.summary.won ? 'won' : 'lost'}`}>{ui.summary.won ? 'VITÓRIA!' : 'DERROTA'}</div>
+      {banner && (
+        <div key={banner.id} className={`truco-banner v${banner.value} ${players[banner.seat].team === view.team ? 'ours' : 'theirs'}`}>
+          {banner.value >= 12 && !reduced && <div className="doze-fx" aria-hidden><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></div>}
+          <span>{banner.text}</span>
+          <small>{seatName(banner.seat)}</small>
+        </div>
       )}
+      {ui.summary && !ui.summary.aborted && <div className={`final-flash ${ui.summary.won ? 'won' : 'lost'}`}>{ui.summary.won ? 'VITÓRIA!' : 'DERROTA'}</div>}
+    </div>
+  );
+}
+
+/** Barra de tempo (mesma contagem do anel) para os modais. */
+function TimeBar({ start, duration }: { start: number; duration: number }) {
+  const [mount] = useState(() => Date.now());
+  return (
+    <div className="timebar" aria-label="Tempo">
+      <i style={{ ['--bar-dur' as string]: `${duration}ms`, ['--bar-delay' as string]: `${start - mount}ms` } as CSSProperties} />
     </div>
   );
 }
@@ -561,3 +821,6 @@ function debugScores(): [number, number] | undefined {
   const [a, b] = q.get('scores')!.split(',').map(Number);
   return Number.isFinite(a) && Number.isFinite(b) ? [a, b] : undefined;
 }
+
+export type { Card };
+void teamOf;

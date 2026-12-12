@@ -3,10 +3,9 @@
  * Guarda perfil, moedas, resgate diário, cosméticos, estatísticas e configurações.
  */
 import type { Level } from '../bots/ai';
-import { DEFAULT_RULES, type HouseRules, type OpponentProfile } from '../engine/types';
+import { DEFAULT_RULES, EMPTY_PROFILE, type HouseRules, type OpponentProfile } from '../engine/types';
 
-export const SCHEMA_VERSION = 1;
-const KEY = 'truco-offline:save';
+export const SCHEMA_VERSION = 2;
 
 export type ModeKey = '1x1' | '2x2' | '3x3';
 
@@ -32,11 +31,13 @@ export interface Settings {
   music: boolean;
   musicVolume: number;
   vibration: boolean;
-  botSpeed: 'lenta' | 'normal' | 'rapida';
+  /** Troca animações, partículas e fundos animados por quadros estáticos. */
+  reducedEffects: boolean;
   highlightManilhas: boolean;
+  /** Manilhas jogadas por bots aparecem com o kit deles. */
+  showBotKits: boolean;
   hints: boolean;
-  confirmCard: boolean;
-  turnTimer: 0 | 30 | 15;
+  turnTimer: 15 | 20 | 30;
   rules: HouseRules;
 }
 
@@ -47,13 +48,39 @@ export interface SaveData {
   lastDaily: string | null;
   tutorialDone: boolean;
   owned: string[];
-  equipped: { back: string; table: string; frame: string };
+  equipped: Equipped;
+  /** Montagem de cada kit de manilha: desenho usado em ♦ ♠ ♥ ♣. */
+  kitMaps: Record<string, [number, number, number, number]>;
   stats: Record<ModeKey, ModeStats>;
   achievements: Record<string, string>; // id → data
   settings: Settings;
   humanProfile: OpponentProfile;
   lastDifficulty: Level;
 }
+
+export interface Equipped {
+  back: string;
+  front: string;
+  suits: string;
+  table: string;
+  frame: string;
+  nameFx: string;
+  kit: string;
+  teamUs: string;
+  teamThem: string;
+}
+
+export const DEFAULT_EQUIPPED: Equipped = {
+  back: 'back:classico',
+  front: 'front:classica',
+  suits: 'suits:classicos',
+  table: 'table:verde',
+  frame: 'frame:nenhuma',
+  nameFx: 'name:padrao',
+  kit: 'kit:classico',
+  teamUs: 'team:nos',
+  teamThem: 'team:eles',
+};
 
 export function emptyStats(): ModeStats {
   return {
@@ -68,11 +95,11 @@ export const DEFAULT_SETTINGS: Settings = {
   music: false,
   musicVolume: 0.4,
   vibration: true,
-  botSpeed: 'normal',
+  reducedEffects: false,
   highlightManilhas: true,
+  showBotKits: true,
   hints: false,
-  confirmCard: false,
-  turnTimer: 0,
+  turnTimer: 20,
   rules: { ...DEFAULT_RULES },
 };
 
@@ -83,12 +110,13 @@ export function defaultSave(): SaveData {
     coins: 0,
     lastDaily: null,
     tutorialDone: false,
-    owned: ['back:classico', 'table:verde', 'frame:nenhuma'],
-    equipped: { back: 'back:classico', table: 'table:verde', frame: 'frame:nenhuma' },
+    owned: Object.values(DEFAULT_EQUIPPED),
+    equipped: { ...DEFAULT_EQUIPPED },
+    kitMaps: {},
     stats: { '1x1': emptyStats(), '2x2': emptyStats(), '3x3': emptyStats() },
     achievements: {},
     settings: { ...DEFAULT_SETTINGS, rules: { ...DEFAULT_RULES } },
-    humanProfile: { trucoCalls: 0, weakTrucoCalls: 0, runs: 0, trucoFaced: 0 },
+    humanProfile: { ...EMPTY_PROFILE },
     lastDifficulty: 'medio',
   };
 }
@@ -97,8 +125,15 @@ export function defaultSave(): SaveData {
 export function migrate(raw: unknown): SaveData {
   const base = defaultSave();
   if (!raw || typeof raw !== 'object') return base;
-  const r = raw as Partial<SaveData>;
-  // (versões futuras: if (r.version === 1) { ...transformar...; r.version = 2 })
+  const r = { ...(raw as object) } as Omit<Partial<SaveData>, 'settings'> & { settings?: Partial<Settings> };
+  // v1 → v2: tempo de jogada obrigatório; saem velocidade dos bots e "confirmar carta"
+  if ((r.version ?? 1) < 2 && r.settings) {
+    const st = { ...r.settings } as Record<string, unknown>;
+    delete st.botSpeed;
+    delete st.confirmCard;
+    if (![15, 20, 30].includes(st.turnTimer as number)) st.turnTimer = 20;
+    r.settings = st as Partial<Settings>;
+  }
   const stats = { ...base.stats };
   for (const m of ['1x1', '2x2', '3x3'] as ModeKey[]) stats[m] = { ...emptyStats(), ...(r.stats?.[m] ?? {}) };
   return {
@@ -108,37 +143,17 @@ export function migrate(raw: unknown): SaveData {
     coins: Math.max(0, Math.floor(Number(r.coins ?? 0)) || 0),
     owned: Array.from(new Set([...(base.owned), ...(r.owned ?? [])])),
     equipped: { ...base.equipped, ...(r.equipped ?? {}) },
+    kitMaps: { ...(r.kitMaps ?? {}) },
     stats,
-    settings: { ...base.settings, ...(r.settings ?? {}), rules: { ...DEFAULT_RULES, ...(r.settings?.rules ?? {}) } },
+    settings: {
+      ...base.settings,
+      ...(r.settings ?? {}),
+      turnTimer: ([15, 20, 30] as number[]).includes(Number(r.settings?.turnTimer)) ? (r.settings!.turnTimer as 15 | 20 | 30) : 20,
+      rules: { ...DEFAULT_RULES, ...(r.settings?.rules ?? {}) },
+    },
     humanProfile: { ...base.humanProfile, ...(r.humanProfile ?? {}) },
     achievements: { ...(r.achievements ?? {}) },
   };
-}
-
-export function load(): SaveData {
-  try {
-    const s = localStorage.getItem(KEY);
-    return migrate(s ? JSON.parse(s) : null);
-  } catch {
-    return defaultSave();
-  }
-}
-
-export function persist(data: SaveData): void {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(data));
-  } catch {
-    /* armazenamento cheio/indisponível: segue sem salvar */
-  }
-}
-
-export function resetAll(): SaveData {
-  try {
-    localStorage.removeItem(KEY);
-  } catch {
-    /* ignore */
-  }
-  return defaultSave();
 }
 
 /** Data local no formato AAAA-MM-DD. */

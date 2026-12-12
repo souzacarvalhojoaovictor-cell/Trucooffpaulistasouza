@@ -19,6 +19,9 @@ import {
   type SignalType,
   type TeamId,
   type TrucoState,
+  type TrucoVote,
+  type VoteEvent,
+  type RevealEvent,
 } from './types';
 
 interface Play {
@@ -53,6 +56,8 @@ interface FullState {
   handResult: HandResult | null;
   winnerTeam: TeamId | null;
   log: LoggedEvent[];
+  votes: VoteEvent[];
+  revealed: RevealEvent[];
   /** Cartas iniciais da mão (para estatísticas/conquistas do próprio jogador). */
   initialHands: Card[][];
 }
@@ -100,6 +105,8 @@ export class GameEngine {
       handResult: null,
       winnerTeam: null,
       log: [],
+      votes: [],
+      revealed: [],
       initialHands: [],
     };
     this.startNextHand();
@@ -172,6 +179,8 @@ export class GameEngine {
     s.ferro = false;
     s.handResult = null;
     s.signals = [];
+    s.votes = [];
+    s.revealed = [];
     this.emit({ type: 'deal', handNo: s.handNo, dealer: s.dealer, vira: s.vira });
 
     const t = this.config.targetScore - 1;
@@ -244,6 +253,52 @@ export class GameEngine {
     }
   }
 
+  /** Quem joga em seguida no time (a partir de quem está na vez, inclusive). */
+  private nextToPlay(team: TeamId): Seat {
+    const n = this.numPlayers;
+    for (let k = 0; k < n; k++) {
+      const seat = (this.s.currentSeat + k) % n;
+      if (teamOf(seat) === team) return seat;
+    }
+    return team;
+  }
+
+  private canVote(seat: Seat): boolean {
+    const p = this.s.truco.pending;
+    return (
+      this.s.phase === 'truco' && !!p && this.numPlayers > 2 && teamOf(seat) !== p.byTeam && seat !== p.responder
+    );
+  }
+
+  /** Voto no truco pendente (só o próprio time vê). Não decide nada: quem decide é o responder. */
+  vote(seat: Seat, vote: TrucoVote): void {
+    if (!this.canVote(seat)) throw new IllegalActionError('Não pode votar agora');
+    const p = this.s.truco.pending!;
+    if (vote === 'raise' && nextValue(p.value) === null) throw new IllegalActionError('Não dá para aumentar');
+    this.s.votes = this.s.votes.filter((v) => v.seat !== seat);
+    this.s.votes.push({ seat, vote, value: p.value });
+    this.emit({ type: 'vote', seat, team: teamOf(seat), vote, value: p.value });
+  }
+
+  private canReveal(seat: Seat): boolean {
+    const s = this.s;
+    return (
+      (s.phase === 'handEnd' || s.phase === 'gameOver') &&
+      !s.ferro &&
+      s.hands[seat]?.length > 0 &&
+      !s.revealed.some((r) => r.seat === seat)
+    );
+  }
+
+  /** "Mostrar a mão": as cartas que sobraram ficam públicas. Proibido na mão de ferro. */
+  revealHand(seat: Seat): Card[] {
+    if (!this.canReveal(seat)) throw new IllegalActionError('Não pode mostrar a mão agora');
+    const cards = this.s.hands[seat].map((c) => ({ ...c }));
+    this.s.revealed.push({ seat, cards });
+    this.emit({ type: 'reveal', seat, cards });
+    return cards;
+  }
+
   private canTruco(seat: Seat): boolean {
     const s = this.s;
     return (
@@ -279,7 +334,8 @@ export class GameEngine {
     const team = teamOf(seat);
     const value = nextValue(s.truco.value)!;
     const other = (1 - team) as TeamId;
-    s.truco.pending = { value, byTeam: team, bySeat: seat, responder: this.chooseDecider(other) };
+    s.truco.pending = { value, byTeam: team, bySeat: seat, responder: this.nextToPlay(other) };
+    s.votes = [];
     s.phase = 'truco';
     this.emit({ type: 'truco', seat, team, value });
   }
@@ -289,6 +345,7 @@ export class GameEngine {
     const p = s.truco.pending;
     if (s.phase !== 'truco' || !p || seat !== p.responder) throw new IllegalActionError('Não há truco para responder');
     const team = teamOf(seat);
+    s.votes = [];
     if (kind === 'accept') {
       s.truco.value = p.value;
       s.truco.lastRaiseTeam = p.byTeam;
@@ -305,7 +362,8 @@ export class GameEngine {
       // aumentar = aceitar o pedido anterior + pedir o próximo
       s.truco.value = p.value;
       s.truco.lastRaiseTeam = p.byTeam;
-      s.truco.pending = { value: nv, byTeam: team, bySeat: seat, responder: this.chooseDecider(p.byTeam) };
+      s.truco.pending = { value: nv, byTeam: team, bySeat: seat, responder: this.nextToPlay(p.byTeam) };
+      s.votes = [];
       this.emit({ type: 'raise', seat, team, value: nv });
     }
   }
@@ -421,10 +479,15 @@ export class GameEngine {
       ferro: s.ferro,
       partnerHands,
       signals: n > 2 ? s.signals.filter((x) => teamOf(x.seat) === team).map((x) => ({ ...x })) : [],
+      votes: s.votes.filter((v) => teamOf(v.seat) === team).map((v) => ({ ...v })),
+      revealed: s.revealed.map((r) => ({ seat: r.seat, cards: r.cards.map((c) => ({ ...c })) })),
       chat: s.chat.map((c) => ({ ...c })),
       handResult: s.handResult ? { ...s.handResult } : null,
       winnerTeam: s.winnerTeam,
-      log: s.log.slice(-60).map((e) => structuredClone(e)),
+      log: s.log
+        .filter((e) => e.ev.type !== 'vote' || teamOf(e.ev.seat) === team)
+        .slice(-60)
+        .map((e) => structuredClone(e)),
       legal: {
         canPlay: myTurn,
         canCover: this.canCover(seat),
@@ -435,6 +498,8 @@ export class GameEngine {
         canRaise: mustRespond && nextValue(pending!.value) !== null,
         raiseValue: mustRespond ? nextValue(pending!.value) : null,
         mao11Decision: s.phase === 'mao11' && s.mao11Decider === seat,
+        canVote: this.canVote(seat),
+        canReveal: this.canReveal(seat),
       },
     };
   }

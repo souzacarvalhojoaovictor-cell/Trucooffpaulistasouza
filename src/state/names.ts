@@ -14,6 +14,20 @@ Josefa, Benedita, Iracema, Dandara, Jussara, Cleide, Odair, Valdir, Juvenal, Ti�
   .map((s) => s.trim())
   .filter(Boolean);
 
+export const SURNAMES = `Silva, Santos, Oliveira, Souza, Rodrigues, Ferreira, Alves, Pereira, Lima, Gomes,
+Costa, Ribeiro, Martins, Carvalho, Almeida, Lopes, Soares, Fernandes, Vieira, Barbosa,
+Rocha, Dias, Nascimento, Andrade, Moreira, Nunes, Marques, Machado, Mendes, Freitas,
+Cardoso, Ramos, Gonçalves, Santana, Teixeira, Araújo, Moura, Batista, Campos, Prado`
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+/** Nome + sobrenome; acima de 14 caracteres usa nome + inicial ("Sebastião C."). */
+export function withSurname(name: string, surname: string): string {
+  const full = `${name} ${surname}`;
+  return full.length > 14 ? `${name} ${surname[0]}.` : full;
+}
+
 export const NICKNAMES = ['Zé do Zap', 'Tonhão', 'Dona Cida', 'Mineiro', 'Seu Valdir', 'Paulinha', 'Chicão', 'Tia Neide'];
 
 /** Sorteia nomes sem repetir na mesa (15% de chance de apelido de mesa). */
@@ -26,6 +40,7 @@ export function drawBotNames(count: number, rng: Rng, exclude: string[] = []): s
     if (out.length >= count) break;
     let chosen = name;
     if (rng() < 0.15 && nicks.length) chosen = nicks.pop()!;
+    else if (rng() < 0.5) chosen = withSurname(name, pick(SURNAMES, rng));
     if (used.has(chosen.toLowerCase())) continue;
     used.add(chosen.toLowerCase());
     out.push(chosen);

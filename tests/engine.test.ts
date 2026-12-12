@@ -273,17 +273,46 @@ describe('GameEngine', () => {
     expect(['gameOver', 'handEnd']).toContain(e.phase);
   });
 
-  it('respondente do time do humano é o humano; time de bots escolhe a mão mais forte', () => {
+  it('quem decide o truco é quem joga em seguida no time trucado; os outros votam', () => {
     const e = new GameEngine({ numPlayers: 4, rules: DEFAULT_RULES, humanSeat: 0, firstDealer: 0 }, 11);
-    // seat 1 é o mão
+    // seat 1 é o mão e pede truco: do time 0, o próximo a jogar é o 2
     expect(e.actor()).toBe(1);
     e.act(1, { type: 'truco' });
-    expect(e.getViewFor(0).legal.mustRespond).toBe(true);
-    e.act(0, { type: 'accept' });
-    e.act(1, { type: 'play', index: 0 });
-    e.act(2, { type: 'truco' });
-    const responder = e.getViewFor(1).truco.pending!.responder;
-    expect([1, 3]).toContain(responder);
+    expect(e.getViewFor(2).legal.mustRespond).toBe(true);
+    expect(e.getViewFor(0).legal.mustRespond).toBe(false);
+    expect(e.getViewFor(0).legal.canVote).toBe(true);
+    expect(e.getViewFor(2).legal.canVote).toBe(false);
+    expect(e.getViewFor(3).legal.canVote).toBe(false);
+    e.vote(0, 'raise');
+    // voto só aparece para o próprio time (nem no log do adversário)
+    expect(e.getViewFor(2).votes).toEqual([{ seat: 0, vote: 'raise', value: 3 }]);
+    expect(e.getViewFor(1).votes).toEqual([]);
+    expect(JSON.stringify(e.getViewFor(1).log)).not.toContain('"vote"');
+    e.act(2, { type: 'raise' }); // seis: quem decide no time 1 é quem joga em seguida (o 1, que está na vez)
+    expect(e.getViewFor(1).legal.mustRespond).toBe(true);
+    expect(e.getViewFor(1).votes).toEqual([]);
+    e.act(1, { type: 'accept' });
+    expect(e.getViewFor(0).truco.value).toBe(6);
+  });
+
+  it('sem votação no 1x1', () => {
+    const e = engine1x1([C('3', 'o'), C('3', 'e'), C('4', 'o')], [C('2', 'o'), C('2', 'e'), C('5', 'o')], vira);
+    e.act(0, { type: 'truco' });
+    expect(e.getViewFor(0).legal.canVote).toBe(false);
+  });
+
+  it('mostrar a mão: cartas que sobraram ficam públicas; proibido na mão de ferro', () => {
+    const e = engine1x1([C('3', 'o'), C('3', 'e'), C('4', 'o')], [C('2', 'o'), C('2', 'e'), C('5', 'o')], vira);
+    expect(e.getViewFor(0).legal.canReveal).toBe(false);
+    e.act(0, { type: 'truco' });
+    e.act(1, { type: 'run' });
+    expect(e.getViewFor(0).legal.canReveal).toBe(true);
+    e.revealHand(0);
+    expect(e.getViewFor(1).revealed).toEqual([{ seat: 0, cards: [C('3', 'o'), C('3', 'e'), C('4', 'o')] }]);
+    expect(e.getViewFor(0).legal.canReveal).toBe(false);
+    const f = new GameEngine({ numPlayers: 2, rules: DEFAULT_RULES, humanSeat: 0, initialScores: [11, 11] }, 9);
+    f.act(f.actor()!, { type: 'fold' });
+    expect(f.getViewFor(0).legal.canReveal).toBe(false);
   });
 
   it('sinais visíveis só para o próprio time; ausentes no 1x1', () => {

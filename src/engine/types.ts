@@ -62,11 +62,26 @@ export interface RoundView {
   winnerSeat: Seat | null;
 }
 
+export type TrucoVote = 'run' | 'accept' | 'raise';
+
 export interface TrucoPending {
   value: number;
   byTeam: TeamId;
   bySeat: Seat;
+  /** Quem decide pelo time: quem joga em seguida no time trucado. */
   responder: Seat;
+}
+
+export interface VoteEvent {
+  seat: Seat;
+  vote: TrucoVote;
+  /** Valor do pedido votado. */
+  value: number;
+}
+
+export interface RevealEvent {
+  seat: Seat;
+  cards: Card[];
 }
 
 export interface TrucoState {
@@ -110,6 +125,8 @@ export type GameEvent =
   | { type: 'run'; seat: Seat; team: TeamId; value: number }
   | { type: 'fold'; seat: Seat; team: TeamId }
   | { type: 'roundEnd'; round: number; result: RoundResult; winnerSeat: Seat | null }
+  | { type: 'vote'; seat: Seat; team: TeamId; vote: TrucoVote; value: number }
+  | { type: 'reveal'; seat: Seat; cards: Card[] }
   | { type: 'handEnd'; result: HandResult; scores: [number, number] }
   | { type: 'gameOver'; winnerTeam: TeamId; scores: [number, number] };
 
@@ -121,11 +138,25 @@ export interface LoggedEvent {
 
 /** Informações públicas de leitura do jogador humano (Mestre usa para "ler" a mesa). */
 export interface OpponentProfile {
+  /** Mãos jogadas (para a frequência de truco). */
+  hands: number;
+  /** Pedidos de truco/aumento do jogador. */
   trucoCalls: number;
+  /** Pedidos em que a mão ficou conhecida (jogada aberta ou mostrada). */
+  knownCalls: number;
+  /** Desses, quantos com mão fraca (sem manilha nem 3): blefe. */
   weakTrucoCalls: number;
   runs: number;
   trucoFaced: number;
+  /** Frases sobre a própria mão ("Não tenho nada", "Deixa comigo") conferidas depois. */
+  chatClaims: number;
+  /** Desses, quantas eram mentira. */
+  chatLies: number;
 }
+
+export const EMPTY_PROFILE: OpponentProfile = {
+  hands: 0, trucoCalls: 0, knownCalls: 0, weakTrucoCalls: 0, runs: 0, trucoFaced: 0, chatClaims: 0, chatLies: 0,
+};
 
 /**
  * Tudo o que um jogador naquela cadeira pode saber. É a ÚNICA porta de dados
@@ -158,6 +189,10 @@ export interface PlayerView {
   partnerHands: { seat: Seat; cards: Card[] }[];
   /** Sinais do próprio time (inclui os seus) na mão atual. */
   signals: SignalEvent[];
+  /** Votos do próprio time no pedido de truco pendente. */
+  votes: VoteEvent[];
+  /** Mãos mostradas por alguém no fim desta mão (informação pública). */
+  revealed: RevealEvent[];
   chat: ChatEvent[];
   handResult: HandResult | null;
   winnerTeam: TeamId | null;
@@ -173,6 +208,10 @@ export interface PlayerView {
     canRaise: boolean;
     raiseValue: number | null;
     mao11Decision: boolean;
+    /** Pode votar no truco pendente (time trucado, sem ser quem decide). */
+    canVote: boolean;
+    /** Pode mostrar a mão (fim de mão, fora da mão de ferro). */
+    canReveal: boolean;
   };
 }
 

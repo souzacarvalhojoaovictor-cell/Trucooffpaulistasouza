@@ -193,3 +193,34 @@ describe('chat altera a decisão do bot parceiro', () => {
     expect(rank(dC.action.type)).toBeLessThanOrEqual(rank(dA.action.type));
   });
 });
+
+describe('votação do truco', () => {
+  it('voto do bot é honesto: mão forte aumenta, mão fraca corre', async () => {
+    const { botVote } = await import('../src/bots/ai');
+    // 2x2: seat 0 é o mão; vira 4♦ → manilha 5
+    const vira = C('4', 'o');
+    const strong = [C('5', 'p'), C('5', 'c'), C('3', 'e')];
+    const weak = [C('4', 'e'), C('6', 'c'), C('7', 'e')];
+    const mk = (h1: Card[], h3: Card[]) =>
+      new GameEngine({ numPlayers: 4, rules: DEFAULT_RULES, presetDeck: preset([[C('Q', 'e'), C('J', 'e'), C('K', 'e')], h1, [C('Q', 'c'), C('J', 'c'), C('K', 'c')], h3], vira), firstDealer: 3 }, 1);
+    for (const [hand, expected] of [
+      [strong, 'raise'],
+      [weak, 'run'],
+    ] as const) {
+      const e = mk([C('A', 'e'), C('A', 'c'), C('2', 'e')], [...hand]);
+      e.act(0, { type: 'truco' });
+      // time 1 foi trucado: quem decide é o próximo a jogar (seat 1); seat 3 vota
+      expect(e.getViewFor(3).legal.canVote).toBe(true);
+      expect(botVote(e.getViewFor(3))).toBe(expected);
+    }
+  });
+
+  it('o voto só aparece para o próprio time', () => {
+    const e = new GameEngine({ numPlayers: 4, rules: DEFAULT_RULES, firstDealer: 3 }, 5);
+    e.act(0, { type: 'truco' });
+    e.vote(3, 'accept');
+    expect(e.getViewFor(1).votes.length).toBe(1);
+    expect(e.getViewFor(0).votes.length).toBe(0);
+    expect(e.getViewFor(2).log.some((l) => (l as { type?: string }).type === "vote" || (l as { ev?: { type?: string } }).ev?.type === "vote")).toBe(false);
+  });
+});

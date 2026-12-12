@@ -1,9 +1,10 @@
 /**
  * Controlador da partida (camada de UI). Liga o motor, os bots (via worker),
- * os tempos de animação, o chat/sinais e as estatísticas.
+ * a animação de distribuição, o anel de tempo, a votação do truco, o chat/sinais,
+ * a leitura do jogador e as estatísticas.
  * Bots e UI só recebem PlayerView (engine.getViewFor).
  */
-import { bestSignals, openingSignals, quickStrength, suggestResponse, type BotDecision, type Level } from '../bots/ai';
+import { bestSignals, botVote, openingSignals, quickStrength, type BotDecision, type Level } from '../bots/ai';
 import { botClient } from '../bots/client';
 import { phraseText } from '../bots/phrases';
 import { sound } from '../audio/sound';
@@ -22,8 +23,9 @@ import {
   type Seat,
   type SignalEvent,
   type SignalType,
+  type TrucoVote,
 } from '../engine/types';
-import { AVATARS } from './catalog';
+import { botCosmetics, type BotLook } from './cosmetics';
 import { drawBotNames } from './names';
 import type { ModeKey, ModeStats, Settings } from './store';
 
@@ -35,6 +37,7 @@ export interface PlayerInfo {
   avatar: string;
   human: boolean;
   team: 0 | 1;
+  look: BotLook;
 }
 
 export interface Bubble {
@@ -47,6 +50,7 @@ export interface Bubble {
 
 export interface Banner {
   id: number;
+  value: number;
   text: string;
   seat: Seat;
   until: number;
@@ -66,6 +70,25 @@ export interface MatchSummary {
   aborted: boolean;
 }
 
+/** Animação de início de mão: embaralhar → distribuir (uma carta por vez) → vira. */
+export interface DealAnim {
+  handNo: number;
+  start: number;
+  shuffleMs: number;
+  perCardMs: number;
+  /** Cadeira que recebe cada carta, na ordem da distribuição. */
+  order: Seat[];
+  viraAt: number;
+  end: number;
+}
+
+export interface TurnClock {
+  key: string;
+  seat: Seat;
+  start: number;
+  duration: number;
+}
+
 export interface UiState {
   view: PlayerView;
   players: PlayerInfo[];
@@ -74,8 +97,13 @@ export interface UiState {
   thinking: Seat | null;
   hint: Hint | null;
   holdRound: number | null;
-  deadline: number | null;
+  turn: TurnClock | null;
+  deal: DealAnim | null;
+  dealing: boolean;
+  paused: boolean;
   showPartners: boolean;
+  /** Janela para o botão "Mostrar a mão". */
+  revealWindow: boolean;
   summary: MatchSummary | null;
   toast: { id: number; text: string } | null;
 }
@@ -87,6 +115,7 @@ export interface MatchConfig {
   stake: number | null;
   playerName: string;
   playerAvatar: string;
+  playerLook?: Partial<BotLook>;
   settings: Settings;
   humanProfile: OpponentProfile;
   presetDeck?: Card[];
@@ -96,23 +125,29 @@ export interface MatchConfig {
   initialScores?: [number, number];
   /** Tutorial: bots fáceis e sem zoeira. */
   tutorial?: boolean;
+  /** Pula a animação de distribuição (testes). */
+  fastDeal?: boolean;
   onAchievement?: (id: string) => void;
   onProfile?: (p: OpponentProfile) => void;
   onFinish?: (s: MatchSummary) => void;
 }
 
-const SPEED = { lenta: 1.6, normal: 1, rapida: 0.5 } as const;
-
 export const SIGNAL_LABEL: Record<SignalType, string> = {
   A: 'Tenho Ás',
   '2': 'Tenho 2',
   '3': 'Tenho 3',
-  nada: '👎 Não tenho nada',
+  nada: 'Não tenho nada',
   ouros: `${SUIT_SYMBOL.o} Pica-fumo`,
   espadas: `${SUIT_SYMBOL.e} Espadilha`,
   copas: `${SUIT_SYMBOL.c} Copas`,
   zap: `${SUIT_SYMBOL.p} Tenho o Zap`,
 };
+
+export const SHUFFLE_MS = 2200;
+export const DEAL_MS = 2400;
+export const VIRA_MS = 600;
+const HAND_END_MS = 3000;
+const REVEAL_EXTRA_MS = 2300;
 
 export class MatchController {
   readonly engine: GameEngine;
@@ -126,24 +161,28 @@ export class MatchController {
   private hint: Hint | null = null;
   private holdRound: number | null = null;
   private holdUntil = 0;
-  private deadline: number | null = null;
+  private deal: DealAnim | null = null;
+  private turn: TurnClock | null = null;
+  private paused = false;
   private showPartnersUntil = 0;
+  private revealOpen = false;
   private summary: MatchSummary | null = null;
   private toast: { id: number; text: string } | null = null;
   private timers = new Set<number>();
+  private turnTimers: number[] = [];
   private lastSeq = 0;
   private lastSignalT = 0;
   private lastChatT = 0;
-  private botBusy = false;
-  private handTimerSet = false;
+  private botBusyKey: string | null = null;
+  private handTimer: number | null = null;
+  private nextHandAt = 0;
   private disposed = false;
   private idc = 0;
   private lastZoeira = new Map<Seat, number>();
-  private hintToken = '';
-  private turnTimer: number | null = null;
+  private votedKey = new Set<string>();
   // estatísticas da partida
   private st: Partial<ModeStats> = { trucosAsked: 0, trucosAskedWon: 0, trucosAccepted: 0, trucosRan: 0, zapWins: 0, mao11Played: 0, mao11Won: 0 };
-  private handFlags = { humanAsked: false, humanInitial: [] as Card[], ferro: false, mao11Played: false };
+  private handFlags = { humanAsked: false, humanInitial: [] as Card[], ferro: false, mao11Played: false, finalized: false };
   private profile: OpponentProfile;
 
   constructor(cfg: MatchConfig) {
@@ -162,14 +201,22 @@ export class MatchController {
     };
     this.engine = new GameEngine(conf, seed);
     const names = drawBotNames(n - 1, this.rng, [cfg.playerName]);
-    const avatars = AVATARS.filter((a) => a !== cfg.playerAvatar).sort(() => this.rng() - 0.5);
-    this.players = Array.from({ length: n }, (_, seat) => ({
-      seat,
-      name: seat === HUMAN ? cfg.playerName : names[seat - 1],
-      avatar: seat === HUMAN ? cfg.playerAvatar : avatars[seat - 1],
-      human: seat === HUMAN,
-      team: teamOf(seat),
-    }));
+    const used = new Set<string>([cfg.playerAvatar]);
+    this.players = Array.from({ length: n }, (_, seat) => {
+      if (seat === HUMAN) {
+        return {
+          seat,
+          name: cfg.playerName,
+          avatar: cfg.playerAvatar,
+          human: true,
+          team: 0,
+          look: { avatar: cfg.playerAvatar, frame: 'frame:nenhuma', nameFx: 'name:padrao', kit: 'kit:classico', kitMap: null, ...cfg.playerLook },
+        } as PlayerInfo;
+      }
+      const look = botCosmetics(cfg.stake, this.rng, used);
+      used.add(look.avatar);
+      return { seat, name: names[seat - 1], avatar: look.avatar, human: false, team: teamOf(seat), look };
+    });
   }
 
   get numPlayers() {
@@ -177,7 +224,6 @@ export class MatchController {
   }
 
   start() {
-    sound.play('shuffle');
     this.onHandStart();
     this.processLog();
     this.pump();
@@ -187,7 +233,8 @@ export class MatchController {
     this.disposed = true;
     for (const t of this.timers) window.clearTimeout(t);
     this.timers.clear();
-    if (this.turnTimer) window.clearTimeout(this.turnTimer);
+    this.clearTurnTimers();
+    if (this.handTimer) window.clearTimeout(this.handTimer);
     this.listeners.clear();
   }
 
@@ -201,28 +248,33 @@ export class MatchController {
     const t = window.setTimeout(() => {
       this.timers.delete(t);
       if (!this.disposed) fn();
-    }, ms);
+    }, Math.max(0, ms));
     this.timers.add(t);
   }
 
-  private speed(ms: number) {
-    return ms * SPEED[this.cfg.settings.botSpeed];
+  private get turnMs() {
+    return (this.cfg.settings.turnTimer || 20) * 1000;
   }
 
   snapshot(): UiState {
     const now = Date.now();
     this.bubbles = this.bubbles.filter((b) => b.until > now);
     if (this.banner && this.banner.until < now) this.banner = null;
+    const view = this.engine.getViewFor(HUMAN);
     return {
-      view: this.engine.getViewFor(HUMAN),
+      view,
       players: this.players,
       bubbles: this.bubbles.slice(),
       banner: this.banner,
       thinking: this.thinking,
       hint: this.hint,
       holdRound: this.holdRound,
-      deadline: this.deadline,
+      turn: this.turn,
+      deal: this.deal,
+      dealing: !!this.deal && now < this.deal.end,
+      paused: this.paused,
       showPartners: now < this.showPartnersUntil,
+      revealWindow: this.revealOpen && view.legal.canReveal,
       summary: this.summary,
       toast: this.toast,
     };
@@ -240,10 +292,10 @@ export class MatchController {
     this.later(ms + 50, () => this.emit());
   }
 
-  private showToast(text: string) {
+  private showToast(text: string, ms = 2600) {
     const id = ++this.idc;
     this.toast = { id, text };
-    this.later(2600, () => {
+    this.later(ms, () => {
       if (this.toast?.id === id) {
         this.toast = null;
         this.emit();
@@ -251,57 +303,128 @@ export class MatchController {
     });
   }
 
+  // ------------------------------------------------------------- pausa
+
+  setPaused(p: boolean) {
+    if (this.paused === p || this.summary) return;
+    this.paused = p;
+    if (p) {
+      this.clearTurnTimers();
+      this.turn = null;
+      this.thinking = null;
+      this.botBusyKey = null;
+    } else {
+      this.pump();
+    }
+    this.emit();
+  }
+
   // ------------------------------------------------------------- fluxo
+
+  private actorKey(): string {
+    // votos e mãos mostradas não trocam a vez (nem reiniciam o anel)
+    const v = this.engine.getViewFor(HUMAN);
+    let seq = 0;
+    for (let i = v.log.length - 1; i >= 0; i--) {
+      const t = v.log[i].ev.type;
+      if (t !== 'vote' && t !== 'reveal') {
+        seq = v.log[i].seq;
+        break;
+      }
+    }
+    return `${v.handNo}:${seq}:${this.engine.phase}:${this.engine.actor()}`;
+  }
 
   private pump() {
     if (this.disposed) return;
     this.emit();
+    if (this.paused) return;
     const e = this.engine;
     if (e.phase === 'gameOver') {
+      this.finalizeHand();
       this.finish(false);
       return;
     }
     if (e.phase === 'handEnd') {
-      if (this.handTimerSet) return;
-      this.handTimerSet = true;
-      this.clearTurnTimer();
-      this.later(this.speed(2300) + 600, () => {
-        this.handTimerSet = false;
-        this.holdRound = null;
-        e.startNextHand();
-        sound.play('shuffle');
-        this.onHandStart();
-        this.processLog();
-        this.pump();
-      });
+      this.scheduleNextHand();
+      return;
+    }
+    const now = Date.now();
+    if (now < this.holdUntil) {
+      this.later(this.holdUntil - now + 10, () => this.pump());
       return;
     }
     const actor = e.actor();
     if (actor === null) return;
+    const key = this.actorKey();
+    if (!this.turn || this.turn.key !== key) {
+      this.clearTurnTimers();
+      this.turn = { key, seat: actor, start: now, duration: this.turnMs };
+      this.emit();
+      if (e.phase === 'truco') this.startVoting();
+    }
     if (actor === HUMAN) {
-      this.prepareHumanTurn();
+      this.prepareHumanTurn(key);
       return;
     }
-    if (this.botBusy) return;
-    this.botBusy = true;
-    const isResponse = e.phase === 'truco' || e.phase === 'mao11';
-    let delay = isResponse ? 800 + this.rng() * 1200 : 600 + this.rng() * 1200;
-    if (isResponse && this.cfg.level !== 'facil' && this.rng() < 0.3) delay += 900; // suspense
-    const wait = Math.max(0, this.holdUntil - Date.now());
-    this.later(Math.max(wait, this.speed(delay * 0.35)), () => {
-      this.thinking = actor;
-      this.emit();
-      this.later(this.speed(delay * 0.65), () => void this.botAct(actor));
-    });
+    if (this.botBusyKey === key) return;
+    this.botBusyKey = key;
+    void this.botTurn(actor, key);
   }
 
-  private stateToken(): string {
-    const v = this.engine.getViewFor(HUMAN);
-    return `${v.handNo}:${v.log.length ? v.log[v.log.length - 1].seq : 0}:${this.engine.actor()}`;
+  private scheduleNextHand() {
+    if (this.handTimer) return;
+    this.clearTurnTimers();
+    this.turn = null;
+    this.revealOpen = true;
+    this.nextHandAt = Date.now() + HAND_END_MS;
+    const tick = () => {
+      this.handTimer = null;
+      if (this.disposed) return;
+      if (this.paused) {
+        this.handTimer = window.setTimeout(tick, 400);
+        return;
+      }
+      const left = this.nextHandAt - Date.now();
+      if (left > 0) {
+        this.handTimer = window.setTimeout(tick, left);
+        return;
+      }
+      this.revealOpen = false;
+      this.finalizeHand();
+      this.holdRound = null;
+      this.engine.startNextHand();
+      this.onHandStart();
+      this.processLog();
+      this.pump();
+    };
+    this.handTimer = window.setTimeout(tick, HAND_END_MS);
+    this.emit();
   }
 
-  private async botAct(seat: Seat) {
-    const token = this.stateToken();
+  private sleep(ms: number) {
+    return new Promise<void>((r) => this.later(ms, r));
+  }
+
+  private stillValid(key: string) {
+    return !this.disposed && !this.paused && this.actorKey() === key;
+  }
+
+  private async botTurn(seat: Seat, key: string) {
+    const t0 = this.turn?.start ?? Date.now();
+    const e = this.engine;
+    // quem decide o truco espera os votos do time (o humano tem até perto do fim do anel)
+    if (e.phase === 'truco') {
+      const humanVoter = this.engine.getViewFor(HUMAN).legal.canVote;
+      const limit = t0 + Math.min(this.turnMs - 2500, humanVoter ? this.turnMs - 2500 : 1600);
+      while (Date.now() < limit) {
+        await this.sleep(200);
+        if (!this.stillValid(key)) return this.releaseBot(key);
+        const votes = this.engine.getViewFor(seat).votes;
+        const need = this.teamVoters(teamOf(seat), seat);
+        if (need.every((s) => votes.some((v) => v.seat === s))) break;
+      }
+    }
     const view = this.engine.getViewFor(seat);
     let d: BotDecision;
     try {
@@ -313,26 +436,91 @@ export class MatchController {
         humanSeat: HUMAN,
       });
     } catch {
-      d = { action: { type: view.legal.mustRespond ? 'accept' : view.legal.mao11Decision ? 'mao11' : 'play', index: 0, play: true } as Action, reason: '' };
+      d = { action: fallbackAction(view), reason: '' };
     }
-    if (this.disposed) return;
+    if (!this.stillValid(key)) return this.releaseBot(key);
+    // ritmo: rápido no óbvio, mais lento no difícil, demora sarcástica de vez em quando
+    let delay = this.thinkDelay(d.think ?? 'normal');
+    let sarcastic = false;
+    if (
+      d.action.type === 'play' &&
+      (d.p ?? 0) >= 0.97 &&
+      view.truco.value >= 6 &&
+      players0Opp(seat) &&
+      (this.cfg.level === 'mestre' || this.cfg.level === 'dificil') &&
+      this.rng() < (this.cfg.level === 'mestre' ? 0.35 : 0.2) &&
+      !this.cfg.tutorial
+    ) {
+      sarcastic = true;
+      delay = this.turnMs - 1400;
+    }
+    delay = Math.min(delay, this.turnMs - 1000);
+    const waitStart = Math.max(0, 350 - (Date.now() - t0));
+    await this.sleep(waitStart);
+    if (!this.stillValid(key)) return this.releaseBot(key);
+    this.thinking = seat;
+    this.emit();
+    await this.sleep(Math.max(0, t0 + delay - Date.now()));
+    if (!this.stillValid(key)) return this.releaseBot(key);
     this.thinking = null;
-    this.botBusy = false;
-    if (this.stateToken() !== token) {
-      this.pump();
-      return;
-    }
+    if (sarcastic) this.botChat(seat, pick(['medo', 'deZap', 'trucoEtruco'], this.rng), true);
     for (const c of d.chat ?? []) this.botChat(seat, c, true);
     try {
       this.engine.act(seat, d.action);
     } catch {
-      // fallback seguro
-      const v = this.engine.getViewFor(seat);
-      if (v.legal.canPlay) this.engine.act(seat, { type: 'play', index: 0 });
-      else if (v.legal.mustRespond) this.engine.act(seat, { type: 'accept' });
-      else if (v.legal.mao11Decision) this.engine.act(seat, { type: 'mao11', play: true });
+      try {
+        this.engine.act(seat, fallbackAction(this.engine.getViewFor(seat)));
+      } catch {
+        /* nada */
+      }
     }
+    this.botBusyKey = null;
     this.afterAction();
+
+    function players0Opp(s: Seat) {
+      return teamOf(s) !== teamOf(HUMAN);
+    }
+  }
+
+  private releaseBot(key: string) {
+    if (this.botBusyKey === key) this.botBusyKey = null;
+    this.thinking = null;
+    if (!this.disposed && !this.paused) this.pump();
+  }
+
+  private thinkDelay(t: 'quick' | 'normal' | 'hard'): number {
+    const r = this.rng();
+    if (t === 'quick') return 350 + r * 450;
+    if (t === 'hard') return 2000 + r * 2200;
+    return 900 + r * 1100;
+  }
+
+  private teamVoters(team: 0 | 1, responder: Seat): Seat[] {
+    const out: Seat[] = [];
+    for (let s = 0; s < this.numPlayers; s++) if (teamOf(s) === team && s !== responder) out.push(s);
+    return out;
+  }
+
+  /** Bots do time trucado votam (com honestidade) logo que o pedido aparece. */
+  private startVoting() {
+    const v = this.engine.getViewFor(HUMAN);
+    const pend = v.truco.pending;
+    if (!pend || this.numPlayers === 2) return;
+    const team = (1 - pend.byTeam) as 0 | 1;
+    const vkey = `${v.handNo}:${pend.value}:${pend.bySeat}`;
+    for (const seat of this.teamVoters(team, pend.responder)) {
+      if (seat === HUMAN) continue;
+      const k = `${vkey}:${seat}`;
+      if (this.votedKey.has(k)) continue;
+      this.votedKey.add(k);
+      this.later(500 + this.rng() * 900, () => {
+        const bv = this.engine.getViewFor(seat);
+        if (!bv.legal.canVote || bv.truco.pending?.value !== pend.value) return;
+        this.engine.vote(seat, botVote(bv));
+        this.processLog();
+        this.emit();
+      });
+    }
   }
 
   private afterAction() {
@@ -348,19 +536,40 @@ export class MatchController {
       humanInitial: this.engine.initialHandOf(HUMAN),
       ferro: v.ferro,
       mao11Played: false,
+      finalized: false,
     };
-    sound.play('deal');
-    if (v.mao11Team === v.team && v.partnerHands.length) this.showPartnersUntil = Date.now() + 6000;
-    if (v.ferro) this.showToast('MÃO DE FERRO! Todos jogam às cegas');
-    else if (v.mao11Team !== null) this.showToast(v.mao11Team === v.team ? 'Mão de 11! Decida: jogar ou correr' : 'Mão de 11 dos adversários');
-    // bots sinalizam ao parceiro no começo da mão
-    if (this.numPlayers > 2 && !v.ferro) {
+    const n = this.numPlayers;
+    const now = Date.now();
+    const order: Seat[] = [];
+    for (let c = 0; c < 3; c++) for (let i = 1; i <= n; i++) order.push((v.dealer + i) % n);
+    const fast = this.cfg.fastDeal;
+    const shuffleMs = fast ? 0 : SHUFFLE_MS;
+    const perCardMs = fast ? 0 : DEAL_MS / order.length;
+    const viraAt = now + shuffleMs + perCardMs * order.length;
+    const end = viraAt + (fast ? 0 : VIRA_MS);
+    this.deal = { handNo: v.handNo, start: now, shuffleMs, perCardMs, order, viraAt, end };
+    this.holdUntil = end;
+    if (!fast) {
+      sound.play('shuffle');
+      this.later(shuffleMs * 0.5, () => sound.play('shuffle'));
+      order.forEach((_, k) => this.later(shuffleMs + k * perCardMs, () => sound.play('deal')));
+      this.later(viraAt - now, () => sound.play('card'));
+    }
+    this.later(end - now + 20, () => {
+      this.emit();
+      if (v.ferro) this.showToast('MÃO DE FERRO! Todos jogam às cegas');
+      else if (v.mao11Team !== null)
+        this.showToast(v.mao11Team === v.team ? 'Mão de 11! Decida: jogar ou correr' : 'Mão de 11 dos adversários');
+      if (v.mao11Team === v.team && v.partnerHands.length) this.showPartnersUntil = Date.now() + 6000;
+    });
+    // bots sinalizam ao parceiro depois de ver as cartas
+    if (n > 2 && !v.ferro) {
       for (const p of this.players) {
         if (p.human) continue;
         const sigs = openingSignals(this.engine.getViewFor(p.seat), this.cfg.level, this.rng);
         sigs.forEach((sig, i) => {
-          this.later(this.speed(900 + i * 500 + this.rng() * 700), () => {
-            if (this.engine.handNo !== v.handNo) return;
+          this.later(end - now + 500 + i * 500 + this.rng() * 800, () => {
+            if (this.engine.handNo !== v.handNo || this.engine.phase === 'handEnd') return;
             this.engine.signal(p.seat, sig);
             this.processSocial();
             this.emit();
@@ -372,60 +581,57 @@ export class MatchController {
 
   // ------------------------------------------------------------- humano
 
-  private prepareHumanTurn() {
+  private prepareHumanTurn(key: string) {
     const v = this.engine.getViewFor(HUMAN);
-    // parceiro sugere resposta ao truco
-    if (v.legal.mustRespond && this.numPlayers > 2) {
-      const partners = this.players.filter((p) => !p.human && p.team === 0);
-      const sug = partners[Math.floor(this.rng() * partners.length)];
-      if (sug && (this.cfg.level !== 'facil' || this.rng() < 0.5)) {
-        const key = `sug:${v.handNo}:${v.truco.pending?.value}`;
-        if (this.hintToken !== key) {
-          this.hintToken = key;
-          this.later(this.speed(700), () => {
-            const pv = this.engine.getViewFor(sug.seat);
-            this.engine.chat(sug.seat, suggestResponse(pv));
-            this.processSocial();
-            this.emit();
-          });
-        }
-      }
+    if (this.turnTimers.length === 0) this.setupHumanTimer(key);
+    if (this.cfg.settings.hints && this.cfg.stake === null && !v.ferro && !this.hint) void this.computeHint(key);
+  }
+
+  private clearTurnTimers() {
+    for (const t of this.turnTimers) window.clearTimeout(t);
+    this.turnTimers = [];
+  }
+
+  private setupHumanTimer(key: string) {
+    if (this.cfg.tutorial || !this.turn) return;
+    const end = this.turn.start + this.turn.duration;
+    const now = Date.now();
+    for (let s = 5; s >= 1; s--) {
+      const at = end - s * 1000;
+      if (at > now) this.turnTimers.push(window.setTimeout(() => sound.play('tick'), at - now));
     }
-    this.setupTurnTimer();
-    if (this.cfg.settings.hints && this.cfg.stake === null && !v.ferro) void this.computeHint();
+    this.turnTimers.push(
+      window.setTimeout(() => {
+        this.turnTimers = [];
+        if (!this.stillValid(key)) return;
+        this.autoAct();
+      }, end - now),
+    );
   }
 
-  private clearTurnTimer() {
-    if (this.turnTimer) window.clearTimeout(this.turnTimer);
-    this.turnTimer = null;
-    this.deadline = null;
+  /** Tempo esgotado: joga a mais baixa; no truco segue a votação do time (sem votos, corre). */
+  private autoAct() {
+    const v = this.engine.getViewFor(HUMAN);
+    if (v.legal.mustRespond) {
+      const count: Record<TrucoVote, number> = { run: 0, accept: 0, raise: 0 };
+      for (const vt of v.votes) count[vt.vote]++;
+      let choice: TrucoVote = 'run';
+      if (count.accept + count.raise > count.run) choice = count.raise > count.accept && v.legal.canRaise ? 'raise' : 'accept';
+      this.showToast('Tempo esgotado');
+      this.humanAct({ type: choice });
+    } else if (v.legal.mao11Decision) {
+      this.showToast('Tempo esgotado');
+      this.humanAct({ type: 'mao11', play: false });
+    } else if (v.legal.canPlay) {
+      this.showToast('Tempo esgotado: joguei a mais baixa');
+      this.humanAct({ type: 'play', index: lowestIndex(v) });
+    }
   }
 
-  private setupTurnTimer() {
-    const secs = this.cfg.settings.turnTimer;
-    if (!secs || this.cfg.tutorial) return;
-    if (this.turnTimer) return;
-    const token = this.stateToken();
-    this.deadline = Date.now() + secs * 1000;
-    this.turnTimer = window.setTimeout(() => {
-      this.turnTimer = null;
-      this.deadline = null;
-      if (this.disposed || this.stateToken() !== token) return;
-      const v = this.engine.getViewFor(HUMAN);
-      if (v.legal.mustRespond) this.humanAct({ type: 'run' });
-      else if (v.legal.mao11Decision) this.humanAct({ type: 'mao11', play: false });
-      else if (v.legal.canPlay) {
-        const idx = this.hint?.index ?? lowestIndex(v);
-        this.humanAct({ type: 'play', index: idx });
-      }
-    }, secs * 1000);
-  }
-
-  private async computeHint() {
-    const token = this.stateToken();
+  private async computeHint(key: string) {
     const v = this.engine.getViewFor(HUMAN);
     const d = await botClient.decide({ view: v, params: { level: 'dificil' }, seed: 12345 });
-    if (this.disposed || this.stateToken() !== token) return;
+    if (!this.stillValid(key)) return;
     let reason = d.reason;
     if (d.action.type === 'truco') reason = `Peça ${valueName(v.legal.trucoValue ?? 3)}! ${d.reason}`.replace(/: peça (truco|aumento)$/, '');
     if (d.action.type === 'accept') reason = `Aceite: ${reason}`;
@@ -437,16 +643,43 @@ export class MatchController {
   }
 
   humanAct(action: Action) {
-    if (this.disposed || this.engine.actor() !== HUMAN) return;
+    if (this.disposed || this.paused || this.engine.actor() !== HUMAN) return;
+    if (this.deal && Date.now() < this.deal.end) return;
     try {
       this.engine.act(HUMAN, action);
     } catch {
       return;
     }
-    this.clearTurnTimer();
+    this.clearTurnTimers();
     this.hint = null;
     if (action.type === 'play') this.holdUntil = 0;
     this.afterAction();
+  }
+
+  /** Voto do humano no truco (quando quem decide é um bot do time). */
+  humanVote(vote: TrucoVote) {
+    const v = this.engine.getViewFor(HUMAN);
+    if (!v.legal.canVote) return;
+    try {
+      this.engine.vote(HUMAN, vote);
+    } catch {
+      return;
+    }
+    sound.play('click');
+    this.processLog();
+    this.emit();
+  }
+
+  /** "Mostrar a mão" no fim da mão: cartas que sobraram ficam públicas. */
+  revealHand() {
+    const v = this.engine.getViewFor(HUMAN);
+    if (!v.legal.canReveal || !this.revealOpen) return;
+    this.engine.revealHand(HUMAN);
+    this.bubble(HUMAN, 'Olha o que eu tinha', 'action', REVEAL_EXTRA_MS);
+    sound.play('card');
+    this.nextHandAt = Math.max(this.nextHandAt, Date.now() + REVEAL_EXTRA_MS);
+    this.processLog();
+    this.emit();
   }
 
   sendSignal(type: SignalType) {
@@ -467,7 +700,7 @@ export class MatchController {
     if (id === 'tem' && partners.length) {
       for (const p of partners) {
         if (this.cfg.level === 'facil' && this.rng() < 0.4) continue;
-        this.later(this.speed(800 + this.rng() * 600), () => {
+        this.later(800 + this.rng() * 600, () => {
           if (this.engine.handNo !== v.handNo) return;
           for (const sig of bestSignals(this.engine.getViewFor(p.seat))) this.engine.signal(p.seat, sig);
           this.processSocial();
@@ -481,7 +714,7 @@ export class MatchController {
       const who = pick(opp, this.rng);
       const strong = quickStrength(this.engine.getViewFor(who.seat)) > 0.5;
       const reply = strong ? pick(['desce', 'podePedir', 'vemPau'], this.rng) : pick(['correNao', 'sorte', 'trucoEtruco'], this.rng);
-      this.later(this.speed(900), () => this.botChat(who.seat, reply, false, 0.8));
+      this.later(900, () => this.botChat(who.seat, reply, false, 0.8));
     }
   }
 
@@ -493,7 +726,7 @@ export class MatchController {
   // ------------------------------------------------------------- chat dos bots
 
   private botChat(seat: Seat, id: string, force = false, prob = 1) {
-    if (this.cfg.tutorial && !force) return;
+    if (this.cfg.tutorial && !['naoDa'].includes(id)) return;
     const now = Date.now();
     const zoeira = !['naoDa', 'aceita', 'corre'].includes(id);
     if (zoeira && !force) {
@@ -501,8 +734,8 @@ export class MatchController {
       if (now - last < 20000) return;
       const lvlBoost = this.cfg.level === 'mestre' ? 1 : this.cfg.level === 'dificil' ? 0.8 : 0.6;
       if (this.rng() > prob * lvlBoost) return;
-      this.lastZoeira.set(seat, now);
     }
+    if (zoeira) this.lastZoeira.set(seat, now);
     this.engine.chat(seat, id);
     this.processSocial();
     this.emit();
@@ -548,18 +781,23 @@ export class MatchController {
       case 'truco':
       case 'raise': {
         const word = valueName(ev.value);
-        this.banner = { id: ++this.idc, text: `${word}!`, seat: ev.seat, until: Date.now() + 1600 };
-        sound.shout(word);
-        sound.vibrate(120);
+        const dur = ev.value >= 12 ? 2800 : ev.value >= 9 ? 2200 : ev.value >= 6 ? 1900 : 1600;
+        this.banner = { id: ++this.idc, value: ev.value, text: `${word}!`, seat: ev.seat, until: Date.now() + dur };
+        sound.shout(word, ev.value);
+        sound.vibrate(
+          ev.value >= 12 ? [100, 60, 100, 60, 300] : ev.value >= 9 ? [200, 80, 200] : ev.value >= 6 ? 150 : 80,
+        );
         if (ev.seat === HUMAN) {
           s.trucosAsked++;
           this.handFlags.humanAsked = true;
           this.profile.trucoCalls++;
         }
-        if (v.truco.pending?.responder === HUMAN) this.profile.trucoFaced++;
-        this.later(1700, () => this.emit());
+        if (teamOf(ev.seat) !== teamOf(HUMAN)) this.profile.trucoFaced++;
+        this.later(dur + 50, () => this.emit());
         break;
       }
+      case 'vote':
+        break;
       case 'accept':
         this.bubble(ev.seat, ev.value === 3 ? 'Desce!' : 'Aceito!', 'action', 1800);
         if (ev.seat === HUMAN) s.trucosAccepted++;
@@ -567,22 +805,18 @@ export class MatchController {
         break;
       case 'run':
         this.bubble(ev.seat, 'Corri!', 'action', 1800);
-        if (ev.seat === HUMAN) {
-          s.trucosRan++;
+        if (teamOf(ev.seat) === teamOf(HUMAN)) {
+          if (ev.seat === HUMAN) s.trucosRan++;
           this.profile.runs++;
-        } else if (teamOf(ev.seat) === 1) {
-          // adversário correu do humano
-        } else {
-          const opp = this.players.find((p) => p.team === 1 && p.seat === v.truco.pending?.bySeat);
-          if (opp) this.botChat(opp.seat, pick(['correNao', 'medo'], this.rng), false, 0.5);
-        }
-        if (ev.seat === HUMAN) {
           const opp = this.players.filter((p) => p.team === 1);
           this.later(600, () => this.botChat(pick(opp, this.rng).seat, pick(['correNao', 'medo', 'ladrao'], this.rng), false, 0.5));
         }
         break;
       case 'fold':
         this.bubble(ev.seat, 'Fui ao baralho', 'action', 1800);
+        break;
+      case 'reveal':
+        if (ev.seat !== HUMAN) this.bubble(ev.seat, 'Olha o que eu tinha', 'action', REVEAL_EXTRA_MS);
         break;
       case 'mao11Decision':
         this.bubble(ev.seat, ev.play ? 'Vamos jogar!' : 'Corremos', 'action', 2000);
@@ -593,21 +827,19 @@ export class MatchController {
         break;
       case 'roundEnd': {
         this.holdRound = ev.round;
-        this.holdUntil = Date.now() + this.speed(1300);
-        this.later(this.speed(1300) + 20, () => {
+        this.holdUntil = Date.now() + 1300;
+        this.later(1320, () => {
           if (this.holdRound === ev.round && this.engine.phase !== 'handEnd') this.holdRound = null;
           this.emit();
         });
         if (ev.result === 'tie') sound.play('click');
         else sound.play(ev.result === 0 ? 'roundWin' : 'roundLose');
-        // Zap na hora certa: humano vence a 3ª rodada com o Zap
         const r = v.rounds[ev.round];
         const humanPlay = r?.plays.find((p) => p.seat === HUMAN);
         if (ev.winnerSeat === HUMAN && humanPlay?.card && isZap(humanPlay.card, v.vira)) {
           s.zapWins++;
           if (ev.round === 2) this.unlock('zapHora');
         }
-        // bot comemora o zap
         if (ev.winnerSeat !== null && ev.winnerSeat !== HUMAN) {
           const bp = r?.plays.find((p) => p.seat === ev.winnerSeat);
           if (bp?.card && isZap(bp.card, v.vira)) this.botChat(ev.winnerSeat, 'deZap', false, 0.5);
@@ -625,10 +857,6 @@ export class MatchController {
         else text = `${humanWon ? 'Ganhamos' : 'Perdemos'} a mão: ${humanWon ? '+' : ''}${res.points} ${humanWon ? 'pra nós' : 'pra eles'}`;
         this.showToast(text);
         if (this.handFlags.humanAsked && humanWon) s.trucosAskedWon++;
-        if (this.handFlags.humanAsked) {
-          const weak = !this.handFlags.humanInitial.some((c) => isManilha(c, v.vira) || c.rank === '3');
-          if (weak) this.profile.weakTrucoCalls++;
-        }
         if (humanWon && res.reason === 'rounds' && v.truco.value >= 3) {
           const weak = !this.handFlags.humanInitial.some((c) => isManilha(c, v.vira) || c.rank === '3');
           if (weak) this.unlock('blefe');
@@ -640,14 +868,46 @@ export class MatchController {
           const opp = this.players.filter((p) => p.team === 1);
           this.botChat(pick(opp, this.rng).seat, pick(['trucoEtruco', 'sorte', 'vemPau'], this.rng), false, 0.4);
         }
-        this.cfg.onProfile?.({ ...this.profile });
         break;
       }
-      case 'gameOver':
-        break;
       default:
         break;
     }
+  }
+
+  /**
+   * Fecha a leitura do jogador na mão: só usa informação PÚBLICA
+   * (cartas jogadas abertas + mão mostrada). Alimenta o histórico de blefes.
+   */
+  private finalizeHand() {
+    if (this.handFlags.finalized) return;
+    this.handFlags.finalized = true;
+    const v = this.engine.getViewFor(HUMAN);
+    const known: Card[] = [];
+    for (const r of v.rounds) for (const p of r.plays) if (p.seat === HUMAN && p.card) known.push(p.card);
+    const rev = v.revealed.find((r) => r.seat === HUMAN);
+    if (rev) known.push(...rev.cards);
+    const complete = known.length === 3;
+    const m = (c: Card) => isManilha(c, v.vira);
+    const pr = this.profile;
+    pr.hands++;
+    if (complete) {
+      const strong = known.some((c) => m(c) || c.rank === '3');
+      if (this.handFlags.humanAsked) {
+        pr.knownCalls++;
+        if (!strong) pr.weakTrucoCalls++;
+      }
+      const said = v.chat.filter((c) => c.seat === HUMAN && c.handNo === v.handNo).map((c) => c.phrase);
+      if (said.includes('nada')) {
+        pr.chatClaims++;
+        if (strong) pr.chatLies++;
+      }
+      if (said.includes('deixa') || said.includes('eufaco')) {
+        pr.chatClaims++;
+        if (!known.some((c) => m(c) || c.rank === '3' || c.rank === '2')) pr.chatLies++;
+      }
+    }
+    this.cfg.onProfile?.({ ...pr });
   }
 
   private lastChatFromHuman(ids: string[]): boolean {
@@ -663,7 +923,8 @@ export class MatchController {
 
   private finish(aborted: boolean) {
     if (this.summary) return;
-    this.clearTurnTimer();
+    this.clearTurnTimers();
+    this.turn = null;
     const v = this.engine.getViewFor(HUMAN);
     const won = !aborted && v.winnerTeam === 0;
     const s = this.st as Required<typeof this.st>;
@@ -686,7 +947,13 @@ export class MatchController {
   }
 }
 
-function lowestIndex(v: PlayerView): number {
+function fallbackAction(v: PlayerView): Action {
+  if (v.legal.mustRespond) return { type: 'accept' };
+  if (v.legal.mao11Decision) return { type: 'mao11', play: true };
+  return { type: 'play', index: 0 };
+}
+
+export function lowestIndex(v: PlayerView): number {
   let idx = 0;
   let best = Infinity;
   v.hand.forEach((c, i) => {

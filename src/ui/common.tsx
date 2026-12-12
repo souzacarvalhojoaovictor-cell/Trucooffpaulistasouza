@@ -2,10 +2,10 @@ import type { CSSProperties, ReactNode } from 'react';
 import { avatarUrl, itemById } from '../state/catalog';
 import { dailyAvailable, type SaveData } from '../state/store';
 
-export function Avatar({ id, size = 48, frame, className = '', style }: { id: string; size?: number; frame?: string; className?: string; style?: CSSProperties }) {
+export function Avatar({ id, size = 48, frame, className = '', style, team }: { id: string; size?: number; frame?: string; className?: string; style?: CSSProperties; team?: 'us' | 'them' }) {
   const f = frame ? itemById(frame)?.css : undefined;
   return (
-    <span className={`avatar ${className}`} style={{ width: size, height: size, ...(f ? { background: f, padding: 3 } : {}), ...style }}>
+    <span className={`avatar ${team ? 'team-' + team : ''} ${className}`} style={{ width: size, height: size, ...(f ? { background: f, padding: 3 } : {}), ...style }}>
       <img src={avatarUrl(id)} alt="" width={size} height={size} draggable={false} />
     </span>
   );
@@ -69,4 +69,10 @@ export function Segmented<T extends string | number>({ label, value, options, on
       </div>
     </div>
   );
+}
+
+/** Nome do jogador com o efeito de nome equipado. */
+export function PlayerName({ name, fx }: { name: string; fx?: string }) {
+  const key = fx && fx !== 'name:padrao' ? fx.replace('name:', 'nfx-') : '';
+  return <span className={`pname ${key}`}>{name}</span>;
 }

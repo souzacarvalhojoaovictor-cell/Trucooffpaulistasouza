@@ -7,14 +7,13 @@ import {
   BETS,
   claimDaily,
   dailyAvailable,
-  load,
-  persist,
   placeBet,
   settleBet,
   type ModeKey,
   type SaveData,
 } from '../state/store';
 import { Coins, TopBar } from './common';
+import { saveRepository } from '../state/repository';
 import { Credits } from './screens/Credits';
 import { EndScreen } from './screens/EndScreen';
 import { Onboarding } from './screens/Onboarding';
@@ -52,14 +51,14 @@ type Screen =
 export const LEVEL_LABEL: Record<Level, string> = { facil: 'Fácil', medio: 'Médio', dificil: 'Difícil', mestre: 'Mestre' };
 
 export function App() {
-  const [save, setSave] = useState<SaveData>(() => load());
+  const [save, setSave] = useState<SaveData>(() => saveRepository.load());
   const [screen, setScreen] = useState<Screen>(() => (save.profile ? { id: 'menu' } : { id: 'onboarding' }));
   const [toast, setToast] = useState<string | null>(null);
 
   const update = useCallback((fn: (s: SaveData) => SaveData) => {
     setSave((prev) => {
       const next = fn(prev);
-      persist(next);
+      saveRepository.save(next);
       return next;
     });
   }, []);

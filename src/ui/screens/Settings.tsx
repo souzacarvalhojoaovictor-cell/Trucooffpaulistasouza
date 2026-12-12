@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { canVibrate } from '../../audio/sound';
-import { resetAll, type SaveData, type Settings } from '../../state/store';
+import { saveRepository } from '../../state/repository';
+import type { SaveData, Settings } from '../../state/store';
 import { Header } from '../App';
 import { Modal, Segmented, Toggle } from '../common';
 
@@ -23,26 +24,17 @@ export function SettingsPanel({ settings, onChange, inGame = false }: { settings
         </label>
       )}
       {canVibrate() && <Toggle label="Vibração" value={settings.vibration} onChange={(v) => set('vibration', v)} />}
-      <Segmented
-        label="Velocidade dos bots"
-        value={settings.botSpeed}
-        options={[
-          { v: 'lenta', l: 'Lenta' },
-          { v: 'normal', l: 'Normal' },
-          { v: 'rapida', l: 'Rápida' },
-        ]}
-        onChange={(v) => set('botSpeed', v)}
-      />
-      <Toggle label="Destaque de manilhas" hint="Desligado = modo raiz" value={settings.highlightManilhas} onChange={(v) => set('highlightManilhas', v)} />
+      <Toggle label="Efeitos visuais reduzidos" hint="Troca animações e partículas por quadros estáticos" value={settings.reducedEffects} onChange={(v) => set('reducedEffects', v)} />
+      <Toggle label="Destaque dourado de manilhas" hint="Desligado = modo raiz, sem nenhum destaque de força" value={settings.highlightManilhas} onChange={(v) => set('highlightManilhas', v)} />
+      <Toggle label="Mostrar kits de manilha dos bots" hint="Desligado: manilhas dos bots aparecem como carta normal" value={settings.showBotKits} onChange={(v) => set('showBotKits', v)} />
       <Toggle label="Modo dica" hint="Só no modo Normal" value={settings.hints} onChange={(v) => set('hints', v)} />
-      <Toggle label="Confirmar carta antes de jogar" value={settings.confirmCard} onChange={(v) => set('confirmCard', v)} />
       <Segmented
         label="Tempo por jogada"
         value={settings.turnTimer}
         options={[
-          { v: 0, l: 'Sem limite' },
-          { v: 30, l: '30 s' },
           { v: 15, l: '15 s' },
+          { v: 20, l: '20 s' },
+          { v: 30, l: '30 s' },
         ]}
         onChange={(v) => set('turnTimer', v)}
       />
@@ -95,7 +87,7 @@ export function SettingsScreen({ save, update, onBack, flash, onReset }: { save:
                 <button
                   className="btn danger"
                   onClick={() => {
-                    const fresh = resetAll();
+                    const fresh = saveRepository.reset();
                     update(() => fresh);
                     setConfirm(0);
                     flash('Progresso apagado');

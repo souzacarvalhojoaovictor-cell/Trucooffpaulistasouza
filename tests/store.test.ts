@@ -38,3 +38,30 @@ describe('moedas', () => {
     expect(m.settings.rules.maoDeFerro).toBe(true);
   });
 });
+
+describe('save versionado (v1 → v2)', () => {
+  it('migra configurações antigas: tira velocidade dos bots e confirmar carta, tempo vira 20 s', () => {
+    const v1 = {
+      version: 1,
+      coins: 250,
+      settings: { sfx: false, turnTimer: 0, botSpeed: 'rapida', confirmCard: true },
+      equipped: { back: 'back:azul', table: 'table:verde', frame: 'frame:nenhuma' },
+    };
+    const s = migrate(v1);
+    expect(s.version).toBe(2);
+    expect(s.coins).toBe(250);
+    expect(s.settings.sfx).toBe(false);
+    expect(s.settings.turnTimer).toBe(20);
+    expect('botSpeed' in s.settings).toBe(false);
+    expect('confirmCard' in s.settings).toBe(false);
+    expect(s.settings.showBotKits).toBe(true);
+    expect(s.equipped.back).toBe('back:azul');
+    expect(s.equipped.kit).toBe('kit:classico');
+    expect(s.humanProfile.knownCalls).toBe(0);
+  });
+
+  it('mantém tempo válido (15/20/30)', () => {
+    expect(migrate({ version: 1, settings: { turnTimer: 30 } }).settings.turnTimer).toBe(30);
+    expect(migrate({ version: 1, settings: { turnTimer: 45 } }).settings.turnTimer).toBe(20);
+  });
+});
