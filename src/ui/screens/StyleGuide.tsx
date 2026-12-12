@@ -7,6 +7,7 @@ import type { Card } from '../../engine/cards';
 import type { SaveData } from '../../state/store';
 import { CardBack, CardView } from '../CardView';
 import { Avatar, Coins, PlayerName, RarityTag } from '../common';
+import { itemsOf } from '../../state/catalog';
 import { ChipIcon, ChipStack, Logo, Stars } from '../design';
 
 const C = (rank: Card['rank'], suit: Card['suit']): Card => ({ rank, suit });
@@ -116,6 +117,31 @@ export function StyleGuide({ save }: { save: SaveData }) {
           <RarityTag rarity="raro" />
           <RarityTag rarity="epico" />
           <RarityTag rarity="lendario" />
+        </div>
+      </section>
+      <section id="nomes-molduras">
+        <h3>Teste visual: todos os nomes × molduras (como na mesa)</h3>
+        <div className="felt sg-felt">
+          {itemsOf('name').flatMap((nm, i) =>
+            itemsOf('frame').map((fr, j) => (
+              <div key={nm.id + fr.id} className="seat sg-seat" data-name={nm.id} data-frame={fr.id}>
+                <span className="seat-avatar">
+                  <Avatar id={`av${String(((i * 15 + j) % 12) + 1).padStart(2, '0')}`} size={44} frame={fr.id} team="them" />
+                </span>
+                <PlayerName name={nm.name} fx={nm.id} />
+              </div>
+            )),
+          )}
+        </div>
+      </section>
+      <section id="manilhas-mao">
+        <h3>Manilhas na mão (vira K: manilha A)</h3>
+        <div className="hand sg-hand">
+          {(['o', 'e', 'c', 'p'] as const).map((suit, i) => (
+            <div key={suit} className="hand-slot" style={{ ['--i' as string]: i, ['--n' as string]: 4 } as React.CSSProperties}>
+              <CardView card={C('A', suit)} vira={C('K', 'c')} highlight onClick={() => {}} />
+            </div>
+          ))}
         </div>
       </section>
     </div>

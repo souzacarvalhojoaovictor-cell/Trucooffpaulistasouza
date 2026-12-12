@@ -19,6 +19,8 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `10-ajuste-mesa-e-loja.md` | Sobreposições na mesa (iPhones pequenos e grandes), barra de categorias, nome × avatar na loja, loja rotativa do dia/semana. |
 | `11-correcao-loja-e-inventario.md` | Corrige o 10: inventário como coleção completa, sorteio com peso por raridade incluindo itens já possuídos, carimbo COMPRADO. |
 | `12-bugs-build-publicada.md` | Bugs da build publicada: destaque de manilha, nomes invisíveis, sobreposições na mesa, voto do parceiro, carta selecionada. |
+| `13-bugs-build-nova.md` | Nomes sumindo com molduras especiais, manilha sem borda (teste 10 viras × 4 naipes), Ás de espadas sem marca d'água, avisos de fim de mão fora das cartas. |
+| `14-ajustes-sinais-loja-versos.md` | Sinais repetidos indicam quantidade (máx. 3 por mão), loja diária 4–6 e semanal 8–10, verso Chuva de Naipes sem emenda, brilho do saldo e prévia de nome. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

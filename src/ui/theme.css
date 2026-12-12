@@ -1150,3 +1150,158 @@ h3,
 .shelf-item.locked .shelf-foot svg {
   vertical-align: -1px;
 }
+
+/* destaque de manilha vence a sombra comum das cartas (inclusive na mão) */
+.card.manilha,
+.hand-slot .card.manilha,
+.played .card.manilha {
+  box-shadow: 0 0 0 2.5px var(--ouro-1), 0 0 12px 2px rgba(242, 193, 78, 0.75), 0 6px 14px rgba(0, 0, 0, 0.45);
+}
+.hand-slot.is-selected .card.manilha {
+  box-shadow: 0 0 0 3px var(--ouro-1), 0 0 18px 4px rgba(242, 193, 78, 0.85), 0 16px 26px rgba(0, 0, 0, 0.5);
+}
+
+/* nome: o texto com efeito herda o corte com reticências da pílula */
+.pname {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.pname-text {
+  display: inline;
+}
+.pname-text:not([class*='nfx-']) {
+  color: inherit;
+}
+
+/* aposta: na linha do jogador, abaixo da mesa (não fica atrás de ninguém) */
+.stake-chip {
+  position: static;
+  transform: none;
+  margin-right: auto;
+  flex: none;
+  white-space: nowrap;
+  background: var(--tinta);
+  border: 1px solid rgba(201, 160, 74, 0.5);
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+/* moldura "cartas": órbita colada ao avatar, sem invadir placar nem etiquetas */
+.avatar .orbit {
+  inset: -8%;
+}
+.avatar .orbit b {
+  width: 18%;
+  left: 41%;
+  top: 37.4%;
+  transform: translateY(-172%);
+}
+.avatar .orbit b:nth-child(2) {
+  transform: rotate(120deg) translateY(-172%);
+}
+.avatar .orbit b:nth-child(3) {
+  transform: rotate(240deg) translateY(-172%);
+}
+
+/* guia de estilo: grade de nomes × molduras dentro de um feltro de verdade */
+.sg-felt {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 10px 4px;
+  padding: 14px 8px;
+  flex: none;
+  margin: 0;
+}
+.sg-felt .sg-seat {
+  position: static;
+  transform: none;
+  width: auto;
+  min-width: 0;
+}
+.sg-hand {
+  height: auto;
+  padding: 16px 0;
+}
+
+/* avisos de fim de mão, mão de ferro e "Mostrar a mão": na faixa acima da sua mão */
+.status-line .table-toast,
+.status-line .ferro-tag,
+.status-line .reveal-btn {
+  position: static;
+  transform: none;
+  left: auto;
+  top: auto;
+  bottom: auto;
+  font-size: 0.78rem;
+  padding: 5px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.status-line .table-toast {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-right: auto;
+  background: var(--tinta);
+  border: 1px solid var(--ouro-2);
+  color: var(--ouro-1);
+}
+.status-line .reveal-btn {
+  flex: none;
+  margin-left: 6px;
+  min-height: 0;
+  gap: 5px;
+}
+.status-line .ferro-tag {
+  margin-right: auto;
+}
+
+/* sua etiqueta entra na faixa de status, em fluxo: nada mais encosta nela */
+.status-line {
+  padding: 4px 8px 0;
+  gap: 6px;
+  justify-content: flex-start;
+}
+.status-line > .me-tag {
+  position: relative;
+  top: auto;
+  left: auto;
+  flex: none;
+}
+.status-line > .sort-btn {
+  margin-left: auto;
+}
+.status-line > .stake-chip,
+.status-line > .table-toast,
+.status-line > .ferro-tag {
+  margin-right: 0;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.status-line > .hint-text {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.stake-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.status-line .table-toast,
+.status-line .reveal-btn,
+.status-line .ferro-tag {
+  animation: status-in 0.25s ease-out;
+}
+@keyframes status-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}

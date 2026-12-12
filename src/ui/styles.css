@@ -1836,7 +1836,7 @@ input[type='range'] {
   animation: none;
 }
 .hand-slot.deal-flip > .card-btn {
-  animation: flip-in 0.42s ease-out var(--arrive) both;
+  animation: flip-in 0.42s ease-out var(--arrive) backwards;
 }
 @keyframes flip-in {
   0% {

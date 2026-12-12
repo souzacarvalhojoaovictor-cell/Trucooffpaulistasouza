@@ -24,6 +24,7 @@ import { CardBack, CardView } from './CardView';
 import { DozeEdges, TrucoBanner } from './TrucoBanner';
 import { SignalChip, SignalIcon } from './SignalIcon';
 import { tableLayout } from './tableLayout';
+import { ChipIcon } from './design';
 import { Avatar, Modal, PlayerName } from './common';
 import { SettingsPanel } from './screens/Settings';
 import { tutorialDeck } from './screens/Tutorial';
@@ -214,7 +215,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const showDealAnim = !!deal && dealing && deal.perCardMs > 0;
 
   // ordenar: da mais fraca (esquerda) para a mais forte (direita), Zap na ponta; só muda a exibição
-  const canSort = view.hand.length > 1 && view.hand.every((c) => c);
+  // só depois da distribuição: reordenar no meio da animação de virar reinicia a animação
+  const canSort = !dealing && view.hand.length > 1 && view.hand.every((c) => c);
   const sorted = canSort && (sortedHand === view.handNo || save.settings.autoSortHand);
   const handOrder = view.hand.map((_, i) => i);
   if (sorted) {
@@ -310,11 +312,6 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           <Pause size={20} weight="fill" />
         </button>
       </div>
-      {setup.stake !== null && (
-        <div className="stake-chip">
-          Aposta {setup.stake} · {LEVEL_LABEL[setup.level]}
-        </div>
-      )}
 
       {/* mesa */}
       <div ref={feltRef} className={`felt ${tableItem?.fx ?? ''} ${lay.compact ? 'compact' : ''}`}>
@@ -474,48 +471,46 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
         })}
 
         {/* mão mostrada pelo jogador */}
-        {view.revealed
-          .filter((r) => r.seat === HUMAN)
-          .map((r) => (
-            <div key="rev-me" className="revealed-me">
-              {r.cards.map((c, i) => (
-                <CardView key={i} card={c} vira={view.vira} highlight={highlight} front={front} suits={suits} kit={myKit} />
-              ))}
-            </div>
-          ))}
 
-        {ui.toast && (
-          <div key={ui.toast.id} className="table-toast">
-            {ui.toast.text}
-          </div>
-        )}
-        {view.ferro && !dealing && <div className="ferro-tag">MÃO DE FERRO</div>}
-        {ui.revealWindow && !bannerOn && (
-          <button className="btn reveal-btn" onClick={() => ctrl.revealHand()}>
-            <Eye size={18} weight="bold" /> Mostrar a mão
-          </button>
-        )}
       </div>
 
       {/* você */}
       <div className="me-area">
-        <div className={`me-tag ${actor === HUMAN ? 'turn' : ''}`}>
-          <span className="me-avatar">
-            <Avatar id={players[HUMAN].avatar} size={40} frame={save.equipped.frame} team="us" />
-            {ringFor(HUMAN, 54)}
-          </span>
-          <PlayerName name={players[HUMAN].name} fx={save.equipped.nameFx} />
-          {view.dealer === HUMAN && <span className="dealer-chip static">Pé</span>}
-          {voteChip(HUMAN)}
-          <div className="bubble-stack mine">
-            {bubblesFor(HUMAN).map((b) => (
-              <div key={b.id} className={`bubble ${b.kind}`}>
-                {b.text}
-              </div>
-            ))}
-          </div>
-        </div>
         <div className="status-line">
+          <div className={`me-tag ${actor === HUMAN ? 'turn' : ''}`}>
+            <span className="me-avatar">
+              <Avatar id={players[HUMAN].avatar} size={40} frame={save.equipped.frame} team="us" />
+              {ringFor(HUMAN, 54)}
+            </span>
+            <PlayerName name={players[HUMAN].name} fx={save.equipped.nameFx} />
+            {view.dealer === HUMAN && <span className="dealer-chip static">Pé</span>}
+            {voteChip(HUMAN)}
+            <div className="bubble-stack mine">
+              {bubblesFor(HUMAN).map((b) => (
+                <div key={b.id} className={`bubble ${b.kind}`}>
+                  {b.sig ? <SignalChip type={b.sig} size={26} /> : b.text}
+                </div>
+              ))}
+            </div>
+          </div>
+          {/* avisos ficam nesta faixa, fora da mesa, para não cobrir as cartas jogadas */}
+          {ui.toast ? (
+            <span key={ui.toast.id} className="table-toast">
+              {ui.toast.text}
+            </span>
+          ) : view.ferro && !dealing ? (
+            <span className="ferro-tag">MÃO DE FERRO</span>
+          ) : null}
+          {ui.revealWindow && !bannerOn && (
+            <button className="btn reveal-btn" onClick={() => ctrl.revealHand()}>
+              <Eye size={16} weight="bold" /> Mostrar a mão
+            </button>
+          )}
+          {setup.stake !== null && !ui.toast && !ui.revealWindow && (
+            <span className="stake-chip" title={`Aposta de ${setup.stake} moedas, nível ${LEVEL_LABEL[setup.level]}`}>
+              <ChipIcon size={14} /> {setup.stake} · {LEVEL_LABEL[setup.level]}
+            </span>
+          )}
           {ui.hint && myTurn ? (
             <span className="hint-text">
               <Lightbulb size={16} weight="fill" /> {ui.hint.reason}
@@ -523,7 +518,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           ) : teach && myTurn ? (
             <span className="your-turn">{selected !== null ? 'Toque de novo para jogar' : 'Sua vez: toque numa carta'}</span>
           ) : null}
-          {canSort && !save.settings.autoSortHand && (
+          {canSort && !save.settings.autoSortHand && !ui.toast && !ui.revealWindow && (
             <button className="btn sort-btn" disabled={sorted} onClick={sortHand} aria-label="Ordenar">
               <SortAscending size={16} weight="bold" /> Ordenar
             </button>

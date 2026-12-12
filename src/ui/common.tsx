@@ -97,5 +97,11 @@ export function Segmented<T extends string | number>({ label, value, options, on
 /** Nome do jogador com o efeito de nome equipado. */
 export function PlayerName({ name, fx }: { name: string; fx?: string }) {
   const key = fx && fx !== 'name:padrao' ? fx.replace('name:', 'nfx-') : '';
-  return <span className={`pname ${key}`}>{name}</span>;
+  // a pílula (fundo) fica no span de fora; o efeito (gradiente recortado no texto) no de dentro,
+  // senão o fundo da pílula apaga o gradiente e o texto transparente some
+  return (
+    <span className="pname" title={name}>
+      <span className={`pname-text ${key}`}>{name}</span>
+    </span>
+  );
 }

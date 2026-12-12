@@ -2,8 +2,9 @@ import {
   C2, C3, C4, C5, C6, C7, Ca, Cj, Ck, Cq,
   D2, D3, D4, D5, D6, D7, Da, Dj, Dk, Dq,
   H2, H3, H4, H5, H6, H7, Ha, Hj, Hk, Hq,
-  S2, S3, S4, S5, S6, S7, Sa, Sj, Sk, Sq,
+  S2, S3, S4, S5, S6, S7, Sj, Sk, Sq,
 } from '@letele/playing-cards';
+import { CleanAceOfSpades } from './AceOfSpades';
 import type { ComponentType, CSSProperties } from 'react';
 import { isManilha, isZap, strength, SUIT_NAME, type Card } from '../engine/cards';
 import { itemById } from '../state/catalog';
@@ -14,7 +15,8 @@ const FACES: Record<string, Svg> = {
   C2, C3, C4, C5, C6, C7, Ca, Cj, Ck, Cq,
   D2, D3, D4, D5, D6, D7, Da, Dj, Dk, Dq,
   H2, H3, H4, H5, H6, H7, Ha, Hj, Hk, Hq,
-  S2, S3, S4, S5, S6, S7, Sa, Sj, Sk, Sq,
+  // o Ás de espadas original traz QR code e endereço: usamos uma versão limpa
+  S2, S3, S4, S5, S6, S7, Sa: CleanAceOfSpades, Sj, Sk, Sq,
 } as Record<string, Svg>;
 
 const SUIT_LETTER = { o: 'D', e: 'S', c: 'H', p: 'C' } as const;

@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -37,5 +38,10 @@ export default defineConfig({
   ],
   worker: { format: 'es' },
   build: { chunkSizeWarningLimit: 1000 },
-  test: { environment: 'node', include: ['tests/**/*.test.ts'] },
+  test: {
+    environment: 'node',
+    include: ['tests/**/*.test.ts'],
+    // o pacote das cartas só declara "module": nos testes (Node) apontamos direto para ele
+    alias: { '@letele/playing-cards': fileURLToPath(new URL('./node_modules/@letele/playing-cards/dist/index.esm.js', import.meta.url)) },
+  },
 } as never);
