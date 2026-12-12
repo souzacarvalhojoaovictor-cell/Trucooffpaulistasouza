@@ -1,3 +1,4 @@
+import type React from 'react';
 import { useState } from 'react';
 import { PHRASES } from '../../bots/phrases';
 import type { Card, Suit } from '../../engine/cards';
@@ -6,7 +7,7 @@ import type { Equipped, SaveData } from '../../state/store';
 import { CardBack, CardView } from '../CardView';
 import { KitIcon, SuitShape } from '../cardArt';
 import { Avatar, Modal, PlayerName } from '../common';
-import { ValhallaRing } from '../themeArt';
+import { TableFx } from '../themeArt';
 
 const C = (rank: Card['rank'], suit: Suit): Card => ({ rank, suit });
 /** Vira J → manilhas são os Reis. */
@@ -94,40 +95,98 @@ export function ItemThumb({ it, save }: { it: ShopItem; save: SaveData }) {
   }
 }
 
-/** Mesa de exemplo com o item aplicado (animado, se o item for animado). */
+/**
+ * Prévia do item: mostra só o que ele muda, sobre a mesa equipada (ou a mesa do item).
+ * Verso grande sozinho (com leque atrás), frente/naipes em 4 cartas, as 4 manilhas do kit,
+ * a mesa vazia com monte e vira, o avatar grande com moldura e nome, ou o placar do time.
+ */
 export function PreviewTable({ it, save }: { it: ShopItem; save: SaveData }) {
   const eq = withItem(save.equipped, it);
   const table = itemById(eq.table);
   const avatar = it.kind === 'avatar' ? it.avatar! : (save.profile?.avatar ?? 'av01');
   const kitMap = save.kitMaps[eq.kit] ?? DEFAULT_KIT_MAP;
-  const kit = { kit: eq.kit, map: kitMap };
-  const phrase = it.kind === 'phrases' ? PHRASES.filter((p) => `phrases:${p.pack}` === it.id).slice(0, 2) : [];
-  return (
-    <div className={`preview-table ${table?.fx ?? ''}`} style={{ background: table?.css }}>
-      {table?.fx === 'tb-viking' && <ValhallaRing />}
-      <div className="pv-score">
-        <span>{teamName(eq.teamUs, 'NÓS')}</span>
-        <b>7 x 5</b>
-        <span>{teamName(it.kind === 'team' ? 'team:eles' : eq.teamThem, 'ELES')}</span>
-      </div>
-      <div className="pv-player">
-        <Avatar id={avatar} size={52} frame={eq.frame} />
-        <PlayerName name={save.profile?.name ?? 'Você'} fx={eq.nameFx} />
-        {phrase.map((p) => (
-          <span key={p.id} className="bubble">
-            {p.text}
+  const name = save.profile?.name ?? 'Você';
+  let body: React.ReactNode;
+  switch (it.kind) {
+    case 'back':
+      body = (
+        <div className="pv-back-fan">
+          <CardBack back={eq.back} className="fan f1" light />
+          <CardBack back={eq.back} className="fan f2" light />
+          <CardBack back={eq.back} className="hero" />
+        </div>
+      );
+      break;
+    case 'front':
+    case 'suits':
+      body = (
+        <div className="pv-row">
+          {[C('K', 'c'), C('Q', 'p'), C('J', 'o'), C('7', 'e')].map((c, i) => (
+            <CardView key={i} card={c} front={eq.front} suits={eq.suits} />
+          ))}
+        </div>
+      );
+      break;
+    case 'kit':
+      body = (
+        <div className="pv-row">
+          {SUIT_ORDER.map((st) => (
+            <CardView key={st} card={C('K', st)} vira={VIRA} highlight front={eq.front} suits={eq.suits} kit={{ kit: it.id, map: kitMap }} />
+          ))}
+        </div>
+      );
+      break;
+    case 'table':
+      body = (
+        <div className="pv-deck">
+          <div className="pv-stack">
+            {[0, 1, 2].map((i) => (
+              <CardBack key={i} back={eq.back} light style={{ transform: `translate(${i * -1.5}px, ${i * -1.5}px)` }} />
+            ))}
+          </div>
+          <div className="pv-vira-card">
+            <CardView card={VIRA} front={eq.front} suits={eq.suits} />
+          </div>
+        </div>
+      );
+      break;
+    case 'team':
+      body = (
+        <div className="pv-score big">
+          <span>{teamName(eq.teamUs, 'NÓS')}</span>
+          <b>7 x 5</b>
+          <span>{teamName(eq.teamThem === it.id ? 'team:eles' : eq.teamThem, 'ELES')}</span>
+        </div>
+      );
+      break;
+    case 'phrases': {
+      const phrase = PHRASES.filter((p) => `phrases:${p.pack}` === it.id).slice(0, 3);
+      body = (
+        <div className="pv-hero">
+          <Avatar id={avatar} size={64} frame={eq.frame} />
+          {phrase.map((p) => (
+            <span key={p.id} className="bubble">
+              {p.text}
+            </span>
+          ))}
+        </div>
+      );
+      break;
+    }
+    default:
+      body = (
+        <div className="pv-hero">
+          <Avatar id={avatar} size={108} frame={eq.frame} />
+          <span className="pv-name">
+            <PlayerName name={name} fx={eq.nameFx} />
           </span>
-        ))}
-      </div>
-      <div className="pv-cards">
-        <CardBack back={eq.back} className="pv-back" />
-        <CardView card={C('3', 'c')} vira={VIRA} front={eq.front} suits={eq.suits} />
-        <CardView card={C('A', 'e')} vira={VIRA} front={eq.front} suits={eq.suits} />
-        <CardView card={C('K', 'p')} vira={VIRA} highlight front={eq.front} suits={eq.suits} kit={kit} />
-      </div>
-      <div className="pv-vira">
-        Vira {VIRA.rank} · Manilha K
-      </div>
+        </div>
+      );
+  }
+  return (
+    <div className={`preview-table pv-${it.kind} ${table?.fx ?? ''}`} style={{ background: table?.css }}>
+      <TableFx fx={table?.fx} />
+      {body}
     </div>
   );
 }

@@ -5,14 +5,20 @@ import { LEVEL_LABEL } from '../App';
 import { Trophy } from '@phosphor-icons/react';
 import { Coins } from '../common';
 import { ChipRain } from '../design';
-import { RuneRain } from '../themeArt';
+import { RuneRain, ThemeRain } from '../themeArt';
+import { THEMES } from '../../state/catalog';
 
 export function EndScreen({ names = ['NÓS', 'ELES'], summary, setup, coinsDelta, unlocked, normal, coins, setBonus, onAgain, onMenu, onMissions }: { names?: [string, string]; setBonus?: string | null; summary: MatchSummary; setup: GameSetup; coinsDelta: number; unlocked: string[]; normal?: NormalInfo; coins: number; onAgain: () => void; onMenu: () => void; onMissions: () => void }) {
+  const bonusTheme = setBonus ? THEMES.find((t) => t.id === setBonus) : undefined;
   const canAgain = setup.stake === null || coins >= setup.stake;
   return (
     <div className={`screen end ${summary.won ? 'won' : 'lost'}`}>
-      {summary.won && (setBonus === 'viking' ? <RuneRain /> : <ChipRain />)}
-      {summary.won && setBonus === 'viking' && <div className="set-win-banner viking">Vitória em Valhalla!</div>}
+      {summary.won && (setBonus === 'viking' ? <RuneRain /> : bonusTheme ? <ThemeRain icons={bonusTheme.rain} glow={bonusTheme.glow} /> : <ChipRain />)}
+      {summary.won && bonusTheme && (
+        <div className={`set-win-banner ${bonusTheme.id}`} style={{ color: bonusTheme.glow, textShadow: `0 0 8px ${bonusTheme.glow}` }}>
+          {bonusTheme.win}
+        </div>
+      )}
       <div className="end-title">{summary.won ? 'Vitória!' : summary.aborted ? 'Partida abandonada' : 'Derrota'}</div>
       <div className="end-score">
         <div>

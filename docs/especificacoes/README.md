@@ -28,6 +28,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `19-ajuste-fluxo-jogar.md` | Menu com um único JOGAR grande; tela "Como você quer jogar?" com Jornada, Normal e Apostado e atalho "Repetir última partida". |
 | `20-ajuste-icone-prioridade.md` | Reforço do 07 com prioridade: ícone Cassino Clássico em 3 opções sobre tela de iPhone, todos os tamanhos, splash combinando, avisar ao publicar. |
 | `21-ajuste-apostas-maiores.md` | Apostas de 5 a 1000 (250/500/1000 novas), bots por faixa, valores acima do saldo bloqueados, grade de 2 colunas sem rolar, pilhas luxuosas, brilho do saldo sem retângulo cinza. |
+| `22-ajuste-previa-dos-itens.md` | Prévia por categoria (verso grande sozinho, frente/naipes 3–4 cartas, 4 manilhas do kit, mesa vazia com monte e vira, avatar com moldura e nome, placar do time) e botão Comprar sem ponto solto, com "Faltam N". |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

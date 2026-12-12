@@ -187,6 +187,11 @@ export function migrate(raw: unknown): SaveData {
     if (r.profile?.avatar) r.profile = { ...r.profile, avatar: map(r.profile.avatar) };
     if (r.owned) r.owned = r.owned.map((o) => (o.startsWith('avatar:') ? `avatar:${map(o.slice(7))}` : o));
   }
+  // kits avulsos antigos viraram kits de coleção (Samurai → Ninja, Cassino → Cassino Real)
+  const KIT_MOVED: Record<string, string> = { 'kit:samurai': 'kit:ninja', 'kit:cassino': 'kit:realeza' };
+  if (r.owned) r.owned = r.owned.map((o) => KIT_MOVED[o] ?? o);
+  if (r.equipped?.kit && KIT_MOVED[r.equipped.kit]) r.equipped = { ...r.equipped, kit: KIT_MOVED[r.equipped.kit] };
+  if (r.kitMaps) r.kitMaps = Object.fromEntries(Object.entries(r.kitMaps).filter(([k]) => !KIT_MOVED[k] && k !== 'kit:pirata'));
   const stats = { ...base.stats };
   for (const m of ['1x1', '2x2', '3x3'] as ModeKey[]) stats[m] = { ...emptyStats(), ...(r.stats?.[m] ?? {}) };
   return {

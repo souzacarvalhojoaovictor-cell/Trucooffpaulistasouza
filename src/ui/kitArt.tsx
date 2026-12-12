@@ -19,7 +19,7 @@ import { FRONT_STYLES, needsCustomFace, SuitShape } from './cardArt';
 const ICONS = (iconData as { icons: Record<string, string> }).icons;
 
 export type KitTier = 'incomum' | 'raro' | 'epico' | 'lendario';
-export type KitScene = 'space' | 'olympus' | 'fjord';
+export type KitScene = 'space' | 'olympus' | 'fjord' | 'dojo' | 'sea' | 'moon' | 'velvet';
 
 export interface KitStyle {
   tier: KitTier;
@@ -49,6 +49,12 @@ export const KIT_STYLES: Record<string, KitStyle> = {
     frame: 'knot',
   },
   'kit:espacial': { tier: 'epico', ink: '#0b0f2a', accent: '#9fe8ff', fill: ['#f4fbff', '#3f8fe0'], scene: 'space' },
+  'kit:mar': { tier: 'raro', ink: '#0f3a4a', accent: '#c9a04a', fill: ['#e6f6fb', '#1f6f8b'], medal: ['#1f6f8b', '#0b2a36'], pattern: 'scales', frame: 'classic' },
+  'kit:medieval': { tier: 'raro', ink: '#3a2a12', accent: '#c9a04a', fill: ['#f6efe0', '#7a5a25'], medal: ['#7a1a1a', '#2a0a0a'], pattern: 'dots', frame: 'classic' },
+  'kit:ninja': { tier: 'epico', ink: '#120a0a', accent: '#ff6b75', fill: ['#fff0ee', '#c3121e'], scene: 'dojo' },
+  'kit:pirata': { tier: 'epico', ink: '#2a1a0a', accent: '#ffd27a', fill: ['#fff3d8', '#b07a2a'], scene: 'sea' },
+  'kit:lobisomem': { tier: 'lendario', ink: '#0b0e22', accent: '#c9d2ff', fill: ['#f4f6ff', '#6a76b0'], scene: 'moon' },
+  'kit:realeza': { tier: 'lendario', ink: '#2a0610', accent: '#ffd98a', fill: ['#fff6d8', '#c0405a'], scene: 'velvet' },
   'kit:mitologia': { tier: 'lendario', ink: '#2a1606', accent: '#f3d98b', fill: ['#fff0b0', '#b0761a'], scene: 'olympus' },
 };
 
@@ -403,6 +409,125 @@ function Scene({ k, id }: { k: KitStyle; id: (s: string) => string }) {
         </g>
       </g>
     );
+  if (k.scene === 'dojo')
+    return (
+      <g>
+        <defs>
+          <linearGradient id={id('sky')} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#1a0608" />
+            <stop offset="0.6" stopColor="#6a1018" />
+            <stop offset="1" stopColor="#e88a5a" />
+          </linearGradient>
+        </defs>
+        <rect width="250" height="350" fill={`url(#${id('sky')})`} />
+        <circle cx="125" cy="168" r="82" fill="#e2242f" opacity="0.85" />
+        <circle cx="125" cy="168" r="96" fill="none" stroke="#ff8a7a" strokeOpacity="0.3" strokeWidth="6" />
+        <g fill="#0b0506" className="kf-clouds">
+          {[14, 36, 214, 236].map((x, i) => (
+            <g key={x}>
+              <rect x={x - 5} y={i % 2 ? 40 : 0} width="10" height="350" />
+              {[60, 130, 200, 270].map((y) => (
+                <rect key={y} x={x - 7} y={y + (i % 2) * 30} width="14" height="4" />
+              ))}
+              <path d={`M${x} ${90 + i * 20} q${i < 2 ? 28 : -28} -10 ${i < 2 ? 40 : -40} 8 q${i < 2 ? -20 : 20} 4 ${i < 2 ? -40 : 40} -8 Z`} />
+            </g>
+          ))}
+        </g>
+        <path d="M0 330 L250 330 L250 350 L0 350 Z" fill="#0b0506" />
+        {STARS.slice(0, 16).map((s, i) => (
+          <ellipse key={i} className="kf-twinkle" cx={20 + s.x * 2.1} cy={s.y * 3.2} rx="3" ry="1.8" fill="#ffb3c1" transform={`rotate(${s.r * 90} ${20 + s.x * 2.1} ${s.y * 3.2})`} style={{ animationDelay: `${-s.d * 3}s` }} />
+        ))}
+      </g>
+    );
+  if (k.scene === 'sea')
+    return (
+      <g>
+        <defs>
+          <linearGradient id={id('sky')} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#24183f" />
+            <stop offset="0.5" stopColor="#c0603a" />
+            <stop offset="0.72" stopColor="#ffd27a" />
+            <stop offset="0.72" stopColor="#0f4a5a" />
+            <stop offset="1" stopColor="#06222c" />
+          </linearGradient>
+        </defs>
+        <rect width="250" height="350" fill={`url(#${id('sky')})`} />
+        <circle cx="125" cy="252" r="46" fill="#ffe7a0" opacity="0.9" />
+        <rect x="0" y="252" width="250" height="98" fill="#0f4a5a" />
+        <g stroke="#ffd27a" strokeOpacity="0.55" strokeWidth="2.4" fill="none" className="kf-drift">
+          {[266, 286, 308, 332].map((y, i) => (
+            <path key={y} d={`M${-20 + i * 8} ${y} q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0`} />
+          ))}
+        </g>
+        <g fill="#fff6e0" opacity="0.6" className="kf-clouds">
+          <ellipse cx="50" cy="70" rx="40" ry="8" />
+          <ellipse cx="200" cy="110" rx="34" ry="7" />
+        </g>
+      </g>
+    );
+  if (k.scene === 'moon')
+    return (
+      <g>
+        <defs>
+          <linearGradient id={id('sky')} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#03050f" />
+            <stop offset="0.7" stopColor="#1b2452" />
+            <stop offset="1" stopColor="#2c3a6a" />
+          </linearGradient>
+          <radialGradient id={id('moon')} cx="0.4" cy="0.35" r="0.7">
+            <stop offset="0" stopColor="#ffffff" />
+            <stop offset="0.7" stopColor="#e6e8f4" />
+            <stop offset="1" stopColor="#b8bcd6" />
+          </radialGradient>
+          <radialGradient id={id('halo')}>
+            <stop offset="0.55" stopColor="#c9d2ff" stopOpacity="0.45" />
+            <stop offset="1" stopColor="#c9d2ff" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="250" height="350" fill={`url(#${id('sky')})`} />
+        {STARS.map((s, i) => (
+          <circle key={i} className="kf-twinkle" cx={s.x} cy={s.y * 0.7} r={0.5 + s.r} fill="#fff" style={{ animationDelay: `${-s.d * 3}s` }} />
+        ))}
+        <circle cx="125" cy="168" r="120" fill={`url(#${id('halo')})`} className="kf-halo-pulse" />
+        <circle cx="125" cy="168" r="82" fill={`url(#${id('moon')})`} />
+        <g fill="#b8bcd6" opacity="0.6">
+          <circle cx="98" cy="140" r="12" />
+          <circle cx="150" cy="196" r="9" />
+          <circle cx="160" cy="130" r="6" />
+        </g>
+        <g fill="#141a36" opacity="0.85" className="kf-clouds">
+          <ellipse cx="40" cy="120" rx="60" ry="10" />
+          <ellipse cx="220" cy="210" rx="56" ry="9" />
+        </g>
+        <path d="M0 350 L0 300 L14 300 L22 262 L30 300 L40 300 L52 248 L64 300 L80 290 L90 270 L100 300 L150 300 L160 272 L170 300 L190 290 L200 252 L212 300 L226 300 L236 266 L250 300 L250 350 Z" fill="#050812" />
+      </g>
+    );
+  if (k.scene === 'velvet')
+    return (
+      <g>
+        <defs>
+          <radialGradient id={id('vel')} cx="0.5" cy="0.45" r="0.75">
+            <stop offset="0" stopColor="#c0203e" />
+            <stop offset="0.6" stopColor="#6a0a1e" />
+            <stop offset="1" stopColor="#2a030a" />
+          </radialGradient>
+          <pattern id={id('lat')} width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <path d="M0 0 H28 M0 0 V28" stroke="#f3c969" strokeOpacity="0.22" strokeWidth="1.2" />
+            <circle cx="0" cy="0" r="2" fill="#f3c969" fillOpacity="0.45" />
+          </pattern>
+        </defs>
+        <rect width="250" height="350" fill={`url(#${id('vel')})`} />
+        <rect width="250" height="350" fill={`url(#${id('lat')})`} />
+        <g className="kf-rays" style={{ transformOrigin: '125px 168px' }} opacity="0.22">
+          {Array.from({ length: 12 }, (_, i) => (
+            <path key={i} d="M125 168 L119 -40 L131 -40 Z" fill="#ffe6a0" transform={`rotate(${i * 30} 125 168)`} />
+          ))}
+        </g>
+        {STARS.slice(0, 18).map((s, i) => (
+          <path key={i} className="kf-twinkle" d={`M${s.x} ${s.y * 1.4} l4 -6 l4 6 l-4 6 Z`} fill="#e8f8ff" style={{ animationDelay: `${-s.d * 3}s` }} />
+        ))}
+      </g>
+    );
   // fjord genérico (kits antigos até ganharem cena própria)
   return (
     <g>
@@ -432,7 +557,7 @@ function Legendary({ k, id }: { k: KitStyle; id: (s: string) => string }) {
           <stop offset="1" stopColor="#ff8a8a" stopOpacity="0" />
         </linearGradient>
       </defs>
-      <g fill="none" stroke="#fffbe0" strokeWidth="3.2" strokeLinejoin="round" strokeLinecap="round">
+      <g fill="none" stroke="#fffbe0" strokeWidth="3.2" opacity={k.scene === 'velvet' ? 0 : 1} strokeLinejoin="round" strokeLinecap="round">
         <path className="kf-bolt" d="M62 20 L50 58 L64 60 L46 104 L58 106 L40 150" style={{ filter: `drop-shadow(0 0 4px ${k.accent})` }} />
         <path className="kf-bolt b2" d="M198 26 L208 64 L194 66 L214 108 L200 110 L220 146" style={{ filter: `drop-shadow(0 0 4px ${k.accent})` }} />
       </g>

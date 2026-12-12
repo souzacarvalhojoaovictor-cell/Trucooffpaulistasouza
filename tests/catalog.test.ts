@@ -20,9 +20,12 @@ describe('catálogo da loja', () => {
   it('itens animados são épicos ou lendários', () => {
     for (const it of ALL_ITEMS.filter((i) => i.animated)) expect(['epico', 'lendario']).toContain(it.rarity);
   });
-  it('12+ molduras e os 10 kits pedidos', () => {
+  it('12+ molduras e os kits avulsos e de coleção pedidos', () => {
     expect(ALL_ITEMS.filter((i) => i.kind === 'frame' && i.price > 0).length).toBeGreaterThanOrEqual(12);
-    expect(KITS.map((k) => k.name)).toEqual(['Clássico', 'Bichos', 'Viking', 'Fundo do Mar', 'Medieval', 'Cassino', 'Espacial', 'Pirata', 'Samurai', 'Mitologia']);
+    expect(KITS.map((k) => k.name)).toEqual(['Clássico', 'Bichos', 'Viking', 'Fundo do Mar', 'Medieval', 'Espacial', 'Ninja', 'Pirata', 'Mitologia', 'Lobisomem', 'Cassino Real']);
+    const r = (id: string) => KITS.find((k) => k.id === id)!.rarity;
+    expect([r('kit:bichos'), r('kit:mar'), r('kit:medieval'), r('kit:espacial'), r('kit:mitologia')]).toEqual(['incomum', 'raro', 'raro', 'epico', 'lendario']);
+    expect([r('kit:viking'), r('kit:ninja'), r('kit:pirata'), r('kit:lobisomem'), r('kit:realeza')]).toEqual(['raro', 'epico', 'epico', 'lendario', 'lendario']);
     for (const k of KITS.slice(1)) expect(k.designs!.length).toBeGreaterThanOrEqual(4);
   });
   it('só avatares Lorelei', () => {
@@ -131,5 +134,33 @@ describe('coleção Viking', () => {
     s = equipTheme({ ...s, owned: themeItems('viking').map((i) => i.id) }, 'viking');
     expect(s.profile!.avatar).toBe('tema-viking');
     expect(activeSetBonus(s)?.id).toBe('viking');
+  });
+});
+
+describe('coleções Ninja, Lobisomem, Pirata e Cassino Real', () => {
+  it('cada tema: 10 peças, todas as categorias, 2+ lendárias, bônus ativa', async () => {
+    const { themeItems, THEMES } = await import('../src/state/catalog');
+    const { equipTheme, activeSetBonus } = await import('../src/state/themes');
+    const { defaultSave } = await import('../src/state/store');
+    expect(THEMES.map((t) => t.id)).toEqual(['viking', 'ninja', 'lobisomem', 'pirata', 'realeza']);
+    for (const t of THEMES) {
+      const items = themeItems(t.id);
+      expect(items, t.id).toHaveLength(10);
+      expect(new Set(items.map((i) => i.kind)).size).toBe(CATEGORIES.length);
+      expect(items.filter((i) => i.rarity === 'lendario').length).toBeGreaterThanOrEqual(2);
+      const s = equipTheme({ ...defaultSave(), profile: { name: 'A', avatar: 'av01', createdAt: '' }, owned: items.map((i) => i.id) }, t.id);
+      expect(activeSetBonus(s)?.id).toBe(t.id);
+    }
+  });
+
+  it('kits avulsos antigos viram kits de coleção no save', async () => {
+    const { migrate } = await import('../src/state/store');
+    const s = migrate({ version: 4, owned: ['kit:samurai', 'kit:cassino', 'kit:pirata'], equipped: { kit: 'kit:samurai' }, kitMaps: { 'kit:samurai': [5, 4, 3, 2], 'kit:bichos': [0, 1, 2, 3] } });
+    expect(s.owned).toEqual(expect.arrayContaining(['kit:ninja', 'kit:realeza', 'kit:pirata']));
+    expect(s.owned).not.toContain('kit:samurai');
+    expect(s.equipped.kit).toBe('kit:ninja');
+    expect(s.kitMaps['kit:samurai']).toBeUndefined();
+    expect(s.kitMaps['kit:bichos']).toEqual([0, 1, 2, 3]);
+    for (const id of s.owned) expect(itemById(id) ?? id.startsWith('avatar:') ?? null, id).toBeTruthy();
   });
 });

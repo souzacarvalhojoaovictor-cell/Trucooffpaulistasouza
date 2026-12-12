@@ -2036,18 +2036,19 @@ input[type='range'] {
 .preview-table {
   position: relative;
   border-radius: 22px;
-  padding: 14px 12px 12px;
+  padding: 16px 12px;
   margin: 10px 0;
   overflow: hidden;
   box-shadow: inset 0 0 0 6px #4a2511, inset 0 0 0 8px #2b1408, inset 0 0 30px rgba(0, 0, 0, 0.5);
+  min-height: 210px;
   display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-areas: 'score score' 'player cards' 'vira vira';
-  gap: 8px;
-  align-items: center;
+  place-items: center;
+}
+.preview-table > :not(svg):not(.tbfx) {
+  position: relative;
+  z-index: 1;
 }
 .pv-score {
-  grid-area: score;
   display: flex;
   justify-content: center;
   gap: 10px;
@@ -2057,47 +2058,88 @@ input[type='range'] {
   background: rgba(0, 0, 0, 0.4);
   border-radius: 999px;
   padding: 3px 10px;
-  justify-self: center;
-  position: relative;
 }
 .pv-score b {
   color: #f3d98b;
   font-size: 1rem;
 }
-.pv-player {
-  grid-area: player;
+.pv-score.big {
+  font-size: 1.15rem;
+  padding: 10px 20px;
+  gap: 14px;
+  box-shadow: 0 0 0 1px rgba(243, 217, 139, 0.4);
+}
+.pv-score.big b {
+  font-size: 1.6rem;
+}
+.pv-hero {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  position: relative;
-  max-width: 120px;
+  gap: 8px;
 }
-.pv-player .bubble {
+.pv-name {
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+.pv-hero .bubble {
   white-space: normal;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   text-align: center;
+  position: static;
 }
-.pv-cards {
-  grid-area: cards;
+.pv-row {
   display: flex;
-  gap: 4px;
+  gap: 8px;
   justify-content: center;
-  align-items: center;
-  position: relative;
+  width: 100%;
 }
-.pv-cards > * {
-  width: 50px;
+.pv-row > * {
+  width: min(22%, 78px);
   flex: none;
 }
-.pv-vira {
-  grid-area: vira;
-  justify-self: center;
-  font-size: 0.7rem;
-  background: rgba(0, 0, 0, 0.45);
-  padding: 2px 8px;
-  border-radius: 999px;
+.pv-back-fan {
   position: relative;
+  width: 124px;
+  aspect-ratio: 5 / 7;
+}
+.pv-back-fan > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+.pv-back-fan .fan {
+  width: 70%;
+  top: 18%;
+  left: 15%;
+  opacity: 0.9;
+}
+.pv-back-fan .fan.f1 {
+  transform: translateX(-62%) rotate(-16deg);
+}
+.pv-back-fan .fan.f2 {
+  transform: translateX(62%) rotate(16deg);
+}
+.pv-back-fan .hero {
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+}
+.pv-deck {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.pv-stack {
+  position: relative;
+  width: 66px;
+  aspect-ratio: 5 / 7;
+}
+.pv-stack > * {
+  position: absolute;
+  inset: 0;
+}
+.pv-vira-card {
+  width: 66px;
+  transform: rotate(90deg);
 }
 .modal-actions.wrap {
   flex-wrap: wrap;

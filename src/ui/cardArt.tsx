@@ -25,6 +25,10 @@ export const SUIT_STYLES: Record<string, SuitStyle> = {
   'suits:deco': { red: '#a8182a', dark: '#15171b', mode: 'geo', gold: true },
   'suits:neon': { red: '#ff2d55', dark: '#0d1014', mode: 'classic', glow: true },
   'suits:viking': { red: '#a3141f', dark: '#1e2833', mode: 'rune' },
+  'suits:ninja': { red: '#c3121e', dark: '#0d0d10', mode: 'geo' },
+  'suits:lobisomem': { red: '#9a0f22', dark: '#1b2246', mode: 'classic', glow: true },
+  'suits:pirata': { red: '#a8241a', dark: '#3a2412', mode: 'classic', gold: true },
+  'suits:realeza': { red: '#b0102a', dark: '#0d0d14', mode: 'geo', gold: true },
 };
 
 export function suitColor(suit: Suit, set = 'suits:classicos'): string {
@@ -109,7 +113,9 @@ interface FrontStyle {
   index: number;
   deco?: boolean;
   /** Frente de coleção temática: moldura e figuras próprias. */
-  theme?: 'viking';
+  theme?: string;
+  /** Figuras temáticas: ícone e título de K, Q e J. */
+  figures?: Record<'K' | 'Q' | 'J', [string, string]>;
 }
 export const FRONT_STYLES: Record<string, FrontStyle> = {
   'front:classica': { paper: '#ffffff', font: 'Georgia, "Times New Roman", serif', weight: 700, index: 46 },
@@ -119,7 +125,11 @@ export const FRONT_STYLES: Record<string, FrontStyle> = {
   'front:real': { paper: '#fffaf0', border: '#c9a04a', double: true, font: '"Playfair Display", Georgia, serif', weight: 800, index: 48 },
   'front:deco': { paper: '#f5ebd7', border: '#c9a04a', deco: true, font: '"Playfair Display", Georgia, serif', weight: 800, index: 48 },
   'front:holo': { paper: '#ffffff', font: 'Manrope, Inter, system-ui, sans-serif', weight: 800, index: 50 },
-  'front:viking': { paper: '#efe2c4', border: '#3b4855', double: true, theme: 'viking', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48 },
+  'front:viking': { paper: '#efe2c4', border: '#3b4855', double: true, theme: 'viking', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['horned-helm', 'JARL'], Q: ['viking-shield', 'SKJALD'], J: ['battle-axe', 'HUSKARL'] } },
+  'front:ninja': { paper: '#f4efe6', border: '#1a1a1a', double: true, theme: 'ninja', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['ninja-head', 'SHOGUN'], Q: ['ninja-mask', 'KUNOICHI'], J: ['running-ninja', 'SHINOBI'] } },
+  'front:lobisomem': { paper: '#e8e8f0', border: '#2b2d4a', double: true, theme: 'lobisomem', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['werewolf', 'ALFA'], Q: ['wolf-howl', 'LUA'], J: ['claw-slashes', 'CAÇADOR'] } },
+  'front:pirata': { paper: '#f1e3c2', border: '#5a3a1a', double: true, theme: 'pirata', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['pirate-captain', 'CAPITÃO'], Q: ['parrot-head', 'IMEDIATA'], J: ['pirate-hook', 'GRUMETE'] } },
+  'front:realeza': { paper: '#fffaf0', border: '#c9a04a', double: true, theme: 'realeza', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['imperial-crown', 'REI'], Q: ['queen-crown', 'RAINHA'], J: ['cut-diamond', 'VALETE'] } },
 };
 
 const PIPS: Record<string, [number, number][]> = {
@@ -163,16 +173,16 @@ export function CustomFace({ card, front = 'front:classica', suits = 'suits:clas
         <SuitShape suit={card.suit} set={suits} size={0.5} />
       </g>
     ));
-  } else if (f.theme === 'viking') {
-    // figuras guerreiras: Rei de elmo, Dama escudeira, Valete do machado
-    const icon = card.rank === 'K' ? 'horned-helm' : card.rank === 'Q' ? 'viking-shield' : 'battle-axe';
+  } else if (f.figures && (card.rank === 'K' || card.rank === 'Q' || card.rank === 'J')) {
+    // figuras temáticas (ex.: Viking: Rei de elmo, Dama escudeira, Valete do machado)
+    const [icon, title] = f.figures[card.rank];
     center = (
       <g>
-        <rect x="56" y="64" width="138" height="222" rx="10" fill={color} fillOpacity="0.08" stroke="#3b4855" strokeWidth="3" />
-        <path d="M56 104 L194 104 M56 246 L194 246" stroke="#3b4855" strokeWidth="2" strokeDasharray="6 4" />
+        <rect x="56" y="64" width="138" height="222" rx="10" fill={color} fillOpacity="0.08" stroke={f.border} strokeWidth="3" />
+        <path d="M56 104 L194 104 M56 246 L194 246" stroke={f.border} strokeWidth="2" strokeDasharray="6 4" />
         <svg x="70" y="108" width="110" height="110" viewBox="0 0 512 512" style={{ color }} dangerouslySetInnerHTML={{ __html: ICONS[icon] ?? '' }} />
-        <text x="125" y="96" textAnchor="middle" fontFamily={f.font} fontWeight={f.weight} fontSize="30" fill="#3b4855" letterSpacing="2">
-          {card.rank === 'K' ? 'JARL' : card.rank === 'Q' ? 'SKJALD' : 'HUSKARL'}
+        <text x="125" y="96" textAnchor="middle" fontFamily={f.font} fontWeight={f.weight} fontSize={title.length > 6 ? 22 : 30} fill={f.border} letterSpacing="2">
+          {title}
         </text>
         <text x="125" y="276" textAnchor="middle" fontFamily={f.font} fontWeight={f.weight} fontSize="36" fill={color}>
           {card.rank}

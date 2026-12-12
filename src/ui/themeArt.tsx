@@ -2,6 +2,7 @@
  * Arte das peças animadas das coleções temáticas (SVG + classes em theme.css).
  * Viking: verso "Drakkar na Tempestade" e anel de runas da mesa "Salão de Valhalla".
  */
+import type React from 'react';
 import iconData from '../generated/icons.json';
 
 const ICONS = (iconData as { icons: Record<string, string> }).icons;
@@ -108,6 +109,239 @@ export function RuneRain({ count = 22 }: { count?: number }) {
             <Rune i={i} x={0} y={0} />
           </g>
         </svg>
+      ))}
+    </div>
+  );
+}
+
+const Ico = ({ name, x, y, size, color, className }: { name: string; x: number; y: number; size: number; color: string; className?: string }) => (
+  <svg className={className} x={x} y={y} width={size} height={size} viewBox="0 0 512 512" style={{ color }} dangerouslySetInnerHTML={{ __html: ICONS[name] ?? '' }} />
+);
+
+const frame = (color: string) => (
+  <g fill="none" stroke={color} strokeWidth="1.4">
+    <rect x="4" y="4" width="92" height="132" rx="5" />
+    <rect x="7" y="7" width="86" height="126" rx="3" strokeOpacity="0.5" strokeDasharray="3 2" />
+  </g>
+);
+
+/** Verso lendário Ninja: sol carmesim, bambus ao vento, pétalas e shuriken cruzando. */
+export function NinjaBack() {
+  return (
+    <svg className="vk-back th-back" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden>
+      <defs>
+        <linearGradient id="njb-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#14060a" />
+          <stop offset="0.6" stopColor="#5a0e16" />
+          <stop offset="1" stopColor="#d0704a" />
+        </linearGradient>
+      </defs>
+      <rect width="100" height="140" fill="url(#njb-sky)" />
+      <circle cx="50" cy="62" r="26" fill="#e2242f" />
+      <circle cx="50" cy="62" r="31" fill="none" stroke="#ff8a7a" strokeOpacity="0.35" strokeWidth="2" />
+      <g fill="#070304" className="thb-sway">
+        {[10, 18, 84, 91].map((x, i) => (
+          <g key={x}>
+            <rect x={x - 2} y={i % 2 ? 14 : 0} width="4" height="140" />
+            {[30, 58, 86, 114].map((y) => (
+              <rect key={y} x={x - 3} y={y + (i % 2) * 10} width="6" height="1.6" />
+            ))}
+          </g>
+        ))}
+      </g>
+      <path d="M0 122 Q25 112 50 120 T100 116 V140 H0 Z" fill="#070304" />
+      <g className="thb-star">
+        <Ico name="ninja-star" x={-6} y={-6} size={12} color="#e9e9ee" />
+      </g>
+      {[12, 30, 46, 64, 78].map((x, i) => (
+        <ellipse key={x} className="thb-petal" cx={x} cy="-4" rx="1.8" ry="1.1" fill="#ffb3c1" style={{ animationDelay: `${-i * 1.3}s`, animationDuration: `${5 + (i % 3)}s` }} />
+      ))}
+      {frame('#e2242f')}
+    </svg>
+  );
+}
+
+/** Verso lendário Lobisomem: lua cheia com nuvens passando, lobo uivando e olhos na mata. */
+export function WolfBack() {
+  return (
+    <svg className="vk-back th-back" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden>
+      <defs>
+        <linearGradient id="wfb-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#03050f" />
+          <stop offset="1" stopColor="#24305e" />
+        </linearGradient>
+        <radialGradient id="wfb-halo">
+          <stop offset="0.5" stopColor="#c9d2ff" stopOpacity="0.5" />
+          <stop offset="1" stopColor="#c9d2ff" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="100" height="140" fill="url(#wfb-sky)" />
+      <circle className="thb-pulse" cx="56" cy="44" r="34" fill="url(#wfb-halo)" />
+      <circle cx="56" cy="44" r="19" fill="#eef0fa" />
+      <circle cx="50" cy="38" r="4" fill="#c8cce0" />
+      <circle cx="62" cy="50" r="3" fill="#c8cce0" />
+      <g className="vkb-clouds" fill="#0c1230" opacity="0.9">
+        <ellipse cx="34" cy="40" rx="24" ry="4.5" />
+        <ellipse cx="76" cy="56" rx="22" ry="4" />
+      </g>
+      <path d="M0 140 V104 L6 104 L10 86 L14 104 L20 100 L26 80 L32 104 L40 100 L60 100 L66 84 L72 104 L80 100 L86 88 L92 104 L100 102 V140 Z" fill="#05070f" />
+      <path d="M30 112 L70 112 L74 120 L26 120 Z" fill="#05070f" />
+      <Ico name="wolf-howl" x={32} y={70} size={40} color="#05070f" />
+      <g className="thb-eyes" fill="#ffd84a">
+        <circle cx="14" cy="116" r="1.1" />
+        <circle cx="18" cy="116" r="1.1" />
+        <circle cx="84" cy="122" r="1.1" />
+        <circle cx="88" cy="122" r="1.1" />
+      </g>
+      {frame('#c9d2ff')}
+    </svg>
+  );
+}
+
+/** Verso lendário Pirata: galeão balançando no mar dourado do pôr do sol. */
+export function PirateBack() {
+  return (
+    <svg className="vk-back th-back" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden>
+      <defs>
+        <linearGradient id="prb-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#24183f" />
+          <stop offset="0.55" stopColor="#c0603a" />
+          <stop offset="0.75" stopColor="#ffd27a" />
+        </linearGradient>
+        <linearGradient id="prb-sea" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1a5a66" />
+          <stop offset="1" stopColor="#06222c" />
+        </linearGradient>
+      </defs>
+      <rect width="100" height="140" fill="url(#prb-sky)" />
+      <circle cx="50" cy="98" r="16" fill="#ffe7a0" />
+      <g className="vkb-clouds" fill="#3a2050" opacity="0.55">
+        <ellipse cx="22" cy="30" rx="22" ry="4" />
+        <ellipse cx="74" cy="46" rx="24" ry="4" />
+      </g>
+      <g className="vkb-ship">
+        <Ico name="galleon" x={22} y={50} size={56} color="#1a0f08" />
+      </g>
+      <g className="vkb-wave w1" fill="url(#prb-sea)">
+        <path d="M-40 104 Q-30 98 -20 104 T0 104 T20 104 T40 104 T60 104 T80 104 T100 104 T120 104 T140 104 V140 H-40 Z" />
+      </g>
+      <g className="vkb-foam" stroke="#ffd27a" strokeWidth="0.8" fill="none" opacity="0.7">
+        <path d="M-40 104 Q-30 98 -20 104 T0 104 T20 104 T40 104 T60 104 T80 104 T100 104 T120 104 T140 104" />
+      </g>
+      <g className="vkb-wave w2" fill="#06222c" opacity="0.9">
+        <path d="M-40 118 Q-28 112 -16 118 T8 118 T32 118 T56 118 T80 118 T104 118 T128 118 T152 118 V140 H-40 Z" />
+      </g>
+      {frame('#d9b25a')}
+    </svg>
+  );
+}
+
+/** Verso lendário Cassino Real: veludo, losangos de ouro, coroa e diamantes faiscando. */
+export function RoyalBack() {
+  return (
+    <svg className="vk-back th-back" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden>
+      <defs>
+        <radialGradient id="ryb-vel" cx="0.5" cy="0.45" r="0.8">
+          <stop offset="0" stopColor="#c0203e" />
+          <stop offset="0.65" stopColor="#6a0a1e" />
+          <stop offset="1" stopColor="#2a030a" />
+        </radialGradient>
+        <pattern id="ryb-lat" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <path d="M0 0 H12 M0 0 V12" stroke="#f3c969" strokeOpacity="0.3" strokeWidth="0.5" />
+          <circle r="0.9" fill="#f3c969" fillOpacity="0.6" />
+        </pattern>
+        <linearGradient id="ryb-sheen" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0.35" stopColor="#fff" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#fff" stopOpacity="0.35" />
+          <stop offset="0.65" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <rect width="100" height="140" fill="url(#ryb-vel)" />
+      <rect width="100" height="140" fill="url(#ryb-lat)" />
+      <ellipse cx="50" cy="70" rx="30" ry="40" fill="none" stroke="#f3c969" strokeWidth="1.4" />
+      <ellipse cx="50" cy="70" rx="26" ry="36" fill="#4a0614" stroke="#f3c969" strokeOpacity="0.5" strokeWidth="0.6" />
+      <Ico name="imperial-crown" x={30} y={44} size={40} color="#f3c969" />
+      <g fill="#e8f8ff">
+        {[
+          [50, 98],
+          [18, 20],
+          [82, 20],
+          [18, 120],
+          [82, 120],
+        ].map(([x, y], i) => (
+          <path key={i} className="thb-gem" d={`M${x} ${y - 4} l3 4 l-3 4 l-3 -4 Z`} style={{ animationDelay: `${-i * 0.5}s` }} />
+        ))}
+      </g>
+      <rect className="thb-sheen" x="-100" width="100" height="140" fill="url(#ryb-sheen)" />
+      {frame('#f3c969')}
+    </svg>
+  );
+}
+
+export const THEME_BACKS: Record<string, () => React.ReactElement> = {
+  'bk-viking': VikingBack,
+  'bk-ninja': NinjaBack,
+  'bk-lobisomem': WolfBack,
+  'bk-pirata': PirateBack,
+  'bk-realeza': RoyalBack,
+};
+
+/** Camada animada sobre o feltro das mesas lendárias das coleções. */
+export function TableFx({ fx }: { fx?: string }) {
+  if (fx === 'tb-viking') return <ValhallaRing />;
+  if (fx === 'tb-ninja')
+    return (
+      <div className="tbfx petals" aria-hidden>
+        {Array.from({ length: 12 }, (_, i) => (
+          <i key={i} style={{ left: `${(i * 31) % 100}%`, animationDelay: `${-(i * 1.7) % 9}s`, animationDuration: `${8 + (i % 4)}s` }} />
+        ))}
+      </div>
+    );
+  if (fx === 'tb-lobisomem')
+    return (
+      <div className="tbfx fog" aria-hidden>
+        <i />
+        <i />
+      </div>
+    );
+  if (fx === 'tb-pirata')
+    return (
+      <svg className="vk-ring" viewBox="-60 -60 120 120" aria-hidden>
+        <g className="vk-ring-spin" fill="none" stroke="#ffd27a" strokeOpacity="0.4">
+          <circle r="50" strokeWidth="0.8" />
+          <circle r="44" strokeWidth="0.5" strokeDasharray="1 3" />
+          {Array.from({ length: 8 }, (_, i) => (
+            <path key={i} d={i % 2 ? 'M0 -40 L3 -30 L-3 -30 Z' : 'M0 -54 L5 -36 L-5 -36 Z'} fill="#ffd27a" fillOpacity={i % 2 ? 0.25 : 0.4} stroke="none" transform={`rotate(${i * 45})`} />
+          ))}
+        </g>
+      </svg>
+    );
+  if (fx === 'tb-realeza')
+    return (
+      <svg className="vk-ring" viewBox="-60 -60 120 120" aria-hidden>
+        <g className="vk-ring-spin">
+          <circle r="50" fill="none" stroke="#f3c969" strokeOpacity="0.35" strokeWidth="1" />
+          {Array.from({ length: 12 }, (_, i) => {
+            const a = (i / 12) * Math.PI * 2;
+            return <path key={i} className="thb-gem" d="M0 -3 L2.4 0 L0 3 L-2.4 0 Z" fill={i % 3 ? '#f3c969' : '#ff5a7a'} transform={`translate(${Math.cos(a) * 50} ${Math.sin(a) * 50})`} style={{ animationDelay: `${-i * 0.3}s` }} />;
+          })}
+        </g>
+      </svg>
+    );
+  return null;
+}
+
+/** Chuva de ícones do tema na vitória com o conjunto completo. */
+export function ThemeRain({ icons, glow, count = 22 }: { icons: string[]; glow: string; count?: number }) {
+  return (
+    <div className="rune-rain" aria-hidden style={{ ['--glow' as string]: glow }}>
+      {Array.from({ length: count }, (_, i) => (
+        <svg
+          key={i}
+          viewBox="0 0 512 512"
+          style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i * 0.29) % 3}s`, animationDuration: `${2.6 + ((i * 7) % 10) / 6}s`, width: 18 + ((i * 5) % 14), color: i % 3 ? '#f3d98b' : glow }}
+          dangerouslySetInnerHTML={{ __html: ICONS[icons[i % icons.length]] ?? '' }}
+        />
       ))}
     </div>
   );

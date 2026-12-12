@@ -6,7 +6,7 @@ export interface Phrase {
   /** Só aparece em partidas com parceiro (2x2 / 3x3). */
   team?: boolean;
   /** Pertence ao pacote extra da loja. */
-  pack?: 'extra' | 'boteco' | 'provocacao' | 'viking';
+  pack?: 'extra' | 'boteco' | 'provocacao' | 'viking' | 'ninja' | 'lobisomem' | 'pirata' | 'realeza';
 }
 
 export const PHRASES: Phrase[] = [
@@ -68,6 +68,30 @@ export const PHRASES: Phrase[] = [
   { id: 'vSaque', text: 'Esse truco vai pro saque!', kind: 'zoeira', pack: 'viking' },
   { id: 'vRemem', text: 'Remem, remem!', kind: 'zoeira', pack: 'viking' },
   { id: 'vDeuses', text: 'Que os deuses decidam', kind: 'zoeira', pack: 'viking' },
+  { id: 'nViu', text: 'Nem me viu chegar', kind: 'zoeira', pack: 'ninja' },
+  { id: 'nSombras', text: 'Golpe nas sombras!', kind: 'zoeira', pack: 'ninja' },
+  { id: 'nSilencio', text: 'Silêncio… e truco', kind: 'zoeira', pack: 'ninja' },
+  { id: 'nFumaca', text: 'Sumi na fumaça', kind: 'zoeira', pack: 'ninja' },
+  { id: 'nClan', text: 'Pelo clã!', kind: 'jogo', team: true, pack: 'ninja' },
+  { id: 'nLamina', text: 'Lâmina afiada, parceiro', kind: 'zoeira', pack: 'ninja' },
+  { id: 'lAuu', text: 'Auuuuuu!', kind: 'zoeira', pack: 'lobisomem' },
+  { id: 'lLua', text: 'Lua cheia, mão cheia', kind: 'zoeira', pack: 'lobisomem' },
+  { id: 'lFaro', text: 'Senti o cheiro do blefe', kind: 'zoeira', pack: 'lobisomem' },
+  { id: 'lAlcateia', text: 'Força da alcateia!', kind: 'jogo', team: true, pack: 'lobisomem' },
+  { id: 'lPresa', text: 'Caiu na minha garra', kind: 'zoeira', pack: 'lobisomem' },
+  { id: 'lMeiaNoite', text: 'Meia-noite chegou', kind: 'zoeira', pack: 'lobisomem' },
+  { id: 'pArrr', text: 'Arrr!', kind: 'zoeira', pack: 'pirata' },
+  { id: 'pTesouro', text: 'Ao tesouro!', kind: 'zoeira', pack: 'pirata' },
+  { id: 'pPrancha', text: 'Pra prancha com ele!', kind: 'zoeira', pack: 'pirata' },
+  { id: 'pAbordar', text: 'Abordar!', kind: 'jogo', team: true, pack: 'pirata' },
+  { id: 'pRum', text: 'Mais rum pra mesa!', kind: 'zoeira', pack: 'pirata' },
+  { id: 'pMapa', text: 'O X marca o zap', kind: 'zoeira', pack: 'pirata' },
+  { id: 'rCurvem', text: 'Curvem-se!', kind: 'zoeira', pack: 'realeza' },
+  { id: 'rDigno', text: 'Isso é digno da coroa', kind: 'zoeira', pack: 'realeza' },
+  { id: 'rPlebe', text: 'A plebe não entende', kind: 'zoeira', pack: 'realeza' },
+  { id: 'rCorte', text: 'Pela corte!', kind: 'jogo', team: true, pack: 'realeza' },
+  { id: 'rBanca', text: 'A casa sempre ganha', kind: 'zoeira', pack: 'realeza' },
+  { id: 'rJoia', text: 'Mão de diamante', kind: 'zoeira', pack: 'realeza' },
 ];
 
 export const PHRASE_BY_ID: Record<string, Phrase> = Object.fromEntries(PHRASES.map((p) => [p.id, p]));

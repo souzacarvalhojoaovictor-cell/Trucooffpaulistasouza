@@ -127,6 +127,70 @@ const VIKING_GEAR = `
   <path d="M572 352 L600 352 L594 440 L578 440 Z" fill="url(#vk-steel)" stroke="#1d242c" stroke-width="8" stroke-linejoin="round"/>
   <path d="M470 180 C500 150 540 140 570 140" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" opacity=".6"/>
 </g>`;
+
+const NINJA_GEAR = `
+<g id="ninja-gear">
+  <path d="M170 980 C200 880 300 840 410 840 L588 905 L770 840 C880 845 920 900 940 980 Z" fill="#1a1b21" stroke="#0a0a0d" stroke-width="10"/>
+  <path d="M410 840 L588 905 L770 840" fill="none" stroke="#c3121e" stroke-width="14"/>
+  <path d="M402 508 C480 540 700 540 775 505 C782 640 705 765 588 780 C468 765 396 650 402 508 Z" fill="#16171c" stroke="#050507" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M440 600 C520 625 660 625 740 595 M470 680 C540 700 640 700 710 675" fill="none" stroke="#3a3c46" stroke-width="8" stroke-linecap="round"/>
+  <path d="M382 322 C480 292 690 292 792 318 L794 372 C690 348 480 348 380 378 Z" fill="#c3121e" stroke="#5a060c" stroke-width="10" stroke-linejoin="round"/>
+  <circle cx="588" cy="342" r="24" fill="#e7e2d6" stroke="#5a060c" stroke-width="8"/>
+  <path d="M588 324 L594 338 L606 342 L594 346 L588 360 L582 346 L570 342 L582 338 Z" fill="#c3121e"/>
+  <path d="M790 340 C850 340 900 380 930 440 C890 420 850 400 800 372 Z M792 360 C840 390 870 440 880 500 C850 470 820 430 790 385 Z" fill="#c3121e" stroke="#5a060c" stroke-width="8" stroke-linejoin="round"/>
+</g>`;
+const WOLF_GEAR = `
+<g id="wolf-gear">
+  <defs>
+    <linearGradient id="wf-fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa0ad"/><stop offset="1" stop-color="#4a4e5c"/></linearGradient>
+  </defs>
+  <path d="M180 980 C200 880 300 835 400 830 C460 875 640 875 710 830 C810 835 890 890 910 980 Z" fill="url(#wf-fur)" stroke="#262833" stroke-width="10"/>
+  <path d="M250 900 l20 -30 l12 32 l22 -34 l12 34 l24 -30 M620 880 l20 -32 l14 32 l22 -30 l14 32 l20 -28" fill="none" stroke="#d8dce6" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>
+  <path d="M420 230 L455 40 L560 175 Z" fill="url(#wf-fur)" stroke="#262833" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M445 200 L462 95 L525 175 Z" fill="#d79aa6"/>
+  <path d="M615 175 L720 40 L760 230 Z" fill="url(#wf-fur)" stroke="#262833" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M650 175 L712 95 L732 200 Z" fill="#d79aa6"/>
+  <path d="M640 590 L670 650 M662 580 L692 640 M684 572 L712 626" stroke="#7a1a24" stroke-width="10" stroke-linecap="round" opacity=".85"/>
+  <circle cx="805" cy="150" r="70" fill="#f3f1e2" opacity=".9"/>
+  <circle cx="790" cy="140" r="12" fill="#d8d5bf"/><circle cx="830" cy="170" r="9" fill="#d8d5bf"/>
+</g>`;
+const PIRATE_GEAR = `
+<g id="pirate-gear">
+  <defs>
+    <linearGradient id="pr-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#d4a640"/><stop offset="1" stop-color="#8a6a25"/></linearGradient>
+  </defs>
+  <path d="M190 980 C220 880 320 845 420 845 L588 920 L760 845 C860 850 900 900 920 980 Z" fill="#7a1a22" stroke="#3a0a0e" stroke-width="10"/>
+  <path d="M420 845 L588 920 L760 845" fill="none" stroke="url(#pr-gold)" stroke-width="14"/>
+  <circle cx="400" cy="600" r="30" fill="none" stroke="url(#pr-gold)" stroke-width="12"/>
+  <path d="M420 400 L780 520" stroke="#141414" stroke-width="12"/>
+  <path d="M612 438 C640 425 700 430 712 460 C722 500 690 525 655 522 C620 520 600 490 612 438 Z" fill="#141414" stroke="#000" stroke-width="6"/>
+  <path d="M300 300 C360 250 420 110 588 100 C756 110 816 250 880 300 C780 270 700 290 588 290 C476 290 396 270 300 300 Z" fill="#17161a" stroke="#000" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M260 300 C380 240 500 330 588 330 C676 330 796 240 916 300 C880 360 720 350 588 368 C456 350 296 360 260 300 Z" fill="#1f1d22" stroke="#000" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M270 300 C380 250 500 336 588 336 C676 336 796 250 906 300" fill="none" stroke="url(#pr-gold)" stroke-width="10"/>
+  <g transform="translate(588 205)">
+    <circle r="40" fill="#f1ead8" stroke="#000" stroke-width="6"/>
+    <circle cx="-14" cy="-4" r="10" fill="#17161a"/><circle cx="14" cy="-4" r="10" fill="#17161a"/>
+    <path d="M-10 20 h20" stroke="#17161a" stroke-width="6"/>
+    <path d="M-60 40 L60 -40 M-60 -40 L60 40" stroke="#f1ead8" stroke-width="12" stroke-linecap="round" opacity=".9"/>
+  </g>
+</g>`;
+const ROYAL_GEAR = `
+<g id="royal-gear">
+  <defs>
+    <linearGradient id="ry-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c0"/><stop offset=".5" stop-color="#e0b040"/><stop offset="1" stop-color="#8a6a20"/></linearGradient>
+  </defs>
+  <path d="M170 980 C200 870 300 830 410 830 C470 880 640 880 700 830 C820 835 900 880 930 980 Z" fill="#8a0f26" stroke="#3a0612" stroke-width="10"/>
+  <path d="M330 850 C380 830 410 830 440 860 C470 900 450 980 450 980 L300 980 C300 930 310 870 330 850 Z M840 850 C790 830 760 830 730 860 C700 900 720 980 720 980 L870 980 C870 930 860 870 840 850 Z" fill="#f7f4ec" stroke="#b9b2a0" stroke-width="6"/>
+  <g fill="#17161a">${[[350, 900], [400, 940], [380, 870], [800, 900], [760, 940], [790, 870]].map(([x, y]) => `<path d="M${x} ${y - 12} l6 12 l-6 14 l-6 -14 Z"/>`).join('')}</g>
+  <path d="M450 860 C500 920 680 920 720 860" fill="none" stroke="url(#ry-gold)" stroke-width="10"/>
+  <g>${[470, 515, 560, 605, 650, 695].map((x, i) => `<path d="M${x} ${878 + (i === 2 || i === 3 ? 22 : 10)} l14 18 l-14 22 l-14 -22 Z" fill="#dff4ff" stroke="#5a7a90" stroke-width="4"/>`).join('')}</g>
+  <path d="M400 330 L380 140 L470 230 L530 110 L588 220 L646 110 L706 230 L796 140 L776 330 Z" fill="url(#ry-gold)" stroke="#5a3c0a" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M396 300 L780 300 L776 348 L400 348 Z" fill="url(#ry-gold)" stroke="#5a3c0a" stroke-width="10"/>
+  <circle cx="588" cy="324" r="20" fill="#c3122e" stroke="#5a060c" stroke-width="6"/>
+  <circle cx="480" cy="324" r="14" fill="#1f7ad1" stroke="#0a2a50" stroke-width="5"/>
+  <circle cx="696" cy="324" r="14" fill="#1f9a5a" stroke="#0a3a20" stroke-width="5"/>
+  ${[[380, 140], [530, 110], [646, 110], [796, 140]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="16" fill="#fff6d8" stroke="#5a3c0a" stroke-width="6"/>`).join('')}
+</g>`;
 const THEME_AVATARS: { id: string; seed: string; opts: Record<string, unknown>; overlay: string }[] = [
   {
     id: 'tema-viking',
@@ -143,6 +207,10 @@ const THEME_AVATARS: { id: string; seed: string; opts: Record<string, unknown>; 
     },
     overlay: VIKING_GEAR,
   },
+  { id: 'tema-ninja', seed: 'akane', opts: { hair: ['variant21'], glassesProbability: 0, earringsProbability: 0, hairAccessoriesProbability: 0, beardProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: ['3a0a10', 'b0302a'] }, overlay: NINJA_GEAR },
+  { id: 'tema-lobisomem', seed: 'lupus', opts: { hair: ['variant04'], beard: ['variant01'], beardProbability: 100, mouth: ['happy06'], eyes: ['variant12'], glassesProbability: 0, earringsProbability: 0, hairAccessoriesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: ['0e1430', '3a4a7a'] }, overlay: WOLF_GEAR },
+  { id: 'tema-pirata', seed: 'morgana', opts: { hair: ['variant40'], glassesProbability: 0, earringsProbability: 0, hairAccessoriesProbability: 0, beardProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: ['0f3a4a', 'e0a050'] }, overlay: PIRATE_GEAR },
+  { id: 'tema-realeza', seed: 'rex', opts: { hair: ['variant10'], beardProbability: 0, mouth: ['happy03'], glassesProbability: 0, earringsProbability: 0, hairAccessoriesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: ['3a0612', 'c0405a'] }, overlay: ROYAL_GEAR },
 ];
 for (const t of THEME_AVATARS) {
   const svg = createAvatar(lorelei as never, { seed: t.seed, radius: 50, size: 128, ...t.opts } as never).toString();
@@ -165,7 +233,9 @@ pirate-skull pirate-hat treasure-map parrot-head cannon pirate-flag
 katana samurai-helmet oni handheld-fan lotus-flower ninja-star
 trident pegasus medusa-head minotaur lightning-trio spartan-helmet
 sitting-dog cat person robot-antennas pirate-flag ninja-head cowboy-boot beer-stein
-viking-shield raven crossed-axes viking-head round-shield`
+viking-shield raven crossed-axes viking-head round-shield
+ninja-mask running-ninja ninja-heroic-stance bamboo werewolf wolf-howl direwolf moon-claws claw-slashes moon-bats paw
+pirate-captain pirate-hook galleon two-coins compass imperial-crown cut-diamond queen-crown crowned-heart gem-necklace jewel-crown`
   .split(/\s+/)
   .filter(Boolean);
 const require = createRequire(import.meta.url);

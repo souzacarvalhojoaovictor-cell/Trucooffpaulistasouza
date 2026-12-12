@@ -92,7 +92,7 @@ export function StyleGuide({ save }: { save: SaveData }) {
           <CardView card={C('4', 'c')} vira={VIRA} highlight />
           <CardView card={C('A', 'e')} vira={VIRA} />
           <CardView card={C('K', 'o')} vira={VIRA} front="front:real" suits="suits:classicos" />
-          <CardView card={C('4', 'p')} vira={VIRA} highlight kit={{ kit: 'kit:cassino', map: [0, 1, 2, 3] }} />
+          <CardView card={C('4', 'p')} vira={VIRA} highlight kit={{ kit: 'kit:realeza', map: [0, 1, 2, 3] }} />
           <div style={{ width: 58 }}><CardBack /></div>
           <div style={{ width: 58 }}><CardBack back="back:ouro" /></div>
           <div style={{ width: 58 }}><CardBack back="back:naipes" /></div>

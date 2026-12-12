@@ -29,7 +29,7 @@ import { Avatar, Modal, PlayerName } from './common';
 import { SettingsPanel } from './screens/Settings';
 import { tutorialDeck } from './screens/Tutorial';
 import { ModifierBadges } from './screens/Journey';
-import { ValhallaRing } from './themeArt';
+import { TableFx } from './themeArt';
 import { activeSetBonus } from '../state/themes';
 import { BOSSES, levelById, matchRules } from '../state/journey';
 
@@ -337,7 +337,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       {/* mesa */}
       <div ref={feltRef} className={`felt ${tableItem?.fx ?? ''} ${lay.compact ? 'compact' : ''}`}>
         <div className="felt-light" aria-hidden />
-        {tableItem?.fx === 'tb-viking' && <ValhallaRing />}
+        <TableFx fx={tableItem?.fx} />
         {players.map((p) => {
           if (p.human) return null;
           const partner = p.team === view.team;

@@ -29,7 +29,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'jornada-30', name: 'Mundo 1 brilhando', desc: 'Conquiste 30 estrelas na Jornada', reward: 300, goal: (s) => [Math.min(30, totalStars(s)), 30] },
   ...THEMES.map((t) => ({
     id: `tema-${t.id}`,
-    name: t.id === 'viking' ? 'Filho de Odin' : `Coleção ${t.name}`,
+    name: t.achv,
     desc: `Complete a coleção ${t.name} (todas as peças)`,
     reward: 300,
     goal: (s: SaveData): [number, number] => {

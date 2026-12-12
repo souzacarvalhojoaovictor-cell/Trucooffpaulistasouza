@@ -96,9 +96,17 @@ const avatarItems: ShopItem[] = AV_ROWS.filter((a) => a.tier !== 'free').map((a,
 /** Avatares das coleções temáticas (Lorelei com acessórios do tema, gerados em gen-assets). */
 const THEME_AVATARS: ShopItem[] = [
   { id: 'avatar:tema-viking', kind: 'avatar', name: 'Jarl Ragnar', rarity: 'epico', price: 1350, avatar: 'tema-viking', set: 'viking', desc: 'Elmo de chifres, barba de inverno e manto de pele.' },
+  { id: 'avatar:tema-ninja', kind: 'avatar', name: 'Sombra Akane', rarity: 'epico', price: 1350, avatar: 'tema-ninja', set: 'ninja', desc: 'Máscara negra, faixa carmesim e olhar de lâmina.' },
+  { id: 'avatar:tema-lobisomem', kind: 'avatar', name: 'Uivo de Prata', rarity: 'epico', price: 1400, avatar: 'tema-lobisomem', set: 'lobisomem', desc: 'Orelhas de lobo, gola de pelo e marcas de garra sob a lua cheia.' },
+  { id: 'avatar:tema-pirata', kind: 'avatar', name: 'Capitã Morgana', rarity: 'epico', price: 1350, avatar: 'tema-pirata', set: 'pirata', desc: 'Tricórnio, tapa-olho e argola de ouro.' },
+  { id: 'avatar:tema-realeza', kind: 'avatar', name: 'Rei do Cassino', rarity: 'epico', price: 1500, avatar: 'tema-realeza', set: 'realeza', desc: 'Coroa cravejada, manto de veludo e colar de diamantes.' },
 ];
 avatarItems.push(...THEME_AVATARS);
 AVATAR_GENDER['tema-viking'] = 'm';
+AVATAR_GENDER['tema-ninja'] = 'f';
+AVATAR_GENDER['tema-lobisomem'] = 'm';
+AVATAR_GENDER['tema-pirata'] = 'f';
+AVATAR_GENDER['tema-realeza'] = 'm';
 export const SHOP_AVATARS = avatarItems.map((a) => a.avatar!);
 
 export function avatarUrl(id: string): string {
@@ -122,6 +130,10 @@ const FRAMES: ShopItem[] = [
   { id: 'frame:chamas', kind: 'frame', name: 'Labareda', rarity: 'lendario', price: 2600, fx: 'fr-chamas', animated: true },
   { id: 'frame:diamantes', kind: 'frame', name: 'Coroa de Diamantes', rarity: 'lendario', price: 3800, fx: 'fr-diamantes', animated: true },
   { id: 'frame:viking', kind: 'frame', name: 'Escudo do Jarl', rarity: 'epico', price: 1450, fx: 'fr-viking', animated: true, set: 'viking', desc: 'Escudo de tábuas com cravos de ferro e runas que acendem.' },
+  { id: 'frame:ninja', kind: 'frame', name: 'Lâmina Carmesim', rarity: 'epico', price: 1450, fx: 'fr-ninja', animated: true, set: 'ninja', desc: 'Laca negra com um corte carmesim que gira como shuriken.' },
+  { id: 'frame:lobisomem', kind: 'frame', name: 'Lua de Sangue', rarity: 'epico', price: 1500, fx: 'fr-lobisomem', animated: true, set: 'lobisomem', desc: 'Aro de prata com marcas de garra e brilho de lua que pulsa.' },
+  { id: 'frame:pirata', kind: 'frame', name: 'Corda do Capitão', rarity: 'epico', price: 1450, fx: 'fr-pirata', animated: true, set: 'pirata', desc: 'Corda de navio, cravos de latão e um dobrão girando.' },
+  { id: 'frame:realeza', kind: 'frame', name: 'Aro do Soberano', rarity: 'epico', price: 1600, fx: 'fr-realeza', animated: true, set: 'realeza', desc: 'Ouro maciço cravejado, com brilho de diamante correndo.' },
   { id: 'frame:cartas', kind: 'frame', name: 'Baralho Orbital', rarity: 'lendario', price: 4800, fx: 'fr-cartas', animated: true },
   // prêmio exclusivo da Jornada (fase 10): não sai na loja
   { id: 'frame:desbravador', kind: 'frame', name: 'Desbravador', rarity: 'epico', price: 0, fx: 'fr-desbravador', animated: true, exclusive: 'Prêmio da fase 10 da Jornada' },
@@ -140,6 +152,10 @@ const NAMES: ShopItem[] = [
   { id: 'name:neon', kind: 'name', name: 'Neon de Boate', rarity: 'epico', price: 1400, fx: 'nfx-neon', animated: true },
   { id: 'name:gelo', kind: 'name', name: 'Cristal de Gelo', rarity: 'epico', price: 1700, fx: 'nfx-gelo', animated: true },
   { id: 'name:viking', kind: 'name', name: 'Aço Nórdico', rarity: 'raro', price: 520, fx: 'nfx-viking', set: 'viking', desc: 'Aço escovado com reflexo de gelo.' },
+  { id: 'name:ninja', kind: 'name', name: 'Tinta Carmesim', rarity: 'raro', price: 520, fx: 'nfx-ninja', set: 'ninja', desc: 'Pincelada de nanquim com fio vermelho.' },
+  { id: 'name:lobisomem', kind: 'name', name: 'Luar Prateado', rarity: 'raro', price: 540, fx: 'nfx-lobisomem', set: 'lobisomem', desc: 'Prata fria com halo violeta de lua cheia.' },
+  { id: 'name:pirata', kind: 'name', name: 'Ouro de Pirata', rarity: 'raro', price: 520, fx: 'nfx-pirata', set: 'pirata', desc: 'Latão envelhecido e dobrões.' },
+  { id: 'name:realeza', kind: 'name', name: 'Ouro e Rubi', rarity: 'raro', price: 580, fx: 'nfx-realeza', set: 'realeza', desc: 'Ouro polido com reflexo de rubi.' },
   { id: 'name:ouro', kind: 'name', name: 'Brilho de Ouro', rarity: 'lendario', price: 2400, fx: 'nfx-ouro', animated: true },
   { id: 'name:fogo', kind: 'name', name: 'Nome em Chamas', rarity: 'lendario', price: 3200, fx: 'nfx-fogo', animated: true },
 ];
@@ -158,6 +174,10 @@ export const BACKS: ShopItem[] = [
   { id: 'back:aurora', kind: 'back', name: 'Aurora Boreal', rarity: 'epico', price: 1800, fx: 'bk-aurora', animated: true },
   { id: 'back:naipes', kind: 'back', name: 'Chuva de Naipes', rarity: 'lendario', price: 2500, fx: 'bk-naipes', animated: true },
   { id: 'back:viking', kind: 'back', name: 'Drakkar na Tempestade', rarity: 'lendario', price: 3000, fx: 'bk-viking', animated: true, set: 'viking', desc: 'O barco viking enfrenta ondas e relâmpagos numa moldura de nós dourados.' },
+  { id: 'back:ninja', kind: 'back', name: 'Noite do Sol Vermelho', rarity: 'lendario', price: 3000, fx: 'bk-ninja', animated: true, set: 'ninja', desc: 'Bambus ao vento, sol carmesim, pétalas caindo e uma shuriken cortando o céu.' },
+  { id: 'back:lobisomem', kind: 'back', name: 'Lua Cheia', rarity: 'lendario', price: 3200, fx: 'bk-lobisomem', animated: true, set: 'lobisomem', desc: 'Nuvens passam pela lua enquanto o lobo uiva e olhos piscam na mata.' },
+  { id: 'back:pirata', kind: 'back', name: 'Galeão ao Pôr do Sol', rarity: 'lendario', price: 3000, fx: 'bk-pirata', animated: true, set: 'pirata', desc: 'O galeão balança nas ondas douradas do fim de tarde.' },
+  { id: 'back:realeza', kind: 'back', name: 'Veludo Real', rarity: 'lendario', price: 3400, fx: 'bk-realeza', animated: true, set: 'realeza', desc: 'Veludo carmesim, arabescos de ouro, coroa e diamantes faiscando.' },
   { id: 'back:galaxia', kind: 'back', name: 'Galáxia', rarity: 'lendario', price: 3400, fx: 'bk-galaxia', animated: true },
   { id: 'back:ouro', kind: 'back', name: 'Ouro Líquido', rarity: 'lendario', price: 4500, fx: 'bk-ouro', animated: true },
 ];
@@ -170,6 +190,10 @@ const FRONTS: ShopItem[] = [
   { id: 'front:marfim', kind: 'front', name: 'Marfim Antigo', rarity: 'incomum', price: 320, desc: 'Papel envelhecido e números com serifa.' },
   { id: 'front:real', kind: 'front', name: 'Corte Real', rarity: 'raro', price: 700, desc: 'Borda dourada dupla e figuras com coroa.' },
   { id: 'front:viking', kind: 'front', name: 'Saga Nórdica', rarity: 'raro', price: 760, set: 'viking', desc: 'Pergaminho, moldura de nós e figuras guerreiras: Rei de elmo, Dama escudeira, Valete do machado.' },
+  { id: 'front:ninja', kind: 'front', name: 'Clã das Sombras', rarity: 'raro', price: 760, set: 'ninja', desc: 'Papel de arroz e figuras do clã: Rei Shogun, Dama Kunoichi, Valete Shinobi.' },
+  { id: 'front:lobisomem', kind: 'front', name: 'Alcateia', rarity: 'raro', price: 780, set: 'lobisomem', desc: 'Papel cinza-lua e figuras da alcateia: Rei Alfa, Dama Lua, Valete Caçador.' },
+  { id: 'front:pirata', kind: 'front', name: 'Mapa do Tesouro', rarity: 'raro', price: 760, set: 'pirata', desc: 'Pergaminho de mapa e a tripulação: Rei Capitão, Dama Imediata, Valete Grumete.' },
+  { id: 'front:realeza', kind: 'front', name: 'Corte do Cassino', rarity: 'raro', price: 820, set: 'realeza', desc: 'Marfim com filete de ouro e a corte: Rei coroado, Rainha, Valete do diamante.' },
   { id: 'front:deco', kind: 'front', name: 'Art Déco', rarity: 'epico', price: 1250, desc: 'Cantoneiras geométricas douradas.' },
   { id: 'front:holo', kind: 'front', name: 'Holográfica', rarity: 'lendario', price: 3000, animated: true, fx: 'holo', desc: 'Reflexo de arco-íris que corre pela carta.' },
 ];
@@ -180,6 +204,10 @@ const SUITS: ShopItem[] = [
   { id: 'suits:vinho', kind: 'suits', name: 'Vinho e Grafite', rarity: 'comum', price: 100 },
   { id: 'suits:contorno', kind: 'suits', name: 'Traço Fino', rarity: 'incomum', price: 240 },
   { id: 'suits:viking', kind: 'suits', name: 'Runas Talhadas', rarity: 'incomum', price: 300, set: 'viking', desc: 'Naipes entalhados como pedra rúnica: vermelho-sangue e ferro.' },
+  { id: 'suits:ninja', kind: 'suits', name: 'Corte de Lâmina', rarity: 'incomum', price: 300, set: 'ninja', desc: 'Naipes facetados como aço: carmesim e nanquim.' },
+  { id: 'suits:lobisomem', kind: 'suits', name: 'Lua de Sangue', rarity: 'incomum', price: 320, set: 'lobisomem', desc: 'Vermelho-sangue e azul-noite com halo de luar.' },
+  { id: 'suits:pirata', kind: 'suits', name: 'Dobrões', rarity: 'incomum', price: 300, set: 'pirata', desc: 'Naipes com filete de ouro: vermelho-vela e madeira escura.' },
+  { id: 'suits:realeza', kind: 'suits', name: 'Joias da Coroa', rarity: 'incomum', price: 340, set: 'realeza', desc: 'Rubi e ônix lapidados com aro de ouro.' },
   { id: 'suits:geometricos', kind: 'suits', name: 'Geométricos', rarity: 'raro', price: 560 },
   { id: 'suits:deco', kind: 'suits', name: 'Filete de Ouro', rarity: 'epico', price: 1150 },
   { id: 'suits:neon', kind: 'suits', name: 'Neon', rarity: 'epico', price: 1600, animated: true },
@@ -197,6 +225,10 @@ export const TABLES: ShopItem[] = [
   { id: 'table:marmore', kind: 'table', name: 'Mármore Carrara', rarity: 'epico', price: 1400, css: 'linear-gradient(115deg,transparent 40%,rgba(120,120,130,.25) 41%,transparent 43%),linear-gradient(35deg,transparent 60%,rgba(120,120,130,.2) 61%,transparent 62%),radial-gradient(ellipse at center,#f4f1ec 0%,#d9d4cc 70%,#b9b2a7 100%)' },
   { id: 'table:cassino', kind: 'table', name: 'Cassino Real', rarity: 'lendario', price: 2800, fx: 'tb-cassino', animated: true, css: 'radial-gradient(ellipse at center,#1a5a40 0%,#0f3d2e 55%,#0a2a20 100%)' },
   { id: 'table:viking', kind: 'table', name: 'Salão de Valhalla', rarity: 'lendario', price: 3300, fx: 'tb-viking', animated: true, set: 'viking', css: 'radial-gradient(ellipse at 50% 45%,rgba(255,170,80,.22),transparent 60%),repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 2px,transparent 2px 46px),repeating-linear-gradient(90deg,#5a3a22 0 23px,#4d311c 23px 46px)', desc: 'Mesa de tábuas do salão dos deuses, luz de fogueira e um anel de runas girando.' },
+  { id: 'table:ninja', kind: 'table', name: 'Dojo ao Luar', rarity: 'lendario', price: 3300, fx: 'tb-ninja', animated: true, set: 'ninja', css: 'radial-gradient(ellipse at 50% 45%,rgba(255,90,90,.14),transparent 60%),repeating-linear-gradient(90deg,rgba(0,0,0,.25) 0 2px,transparent 2px 60px),repeating-linear-gradient(0deg,#5e6b33 0 3px,#6c7a3b 3px 6px)', desc: 'Tatame do dojo com pétalas de cerejeira caindo sobre a mesa.' },
+  { id: 'table:lobisomem', kind: 'table', name: 'Clareira da Lua', rarity: 'lendario', price: 3400, fx: 'tb-lobisomem', animated: true, set: 'lobisomem', css: 'radial-gradient(ellipse at 50% 40%,rgba(200,215,255,.22),transparent 55%),radial-gradient(ellipse at 20% 90%,#1b2b22,transparent 60%),linear-gradient(160deg,#1d2d2a,#0e1a1a)', desc: 'Musgo da floresta, feixe de luar pulsando e névoa passando rente à mesa.' },
+  { id: 'table:pirata', kind: 'table', name: 'Convés do Galeão', rarity: 'lendario', price: 3300, fx: 'tb-pirata', animated: true, set: 'pirata', css: 'radial-gradient(ellipse at 50% 45%,rgba(255,200,120,.18),transparent 60%),repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 2px,transparent 2px 40px),repeating-linear-gradient(0deg,#7a5232 0 20px,#6b462a 20px 40px)', desc: 'Tábuas do convés, luz de lampião e uma rosa dos ventos girando.' },
+  { id: 'table:realeza', kind: 'table', name: 'Salão Real', rarity: 'lendario', price: 3600, fx: 'tb-realeza', animated: true, set: 'realeza', css: 'radial-gradient(ellipse at 50% 45%,rgba(255,80,110,.25),transparent 60%),repeating-linear-gradient(45deg,rgba(243,201,105,.10) 0 1px,transparent 1px 22px),repeating-linear-gradient(-45deg,rgba(243,201,105,.10) 0 1px,transparent 1px 22px),linear-gradient(160deg,#6a0f22,#3a0612)', desc: 'Veludo carmesim com losangos de ouro, brilho correndo e coroa de joias.' },
   { id: 'table:estrelas', kind: 'table', name: 'Noite Estrelada', rarity: 'lendario', price: 3600, fx: 'tb-estrelas', animated: true, css: 'radial-gradient(ellipse at center,#1b2350 0%,#0d1230 60%,#05071a 100%)' },
   { id: 'table:vulcao', kind: 'table', name: 'Vulcão', rarity: 'lendario', price: 4600, fx: 'tb-vulcao', animated: true, css: 'radial-gradient(ellipse at center,#5a1a0a 0%,#2e0c05 60%,#140502 100%)' },
 ];
@@ -210,10 +242,12 @@ const TEAMS: ShopItem[] = [
   { id: 'team:humanos', kind: 'team', name: 'Humanos', rarity: 'comum', price: 90, icon: 'person' },
   { id: 'team:robos', kind: 'team', name: 'Robôs', rarity: 'incomum', price: 180, icon: 'robot-antennas' },
   { id: 'team:aliens', kind: 'team', name: 'Aliens', rarity: 'incomum', price: 200, icon: 'alien-skull' },
-  { id: 'team:piratas', kind: 'team', name: 'Piratas', rarity: 'incomum', price: 220, icon: 'pirate-flag' },
-  { id: 'team:ninjas', kind: 'team', name: 'Ninjas', rarity: 'incomum', price: 240, icon: 'ninja-head' },
+  { id: 'team:piratas', kind: 'team', name: 'Piratas', rarity: 'incomum', price: 220, icon: 'pirate-flag', set: 'pirata' },
+  { id: 'team:ninjas', kind: 'team', name: 'Ninjas', rarity: 'incomum', price: 240, icon: 'ninja-head', set: 'ninja' },
   { id: 'team:caubois', kind: 'team', name: 'Caubóis', rarity: 'incomum', price: 260, icon: 'cowboy-boot' },
   { id: 'team:vikings', kind: 'team', name: 'Vikings', rarity: 'incomum', price: 230, icon: 'viking-helmet', set: 'viking' },
+  { id: 'team:alcateia', kind: 'team', name: 'Alcateia', rarity: 'incomum', price: 250, icon: 'wolf-howl', set: 'lobisomem' },
+  { id: 'team:realeza', kind: 'team', name: 'Realeza', rarity: 'incomum', price: 260, icon: 'imperial-crown', set: 'realeza' },
   { id: 'team:boemios', kind: 'team', name: 'Boêmios', rarity: 'raro', price: 450, icon: 'beer-stein' },
 ];
 
@@ -222,6 +256,10 @@ export const PHRASE_PACKS: ShopItem[] = [
   { id: 'phrases:boteco', kind: 'phrases', name: 'Boteco', rarity: 'comum', price: 120, desc: '"Desce mais uma!", "Pendura na conta"…' },
   { id: 'phrases:extra', kind: 'phrases', name: 'Zoeira Extra', rarity: 'incomum', price: 300, desc: '"Marreco!", "Caiu como um pato"…' },
   { id: 'phrases:viking', kind: 'phrases', name: 'Grito Viking', rarity: 'comum', price: 140, set: 'viking', desc: '"Por Odin!", "Skål!", "Rumo a Valhalla!"…' },
+  { id: 'phrases:ninja', kind: 'phrases', name: 'Silêncio Ninja', rarity: 'comum', price: 140, set: 'ninja', desc: '"Nem me viu chegar", "Golpe nas sombras"…' },
+  { id: 'phrases:lobisomem', kind: 'phrases', name: 'Uivo da Alcateia', rarity: 'comum', price: 150, set: 'lobisomem', desc: '"Auuuuu!", "Lua cheia, mão cheia"…' },
+  { id: 'phrases:pirata', kind: 'phrases', name: 'Grito Pirata', rarity: 'comum', price: 140, set: 'pirata', desc: '"Arrr!", "Ao tesouro!"…' },
+  { id: 'phrases:realeza', kind: 'phrases', name: 'Etiqueta Real', rarity: 'comum', price: 150, set: 'realeza', desc: '"Curvem-se!", "Isso é digno da coroa"…' },
   { id: 'phrases:provocacao', kind: 'phrases', name: 'Provocação', rarity: 'raro', price: 480, desc: '"Chora não!", "Pede música no Fantástico"…' },
 ];
 
@@ -232,11 +270,12 @@ export const KITS: ShopItem[] = [
   { id: 'kit:viking', kind: 'kit', name: 'Viking', rarity: 'raro', price: 560, set: 'viking', designs: ['horned-helm', 'viking-helmet', 'battle-axe', 'drakkar', 'rune-stone', 'thor-hammer'], theme: { bg: 'linear-gradient(160deg,#eef1f4,#c9d3dc)', ring: '#4a5a6a' } },
   { id: 'kit:mar', kind: 'kit', name: 'Fundo do Mar', rarity: 'raro', price: 680, designs: ['octopus', 'shark-fin', 'sea-turtle', 'jellyfish', 'seahorse', 'anchor'], theme: { bg: 'linear-gradient(160deg,#e6f6fb,#b8e0ec)', ring: '#1f6f8b' } },
   { id: 'kit:medieval', kind: 'kit', name: 'Medieval', rarity: 'raro', price: 820, designs: ['crossed-swords', 'castle', 'crown', 'black-knight-helm', 'dragon-head', 'shield'], theme: { bg: 'linear-gradient(160deg,#f6efe0,#e2d2b0)', ring: '#7a5a25' } },
-  { id: 'kit:cassino', kind: 'kit', name: 'Cassino', rarity: 'epico', price: 1200, designs: ['poker-hand', 'rolling-dices', 'money-stack', 'jester-hat', 'pocket-watch', 'ace'], theme: { bg: 'linear-gradient(160deg,#fbf3dc,#ecd9a0)', ring: '#8a6a25' } },
   { id: 'kit:espacial', kind: 'kit', name: 'Espacial', rarity: 'epico', price: 1500, designs: ['rocket', 'ringed-planet', 'alien-skull', 'astronaut-helmet', 'ufo', 'satellite'], theme: { bg: 'linear-gradient(160deg,#eceaf8,#cfcaf0)', ring: '#4b3fa0' } },
-  { id: 'kit:pirata', kind: 'kit', name: 'Pirata', rarity: 'epico', price: 1800, designs: ['pirate-skull', 'pirate-hat', 'treasure-map', 'parrot-head', 'cannon', 'pirate-flag'], theme: { bg: 'linear-gradient(160deg,#f7efe0,#e6cfa6)', ring: '#5a3a1a' } },
-  { id: 'kit:samurai', kind: 'kit', name: 'Samurai', rarity: 'lendario', price: 3200, animated: true, designs: ['katana', 'samurai-helmet', 'oni', 'handheld-fan', 'lotus-flower', 'ninja-star'], theme: { bg: 'linear-gradient(160deg,#fff4f0,#f4d3c8)', ring: '#b0302a' } },
+  { id: 'kit:ninja', kind: 'kit', name: 'Ninja', rarity: 'epico', price: 1700, animated: true, set: 'ninja', designs: ['ninja-head', 'ninja-mask', 'ninja-star', 'katana', 'running-ninja', 'ninja-heroic-stance'], theme: { bg: 'linear-gradient(160deg,#fff4f0,#f4d3c8)', ring: '#b0302a' } },
+  { id: 'kit:pirata', kind: 'kit', name: 'Pirata', rarity: 'epico', price: 1800, animated: true, set: 'pirata', designs: ['pirate-captain', 'pirate-skull', 'parrot-head', 'pirate-hook', 'treasure-map', 'galleon'], theme: { bg: 'linear-gradient(160deg,#f7efe0,#e6cfa6)', ring: '#5a3a1a' } },
   { id: 'kit:mitologia', kind: 'kit', name: 'Mitologia', rarity: 'lendario', price: 4400, animated: true, designs: ['trident', 'pegasus', 'medusa-head', 'minotaur', 'lightning-trio', 'spartan-helmet'], theme: { bg: 'linear-gradient(160deg,#fffaf0,#f0dfb0)', ring: '#a07a20' } },
+  { id: 'kit:lobisomem', kind: 'kit', name: 'Lobisomem', rarity: 'lendario', price: 4200, animated: true, set: 'lobisomem', designs: ['werewolf', 'wolf-howl', 'direwolf', 'moon-claws', 'claw-slashes', 'moon-bats'], theme: { bg: 'linear-gradient(160deg,#eef0f8,#c9cde6)', ring: '#2b2d4a' } },
+  { id: 'kit:realeza', kind: 'kit', name: 'Cassino Real', rarity: 'lendario', price: 4600, animated: true, set: 'realeza', designs: ['imperial-crown', 'cut-diamond', 'queen-crown', 'crowned-heart', 'poker-hand', 'gem-necklace'], theme: { bg: 'linear-gradient(160deg,#fffaf0,#f0dfb0)', ring: '#8a1a2a' } },
 ];
 
 export const ALL_ITEMS: ShopItem[] = [
@@ -260,8 +299,21 @@ export interface ThemeDef {
   icon: string;
   /** Nome do efeito ativado com as 10 peças equipadas. */
   bonus: string;
+  /** Conquista de coleção completa. */
+  achv: string;
+  /** Faixa da vitória com o bônus ativo e ícones que caem na tela. */
+  win: string;
+  rain: string[];
+  /** Cores do brilho da chuva/banner. */
+  glow: string;
 }
-export const THEMES: ThemeDef[] = [{ id: 'viking', name: 'Viking', color: '#8fb3cf', icon: 'viking-helmet', bonus: 'Vitória em Valhalla: chuva de runas ao vencer e brilho gelado no seu avatar.' }];
+export const THEMES: ThemeDef[] = [
+  { id: 'viking', name: 'Viking', color: '#8fb3cf', icon: 'viking-helmet', achv: 'Filho de Odin', win: 'Vitória em Valhalla!', rain: [], glow: '#8cd2ff', bonus: 'Vitória em Valhalla: chuva de runas ao vencer e brilho gelado no seu avatar.' },
+  { id: 'ninja', name: 'Ninja', color: '#e0525a', icon: 'ninja-head', achv: 'Mestre das Sombras', win: 'Vitória nas Sombras!', rain: ['ninja-star', 'lotus-flower'], glow: '#ff6b75', bonus: 'Vitória nas Sombras: chuva de shurikens e pétalas ao vencer e aura carmesim no seu avatar.' },
+  { id: 'lobisomem', name: 'Lobisomem', color: '#a9b4e8', icon: 'wolf-howl', achv: 'Líder da Alcateia', win: 'A alcateia uivou!', rain: ['moon-claws', 'paw'], glow: '#c9d2ff', bonus: 'Uivo da Vitória: garras e luas caindo ao vencer e brilho de lua cheia no seu avatar.' },
+  { id: 'pirata', name: 'Pirata', color: '#e0b45a', icon: 'pirate-flag', achv: 'Rei dos Sete Mares', win: 'Tesouro conquistado!', rain: ['two-coins', 'pirate-skull'], glow: '#ffd27a', bonus: 'Tesouro Conquistado: chuva de dobrões ao vencer e reflexo dourado no seu avatar.' },
+  { id: 'realeza', name: 'Cassino Real', color: '#f08aa0', icon: 'imperial-crown', achv: 'Sangue Real', win: 'Vitória da Realeza!', rain: ['cut-diamond', 'imperial-crown'], glow: '#ffd98a', bonus: 'Vitória da Realeza: diamantes e coroas caindo ao vencer e aura de ouro e rubi no seu avatar.' },
+];
 
 export function themeItems(theme: string): ShopItem[] {
   return ALL_ITEMS.filter((i) => i.set === theme);

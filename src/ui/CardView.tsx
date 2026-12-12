@@ -4,7 +4,7 @@ import {
   H2, H3, H4, H5, H6, H7, Ha, Hj, Hk, Hq,
   S2, S3, S4, S5, S6, S7, Sj, Sk, Sq,
 } from '@letele/playing-cards';
-import { VikingBack } from './themeArt';
+import { THEME_BACKS } from './themeArt';
 import { CleanAceOfSpades } from './AceOfSpades';
 import type { ComponentType, CSSProperties } from 'react';
 import { isManilha, isZap, strength, SUIT_NAME, type Card } from '../engine/cards';
@@ -84,11 +84,12 @@ export function CardBack({ back = 'back:classico', style, className = '', light 
         <ClassicBack color="#1f5fb8" dark="#0f3a78" />
       </div>
     );
-  if (item?.fx === 'bk-viking')
+  const ThemeBack = item?.fx ? THEME_BACKS[item.fx] : undefined;
+  if (ThemeBack)
     return (
       <div className={`card card-css-back ${className}`} style={style}>
-        <div className={`card-css-inner bk-viking ${light ? 'fx-light' : ''}`}>
-          <VikingBack />
+        <div className={`card-css-inner bk-viking ${item!.fx} ${light ? 'fx-light' : ''}`}>
+          <ThemeBack />
         </div>
       </div>
     );
