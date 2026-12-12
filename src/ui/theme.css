@@ -1,0 +1,922 @@
+/* =================================================================
+ * Direção de arte "Cassino Clássico" (fase C)
+ * Feltro escuro, madeira nobre, dourado envelhecido, luz quente de cima.
+ * Carregado depois de styles.css: sobrescreve a base.
+ * ================================================================= */
+@import '@fontsource/playfair-display/latin-700.css';
+@import '@fontsource/playfair-display/latin-900.css';
+@import '@fontsource/manrope/latin-400.css';
+@import '@fontsource/manrope/latin-600.css';
+@import '@fontsource/manrope/latin-700.css';
+@import '@fontsource/manrope/latin-800.css';
+
+:root {
+  --feltro: #0f3d2e;
+  --feltro-borda: #0a2a20;
+  --madeira: #4a2511;
+  --madeira-escura: #2b1408;
+  --ouro-1: #f3d98b;
+  --ouro-2: #c9a04a;
+  --ouro-3: #8a6a25;
+  --ouro: linear-gradient(180deg, var(--ouro-1) 0%, var(--ouro-2) 55%, var(--ouro-3) 100%);
+  --marfim: #f5ebd7;
+  --tinta: rgba(18, 21, 18, 0.85);
+  --vinho: #7a1f2b;
+  --esmeralda: #1f7a4d;
+  --gold: #e3c47a;
+  --us: #3d8bd8;
+  --them: #b8424f;
+  --serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.35'/></svg>");
+  --grain: repeating-linear-gradient(92deg, rgba(0, 0, 0, 0.18) 0 2px, transparent 2px 7px, rgba(255, 220, 170, 0.05) 7px 8px, transparent 8px 13px);
+  --table-bg: radial-gradient(ellipse at center, #1a5a40 0%, var(--feltro) 55%, var(--feltro-borda) 100%);
+  font-family: var(--sans);
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: #071a13;
+  color: var(--marfim);
+  font-family: var(--sans);
+}
+body {
+  font-feature-settings: 'tnum' 0;
+}
+.tabnum,
+.score b,
+.coins,
+.hand-value,
+.end-score b,
+.stats-table td:last-child {
+  font-variant-numeric: tabular-nums;
+}
+
+/* fundo de feltro de todas as telas */
+.app {
+  background:
+    var(--noise),
+    radial-gradient(ellipse 80% 55% at 50% 30%, rgba(255, 214, 140, 0.13), transparent 70%),
+    radial-gradient(ellipse at center, #14503a 0%, var(--feltro) 50%, #061a12 100%);
+  background-attachment: fixed;
+  color: var(--marfim);
+}
+.screen {
+  animation: screen-in 0.24s ease-out;
+}
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+h1,
+h2,
+h3,
+.header h2,
+.modal h2,
+.modal h3,
+.end-title,
+.tutorial h2 {
+  font-family: var(--serif);
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: var(--marfim);
+}
+.muted {
+  color: rgba(245, 235, 215, 0.62);
+}
+.gold-text {
+  background: var(--ouro);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.ok {
+  color: #7fd6a3;
+}
+.bad {
+  color: #ff8c8c;
+}
+
+/* ------------------------------------------------------------ botões */
+.btn {
+  font-family: var(--sans);
+  font-weight: 700;
+  color: var(--marfim);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.15)), var(--tinta);
+  border: 1px solid rgba(201, 160, 74, 0.75);
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 0 rgba(0, 0, 0, 0.45), 0 4px 10px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease-out, box-shadow 0.15s ease-out, filter 0.15s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 0 0 rgba(0, 0, 0, 0.45), 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+.btn:disabled {
+  opacity: 0.45;
+  filter: saturate(0.4);
+}
+.btn.primary {
+  color: #fff;
+  background: linear-gradient(180deg, #2fa46a 0%, var(--esmeralda) 55%, #13563a 100%);
+  border: 1px solid var(--ouro-2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 0 rgba(0, 0, 0, 0.25), 0 3px 0 #0b3a26, 0 6px 14px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(243, 217, 139, 0.25);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4);
+}
+.btn.gold {
+  position: relative;
+  overflow: hidden;
+  color: #2b1408;
+  background: linear-gradient(180deg, #fbe7a8 0%, var(--ouro-1) 25%, var(--ouro-2) 60%, var(--ouro-3) 100%);
+  border: 1px solid #6b4f18;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -2px 0 rgba(0, 0, 0, 0.2), 0 3px 0 #5a4214, 0 6px 14px rgba(0, 0, 0, 0.35);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.btn.danger {
+  color: #fff;
+  background: linear-gradient(180deg, #a03040 0%, var(--vinho) 55%, #4f1019 100%);
+  border: 1px solid rgba(201, 160, 74, 0.7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 3px 0 #3a0a12, 0 6px 14px rgba(0, 0, 0, 0.35);
+}
+.btn.secondary {
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--ouro-2);
+  color: var(--ouro-1);
+}
+.btn.link {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--ouro-1);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.btn.icon {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 12px;
+}
+/* reflexo de luz passando nos elementos principais */
+.btn.gold::after,
+.btn.shine::after,
+.coins-pill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  left: -60%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  animation: sweep 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+.btn.shine {
+  position: relative;
+  overflow: hidden;
+}
+@keyframes sweep {
+  0%,
+  60% {
+    left: -60%;
+  }
+  100% {
+    left: 130%;
+  }
+}
+
+/* ------------------------------------------------------------ painéis e modais */
+.modal-backdrop {
+  background: rgba(3, 10, 7, 0.55);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+.modal,
+.panel {
+  background: var(--tinta);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(201, 160, 74, 0.85);
+  border-radius: 18px;
+  color: var(--marfim);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.modal {
+  animation: modal-in 0.22s cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+}
+.header {
+  padding-top: calc(var(--safe-t) + 6px);
+}
+.header h2 {
+  font-size: 1.3rem;
+}
+
+/* ------------------------------------------------------------ moedas (ficha) */
+.coins {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 800;
+  color: var(--ouro-1);
+}
+.coins .chip-ico {
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
+}
+.coins-pill {
+  position: relative;
+  overflow: hidden;
+  padding: 4px 12px 4px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 160, 74, 0.7);
+  background: rgba(0, 0, 0, 0.35);
+}
+
+/* ------------------------------------------------------------ topo, logo, menu */
+.topbar {
+  padding: calc(var(--safe-t) + 6px) 12px 6px;
+  gap: 10px;
+}
+.topbar-name {
+  font-weight: 700;
+}
+.logo-gold {
+  text-align: center;
+  margin: 18px 0 10px;
+  position: relative;
+}
+.logo-gold .logo-suits {
+  display: inline-flex;
+  gap: 10px;
+  font-size: 1.1rem;
+  padding: 3px 14px;
+  border-radius: 999px;
+  background: rgba(245, 235, 215, 0.92);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), inset 0 0 0 1px var(--ouro-2);
+}
+.s-red {
+  color: #b3122a;
+  font-style: normal;
+}
+.s-black {
+  color: #121512;
+  font-style: normal;
+}
+.gold-engrave {
+  position: relative;
+  margin: 6px 0 0;
+  font-family: var(--serif);
+  font-weight: 900;
+  font-size: clamp(3.6rem, 19vw, 5.4rem);
+  letter-spacing: 4px;
+  line-height: 1;
+  background: linear-gradient(180deg, #fff3c4 0%, var(--ouro-1) 22%, var(--ouro-2) 55%, var(--ouro-3) 78%, #c9a04a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 #3a2508) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+}
+/* reflexo animado no logo */
+.gold-engrave::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, 0.85) 48%, transparent 60%);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: logo-shine 5s ease-in-out infinite;
+}
+@keyframes logo-shine {
+  0%,
+  55% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -120% 0;
+  }
+}
+.logo-sub {
+  margin: 4px 0 0;
+  font-family: var(--serif);
+  font-style: italic;
+  color: rgba(245, 235, 215, 0.8);
+  letter-spacing: 2px;
+}
+.logo-gold.small .gold-engrave {
+  font-size: 2.6rem;
+}
+.menu {
+  position: relative;
+}
+.menu-panel {
+  position: relative;
+  margin: 6px 4px 0;
+  padding: 16px 14px 14px;
+  background: var(--tinta);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(201, 160, 74, 0.8);
+  border-radius: 20px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+}
+.menu-buttons .btn.big {
+  font-family: var(--serif);
+  font-size: 1.45rem;
+  letter-spacing: 2px;
+  padding: 16px;
+}
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.menu-grid .btn {
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 4px;
+  font-size: 0.78rem;
+}
+.menu-grid .btn svg {
+  color: var(--ouro-1);
+}
+.daily-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--ouro-2);
+  background: linear-gradient(90deg, rgba(122, 31, 43, 0.85), rgba(74, 37, 17, 0.85));
+  color: var(--marfim);
+  border-radius: 14px;
+  font-family: var(--sans);
+}
+.daily-banner svg {
+  color: var(--ouro-1);
+}
+
+/* cartas e fichas flutuando no fundo */
+.floating-decor {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.screen.menu > *:not(.floating-decor) {
+  position: relative;
+  z-index: 1;
+}
+.floating-decor i {
+  position: absolute;
+  filter: blur(2.5px);
+  opacity: 0.5;
+  animation: float 14s ease-in-out infinite;
+}
+.float-card {
+  width: 54px;
+  height: 76px;
+  border-radius: 6px;
+  background: linear-gradient(160deg, #f5ebd7, #d9ccb2);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+}
+.float-card::after {
+  content: '♠';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  color: #121512;
+}
+.float-card.red::after {
+  content: '♥';
+  color: #b3122a;
+}
+.float-chip {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #b88e3a 0 38%, transparent 39%), repeating-conic-gradient(var(--marfim) 0 20deg, var(--ouro-2) 20deg 40deg);
+  box-shadow: 0 0 0 3px var(--ouro-3), 0 6px 12px rgba(0, 0, 0, 0.5);
+}
+.float-chip.wine {
+  background: radial-gradient(circle, #5a1520 0 38%, transparent 39%), repeating-conic-gradient(var(--marfim) 0 20deg, var(--vinho) 20deg 40deg);
+}
+.float-chip.emerald {
+  background: radial-gradient(circle, #13563a 0 38%, transparent 39%), repeating-conic-gradient(var(--marfim) 0 20deg, var(--esmeralda) 20deg 40deg);
+}
+@keyframes float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 6px -18px;
+  }
+}
+
+/* ------------------------------------------------------------ escolhas (modo, dificuldade, aposta) */
+.choice-list {
+  gap: 10px;
+}
+.btn.choice {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  grid-template-areas: 'ico title side' 'ico desc side';
+  align-items: center;
+  text-align: left;
+  column-gap: 12px;
+  row-gap: 2px;
+  padding: 14px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.2)), var(--tinta);
+}
+.btn.choice .choice-ico {
+  grid-area: ico;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 35% 30%, rgba(243, 217, 139, 0.25), rgba(0, 0, 0, 0.3));
+  border: 1px solid rgba(201, 160, 74, 0.6);
+  color: var(--ouro-1);
+}
+.btn.choice b {
+  grid-area: title;
+  font-family: var(--serif);
+  font-size: 1.25rem;
+}
+.btn.choice span.desc {
+  grid-area: desc;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: rgba(245, 235, 215, 0.7);
+}
+.btn.choice .side {
+  grid-area: side;
+}
+.btn.choice.last {
+  border-color: var(--ouro-1);
+  box-shadow: 0 0 0 1px var(--ouro-1), 0 0 14px rgba(243, 217, 139, 0.25);
+}
+.stars {
+  display: inline-flex;
+  gap: 2px;
+  color: rgba(245, 235, 215, 0.3);
+}
+.stars .on {
+  color: var(--ouro-1);
+}
+.chip-stack {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+}
+.stack-chip {
+  position: absolute;
+  left: 0;
+  width: 40px;
+  height: 12px;
+  border-radius: 50%;
+  background: repeating-linear-gradient(90deg, var(--ouro-2) 0 6px, var(--marfim) 6px 9px);
+  box-shadow: 0 0 0 1px #5a4214, 0 2px 2px rgba(0, 0, 0, 0.5);
+}
+.stack-chip.t-emerald {
+  background: repeating-linear-gradient(90deg, var(--esmeralda) 0 6px, var(--marfim) 6px 9px);
+}
+.stack-chip.t-wine {
+  background: repeating-linear-gradient(90deg, var(--vinho) 0 6px, var(--marfim) 6px 9px);
+}
+
+/* ------------------------------------------------------------ campos, abas, chaves */
+.field input {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(201, 160, 74, 0.7);
+  color: var(--marfim);
+  border-radius: 12px;
+}
+.tabs button,
+.segmented button {
+  font-family: var(--sans);
+  color: var(--marfim);
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(201, 160, 74, 0.45);
+}
+.tabs button.on,
+.segmented button.on {
+  background: var(--ouro);
+  color: #2b1408;
+  border-color: var(--ouro-3);
+}
+.row {
+  border-color: rgba(201, 160, 74, 0.2);
+}
+.switch {
+  background: rgba(255, 255, 255, 0.15);
+}
+.toggle input:checked + .switch {
+  background: linear-gradient(180deg, #2fa46a, var(--esmeralda));
+  box-shadow: 0 0 0 1px var(--ouro-2);
+}
+.settings h3 {
+  color: var(--ouro-1);
+}
+.chip {
+  font-family: var(--sans);
+}
+
+/* ------------------------------------------------------------ mesa */
+.game {
+  background: radial-gradient(ellipse at 50% 0%, #133f2e, #06160f 75%);
+}
+.felt {
+  border: 11px solid transparent;
+  border-radius: 46px;
+  background:
+    var(--noise) padding-box,
+    radial-gradient(ellipse 60% 45% at 50% 42%, rgba(255, 220, 150, 0.16), transparent 70%) padding-box,
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.45) 100%) padding-box,
+    var(--table-bg) padding-box,
+    var(--grain) border-box,
+    linear-gradient(160deg, #6b3a1c 0%, var(--madeira) 40%, var(--madeira-escura) 100%) border-box;
+  box-shadow:
+    inset 0 0 0 1px rgba(243, 217, 139, 0.35),
+    inset 0 2px 12px rgba(0, 0, 0, 0.6),
+    0 0 0 1px #1a0c04,
+    0 1px 0 2px rgba(255, 200, 140, 0.12),
+    0 10px 24px rgba(0, 0, 0, 0.6);
+}
+.felt-light {
+  display: none;
+}
+/* placar: letreiro de madeira com números dourados */
+.scorebar {
+  margin: 6px 8px 0;
+  border-radius: 14px;
+  padding: 5px 8px;
+  background: var(--grain), linear-gradient(180deg, #5a2e14, var(--madeira) 50%, var(--madeira-escura));
+  border: 1px solid rgba(201, 160, 74, 0.7);
+  box-shadow: inset 0 1px 0 rgba(255, 210, 160, 0.25), 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+.score {
+  min-width: 64px;
+  padding: 2px 10px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+  border: 0;
+}
+.score.us,
+.score.them {
+  border: 0;
+}
+.score small {
+  font-size: 0.6rem;
+  letter-spacing: 1px;
+  color: rgba(245, 235, 215, 0.75);
+}
+.score b {
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  background: var(--ouro);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hand-value {
+  font-family: var(--serif);
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--ouro-1);
+  border: 1px solid rgba(201, 160, 74, 0.5);
+}
+.hand-value.v3,
+.hand-value.v6,
+.hand-value.v9,
+.hand-value.v12 {
+  background: var(--ouro);
+  color: #2b1408;
+}
+.pause-btn {
+  background: rgba(0, 0, 0, 0.35);
+}
+.seat .pname,
+.me-tag {
+  background: var(--tinta);
+  border: 1px solid rgba(201, 160, 74, 0.5);
+}
+.me-tag {
+  border: 1px solid var(--ouro-2);
+}
+.seat-avatar {
+  background: none;
+  padding: 0;
+}
+.avatar.team-us {
+  box-shadow: 0 0 0 2px var(--us), 0 3px 8px rgba(0, 0, 0, 0.5);
+}
+.avatar.team-them {
+  box-shadow: 0 0 0 2px var(--them), 0 3px 8px rgba(0, 0, 0, 0.5);
+}
+.manilha-label {
+  background: var(--tinta);
+  border: 1px solid rgba(201, 160, 74, 0.5);
+}
+.card {
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.25), 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+.hand-slot .card {
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3), 0 10px 20px rgba(0, 0, 0, 0.45);
+}
+.hand-slot.is-selected .card {
+  box-shadow: 0 0 0 2px var(--ouro-1), 0 0 16px rgba(243, 217, 139, 0.55), 0 16px 26px rgba(0, 0, 0, 0.5);
+}
+.card-btn.selected .card {
+  outline: none;
+}
+/* barra inferior com ícones e relevo */
+.actions {
+  padding: 6px;
+  margin: 0 4px;
+  border-radius: 16px;
+  background: var(--grain), linear-gradient(180deg, #4a2511, var(--madeira-escura));
+  border: 1px solid rgba(201, 160, 74, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 210, 160, 0.2), 0 -2px 10px rgba(0, 0, 0, 0.4);
+}
+.actions .btn.act {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.25));
+  border: 1px solid rgba(201, 160, 74, 0.45);
+  color: var(--marfim);
+}
+.actions .btn.act svg {
+  color: var(--ouro-1);
+}
+.actions .btn.act.on {
+  background: var(--ouro);
+  color: #2b1408;
+}
+.actions .btn.act.on svg {
+  color: #2b1408;
+}
+.truco-btn {
+  font-family: var(--serif);
+  letter-spacing: 2px;
+  color: #fff;
+  background: linear-gradient(180deg, #b13242 0%, var(--vinho) 55%, #4f1019 100%);
+  border: 1px solid var(--ouro-2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 3px 0 #3a0a12, 0 6px 14px rgba(0, 0, 0, 0.35);
+}
+.truco-btn.off {
+  background: rgba(0, 0, 0, 0.3);
+  color: rgba(245, 235, 215, 0.4);
+  box-shadow: none;
+}
+.bubble {
+  background: var(--marfim);
+  color: #1b1b1b;
+  border: 1px solid rgba(138, 106, 37, 0.6);
+  font-family: var(--sans);
+}
+.bubble.signal {
+  background: #e7efe9;
+  border-color: var(--us);
+}
+.table-toast,
+.ferro-tag {
+  background: var(--tinta);
+  border: 1px solid rgba(201, 160, 74, 0.6);
+  color: var(--marfim);
+}
+.coach {
+  background: var(--tinta);
+  border: 1px solid var(--ouro-2);
+  color: var(--marfim);
+  backdrop-filter: blur(8px);
+}
+.peek {
+  background: var(--tinta);
+  color: var(--marfim);
+  border: 1px solid var(--ouro-2);
+  backdrop-filter: blur(8px);
+}
+.peek .muted {
+  color: rgba(245, 235, 215, 0.6);
+}
+.signal-btn {
+  background: var(--marfim);
+  border: 1px solid var(--ouro-2);
+}
+.chat-list .chip {
+  background: var(--marfim);
+  color: #1b1b1b;
+  border: 1px solid rgba(138, 106, 37, 0.5);
+}
+.chat-list .chip.zoeira {
+  background: #f3e2c0;
+}
+
+/* ------------------------------------------------------------ loja */
+.shelf.grid,
+.shelf.highlights-row {
+  position: relative;
+  padding: 10px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.1));
+}
+.shelf-item {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.35)), var(--tinta);
+  box-shadow: inset 0 -5px 0 rgba(43, 20, 8, 0.9), 0 6px 10px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s;
+}
+.shelf-item:active {
+  transform: scale(0.97);
+}
+.shelf-item.r-lendario {
+  animation: legend-glow 2.6s ease-in-out infinite;
+}
+@keyframes legend-glow {
+  50% {
+    box-shadow: inset 0 -5px 0 rgba(43, 20, 8, 0.9), 0 0 18px rgba(232, 185, 49, 0.75);
+  }
+}
+.shelf-name {
+  font-family: var(--serif);
+}
+
+/* ------------------------------------------------------------ fim de partida */
+.end-title {
+  font-size: 2.6rem;
+}
+.end.won .end-title {
+  background: var(--ouro);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 0 #3a2508);
+}
+.end.lost .end-title {
+  color: rgba(245, 235, 215, 0.85);
+}
+.end-score b {
+  font-family: var(--serif);
+}
+.chip-rain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 5;
+}
+.chip-rain i {
+  position: absolute;
+  top: -40px;
+  animation: rain-fall 3.2s ease-in infinite;
+}
+.rain-chip {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #b88e3a 0 40%, transparent 41%), repeating-conic-gradient(var(--marfim) 0 20deg, var(--ouro-2) 20deg 40deg);
+  box-shadow: 0 0 0 2px var(--ouro-3);
+}
+.rain-confetti {
+  width: 8px;
+  height: 14px;
+  background: var(--ouro);
+}
+.ach-ico svg {
+  color: var(--ouro-1);
+}
+.ach-list li {
+  background: var(--tinta);
+  border: 1px solid rgba(201, 160, 74, 0.35);
+}
+.ach-list li.got {
+  border-color: var(--ouro-2);
+}
+.stats-table td {
+  border-color: rgba(201, 160, 74, 0.2);
+}
+.app-toast {
+  background: var(--tinta);
+  border: 1px solid var(--ouro-2);
+  color: var(--marfim);
+  backdrop-filter: blur(8px);
+}
+
+/* ------------------------------------------------------------ guia de estilo (/dev/estilo) */
+.styleguide section {
+  margin: 14px 0;
+}
+.sg-swatches {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.sg-swatch {
+  border-radius: 12px;
+  height: 56px;
+  border: 1px solid rgba(201, 160, 74, 0.5);
+  display: flex;
+  align-items: flex-end;
+  padding: 4px 6px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--marfim);
+  text-shadow: 0 1px 2px #000;
+}
+.sg-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.sg-cards .card-wrap,
+.sg-cards .card {
+  width: 58px;
+}
+
+/* ------------------------------------------------------------ efeitos reduzidos (cosméticos e fundos parados) */
+.reduced-fx .gold-engrave::after,
+.reduced-fx .btn.gold::after,
+.reduced-fx .btn.shine::after,
+.reduced-fx .coins-pill::after,
+.reduced-fx .floating-decor i,
+.reduced-fx .shelf-item.r-lendario,
+.reduced-fx .chip-rain {
+  animation: none !important;
+}
+.reduced-fx .chip-rain {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gold-engrave::after,
+  .btn.gold::after,
+  .floating-decor i,
+  .chip-rain i {
+    animation: none !important;
+  }
+}
+
+/* dica do modo dica: à direita, longe da etiqueta do jogador */
+.status-line {
+  display: flex;
+  justify-content: flex-end;
+  padding: 4px 10px 0 120px;
+}
+.status-line .hint-text {
+  background: var(--tinta);
+  border-color: rgba(201, 160, 74, 0.6);
+  font-size: 0.78rem;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+/* faixas que não podem encolher dentro das colunas flex */
+.cat-chips,
+.tabs,
+.highlights-row {
+  flex: none;
+}
+.shelf.grid:empty {
+  display: none;
+}
+.splash {
+  position: relative;
+  overflow: hidden;
+}
+.onboarding h2 {
+  font-family: var(--serif);
+  color: var(--ouro-1);
+}
+
+/* créditos */
+.credits h3 {
+  margin: 18px 0 6px;
+  color: var(--ouro-1);
+}
+.credits p,
+.credits ul {
+  margin: 0 0 8px;
+}
+.reduced-fx .daily-banner {
+  animation: none;
+}

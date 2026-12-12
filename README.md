@@ -94,9 +94,12 @@ Detalhes:
 |---|---|---|
 | Cartas (frentes) | Desenhos clássicos de **Adrian Kennard** (https://www.me.uk/cards/), convertidos em componentes React pelo pacote npm [`@letele/playing-cards`](https://github.com/letele/playing-cards) (Letele Motebang) | **CC0 1.0** (domínio público) |
 | Versos das cartas | Desenhados para este projeto (SVG/CSS em `src/ui/CardView.tsx` e `src/state/catalog.ts`) | Original deste projeto |
-| Avatares | [DiceBear](https://www.dicebear.com), estilos **Lorelei** (Lisa Wischofsky) e **Pixel Art** (DiceBear), gerados na build com seeds fixos | **CC0 1.0**: o script `scripts/gen-assets.ts` aborta se a licença do estilo não for CC0 |
+| Avatares | [DiceBear](https://www.dicebear.com), estilo **Lorelei** (Lisa Wischofsky), gerados na build com seeds fixos | **CC0 1.0**: o script `scripts/gen-assets.ts` aborta se a licença do estilo não for CC0 |
 | Sons e música | Sintetizados em tempo real com Web Audio (`src/audio/sound.ts`). O grito de "TRUCO!" usa a voz do sistema (`speechSynthesis`) quando há uma voz em português disponível | Original deste projeto |
-| Ícones do app | Desenhados para este projeto | Original deste projeto |
+| Ícones dos kits e da loja | [game-icons.net](https://game-icons.net) (Lorc, Delapouite e colaboradores), via `@iconify-json/game-icons`, extraídos na build | **CC BY 3.0** |
+| Ícones da interface | [Phosphor Icons](https://phosphoricons.com) (`@phosphor-icons/react`) | **MIT** |
+| Fontes | **Playfair Display** e **Manrope** via `@fontsource` (empacotadas, funcionam offline) | **SIL OFL 1.1** |
+| Ícone do app e splash | Desenhados para este projeto | Original deste projeto |
 
 Os mesmos créditos aparecem na tela **Créditos** do app.
 

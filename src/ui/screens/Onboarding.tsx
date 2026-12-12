@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FREE_AVATARS } from '../../state/catalog';
 import { Avatar } from '../common';
+import { FloatingDecor, Logo } from '../design';
 
 export function Onboarding({ onDone }: { onDone: (name: string, avatar: string, tutorial: boolean) => void }) {
   const [step, setStep] = useState<'splash' | 'name' | 'tutorial'>('splash');
@@ -17,11 +18,8 @@ export function Onboarding({ onDone }: { onDone: (name: string, avatar: string, 
   if (step === 'splash')
     return (
       <div className="screen splash" onClick={() => setStep('name')}>
-        <div className="logo big-logo">
-          <span className="logo-suits">♣ ♥ ♠ ♦</span>
-          <h1>TRUCO</h1>
-          <p>Paulista · Offline</p>
-        </div>
+        <FloatingDecor />
+        <Logo />
       </div>
     );
 

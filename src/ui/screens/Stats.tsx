@@ -1,3 +1,4 @@
+import { LockSimple, Trophy } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { ACHIEVEMENTS } from '../../state/achievements';
 import { emptyStats, type ModeKey, type ModeStats, type SaveData } from '../../state/store';
@@ -58,7 +59,7 @@ export function StatsScreen({ save, onBack }: { save: SaveData; onBack: () => vo
           const got = !!save.achievements[a.id];
           return (
             <li key={a.id} className={got ? 'got' : ''}>
-              <span className="ach-ico">{got ? '🏆' : '🔒'}</span>
+              <span className="ach-ico">{got ? <Trophy size={22} weight="duotone" /> : <LockSimple size={22} weight="duotone" />}</span>
               <span>
                 <b>{a.name}</b>
                 <small className="block muted">{a.desc}</small>

@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { ChipIcon, CountUp } from './design';
 import { avatarUrl, itemById, RARITY, type Rarity } from '../state/catalog';
 import { dailyAvailable, type SaveData } from '../state/store';
 
@@ -32,11 +33,12 @@ export function RarityTag({ rarity }: { rarity: Rarity }) {
   );
 }
 
-export function Coins({ n }: { n: number }) {
+/** Saldo em fichas de cassino; o número anima contando quando muda. */
+export function Coins({ n, pill, animate = true }: { n: number; pill?: boolean; animate?: boolean }) {
   return (
-    <span className="coins">
-      <span className="coin-ico" aria-hidden>●</span>
-      {n}
+    <span className={`coins ${pill ? 'coins-pill' : ''}`}>
+      <ChipIcon size={pill ? 20 : 16} />
+      {animate ? <CountUp value={n} /> : <span className="tabnum">{n}</span>}
     </span>
   );
 }
@@ -48,7 +50,7 @@ export function TopBar({ save }: { save: SaveData }) {
       <Avatar id={save.profile.avatar} size={40} frame={save.equipped.frame} />
       <b className="topbar-name">{save.profile.name}</b>
       <span className="spacer" />
-      <Coins n={save.coins} />
+      <Coins n={save.coins} pill />
       {dailyAvailable(save) && <span className="dot-new" aria-label="Moedas diárias disponíveis" />}
     </div>
   );

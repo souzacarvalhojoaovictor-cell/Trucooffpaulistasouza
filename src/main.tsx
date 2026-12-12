@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
 import { App } from './ui/App';
 import './ui/styles.css';
+import './ui/theme.css';
 
 createRoot(document.getElementById('root')!).render(<App />);
 

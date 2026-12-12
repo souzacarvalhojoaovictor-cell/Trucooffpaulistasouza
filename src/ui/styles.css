@@ -2325,7 +2325,8 @@ input[type='range'] {
   border: 1px solid #c9a04a;
   border-radius: 2px;
   left: 39%;
-  top: -4%;
+  top: 35.5%;
+  transform: translateY(-150%);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
 }
 .avatar .orbit b::after {
@@ -2339,12 +2340,12 @@ input[type='range'] {
   justify-content: center;
 }
 .avatar .orbit b:nth-child(2) {
-  transform: rotate(120deg);
-  transform-origin: 50% 300%;
+  transform: rotate(120deg) translateY(-150%);
+  transform-origin: 50% 50%;
 }
 .avatar .orbit b:nth-child(3) {
-  transform: rotate(240deg);
-  transform-origin: 50% 300%;
+  transform: rotate(240deg) translateY(-150%);
+  transform-origin: 50% 50%;
 }
 @keyframes spin {
   to {

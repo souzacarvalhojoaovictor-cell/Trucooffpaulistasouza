@@ -97,10 +97,10 @@ export function TutorialIntro({ onBack, onPractice }: { onBack: () => void; onPr
       body: (
         <>
           <p>
-            Em 2x2 e 3x3, use o botão <b>👁 Sinal</b> para contar ao parceiro o que tem (Zap, copas, 3…). Só o seu time vê.
+            Em 2x2 e 3x3, use o botão <b>Sinal</b> (ícone de olho) para contar ao parceiro o que tem (Zap, copas, 3…). Só o seu time vê.
           </p>
           <p>
-            O <b>💬 Chat</b> tem frases prontas que todos veem: “Faz essa rodada!”, “Deixa comigo”, “Pede truco!”… Seus parceiros bots obedecem, e os adversários escutam!
+            O <b>Chat</b> (balão) tem frases prontas que todos veem: “Faz essa rodada!”, “Deixa comigo”, “Pede truco!”… Seus parceiros bots obedecem, e os adversários escutam!
           </p>
         </>
       ),

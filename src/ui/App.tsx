@@ -12,7 +12,26 @@ import {
   type ModeKey,
   type SaveData,
 } from '../state/store';
+import {
+  ArrowLeft,
+  Backpack,
+  ChartBar,
+  Club,
+  Diamond,
+  GearSix,
+  Gift,
+  GraduationCap,
+  Heart,
+  Robot,
+  ShoppingBagOpen,
+  Spade,
+  UserCircle,
+  Users,
+  UsersThree,
+} from '@phosphor-icons/react';
 import { Coins, TopBar } from './common';
+import { ChipStack, FloatingDecor, Logo, Stars } from './design';
+import { StyleGuide } from './screens/StyleGuide';
 import { saveRepository } from '../state/repository';
 import { Credits } from './screens/Credits';
 import { EndScreen } from './screens/EndScreen';
@@ -94,7 +113,7 @@ export function App() {
           ? s
           : { ...s, coins: s.coins + a.reward, achievements: { ...s.achievements, [id]: new Date().toISOString() } },
       );
-      flash(`🏆 Conquista: ${a.name} (+${a.reward})`);
+      flash(`Conquista: ${a.name} (+${a.reward})`);
       sound.play('coins');
     },
     [update],
@@ -152,6 +171,7 @@ export function App() {
   const daily = dailyAvailable(save);
 
   const body = useMemo(() => {
+    if (import.meta.env.DEV && location.pathname.includes('/dev/estilo')) return <StyleGuide save={save} />;
     switch (screen.id) {
       case 'onboarding':
         return (
@@ -166,6 +186,7 @@ export function App() {
       case 'menu':
         return (
           <div className="screen menu">
+            <FloatingDecor />
             <TopBar save={save} />
             {daily && (
               <button
@@ -176,31 +197,43 @@ export function App() {
                   flash('+100 moedas! Volte amanhã para mais.');
                 }}
               >
-                🎁 Moedas diárias disponíveis! <b>Resgatar +100</b>
+                <Gift size={20} weight="duotone" /> Moedas diárias disponíveis! <b>Resgatar +100</b>
               </button>
             )}
-            <div className="logo">
-              <span className="logo-suits">♣ ♥ ♠ ♦</span>
-              <h1>TRUCO</h1>
-              <p>Paulista · Offline</p>
-            </div>
-            <div className="menu-buttons">
-              <button className="btn big primary" onClick={() => setScreen({ id: 'mode', apostado: false })}>
-                JOGAR
-              </button>
-              <button className="btn big gold" onClick={() => setScreen({ id: 'mode', apostado: true })}>
-                APOSTADO <span className="sub"><Coins n={save.coins} /></span>
-              </button>
-              <div className="menu-grid">
-                <button className="btn" onClick={() => setScreen({ id: 'shop' })}>🛒 Loja</button>
-                <button className="btn" onClick={() => setScreen({ id: 'inventory', from: 'menu' })}>🎒 Inventário</button>
-                <button className="btn" onClick={() => setScreen({ id: 'stats' })}>📊 Estatísticas</button>
-                <button className="btn" onClick={() => setScreen({ id: 'tutorial' })}>🎓 Tutorial</button>
-                <button className="btn" onClick={() => setScreen({ id: 'profile' })}>👤 Perfil</button>
-              </div>
-              <div className="menu-foot">
-                <button className="btn icon" aria-label="Configurações" onClick={() => setScreen({ id: 'settings' })}>⚙️</button>
-                <button className="btn link" onClick={() => setScreen({ id: 'credits' })}>Créditos</button>
+            <div className="menu-panel">
+              <Logo />
+              <div className="menu-buttons">
+                <button className="btn big primary shine" onClick={() => setScreen({ id: 'mode', apostado: false })}>
+                  JOGAR
+                </button>
+                <button className="btn big gold" onClick={() => setScreen({ id: 'mode', apostado: true })}>
+                  APOSTADO
+                </button>
+                <div className="menu-grid">
+                  <button className="btn" onClick={() => setScreen({ id: 'shop' })}>
+                    <ShoppingBagOpen size={24} weight="duotone" /> Loja
+                  </button>
+                  <button className="btn" onClick={() => setScreen({ id: 'inventory', from: 'menu' })}>
+                    <Backpack size={24} weight="duotone" /> Inventário
+                  </button>
+                  <button className="btn" onClick={() => setScreen({ id: 'stats' })}>
+                    <ChartBar size={24} weight="duotone" /> Estatísticas
+                  </button>
+                  <button className="btn" onClick={() => setScreen({ id: 'tutorial' })}>
+                    <GraduationCap size={24} weight="duotone" /> Tutorial
+                  </button>
+                  <button className="btn" onClick={() => setScreen({ id: 'profile' })}>
+                    <UserCircle size={24} weight="duotone" /> Perfil
+                  </button>
+                  <button className="btn" onClick={() => setScreen({ id: 'settings' })} aria-label="Configurações">
+                    <GearSix size={24} weight="duotone" /> Configurações
+                  </button>
+                </div>
+                <div className="menu-foot">
+                  <button className="btn link" onClick={() => setScreen({ id: 'credits' })}>
+                    Créditos
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -216,8 +249,11 @@ export function App() {
                   className="btn big choice"
                   onClick={() => setScreen(screen.apostado ? { id: 'bet', mode: m } : { id: 'difficulty', mode: m })}
                 >
+                  <span className="choice-ico">
+                    {m === '1x1' ? <Robot size={30} weight="duotone" /> : m === '2x2' ? <Users size={30} weight="duotone" /> : <UsersThree size={30} weight="duotone" />}
+                  </span>
                   <b>{m}</b>
-                  <span>{m === '1x1' ? 'Você contra um bot' : m === '2x2' ? 'Você + 1 parceiro contra 2' : 'Você + 2 parceiros contra 3'}</span>
+                  <span className="desc">{m === '1x1' ? 'Você contra um bot' : m === '2x2' ? 'Você + 1 parceiro contra 2' : 'Você + 2 parceiros contra 3'}</span>
                 </button>
               ))}
             </div>
@@ -228,7 +264,7 @@ export function App() {
           <div className="screen">
             <Header title={`${screen.mode} · Dificuldade`} onBack={() => setScreen({ id: 'mode', apostado: false })} />
             <div className="choice-list">
-              {(['facil', 'medio', 'dificil', 'mestre'] as Level[]).map((l) => (
+              {(['facil', 'medio', 'dificil', 'mestre'] as Level[]).map((l, i) => (
                 <button
                   key={l}
                   className={`btn big choice ${save.lastDifficulty === l ? 'last' : ''}`}
@@ -237,12 +273,18 @@ export function App() {
                     startGame({ mode: screen.mode, level: l, aggressive: false, stake: null });
                   }}
                 >
+                  <span className="choice-ico">
+                    {[<Diamond key="o" size={28} weight="fill" color="#e05a6a" />, <Spade key="e" size={28} weight="fill" />, <Heart key="c" size={28} weight="fill" color="#e05a6a" />, <Club key="p" size={28} weight="fill" />][i]}
+                  </span>
                   <b>{LEVEL_LABEL[l]}</b>
-                  <span>
+                  <span className="desc">
                     {l === 'facil' && 'Bots distraídos, erram bastante'}
                     {l === 'medio' && 'Jogo razoável, blefe raro'}
                     {l === 'dificil' && 'Simulam a mão e desconfiam de blefe'}
                     {l === 'mestre' && 'Calculam tudo e leem seu estilo'}
+                  </span>
+                  <span className="side">
+                    <Stars n={i + 1} />
                   </span>
                 </button>
               ))}
@@ -254,7 +296,7 @@ export function App() {
           <div className="screen">
             <Header title={`${screen.mode} · Aposta`} onBack={() => setScreen({ id: 'mode', apostado: true })} />
             <p className="center muted">
-              Saldo: <Coins n={save.coins} />
+              Saldo: <Coins n={save.coins} pill />
             </p>
             <div className="choice-list">
               {BETS.map((b) => (
@@ -264,12 +306,18 @@ export function App() {
                   disabled={save.coins < b.stake}
                   onClick={() => startGame({ mode: screen.mode, level: b.level, aggressive: b.aggressive, stake: b.stake })}
                 >
+                  <span className="choice-ico">
+                    <ChipStack stake={b.stake} />
+                  </span>
                   <b>
-                    <Coins n={b.stake} />
+                    <Coins n={b.stake} animate={false} />
                   </b>
-                  <span>
+                  <span className="desc">
                     Bots {LEVEL_LABEL[b.level]}
-                    {b.aggressive ? ' (agressivo)' : ''} · ganha +{b.stake} / perde −{b.stake}
+                    {b.aggressive ? ' (agressivos)' : ''} · ganha +{b.stake} / perde −{b.stake}
+                  </span>
+                  <span className="side">
+                    <Stars n={b.level === 'medio' ? 2 : b.level === 'dificil' ? 3 : 4} />
                   </span>
                 </button>
               ))}
@@ -340,7 +388,7 @@ export function Header({ title, onBack }: { title: string; onBack: () => void })
   return (
     <header className="header">
       <button className="btn icon" onClick={onBack} aria-label="Voltar">
-        ←
+        <ArrowLeft size={22} weight="bold" />
       </button>
       <h2>{title}</h2>
       <span style={{ width: 44 }} />

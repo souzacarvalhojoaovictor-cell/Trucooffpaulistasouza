@@ -20,6 +20,17 @@ export function Credits({ onBack }: { onBack: () => void }) {
           </li>
         ))}
       </ul>
+      <h3>Ícones</h3>
+      <p>
+        Ícones dos kits de manilha e da loja: <b>game-icons.net</b> (Lorc, Delapouite e colaboradores). Licença: <b>CC BY 3.0</b>.
+      </p>
+      <p>
+        Ícones da interface: <b>Phosphor Icons</b> (Helena Zhang e Tobias Fried). Licença: <b>MIT</b>.
+      </p>
+      <h3>Fontes</h3>
+      <p>
+        <b>Playfair Display</b> (Claus Eggers Sørensen) e <b>Manrope</b> (Mikhail Sharanda), empacotadas no app. Licença: <b>SIL Open Font License 1.1</b>.
+      </p>
       <h3>Sons e música</h3>
       <p>Sintetizados no próprio aparelho via Web Audio (sem arquivos de terceiros). O grito de “TRUCO!” usa a voz do sistema quando disponível offline.</p>
       <h3>Jogo</h3>

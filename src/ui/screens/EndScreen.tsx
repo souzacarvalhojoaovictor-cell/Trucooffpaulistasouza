@@ -2,13 +2,16 @@ import { ACHIEVEMENTS } from '../../state/achievements';
 import type { MatchSummary } from '../../state/controller';
 import type { GameSetup } from '../App';
 import { LEVEL_LABEL } from '../App';
+import { Trophy } from '@phosphor-icons/react';
 import { Coins } from '../common';
+import { ChipRain } from '../design';
 
 export function EndScreen({ summary, setup, coinsDelta, unlocked, coins, onAgain, onMenu }: { summary: MatchSummary; setup: GameSetup; coinsDelta: number; unlocked: string[]; coins: number; onAgain: () => void; onMenu: () => void }) {
   const canAgain = setup.stake === null || coins >= setup.stake;
   return (
     <div className={`screen end ${summary.won ? 'won' : 'lost'}`}>
-      <div className="end-title">{summary.won ? '🏆 VITÓRIA!' : summary.aborted ? 'Partida abandonada' : 'Derrota'}</div>
+      {summary.won && <ChipRain />}
+      <div className="end-title">{summary.won ? 'Vitória!' : summary.aborted ? 'Partida abandonada' : 'Derrota'}</div>
       <div className="end-score">
         <div>
           <small>NÓS</small>
@@ -44,7 +47,7 @@ export function EndScreen({ summary, setup, coinsDelta, unlocked, coins, onAgain
             const a = ACHIEVEMENTS.find((x) => x.id === id)!;
             return (
               <li key={id}>
-                🏆 {a.name} (+{a.reward})
+                <Trophy size={16} weight="duotone" /> {a.name} (+{a.reward})
               </li>
             );
           })}

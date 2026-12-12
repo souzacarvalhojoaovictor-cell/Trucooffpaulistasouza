@@ -56,7 +56,7 @@ export function Shop({ save, update, onBack, onInventory, flash }: Props) {
       <Header title="Loja" onBack={onBack} />
       <div className="shop-top">
         <span>
-          Saldo: <Coins n={save.coins} />
+          Saldo: <Coins n={save.coins} pill />
         </span>
         <button className="btn small secondary" onClick={onInventory}>
           <Backpack size={18} weight="duotone" /> Inventário
