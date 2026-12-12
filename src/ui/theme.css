@@ -3225,3 +3225,32 @@ h3,
 .gift-item .shelf-preview { height: 62px; display: grid; place-items: center; }
 @keyframes gift-pop { 0% { opacity: 0; transform: translateY(-60px) scale(0.3); } 100% { opacity: 1; transform: none; } }
 .reduced-fx .gift-item, .reduced-fx .gift-box { animation: none !important; }
+
+/* ===== identificação fixa do time (independe da moldura) ===== */
+.team-plate {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 1px 7px;
+  border-radius: 999px;
+  line-height: 1.25;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+.team-plate.us { background: linear-gradient(180deg, #2f7be0, #1a4f9c); }
+.team-plate.them { background: linear-gradient(180deg, #d8404e, #8f1a26); }
+.team-plate > * { min-width: 0; }
+.team-badge {
+  position: absolute;
+  left: -3px;
+  bottom: -3px;
+  z-index: 6;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+.team-badge.us { background: #2f7be0; }
+.team-badge.them { background: #d8404e; }
+.seat-avatar, .me-avatar { position: relative; }

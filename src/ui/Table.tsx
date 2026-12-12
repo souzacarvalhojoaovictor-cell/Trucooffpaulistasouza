@@ -31,6 +31,7 @@ import { SettingsPanel } from './screens/Settings';
 import { tutorialDeck } from './screens/Tutorial';
 import { ModifierBadges } from './screens/Journey';
 import { TableFx } from './themeArt';
+import { KitIcon } from './cardArt';
 import { ManilhaFx, manilhaFxFor } from './manilhaFx';
 import { activeSetBonus } from '../state/themes';
 import { BOSSES, levelById, matchRules } from '../state/journey';
@@ -181,6 +182,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const tableBg = tableItem?.css;
   const style = useMemo(() => ({ ['--table-bg' as string]: tableBg }) as CSSProperties, [tableBg]);
 
+  const fxSeen = useRef(new Set<string>());
+  const [feltShake, setFeltShake] = useState(0);
   if (!ui) return <div className="screen" />;
   const ctrl = ctrlRef.current!;
   const { view, players } = ui;
@@ -212,8 +215,12 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     return p.look.kit !== 'kit:classico' ? { kit: p.look.kit, map: p.look.kitMap } : undefined;
   };
   const myKit = kitFor(HUMAN);
-  const fxSeen = useRef(new Set<string>());
-  const [feltShake, setFeltShake] = useState(0);
+  /** Selo fixo do time junto ao avatar (não depende da moldura). */
+  const teamBadge = (t: 'us' | 'them') => (
+    <span className={`team-badge ${t}`} aria-hidden>
+      <KitIcon name={itemById(t === 'us' ? save.equipped.teamUs : save.equipped.teamThem)?.icon ?? 'person'} size={11} color="#fff" />
+    </span>
+  );
   const banner = ui.banner;
   const bannerOn = !!banner;
   const teach = !!setup.tutorial; // explicações só no tutorial e na mão guiada
@@ -358,10 +365,13 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               <button className="seat-avatar" onClick={() => setPeek(peek === p.seat ? null : p.seat)} aria-label={`${p.name}${partner ? ', parceiro' : ', adversário'}`}>
                 <Avatar id={p.avatar} size={avatarSize} frame={lookOf(p).frame} team={partner ? 'us' : 'them'} />
                 {ringFor(p.seat, avatarSize + 14)}
+                {teamBadge(partner ? 'us' : 'them')}
                 {view.dealer === p.seat && <span className="dealer-chip" title="Pé (quem deu as cartas)">Pé</span>}
                 {ui.thinking === p.seat && <span className="thinking">…</span>}
               </button>
-              <PlayerName name={p.name} fx={lookOf(p).nameFx} />
+              <span className={`team-plate ${partner ? 'us' : 'them'}`}>
+                <PlayerName name={p.name} fx={lookOf(p).nameFx} />
+              </span>
               <div className="mini-hand" aria-label={`${view.handSizes[p.seat]} cartas`}>
                 {ph
                   ? ph.cards.map((c, i) => <CardView key={i} card={c} vira={view.vira} highlight={highlight} front={front} suits={suits} className="mini face" />)
@@ -519,8 +529,11 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             <span className="me-avatar">
               <Avatar id={players[HUMAN].avatar} size={40} frame={save.equipped.frame} team="us" className={setBonus ? `set-bonus set-${setBonus.id}` : ''} />
               {ringFor(HUMAN, 54)}
+              {teamBadge('us')}
             </span>
-            <PlayerName name={players[HUMAN].name} fx={save.equipped.nameFx} />
+            <span className="team-plate us">
+              <PlayerName name={players[HUMAN].name} fx={save.equipped.nameFx} />
+            </span>
             {view.dealer === HUMAN && <span className="dealer-chip static">Pé</span>}
             {voteChip(HUMAN)}
             <div className="bubble-stack mine">
