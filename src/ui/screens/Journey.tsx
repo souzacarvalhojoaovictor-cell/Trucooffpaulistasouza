@@ -311,7 +311,7 @@ export function LevelSheet({ level: l, save, locked, onClose, onPlay }: { level:
 }
 
 /** Fim de fase: estrelas aparecendo uma a uma, moedas, prêmio e próxima fase. */
-export function JourneyEnd({ level: l, result, won, scores, coins, avatar, onNext, onRetry, onMap }: { level: JourneyLevel; result: JourneyResult; won: boolean; scores: [number, number]; coins: number; avatar: string; onNext: () => void; onRetry: () => void; onMap: () => void }) {
+export function JourneyEnd({ level: l, result, won, scores, coins, avatar, names = ['NÓS', 'ELES'], onNext, onRetry, onMap }: { names?: [string, string]; level: JourneyLevel; result: JourneyResult; won: boolean; scores: [number, number]; coins: number; avatar: string; onNext: () => void; onRetry: () => void; onMap: () => void }) {
   const item = result.item ? itemById(result.item) : undefined;
   return (
     <div className={`screen end journey-end ${won ? 'won' : 'lost'}`}>
@@ -332,12 +332,12 @@ export function JourneyEnd({ level: l, result, won, scores, coins, avatar, onNex
       </ul>
       <div className="end-score small-score">
         <div>
-          <small>NÓS</small>
+          <small>{names[0]}</small>
           <b>{scores[0]}</b>
         </div>
         <span>x</span>
         <div>
-          <small>ELES</small>
+          <small>{names[1]}</small>
           <b>{scores[1]}</b>
         </div>
       </div>

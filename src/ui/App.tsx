@@ -1,3 +1,4 @@
+import { teamName } from '../state/catalog';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { sound } from '../audio/sound';
 import type { Level } from '../bots/ai';
@@ -87,6 +88,7 @@ export const LEVEL_LABEL: Record<Level, string> = { facil: 'Fácil', medio: 'Mé
 
 export function App() {
   const [save, setSave] = useState<SaveData>(() => saveRepository.load());
+  const teamNames: [string, string] = [teamName(save.equipped.teamUs, 'NÓS'), teamName(save.equipped.teamThem, 'ELES')];
   const [screen, setScreen] = useState<Screen>(() => (save.profile ? { id: 'menu' } : { id: 'onboarding' }));
   const [toast, setToast] = useState<string | null>(null);
 
@@ -355,6 +357,7 @@ export function App() {
             scores={screen.summary.scores}
             coins={save.coins}
             avatar={save.profile?.avatar ?? 'av01'}
+            names={teamNames}
             onNext={() => startJourney(screen.result.next!)}
             onRetry={() => startJourney(l.id)}
             onMap={() => setScreen({ id: 'journey' })}
@@ -417,6 +420,7 @@ export function App() {
             normal={screen.normal}
             coins={save.coins}
             setBonus={activeSetBonus(save)?.id ?? null}
+            names={teamNames}
             onMissions={() => setScreen({ id: 'missions' })}
             onAgain={() => startGame({ ...screen.setup })}
             onMenu={() => setScreen({ id: 'menu' })}
