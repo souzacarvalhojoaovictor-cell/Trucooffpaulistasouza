@@ -20,6 +20,7 @@ import type { SaveData, Settings } from '../state/store';
 import type { GameSetup } from './App';
 import { LEVEL_LABEL } from './App';
 import { CardBack, CardView } from './CardView';
+import { DozeEdges, TrucoBanner } from './TrucoBanner';
 import { Avatar, Modal, PlayerName } from './common';
 import { SettingsPanel } from './screens/Settings';
 import { tutorialDeck } from './screens/Tutorial';
@@ -173,7 +174,10 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   };
   const myKit = kitFor(HUMAN);
   const banner = ui.banner;
+  const bannerOn = !!banner;
+  const teach = !!setup.tutorial; // explicações só no tutorial e na mão guiada
   const shake = banner && !reduced ? `shake-${banner.value >= 12 ? 4 : banner.value >= 9 ? 3 : banner.value >= 6 ? 2 : 1}` : '';
+  const doze = view.truco.value === 12 || view.truco.pending?.value === 12;
   const ourName = teamName(save.equipped.teamUs, 'NÓS');
   const theirName = teamName(save.equipped.teamThem, 'ELES');
 
@@ -244,7 +248,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
 
   return (
     <div
-      className={`game n${n} ${shake} ${reduced ? 'reduced' : ''}`}
+      className={`game n${n} ${shake} ${reduced ? 'reduced' : ''} ${doze ? 'is-doze' : ''}`}
       style={style}
       data-phase={view.phase}
       onClick={(e) => {
@@ -440,7 +444,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           </div>
         )}
         {view.ferro && !dealing && <div className="ferro-tag">MÃO DE FERRO</div>}
-        {ui.revealWindow && (
+        {ui.revealWindow && !bannerOn && (
           <button className="btn reveal-btn" onClick={() => ctrl.revealHand()}>
             <Eye size={18} weight="bold" /> Mostrar a mão
           </button>
@@ -470,10 +474,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             <span className="hint-text">
               <Lightbulb size={16} weight="fill" /> {ui.hint.reason}
             </span>
-          ) : myTurn ? (
+          ) : teach && myTurn ? (
             <span className="your-turn">{selected !== null ? 'Toque de novo para jogar' : 'Sua vez: toque numa carta'}</span>
-          ) : dealing ? (
-            <span className="muted">Distribuindo…</span>
           ) : null}
         </div>
         <div className={`hand ${myTurn ? 'active' : ''} ${cover ? 'covering' : ''}`}>
@@ -535,12 +537,13 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       </div>
 
       {/* voto do humano quando quem decide é um bot do time */}
-      {view.legal.canVote && pending && !ui.paused && (
+      {view.legal.canVote && pending && !ui.paused && !bannerOn && (
         <div className="vote-panel" role="dialog" aria-label="Votação do truco">
           <div className="vote-title">
-            {seatName(pending.bySeat)} pediu <b className="gold-text">{valueName(pending.value)}</b>. Quem decide é {seatName(pending.responder)}.
+            {seatName(pending.bySeat)} pediu <b className="gold-text">{valueName(pending.value)}!</b>
           </div>
-          <div className="vote-sub muted small">{myVote ? `Seu voto: ${VOTE_LABEL[myVote.vote]}. Pode mudar.` : 'Dê seu voto (só o seu time vê):'}</div>
+          {ui.turn && <TimeBar start={ui.turn.start} duration={ui.turn.duration} key={ui.turn.key} />}
+          {teach && <div className="vote-sub muted small">Quem decide é {seatName(pending.responder)}. Seu voto só o seu time vê.</div>}
           <div className="vote-buttons">
             {(['run', 'accept', 'raise'] as TrucoVote[]).map((v) =>
               v === 'raise' && nextValue(pending.value) === null ? null : (
@@ -555,16 +558,18 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       )}
 
       {/* resposta de truco (o humano decide pelo time) */}
-      {view.legal.mustRespond && pending && !ui.paused && (
+      {view.legal.mustRespond && pending && !ui.paused && !bannerOn && (
         <Modal className="truco-modal">
           <div className="truco-ask">
             <Avatar id={players[pending.bySeat].avatar} size={56} frame={players[pending.bySeat].look.frame} />
             <h2>
               {seatName(pending.bySeat)} pediu <span className="gold-text">{valueName(pending.value)}!</span>
             </h2>
-            <p className="muted">
-              Aceitar: a mão vale {pending.value}. Correr: eles ganham {view.truco.value}.
-            </p>
+            {teach && (
+              <p className="muted">
+                Aceitar: a mão vale {pending.value}. Correr: eles ganham {view.truco.value}.
+              </p>
+            )}
             {ui.turn && <TimeBar start={ui.turn.start} duration={ui.turn.duration} key={ui.turn.key} />}
             <div className="mini-hand-row">
               {view.hand.map((c, i) => (
@@ -620,7 +625,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       {view.legal.mao11Decision && !dealing && !ui.paused && (
         <Modal className="mao11-modal">
           <h2>Mão de 11!</h2>
-          <p className="muted">Jogar vale 3 pontos (sem truco). Correr dá 1 ponto ao adversário.</p>
+          {teach && <p className="muted">Jogar vale 3 pontos (sem truco). Correr dá 1 ponto ao adversário.</p>}
           {ui.turn && <TimeBar start={ui.turn.start} duration={ui.turn.duration} key={ui.turn.key} />}
           <div className="mao11-hands">
             <div>
@@ -665,7 +670,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       {panel === 'signal' && (
         <Modal onClose={() => setPanel(null)} className="sheet">
           <h3>Sinal para o parceiro</h3>
-          <p className="small muted">Só o seu time vê. Os adversários não sabem nem que você sinalizou.</p>
+          {teach && <p className="small muted">Só o seu time vê. Os adversários não sabem nem que você sinalizou.</p>}
           <div className="signal-grid">
             {SIGNALS.map((s) => (
               <button
@@ -686,7 +691,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       {panel === 'chat' && (
         <Modal onClose={() => setPanel(null)} className="sheet">
           <h3>Chat da mesa</h3>
-          <p className="small muted">Todos veem, inclusive os adversários.</p>
+          {teach && <p className="small muted">Todos veem, inclusive os adversários.</p>}
           <div className="chat-list">
             {ownPhrases.map((p) => (
               <button
@@ -725,9 +730,11 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       {panel === 'fold' && (
         <Modal onClose={() => setPanel(null)}>
           <h3>Ir ao baralho?</h3>
-          <p>
-            Seu time desiste desta mão e o adversário ganha {view.truco.value} {view.truco.value === 1 ? 'ponto' : 'pontos'}.
-          </p>
+          {teach && (
+            <p>
+              Seu time desiste desta mão e o adversário ganha {view.truco.value} {view.truco.value === 1 ? 'ponto' : 'pontos'}.
+            </p>
+          )}
           <div className="modal-actions">
             <button className="btn secondary" onClick={() => setPanel(null)}>
               Cancelar
@@ -794,12 +801,16 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
         </div>
       )}
       {banner && (
-        <div key={banner.id} className={`truco-banner v${banner.value} ${players[banner.seat].team === view.team ? 'ours' : 'theirs'}`}>
-          {banner.value >= 12 && !reduced && <div className="doze-fx" aria-hidden><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></div>}
-          <span>{banner.text}</span>
-          <small>{seatName(banner.seat)}</small>
-        </div>
+        <TrucoBanner
+          key={banner.id}
+          value={banner.value}
+          text={banner.text}
+          who={seatName(banner.seat)}
+          ours={players[banner.seat].team === view.team}
+          reduced={reduced}
+        />
       )}
+      {doze && !reduced && <DozeEdges />}
       {ui.summary && !ui.summary.aborted && <div className={`final-flash ${ui.summary.won ? 'won' : 'lost'}`}>{ui.summary.won ? 'VITÓRIA!' : 'DERROTA'}</div>}
     </div>
   );

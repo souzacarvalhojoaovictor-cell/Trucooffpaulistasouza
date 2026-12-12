@@ -16,7 +16,11 @@ type Sfx =
   | 'signal'
   | 'chat'
   | 'tick'
-  | 'epic';
+  | 'epic'
+  | 'slap'
+  | 'chips'
+  | 'thunder'
+  | 'count';
 
 class SoundEngine {
   private ctx: AudioContext | null = null;
@@ -81,7 +85,7 @@ class SoundEngine {
     o.stop(t + dur + 0.02);
   }
 
-  private noise(dur: number, vol = 0.2, when = 0, hp = 1500) {
+  private noise(dur: number, vol = 0.2, when = 0, hp = 1500, type: BiquadFilterType = 'highpass') {
     const ctx = this.ensure();
     if (!ctx || !this.master) return;
     const t = ctx.currentTime + when;
@@ -92,7 +96,7 @@ class SoundEngine {
     const src = ctx.createBufferSource();
     src.buffer = buf;
     const f = ctx.createBiquadFilter();
-    f.type = 'highpass';
+    f.type = type;
     f.frequency.value = hp;
     const g = ctx.createGain();
     g.gain.value = vol * this.sfxVolume;
@@ -148,6 +152,26 @@ class SoundEngine {
       case 'tick':
         this.tone(1500, 0.04, 'square', 0.08);
         break;
+      case 'slap': // tapa na mesa
+        this.noise(0.12, 0.55, 0, 900, 'lowpass');
+        this.tone(95, 0.18, 'sine', 0.45, 0, 55);
+        this.noise(0.05, 0.25, 0, 3000);
+        break;
+      case 'chips': // fichas batendo
+        for (let i = 0; i < 9; i++) {
+          this.tone(2400 + ((i * 397) % 900), 0.05, 'triangle', 0.09, i * 0.055);
+          this.noise(0.03, 0.08, i * 0.055, 4000);
+        }
+        break;
+      case 'thunder': // trovão
+        this.noise(0.12, 0.5, 0, 5000);
+        this.noise(1.4, 0.6, 0.05, 260, 'lowpass');
+        this.tone(55, 1.2, 'sawtooth', 0.12, 0.05, 35);
+        break;
+      case 'count':
+        this.tone(440, 0.12, 'square', 0.12);
+        this.tone(220, 0.12, 'sine', 0.2);
+        break;
       case 'epic':
         [110, 147, 196, 262].forEach((f, i) => this.tone(f, 0.9, 'sawtooth', 0.14, i * 0.06, f * 2));
         this.noise(0.9, 0.25, 0.05, 200);
@@ -156,19 +180,40 @@ class SoundEngine {
     }
   }
 
-  /** "Grito" de truco: tenta voz sintetizada do aparelho (offline quando disponível) + efeito. */
+  /** Som de cada pedido: TRUCO tapa, SEIS fichas, NOVE trovão, DOZE silêncio → contagem → explosão. */
   shout(word: string, value = 3) {
-    this.play('truco');
-    if (value >= 9) this.play('truco');
-    if (value >= 12) this.play('epic');
     if (!this.sfxOn) return;
+    const later = (ms: number, fn: () => void) => window.setTimeout(fn, ms);
+    if (value >= 12) {
+      // a) silêncio  b) 3… 6… 9…  c) explosão
+      [450, 750, 1050].forEach((ms) => later(ms, () => this.play('count')));
+      later(1350, () => {
+        this.play('epic');
+        this.play('thunder');
+        this.speak(word, value);
+      });
+      return;
+    }
+    if (value >= 9) {
+      this.play('thunder');
+      later(250, () => this.speak(word, value));
+    } else if (value >= 6) {
+      this.play('chips');
+      later(200, () => this.speak(word, value));
+    } else {
+      later(330, () => this.play('slap'));
+      later(380, () => this.speak(word, value));
+    }
+  }
+
+  /** Grito com a voz sintetizada do aparelho (offline quando disponível). */
+  private speak(word: string, value: number) {
     try {
       const synth = window.speechSynthesis;
       if (!synth) return;
       const u = new SpeechSynthesisUtterance(word + '!');
       u.lang = 'pt-BR';
-      u.rate = 1.15;
-      u.pitch = value >= 12 ? 0.6 : 0.8;
+      u.pitch = value >= 12 ? 0.6 : value >= 9 ? 0.7 : 0.85;
       u.rate = value >= 9 ? 1.0 : 1.15;
       u.volume = this.sfxVolume;
       const v = synth.getVoices().find((x) => x.lang?.toLowerCase().startsWith('pt') && x.localService);

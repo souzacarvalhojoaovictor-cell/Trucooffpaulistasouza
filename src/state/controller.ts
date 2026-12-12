@@ -783,12 +783,14 @@ export class MatchController {
       case 'truco':
       case 'raise': {
         const word = valueName(ev.value);
-        const dur = ev.value >= 12 ? 2800 : ev.value >= 9 ? 2200 : ev.value >= 6 ? 1900 : 1600;
+        // a animação toca primeiro, sozinha; só depois corre o tempo e aparece a resposta
+        const reduced = this.cfg.settings.reducedEffects;
+        const dur = reduced ? 1000 : ev.value >= 12 ? 2500 : ev.value >= 9 ? 2100 : ev.value >= 6 ? 1900 : 1500;
         this.banner = { id: ++this.idc, value: ev.value, text: `${word}!`, seat: ev.seat, until: Date.now() + dur };
+        this.holdUntil = Math.max(this.holdUntil, Date.now() + dur);
         sound.shout(word, ev.value);
-        sound.vibrate(
-          ev.value >= 12 ? [100, 60, 100, 60, 300] : ev.value >= 9 ? [200, 80, 200] : ev.value >= 6 ? 150 : 80,
-        );
+        const vib = ev.value >= 12 ? [0, 1350, 80, 60, 80, 60, 300] : ev.value >= 9 ? [200, 80, 300] : ev.value >= 6 ? [120, 60, 120] : [0, 340, 70];
+        sound.vibrate(vib);
         if (ev.seat === HUMAN) {
           s.trucosAsked++;
           this.handFlags.humanAsked = true;

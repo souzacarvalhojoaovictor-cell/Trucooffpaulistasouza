@@ -1,0 +1,109 @@
+/**
+ * Animações de pedido, cada uma com identidade própria e mais intensa a cada nível:
+ *  TRUCO "o tapa na mesa" · SEIS "as fichas" · NOVE "a tempestade" · DOZE "é loucura".
+ * Segurança: no máximo 3 clarões por segundo. Efeitos reduzidos: versão curta e estática.
+ */
+import type { CSSProperties } from 'react';
+
+interface Props {
+  value: number;
+  text: string;
+  who: string;
+  ours: boolean;
+  reduced: boolean;
+}
+
+const n = (k: number) => Array.from({ length: k }, (_, i) => i);
+
+export function TrucoBanner({ value, text, who, ours, reduced }: Props) {
+  const lvl = value >= 12 ? 12 : value >= 9 ? 9 : value >= 6 ? 6 : 3;
+  if (reduced) {
+    return (
+      <div className={`tb tb-static tb${lvl} ${ours ? 'ours' : 'theirs'}`} role="alert">
+        <span className="tb-word">{text}</span>
+        <small className="tb-who">{who}</small>
+      </div>
+    );
+  }
+  if (lvl === 3) {
+    return (
+      <div className={`tb tb3 ${ours ? 'ours' : 'theirs'}`} role="alert">
+        <i className="tb3-dust" aria-hidden />
+        <i className="tb3-dust two" aria-hidden />
+        <span className="tb-word">{text}</span>
+        <small className="tb-who">{who}</small>
+      </div>
+    );
+  }
+  if (lvl === 6) {
+    return (
+      <div className={`tb tb6 ${ours ? 'ours' : 'theirs'}`} role="alert">
+        <i className="tb-dim" aria-hidden />
+        <div className="tb6-stack" aria-hidden>
+          {n(10).map((i) => (
+            <i key={i} className={`tb6-chip ${i % 2 ? 'from-r' : 'from-l'}`} style={{ ['--k' as string]: i } as CSSProperties} />
+          ))}
+        </div>
+        <div className="tb6-coin" aria-hidden>
+          <b>6</b>
+        </div>
+        <span className="tb-word">{text}</span>
+        <small className="tb-who">{who}</small>
+      </div>
+    );
+  }
+  if (lvl === 9) {
+    return (
+      <div className={`tb tb9 ${ours ? 'ours' : 'theirs'}`} role="alert">
+        <i className="tb-dim strong" aria-hidden />
+        <i className="tb9-vignette" aria-hidden />
+        <svg className="tb9-bolt" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+          <polyline points="88,0 62,30 70,34 40,62 50,66 12,100" />
+        </svg>
+        <i className="tb-flash one" aria-hidden />
+        <div className="tb9-word">
+          <span className="tb-word">{text}</span>
+          <svg className="tb9-cracks" viewBox="0 0 300 100" aria-hidden>
+            <polyline points="40,0 55,35 45,55 60,100" />
+            <polyline points="150,0 140,40 158,62 148,100" />
+            <polyline points="250,0 236,30 252,58 240,100" />
+          </svg>
+          {n(9).map((i) => (
+            <i key={i} className="tb9-spark" style={{ ['--k' as string]: i } as CSSProperties} aria-hidden />
+          ))}
+        </div>
+        <small className="tb-who">{who}</small>
+      </div>
+    );
+  }
+  // DOZE: congela → 3… 6… 9… → explosão
+  return (
+    <div className={`tb tb12 ${ours ? 'ours' : 'theirs'}`} role="alert">
+      <i className="tb12-freeze" aria-hidden />
+      <div className="tb12-count" aria-hidden>
+        <b className="c1">3…</b>
+        <b className="c2">6…</b>
+        <b className="c3">9…</b>
+      </div>
+      <div className="tb12-boom">
+        <i className="tb-flash a" aria-hidden />
+        <svg className="tb12-bolts" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+          <polyline points="5,0 22,28 14,32 30,58" />
+          <polyline points="95,0 80,25 88,30 70,60" />
+        </svg>
+        <div className="tb12-rain" aria-hidden>
+          {n(18).map((i) => (
+            <i key={i} className={i % 3 === 0 ? 'chip' : 'confetti'} style={{ ['--k' as string]: i } as CSSProperties} />
+          ))}
+        </div>
+        <span className="tb-word">{text}</span>
+        <small className="tb-who">{who}</small>
+      </div>
+    </div>
+  );
+}
+
+/** Bordas da tela em chamas enquanto a mão vale 12. */
+export function DozeEdges() {
+  return <div className="doze-edges" aria-hidden />;
+}
