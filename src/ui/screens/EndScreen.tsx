@@ -1,12 +1,12 @@
 import { ACHIEVEMENTS } from '../../state/achievements';
 import type { MatchSummary } from '../../state/controller';
-import type { GameSetup } from '../App';
+import type { GameSetup, NormalInfo } from '../App';
 import { LEVEL_LABEL } from '../App';
 import { Trophy } from '@phosphor-icons/react';
 import { Coins } from '../common';
 import { ChipRain } from '../design';
 
-export function EndScreen({ summary, setup, coinsDelta, unlocked, coins, onAgain, onMenu }: { summary: MatchSummary; setup: GameSetup; coinsDelta: number; unlocked: string[]; coins: number; onAgain: () => void; onMenu: () => void }) {
+export function EndScreen({ summary, setup, coinsDelta, unlocked, normal, coins, onAgain, onMenu, onMissions }: { summary: MatchSummary; setup: GameSetup; coinsDelta: number; unlocked: string[]; normal?: NormalInfo; coins: number; onAgain: () => void; onMenu: () => void; onMissions: () => void }) {
   const canAgain = setup.stake === null || coins >= setup.stake;
   return (
     <div className={`screen end ${summary.won ? 'won' : 'lost'}`}>
@@ -34,6 +34,18 @@ export function EndScreen({ summary, setup, coinsDelta, unlocked, coins, onAgain
           {coinsDelta} moedas · saldo <Coins n={coins} />
         </p>
       )}
+      {normal && (
+        <div className="end-normal">
+          {normal.gained > 0 && (
+            <p className="end-coins ok">
+              +{normal.gained} moedas · saldo <Coins n={coins} />
+            </p>
+          )}
+          <p className={`small ${normal.capped ? 'cap-hit' : 'muted'}`}>
+            {normal.capped ? 'Limite diário do modo Normal atingido · amanhã tem mais' : `Hoje ainda dá para ganhar ${normal.remaining} moedas no Normal`}
+          </p>
+        </div>
+      )}
       {summary.highlights.length > 0 && (
         <ul className="highlights">
           {summary.highlights.map((h) => (
@@ -51,6 +63,11 @@ export function EndScreen({ summary, setup, coinsDelta, unlocked, coins, onAgain
               </li>
             );
           })}
+          <li>
+            <button className="btn link" onClick={onMissions}>
+              Resgatar em Missões
+            </button>
+          </li>
         </ul>
       )}
       <div className="end-actions">

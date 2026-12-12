@@ -1,20 +1,92 @@
-import { CATEGORIES } from './catalog';
+import { CATEGORIES, collectionProgress } from './catalog';
+import type { ModeKey, ModeStats, SaveData } from './store';
 
 export interface Achievement {
   id: string;
   name: string;
   desc: string;
   reward: number;
+  /** Conquistas com marco: progresso atual e alvo, calculados do save. Sem isso, é por evento na partida. */
+  goal?: (s: SaveData) => [number, number];
 }
 
+const total = (s: SaveData, k: keyof ModeStats) => Object.values(s.stats).reduce((a, m) => a + (m[k] ?? 0), 0);
+const wins = (n: number) => (s: SaveData): [number, number] => [total(s, 'wins'), n];
+const modeWin = (m: ModeKey) => (s: SaveData): [number, number] => [s.stats[m].wins, 1];
+
 export const ACHIEVEMENTS: Achievement[] = [
-  { id: 'primeira', name: 'Primeira vitória', desc: 'Vença sua primeira partida', reward: 50 },
+  { id: 'primeira', name: 'Primeira vitória', desc: 'Vença sua primeira partida', reward: 50, goal: wins(1) },
+  { id: 'vitorias10', name: 'Pegando o jeito', desc: 'Vença 10 partidas', reward: 100, goal: wins(10) },
+  { id: 'vitorias50', name: 'Truqueiro de respeito', desc: 'Vença 50 partidas', reward: 300, goal: wins(50) },
+  { id: 'vitorias200', name: 'Rei do boteco', desc: 'Vença 200 partidas', reward: 1000, goal: wins(200) },
+  { id: 'modo-1x1', name: 'Mano a mano', desc: 'Primeira vitória no 1x1', reward: 50, goal: modeWin('1x1') },
+  { id: 'modo-2x2', name: 'Dupla afinada', desc: 'Primeira vitória no 2x2', reward: 50, goal: modeWin('2x2') },
+  { id: 'modo-3x3', name: 'Trio de ferro', desc: 'Primeira vitória no 3x3', reward: 50, goal: modeWin('3x3') },
+  { id: 'apostado', name: 'Valendo moeda', desc: 'Primeira vitória no Apostado', reward: 50, goal: (s) => [total(s, 'apostadoWins'), 1] },
   { id: 'zapHora', name: 'Zap na hora certa', desc: 'Ganhe a 3ª rodada com o Zap', reward: 50 },
+  { id: 'zap25', name: 'Amigo do Zap', desc: 'Ganhe 25 rodadas com o Zap', reward: 200, goal: (s) => [total(s, 'zapWins'), 25] },
   { id: 'blefe', name: 'Blefe de mestre', desc: 'Ganhe uma mão trucada sem manilha nem 3', reward: 100 },
   { id: 'doze', name: 'Doze!', desc: 'Ganhe uma mão valendo 12', reward: 150 },
   { id: 'sobrevivente', name: 'Sobrevivente', desc: 'Vença uma mão de ferro', reward: 100 },
-  { id: 'lenda', name: 'Lenda', desc: 'Vença 10 partidas no Mestre', reward: 500 },
+  { id: 'mao11-10', name: 'Sangue frio', desc: 'Vença 10 mãos de 11', reward: 200, goal: (s) => [total(s, 'mao11Won'), 10] },
+  { id: 'lenda', name: 'Lenda', desc: 'Vença 10 partidas no Mestre', reward: 500, goal: (s) => [total(s, 'mestreWins'), 10] },
   // coleção: completar cada categoria do inventário e a coleção inteira
-  ...CATEGORIES.map((c) => ({ id: `colecao-${c.kind}`, name: `Coleção: ${c.label}`, desc: `Tenha todos os itens de ${c.label}`, reward: 200 })),
-  { id: 'colecao', name: 'Colecionador', desc: 'Complete a coleção inteira', reward: 2000 },
+  ...CATEGORIES.map((c) => ({
+    id: `colecao-${c.kind}`,
+    name: `Coleção: ${c.label}`,
+    desc: `Tenha todos os itens de ${c.label}`,
+    reward: 200,
+    goal: (s: SaveData): [number, number] => {
+      const k = collectionProgress(s.owned).byKind.find((x) => x.kind === c.kind);
+      return [k?.have ?? 0, k?.total ?? 0];
+    },
+  })),
+  {
+    id: 'colecao',
+    name: 'Colecionador',
+    desc: 'Complete a coleção inteira',
+    reward: 2000,
+    goal: (s) => {
+      const c = collectionProgress(s.owned);
+      return [c.have, c.total];
+    },
+  },
 ];
+
+/** Progresso exibido: marcos pelo save; por evento, 0/1 ou 1/1. */
+export function achievementProgress(a: Achievement, s: SaveData): [number, number] {
+  if (s.achievements[a.id]) {
+    const [, t] = a.goal ? a.goal(s) : [1, 1];
+    return [t, t];
+  }
+  if (!a.goal) return [0, 1];
+  const [have, t] = a.goal(s);
+  return [Math.min(have, t), t];
+}
+
+/** Desbloqueia as conquistas de marco já atingidas. A recompensa fica para resgatar. */
+export function syncAchievements(s: SaveData, now = new Date()): { save: SaveData; unlocked: string[] } {
+  const unlocked: string[] = [];
+  for (const a of ACHIEVEMENTS) {
+    if (!a.goal || s.achievements[a.id]) continue;
+    const [have, t] = a.goal(s);
+    if (t > 0 && have >= t) unlocked.push(a.id);
+  }
+  if (!unlocked.length) return { save: s, unlocked };
+  const achievements = { ...s.achievements };
+  for (const id of unlocked) achievements[id] = now.toISOString();
+  return { save: { ...s, achievements }, unlocked };
+}
+
+export function claimableAchievements(s: SaveData): string[] {
+  return ACHIEVEMENTS.filter((a) => s.achievements[a.id] && !s.achievementsClaimed[a.id]).map((a) => a.id);
+}
+
+export function claimAchievement(s: SaveData, id: string, now = new Date()): { save: SaveData; reward: number } {
+  const a = ACHIEVEMENTS.find((x) => x.id === id);
+  if (!a || !s.achievements[id] || s.achievementsClaimed[id]) return { save: s, reward: 0 };
+  return {
+    save: { ...s, coins: s.coins + a.reward, achievementsClaimed: { ...s.achievementsClaimed, [id]: now.toISOString() } },
+    reward: a.reward,
+  };
+}

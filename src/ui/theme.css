@@ -1367,3 +1367,173 @@ h3,
 .sig-left {
   margin: -4px 0 4px;
 }
+
+/* ===== Missões e conquistas ===== */
+.missions-btn {
+  grid-column: 1 / -1;
+  position: relative;
+  font-family: var(--serif);
+  letter-spacing: 0.06em;
+  border-color: var(--ouro-2);
+}
+.missions-btn .dot-new,
+.tabs button .dot-new {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 9px;
+  height: 9px;
+}
+.tabs button {
+  position: relative;
+}
+.mission-sec h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0;
+}
+.mission-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mission {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--tinta);
+  border: 1px solid rgba(201, 160, 74, 0.3);
+}
+.mission.ready {
+  border-color: var(--ouro-1);
+  box-shadow: 0 0 0 1px rgba(243, 217, 139, 0.25), 0 0 14px rgba(243, 217, 139, 0.18);
+}
+.mission.claimed {
+  opacity: 0.62;
+}
+.mission.locked .ach-seal {
+  color: rgba(255, 255, 255, 0.45);
+}
+.mission-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.mission-main b {
+  font-size: 0.92rem;
+  line-height: 1.25;
+}
+.mission-prog {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 3px;
+}
+.mission-prog small {
+  font-weight: 700;
+  color: var(--ouro-1);
+  min-width: 42px;
+  text-align: right;
+}
+.mission-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.mission-rew {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: var(--ouro-1);
+}
+.mission-side .btn.small {
+  padding: 6px 10px;
+  min-height: 32px;
+  font-size: 0.8rem;
+}
+.mission-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #7fd6a0;
+  flex: none;
+}
+.ach-seal {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ouro-1);
+  background: radial-gradient(circle at 35% 30%, rgba(243, 217, 139, 0.25), rgba(0, 0, 0, 0.25));
+  border: 1.5px solid rgba(201, 160, 74, 0.5);
+}
+.mission.ach.claimed .ach-seal,
+.mission.ach.ready .ach-seal {
+  border-color: var(--ouro-1);
+  background: radial-gradient(circle at 35% 30%, #f3d98b, #b8892f 70%);
+  color: #3a2a08;
+}
+.chip-fly {
+  position: fixed;
+  z-index: 100;
+  pointer-events: none;
+  margin: -10px 0 0 -10px;
+  animation: chip-fly 0.7s cubic-bezier(0.5, -0.3, 0.7, 1) both;
+}
+@keyframes chip-fly {
+  0% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+    transform: translate(calc(var(--dx) * 0.05), -24px) scale(1.1);
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(0.7);
+    opacity: 0.2;
+  }
+}
+.normal-cap {
+  margin: 0 12px 8px;
+}
+.normal-cap.off,
+.cap-hit {
+  color: #ffb37a;
+  font-weight: 700;
+}
+.lvl-prize {
+  color: var(--ouro-1);
+  font-weight: 700;
+}
+.end-normal {
+  text-align: center;
+}
+.menu-grid .missions-btn {
+  flex-direction: row;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  padding-block: 10px;
+}
+.missions-btn .dot-new,
+.tabs button .dot-new {
+  top: -4px;
+  right: -4px;
+}

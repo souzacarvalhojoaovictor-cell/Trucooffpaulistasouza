@@ -5,7 +5,7 @@
 import type { Level } from '../bots/ai';
 import { DEFAULT_RULES, EMPTY_PROFILE, type HouseRules, type OpponentProfile } from '../engine/types';
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 export type ModeKey = '1x1' | '2x2' | '3x3';
 
@@ -23,6 +23,7 @@ export interface ModeStats {
   mao11Won: number;
   coinsNet: number;
   mestreWins: number;
+  apostadoWins: number;
 }
 
 export interface Settings {
@@ -58,6 +59,20 @@ export interface SaveData {
   settings: Settings;
   humanProfile: OpponentProfile;
   lastDifficulty: Level;
+  /** Conquistas cuja recompensa já foi resgatada (id → data). */
+  achievementsClaimed: Record<string, string>;
+  /** Moedas ganhas hoje no modo Normal (limite diário). */
+  normalEarned: { date: string; amount: number };
+  missions: { daily: MissionSet; weekly: MissionSet };
+}
+
+/** Missões sorteadas de um período (dia ou semana). */
+export interface MissionSet {
+  /** Data de início do período (AAAA-MM-DD). */
+  key: string;
+  ids: string[];
+  progress: number[];
+  claimed: boolean[];
 }
 
 export interface Equipped {
@@ -87,7 +102,7 @@ export const DEFAULT_EQUIPPED: Equipped = {
 export function emptyStats(): ModeStats {
   return {
     games: 0, wins: 0, streak: 0, bestStreak: 0, trucosAsked: 0, trucosAskedWon: 0, trucosAccepted: 0,
-    trucosRan: 0, zapWins: 0, mao11Played: 0, mao11Won: 0, coinsNet: 0, mestreWins: 0,
+    trucosRan: 0, zapWins: 0, mao11Played: 0, mao11Won: 0, coinsNet: 0, mestreWins: 0, apostadoWins: 0,
   };
 }
 
@@ -121,6 +136,9 @@ export function defaultSave(): SaveData {
     settings: { ...DEFAULT_SETTINGS, rules: { ...DEFAULT_RULES } },
     humanProfile: { ...EMPTY_PROFILE },
     lastDifficulty: 'medio',
+    achievementsClaimed: {},
+    normalEarned: { date: '', amount: 0 },
+    missions: { daily: { key: '', ids: [], progress: [], claimed: [] }, weekly: { key: '', ids: [], progress: [], claimed: [] } },
   };
 }
 
@@ -165,6 +183,13 @@ export function migrate(raw: unknown): SaveData {
     },
     humanProfile: { ...base.humanProfile, ...(r.humanProfile ?? {}) },
     achievements: { ...(r.achievements ?? {}) },
+    // até o v3 a recompensa das conquistas entrava direto: as já ganhas contam como resgatadas
+    achievementsClaimed: { ...((r.version ?? 1) < 4 ? (r.achievements ?? {}) : (r.achievementsClaimed ?? {})) },
+    normalEarned: { ...base.normalEarned, ...(r.normalEarned ?? {}) },
+    missions: {
+      daily: { ...base.missions.daily, ...(r.missions?.daily ?? {}) },
+      weekly: { ...base.missions.weekly, ...(r.missions?.weekly ?? {}) },
+    },
   };
 }
 
@@ -209,4 +234,26 @@ export function placeBet(s: SaveData, stake: number): SaveData | null {
 /** Vitória devolve a aposta + o prêmio. */
 export function settleBet(s: SaveData, stake: number, won: boolean): SaveData {
   return { ...s, coins: s.coins + (won ? stake * 2 : 0) };
+}
+
+/** Vitória no modo Normal: moedas por dificuldade, com limite diário. */
+export const NORMAL_REWARD: Record<Level, number> = { facil: 5, medio: 10, dificil: 15, mestre: 25 };
+export const NORMAL_DAILY_CAP = 100;
+
+export function normalEarnedToday(s: SaveData, today = localDate()): number {
+  return s.normalEarned.date === today ? s.normalEarned.amount : 0;
+}
+
+export function normalRemaining(s: SaveData, today = localDate()): number {
+  return Math.max(0, NORMAL_DAILY_CAP - normalEarnedToday(s, today));
+}
+
+/** Credita a vitória no Normal respeitando o limite; devolve quanto entrou. */
+export function awardNormalWin(s: SaveData, level: Level, today = localDate()): { save: SaveData; gained: number } {
+  const gained = Math.min(NORMAL_REWARD[level], normalRemaining(s, today));
+  if (gained <= 0) return { save: s, gained: 0 };
+  return {
+    save: { ...s, coins: s.coins + gained, normalEarned: { date: today, amount: normalEarnedToday(s, today) + gained } },
+    gained,
+  };
 }

@@ -1,6 +1,4 @@
-import { LockSimple, Trophy } from '@phosphor-icons/react';
 import { useState } from 'react';
-import { ACHIEVEMENTS } from '../../state/achievements';
 import { emptyStats, type ModeKey, type ModeStats, type SaveData } from '../../state/store';
 import { Header } from '../App';
 
@@ -31,6 +29,7 @@ export function StatsScreen({ save, onBack }: { save: SaveData; onBack: () => vo
     ['Rodadas ganhas com Zap', s.zapWins],
     ['Mãos de 11 jogadas', s.mao11Played],
     ['Mãos de 11 vencidas', s.mao11Won],
+    ['Vitórias no Apostado', s.apostadoWins],
     ['Saldo histórico (apostado)', s.coinsNet > 0 ? `+${s.coinsNet}` : s.coinsNet],
   ];
   return (
@@ -53,22 +52,7 @@ export function StatsScreen({ save, onBack }: { save: SaveData; onBack: () => vo
           ))}
         </tbody>
       </table>
-      <h3>Conquistas</h3>
-      <ul className="ach-list">
-        {ACHIEVEMENTS.map((a) => {
-          const got = !!save.achievements[a.id];
-          return (
-            <li key={a.id} className={got ? 'got' : ''}>
-              <span className="ach-ico">{got ? <Trophy size={22} weight="duotone" /> : <LockSimple size={22} weight="duotone" />}</span>
-              <span>
-                <b>{a.name}</b>
-                <small className="block muted">{a.desc}</small>
-              </span>
-              <span className="ach-rew">+{a.reward}</span>
-            </li>
-          );
-        })}
-      </ul>
+      <p className="small muted center">As conquistas agora ficam na aba Missões.</p>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { claimDaily, dailyAvailable, defaultSave, migrate, placeBet, settleBet } from '../src/state/store';
+import { claimDaily, dailyAvailable, defaultSave, migrate, placeBet, settleBet, SCHEMA_VERSION } from '../src/state/store';
 
 describe('moedas', () => {
   let s = defaultSave();
@@ -48,7 +48,7 @@ describe('save versionado (v1 → v2)', () => {
       equipped: { back: 'back:azul', table: 'table:verde', frame: 'frame:nenhuma' },
     };
     const s = migrate(v1);
-    expect(s.version).toBe(3);
+    expect(s.version).toBe(SCHEMA_VERSION);
     expect(s.coins).toBe(250);
     expect(s.settings.sfx).toBe(false);
     expect(s.settings.turnTimer).toBe(20);

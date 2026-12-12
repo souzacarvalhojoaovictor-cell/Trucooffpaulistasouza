@@ -74,6 +74,17 @@ export interface MatchSummary {
   highlights: string[];
   stats: Partial<ModeStats>;
   aborted: boolean;
+  /** Contagens da partida usadas pelas missões. */
+  events: MatchEvents;
+}
+
+export interface MatchEvents {
+  handsWon: number;
+  /** Mãos ganhas valendo 3 ou mais. */
+  trucadaWon: number;
+  /** Maior valor de mão ganha. */
+  bestHandWon: number;
+  signals: number;
 }
 
 /** Animação de início de mão: embaralhar → distribuir (uma carta por vez) → vira. */
@@ -195,6 +206,7 @@ export class MatchController {
   private votedKey = new Set<string>();
   // estatísticas da partida
   private st: Partial<ModeStats> = { trucosAsked: 0, trucosAskedWon: 0, trucosAccepted: 0, trucosRan: 0, zapWins: 0, mao11Played: 0, mao11Won: 0 };
+  private ev: MatchEvents = { handsWon: 0, trucadaWon: 0, bestHandWon: 0, signals: 0 };
   private handFlags = { humanAsked: false, humanInitial: [] as Card[], ferro: false, mao11Played: false, finalized: false };
   private profile: OpponentProfile;
 
@@ -704,6 +716,7 @@ export class MatchController {
   sendSignal(type: SignalType) {
     if (this.numPlayers === 2 || this.engine.signalsLeft(HUMAN) <= 0) return;
     this.engine.signal(HUMAN, type);
+    this.ev.signals++;
     sound.play('signal');
     this.processSocial();
     this.emit();
@@ -880,6 +893,11 @@ export class MatchController {
         else text = `${humanWon ? 'Ganhamos' : 'Perdemos'} a mão: ${humanWon ? '+' : ''}${res.points} ${humanWon ? 'pra nós' : 'pra eles'}`;
         this.showToast(text);
         if (this.handFlags.humanAsked && humanWon) s.trucosAskedWon++;
+        if (humanWon) {
+          this.ev.handsWon++;
+          if (res.points >= 3) this.ev.trucadaWon++;
+          this.ev.bestHandWon = Math.max(this.ev.bestHandWon, res.points);
+        }
         if (humanWon && res.reason === 'rounds' && v.truco.value >= 3) {
           const weak = !this.handFlags.humanInitial.some((c) => isManilha(c, v.vira) || c.rank === '3');
           if (weak) this.unlock('blefe');
@@ -957,7 +975,7 @@ export class MatchController {
     if (s.trucosRan) highlights.push(`Correu ${s.trucosRan} ${s.trucosRan === 1 ? 'vez' : 'vezes'}`);
     if (s.zapWins) highlights.push(`Ganhou ${s.zapWins} rodada${s.zapWins > 1 ? 's' : ''} com o Zap`);
     if (s.mao11Played) highlights.push(`Mãos de 11: jogou ${s.mao11Played}, venceu ${s.mao11Won}`);
-    this.summary = { won, scores: v.scores, highlights, stats: { ...this.st }, aborted };
+    this.summary = { won, scores: v.scores, highlights, stats: { ...this.st }, aborted, events: { ...this.ev } };
     if (!aborted) {
       sound.play(won ? 'win' : 'lose');
       sound.vibrate(won ? [80, 60, 80] : 200);

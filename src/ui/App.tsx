@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { sound } from '../audio/sound';
 import type { Level } from '../bots/ai';
-import { ACHIEVEMENTS } from '../state/achievements';
-import { collectionProgress } from '../state/catalog';
+import { ACHIEVEMENTS, claimableAchievements, syncAchievements } from '../state/achievements';
+import { applyMatch, claimableMissions, refreshMissions } from '../state/missions';
 import type { MatchSummary } from '../state/controller';
 import {
+  awardNormalWin,
   BETS,
   claimDaily,
+  normalRemaining,
+  NORMAL_DAILY_CAP,
+  NORMAL_REWARD,
   dailyAvailable,
   placeBet,
   settleBet,
@@ -25,6 +29,7 @@ import {
   Heart,
   Robot,
   ShoppingBagOpen,
+  Trophy,
   Spade,
   UserCircle,
   Users,
@@ -42,6 +47,7 @@ import { SettingsScreen } from './screens/Settings';
 import { Inventory } from './screens/Inventory';
 import { Shop } from './screens/Shop';
 import { StatsScreen } from './screens/Stats';
+import { MissionsScreen } from './screens/Missions';
 import { TutorialIntro } from './screens/Tutorial';
 import { Table } from './Table';
 
@@ -61,7 +67,8 @@ type Screen =
   | { id: 'difficulty'; mode: ModeKey }
   | { id: 'bet'; mode: ModeKey }
   | { id: 'game'; setup: GameSetup }
-  | { id: 'end'; setup: GameSetup; summary: MatchSummary; coinsDelta: number; unlocked: string[] }
+  | { id: 'end'; setup: GameSetup; summary: MatchSummary; coinsDelta: number; unlocked: string[]; normal?: NormalInfo }
+  | { id: 'missions' }
   | { id: 'shop' }
   | { id: 'inventory'; from: 'menu' | 'shop' }
   | { id: 'stats' }
@@ -69,6 +76,9 @@ type Screen =
   | { id: 'profile' }
   | { id: 'settings' }
   | { id: 'credits' };
+
+/** Moedas do modo Normal nesta partida e quanto ainda dá para ganhar hoje. */
+export type NormalInfo = { gained: number; remaining: number; capped: boolean };
 
 export const LEVEL_LABEL: Record<Level, string> = { facil: 'Fácil', medio: 'Médio', dificil: 'Difícil', mestre: 'Mestre' };
 
@@ -109,23 +119,23 @@ export function App() {
       const a = ACHIEVEMENTS.find((x) => x.id === id);
       if (!a || saveRef.current.achievements[id] || unlockedRef.current.includes(id)) return;
       unlockedRef.current.push(id);
-      update((s) =>
-        s.achievements[id]
-          ? s
-          : { ...s, coins: s.coins + a.reward, achievements: { ...s.achievements, [id]: new Date().toISOString() } },
-      );
-      flash(`Conquista: ${a.name} (+${a.reward})`);
+      update((s) => (s.achievements[id] ? s : { ...s, achievements: { ...s.achievements, [id]: new Date().toISOString() } }));
+      flash(`Conquista: ${a.name}! Resgate +${a.reward} em Missões`);
       sound.play('coins');
     },
     [update],
   );
 
-  // conquistas de coleção (categoria completa e coleção inteira)
+  // missões do período atual e conquistas de marco (vitórias, coleção…) sempre em dia
   useEffect(() => {
-    const c = collectionProgress(save.owned);
-    for (const k of c.byKind) if (k.total > 0 && k.have === k.total) onAchievement(`colecao-${k.kind}`);
-    if (c.have === c.total) onAchievement('colecao');
-  }, [save.owned, onAchievement]);
+    const fresh = syncAchievements(refreshMissions(save)).save;
+    if (fresh !== save) update(() => fresh);
+  }, [save, update]);
+  // troca de dia com o app aberto
+  useEffect(() => {
+    const id = window.setInterval(() => update((s) => refreshMissions(s)), 60_000);
+    return () => window.clearInterval(id);
+  }, [update]);
 
   const startGame = (setup: Omit<GameSetup, 'key'>) => {
     if (setup.stake !== null) {
@@ -146,11 +156,22 @@ export function App() {
       setScreen({ id: 'menu' });
       return;
     }
-    const coinsDelta = setup.stake !== null ? (summary.won ? setup.stake : -setup.stake) : 0;
+    let coinsDelta = setup.stake !== null ? (summary.won ? setup.stake : -setup.stake) : 0;
+    let normal: NormalInfo | undefined;
+    if (setup.stake === null) {
+      const cur = saveRef.current;
+      const before = normalRemaining(cur);
+      const gained = summary.won ? awardNormalWin(cur, setup.level).gained : 0;
+      coinsDelta = gained;
+      normal = { gained, remaining: before - gained, capped: before - gained <= 0 };
+      if (summary.won && before > 0 && before - gained <= 0) flash('Limite diário do modo Normal atingido');
+    }
     update((s) => {
       let next = { ...s };
       if (setup.stake !== null) {
         next = settleBet(next, setup.stake, summary.won);
+      } else if (summary.won) {
+        next = awardNormalWin(next, setup.level).save;
       }
       const st = { ...next.stats[setup.mode] };
       st.games += 1;
@@ -159,24 +180,26 @@ export function App() {
         st.streak += 1;
         st.bestStreak = Math.max(st.bestStreak, st.streak);
         if (setup.level === 'mestre') st.mestreWins += 1;
+        if (setup.stake !== null) st.apostadoWins += 1;
       } else st.streak = 0;
       for (const k of ['trucosAsked', 'trucosAskedWon', 'trucosAccepted', 'trucosRan', 'zapWins', 'mao11Played', 'mao11Won'] as const) {
         st[k] += summary.stats[k] ?? 0;
       }
-      st.coinsNet += coinsDelta;
+      if (setup.stake !== null) st.coinsNet += coinsDelta;
       next.stats = { ...next.stats, [setup.mode]: st };
-      return next;
+      next = applyMatch(next, { mode: setup.mode, level: setup.level, stake: setup.stake, summary });
+      // conquistas de marco (vitórias, primeira em cada modo…)
+      const sync = syncAchievements(next);
+      for (const id of sync.unlocked) if (!unlockedRef.current.includes(id)) unlockedRef.current.push(id);
+      return sync.save;
     });
-    // conquistas de fim de partida
-    if (summary.won) onAchievement('primeira');
-    const mestreWins = Object.values(save.stats).reduce((a, m) => a + m.mestreWins, 0) + (summary.won && setup.level === 'mestre' ? 1 : 0);
-    if (mestreWins >= 10) onAchievement('lenda');
     window.setTimeout(() => {
-      setScreen({ id: 'end', setup, summary, coinsDelta, unlocked: unlockedRef.current.slice() });
+      setScreen({ id: 'end', setup, summary, coinsDelta, unlocked: unlockedRef.current.slice(), normal });
     }, summary.aborted ? 0 : 1800);
   };
 
   const daily = dailyAvailable(save);
+  const toClaim = claimableMissions(save) + claimableAchievements(save).length;
 
   const body = useMemo(() => {
     if (import.meta.env.DEV && location.pathname.includes('/dev/estilo')) return <StyleGuide save={save} />;
@@ -218,6 +241,10 @@ export function App() {
                   APOSTADO
                 </button>
                 <div className="menu-grid">
+                  <button className="btn wide missions-btn" onClick={() => setScreen({ id: 'missions' })}>
+                    <Trophy size={24} weight="duotone" /> MISSÕES
+                    {toClaim > 0 && <span className="dot-new" aria-label={`${toClaim} recompensas para resgatar`} />}
+                  </button>
                   <button className="btn" onClick={() => setScreen({ id: 'shop' })}>
                     <ShoppingBagOpen size={24} weight="duotone" /> Loja
                   </button>
@@ -271,6 +298,11 @@ export function App() {
         return (
           <div className="screen">
             <Header title={`${screen.mode} · Dificuldade`} onBack={() => setScreen({ id: 'mode', apostado: false })} />
+            <p className={`center small normal-cap ${normalRemaining(save) ? 'muted' : 'off'}`}>
+              {normalRemaining(save)
+                ? <>Vitória no Normal dá moedas · hoje ainda dá para ganhar <b>{normalRemaining(save)}</b> de {NORMAL_DAILY_CAP}</>
+                : 'Limite diário do modo Normal atingido · volte amanhã para ganhar mais'}
+            </p>
             <div className="choice-list">
               {(['facil', 'medio', 'dificil', 'mestre'] as Level[]).map((l, i) => (
                 <button
@@ -286,6 +318,7 @@ export function App() {
                   </span>
                   <b>{LEVEL_LABEL[l]}</b>
                   <span className="desc">
+                    <span className="lvl-prize">+{NORMAL_REWARD[l]} por vitória · </span>
                     {l === 'facil' && 'Bots distraídos, erram bastante'}
                     {l === 'medio' && 'Jogo razoável, blefe raro'}
                     {l === 'dificil' && 'Simulam a mão e desconfiam de blefe'}
@@ -354,7 +387,9 @@ export function App() {
             setup={screen.setup}
             coinsDelta={screen.coinsDelta}
             unlocked={screen.unlocked}
+            normal={screen.normal}
             coins={save.coins}
+            onMissions={() => setScreen({ id: 'missions' })}
             onAgain={() => startGame({ ...screen.setup })}
             onMenu={() => setScreen({ id: 'menu' })}
           />
@@ -365,6 +400,8 @@ export function App() {
         const from = screen.from;
         return <Inventory save={save} update={update} onBack={() => setScreen(from === 'shop' ? { id: 'shop' } : { id: 'menu' })} flash={flash} />;
       }
+      case 'missions':
+        return <MissionsScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} />;
       case 'stats':
         return <StatsScreen save={save} onBack={() => setScreen({ id: 'menu' })} />;
       case 'tutorial':
@@ -382,7 +419,7 @@ export function App() {
         return <Credits onBack={() => setScreen({ id: 'menu' })} />;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [screen, save, daily]);
+  }, [screen, save, daily, toClaim]);
 
   return (
     <div className={`app ${save.settings.reducedEffects ? 'reduced-fx' : ''}`}>
