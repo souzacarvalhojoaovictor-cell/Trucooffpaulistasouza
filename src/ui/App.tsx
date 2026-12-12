@@ -34,7 +34,9 @@ import {
 import { TopBar } from './common';
 import { FloatingDecor, Logo } from './design';
 import { StyleGuide } from './screens/StyleGuide';
-import { saveRepository } from '../state/repository';
+import { requestPersistentStorage, saveRepository } from '../state/repository';
+import { cloudConfigured, getSession, mergeSaves, sync as cloudSync } from '../state/cloud';
+import { AccountPanel } from './screens/Account';
 import { Credits } from './screens/Credits';
 import { EndScreen } from './screens/EndScreen';
 import { Onboarding } from './screens/Onboarding';
@@ -100,6 +102,45 @@ export function App() {
     });
   }, []);
 
+  // ---- conta: sincroniza ao abrir, ao voltar a conexão, ao sair do app e após mudanças (com atraso)
+  const syncing = useRef(false);
+  const saveRef = useRef(save);
+  saveRef.current = save;
+  const syncNow = useCallback(async () => {
+    if (syncing.current || !getSession() || !navigator.onLine) return;
+    syncing.current = true;
+    const snapshot = saveRef.current;
+    try {
+      const merged = await cloudSync(snapshot);
+      setSave((cur) => {
+        // o que mudou aqui durante a sincronização não se perde
+        const next = cur === snapshot ? merged : mergeSaves(snapshot, cur, merged);
+        saveRepository.save(next);
+        return next;
+      });
+    } catch (e) {
+      if (e instanceof Error && /Sessão/.test(e.message)) setToast(e.message);
+    } finally {
+      syncing.current = false;
+    }
+  }, []);
+  useEffect(() => {
+    requestPersistentStorage();
+    void syncNow();
+    const on = () => void syncNow();
+    const vis = () => document.visibilityState === 'hidden' && void syncNow();
+    window.addEventListener('online', on);
+    document.addEventListener('visibilitychange', vis);
+    return () => {
+      window.removeEventListener('online', on);
+      document.removeEventListener('visibilitychange', vis);
+    };
+  }, [syncNow]);
+  useEffect(() => {
+    const t = window.setTimeout(() => void syncNow(), 6000);
+    return () => window.clearTimeout(t);
+  }, [save.coins, save.owned.length, save.stats, save.journey, syncNow]);
+
   useEffect(() => {
     sound.configure(save.settings);
   }, [save.settings]);
@@ -115,8 +156,6 @@ export function App() {
     window.setTimeout(() => setToast(null), 2600);
   };
 
-  const saveRef = useRef(save);
-  saveRef.current = save;
   const unlockedRef = useRef<string[]>([]);
 
   const onAchievement = useCallback(
@@ -252,6 +291,19 @@ export function App() {
       case 'onboarding':
         return (
           <Onboarding
+            accountSlot={
+              cloudConfigured() ? (
+                <AccountPanel
+                  save={save}
+                  flash={flash}
+                  syncNow={syncNow}
+                  onSynced={(s) => {
+                    update(() => s);
+                    if (s.profile) setScreen({ id: 'menu' });
+                  }}
+                />
+              ) : undefined
+            }
             onDone={(name, avatar, wantsTutorial) => {
               update((s) => claimDaily({ ...s, profile: { name, avatar, createdAt: new Date().toISOString() } }));
               sound.play('coins');
@@ -446,7 +498,7 @@ export function App() {
       case 'profile':
         return <ProfileScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} />;
       case 'settings':
-        return <SettingsScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} flash={flash} onReset={() => setScreen({ id: 'onboarding' })} />;
+        return <SettingsScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} flash={flash} onReset={() => setScreen({ id: 'onboarding' })} syncNow={syncNow} />;
       case 'credits':
         return <Credits onBack={() => setScreen({ id: 'menu' })} />;
     }

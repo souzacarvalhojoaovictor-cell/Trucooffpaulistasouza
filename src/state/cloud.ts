@@ -1,0 +1,227 @@
+/**
+ * Conta com usuário e senha, com os dados guardados num repositório SEPARADO no GitHub
+ * (um arquivo por usuário: users/<usuario>.json), via API de conteúdo.
+ *
+ * Configuração (no build, vinda dos "Secrets and variables" do GitHub Actions):
+ *   VITE_SAVES_REPO  = "dono/truco-saves"
+ *   VITE_SAVES_TOKEN = token fine-grained com permissão só de Contents (leitura e escrita) nesse repositório
+ *
+ * Senha: guardada só como hash PBKDF2-SHA256 com salt aleatório (nunca em texto).
+ * Offline-first: o jogo salva local; ao conectar, junta local + nuvem:
+ *   números (moedas, estatísticas) somam o que mudou de cada lado desde a última sincronização;
+ *   listas de itens (inventário, conquistas…) viram a união; o resto fica com o lado que mudou.
+ */
+import { migrate, type SaveData } from './store';
+
+const REPO = (import.meta.env.VITE_SAVES_REPO as string | undefined) ?? '';
+const TOKEN = (import.meta.env.VITE_SAVES_TOKEN as string | undefined) ?? '';
+export const cloudConfigured = (): boolean => !!REPO && !!TOKEN;
+
+const SESSION_KEY = 'truco-offline:conta';
+const BASE_KEY = 'truco-offline:conta:base';
+const ITER = 150_000;
+
+export interface Session {
+  username: string;
+  /** Prova de login guardada no aparelho (o hash, não a senha). */
+  hash: string;
+  lastSync: string | null;
+}
+
+export interface UserFile {
+  username: string;
+  salt: string;
+  hash: string;
+  iterations: number;
+  createdAt: string;
+  updatedAt: string;
+  save: SaveData;
+}
+
+// ---------------------------------------------------------------- senha
+const hex = (b: ArrayBuffer | Uint8Array) => Array.from(new Uint8Array(b as ArrayBuffer), (x) => x.toString(16).padStart(2, '0')).join('');
+export async function hashPassword(password: string, salt: string, iterations = ITER): Promise<string> {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations }, key, 256);
+  return hex(bits);
+}
+export const newSalt = () => hex(crypto.getRandomValues(new Uint8Array(16)));
+export const normUser = (u: string) => u.trim().toLowerCase();
+export const validUser = (u: string) => /^[a-z0-9_.-]{3,20}$/.test(normUser(u));
+
+// ---------------------------------------------------------------- junção offline-first
+type J = unknown;
+const isObj = (x: J): x is Record<string, J> => !!x && typeof x === 'object' && !Array.isArray(x);
+
+/** Junta três versões: base (última sincronizada), local e remota. */
+export function mergeValue(base: J, local: J, remote: J): J {
+  if (remote === undefined) return local;
+  if (local === undefined) return remote;
+  if (typeof local === 'number' && typeof remote === 'number') {
+    const b = typeof base === 'number' ? base : 0;
+    return remote + (local - b);
+  }
+  if (Array.isArray(local) && Array.isArray(remote)) {
+    if (local.every((x) => typeof x === 'boolean') && remote.every((x) => typeof x === 'boolean') && local.length === remote.length) return local.map((x, i) => x || (remote[i] as boolean));
+    if (local.every((x) => typeof x === 'number') && remote.every((x) => typeof x === 'number')) return JSON.stringify(local) !== JSON.stringify(base) ? local : remote;
+    const seen = new Set<string>();
+    const out: J[] = [];
+    for (const x of [...remote, ...local]) {
+      const k = JSON.stringify(x);
+      if (!seen.has(k)) {
+        seen.add(k);
+        out.push(x);
+      }
+    }
+    return out;
+  }
+  if (isObj(local) && isObj(remote)) {
+    const b = isObj(base) ? base : {};
+    const out: Record<string, J> = {};
+    for (const k of new Set([...Object.keys(remote), ...Object.keys(local)])) out[k] = mergeValue(b[k], local[k], remote[k]);
+    return out;
+  }
+  return JSON.stringify(local) !== JSON.stringify(base) ? local : remote;
+}
+
+export function mergeSaves(base: SaveData | null, local: SaveData, remote: SaveData): SaveData {
+  if (!local.profile) return migrate(remote); // aparelho novo, sem jogo local: fica com a conta
+  const m = mergeValue(base ?? {}, local, remote) as SaveData;
+  const out = migrate({ ...m, version: Math.max(local.version, remote.version) });
+  out.coins = Math.max(0, out.coins);
+  out.profile = local.profile ?? remote.profile;
+  return out;
+}
+
+// ---------------------------------------------------------------- GitHub
+const api = (path: string) => `https://api.github.com/repos/${REPO}/contents/${path}`;
+const headers = () => ({ Authorization: `Bearer ${TOKEN}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' });
+const b64 = (s: string) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+const unb64 = (s: string) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, '')), (c) => c.charCodeAt(0)));
+const userPath = (u: string) => `users/${normUser(u)}.json`;
+
+export class CloudError extends Error {}
+
+async function readUser(username: string): Promise<{ file: UserFile; sha: string } | null> {
+  const r = await fetch(`${api(userPath(username))}?t=${Date.now()}`, { headers: headers(), cache: 'no-store' });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new CloudError(r.status === 401 || r.status === 403 ? 'Acesso aos dados recusado (token).' : `Erro ${r.status} ao ler a conta.`);
+  const j = (await r.json()) as { content: string; sha: string };
+  return { file: JSON.parse(unb64(j.content)) as UserFile, sha: j.sha };
+}
+
+async function writeUser(file: UserFile, sha?: string): Promise<string> {
+  const r = await fetch(api(userPath(file.username)), {
+    method: 'PUT',
+    headers: { ...headers(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: `save ${file.username}`, content: b64(JSON.stringify(file, null, 1)), ...(sha ? { sha } : {}) }),
+  });
+  if (r.status === 409 || r.status === 422) throw new CloudError('conflito');
+  if (!r.ok) throw new CloudError(`Erro ${r.status} ao salvar a conta.`);
+  return ((await r.json()) as { content: { sha: string } }).content.sha;
+}
+
+// ---------------------------------------------------------------- sessão
+function storeFor(keep: boolean): Storage | null {
+  try {
+    return keep ? localStorage : sessionStorage;
+  } catch {
+    return null;
+  }
+}
+export function getSession(): Session | null {
+  for (const st of [storeFor(true), storeFor(false)]) {
+    const raw = st?.getItem(SESSION_KEY);
+    if (raw) {
+      try {
+        return JSON.parse(raw) as Session;
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+  return null;
+}
+function setSession(s: Session, keep: boolean) {
+  storeFor(true)?.removeItem(SESSION_KEY);
+  storeFor(false)?.removeItem(SESSION_KEY);
+  storeFor(keep)?.setItem(SESSION_KEY, JSON.stringify(s));
+}
+function updateSession(patch: Partial<Session>) {
+  const keep = !!storeFor(true)?.getItem(SESSION_KEY);
+  const cur = getSession();
+  if (cur) storeFor(keep)?.setItem(SESSION_KEY, JSON.stringify({ ...cur, ...patch }));
+}
+export function logout() {
+  storeFor(true)?.removeItem(SESSION_KEY);
+  storeFor(false)?.removeItem(SESSION_KEY);
+  try {
+    localStorage.removeItem(BASE_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+function getBase(): SaveData | null {
+  try {
+    const raw = localStorage.getItem(BASE_KEY);
+    return raw ? (JSON.parse(raw) as SaveData) : null;
+  } catch {
+    return null;
+  }
+}
+function setBase(s: SaveData) {
+  try {
+    localStorage.setItem(BASE_KEY, JSON.stringify(s));
+  } catch {
+    /* ignore */
+  }
+}
+
+// ---------------------------------------------------------------- ações
+/** Cria a conta enviando o progresso local atual. */
+export async function createAccount(username: string, password: string, local: SaveData, keep: boolean): Promise<SaveData> {
+  if (!cloudConfigured()) throw new CloudError('Contas ainda não configuradas neste site.');
+  if (!validUser(username)) throw new CloudError('Usuário: 3 a 20 letras, números, ponto, traço ou _.');
+  if (password.length < 4) throw new CloudError('Senha: pelo menos 4 caracteres.');
+  if (await readUser(username)) throw new CloudError('Esse usuário já existe.');
+  const salt = newSalt();
+  const hash = await hashPassword(password, salt);
+  const now = new Date().toISOString();
+  await writeUser({ username: normUser(username), salt, hash, iterations: ITER, createdAt: now, updatedAt: now, save: local });
+  setSession({ username: normUser(username), hash, lastSync: now }, keep);
+  setBase(local);
+  return local;
+}
+
+/** Entra e junta o progresso deste aparelho com o da conta (primeiro login envia o local). */
+export async function login(username: string, password: string, local: SaveData, keep: boolean): Promise<SaveData> {
+  if (!cloudConfigured()) throw new CloudError('Contas ainda não configuradas neste site.');
+  const got = await readUser(username);
+  if (!got) throw new CloudError('Usuário ou senha incorretos.');
+  const hash = await hashPassword(password, got.file.salt, got.file.iterations || ITER);
+  if (hash !== got.file.hash) throw new CloudError('Usuário ou senha incorretos.');
+  setSession({ username: normUser(username), hash, lastSync: null }, keep);
+  return sync(local);
+}
+
+/** Sincroniza: junta base/local/nuvem, grava na nuvem e devolve o save juntado. */
+export async function sync(local: SaveData, tries = 3): Promise<SaveData> {
+  const ses = getSession();
+  if (!ses || !cloudConfigured()) return local;
+  const got = await readUser(ses.username);
+  if (!got || got.file.hash !== ses.hash) {
+    logout();
+    throw new CloudError('Sessão expirada: entre de novo na conta.');
+  }
+  const remote = migrate(got.file.save);
+  const merged = mergeSaves(getBase(), local, remote);
+  try {
+    await writeUser({ ...got.file, updatedAt: new Date().toISOString(), save: merged }, got.sha);
+  } catch (e) {
+    if (e instanceof CloudError && e.message === 'conflito' && tries > 1) return sync(local, tries - 1);
+    throw e;
+  }
+  setBase(merged);
+  updateSession({ lastSync: new Date().toISOString() });
+  return merged;
+}

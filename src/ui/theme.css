@@ -3254,3 +3254,8 @@ h3,
 .team-badge.us { background: #2f7be0; }
 .team-badge.them { background: #d8404e; }
 .seat-avatar, .me-avatar { position: relative; }
+.account-panel { display: flex; flex-direction: column; gap: 8px; padding: 12px; margin: 10px 0; border-radius: 16px; border: 1px solid rgba(243, 217, 139, 0.35); background: rgba(0, 0, 0, 0.3); }
+.account-panel h3 { display: flex; align-items: center; gap: 8px; margin: 0; }
+.acc-input { width: 100%; font-size: 1rem; padding: 11px 12px; border-radius: 12px; border: 1px solid rgba(243, 217, 139, 0.4); background: rgba(0, 0, 0, 0.35); color: #fff; }
+.acc-keep { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+.acc-keep input { width: 18px; height: 18px; accent-color: #d4a640; }

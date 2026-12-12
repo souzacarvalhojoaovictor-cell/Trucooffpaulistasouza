@@ -1,9 +1,11 @@
+import type React from 'react';
 import { useEffect, useState } from 'react';
 import { FREE_AVATARS } from '../../state/catalog';
 import { Avatar } from '../common';
 import { FloatingDecor } from '../design';
 
-export function Onboarding({ onDone }: { onDone: (name: string, avatar: string, tutorial: boolean) => void }) {
+export function Onboarding({ onDone, accountSlot }: { onDone: (name: string, avatar: string, tutorial: boolean) => void; accountSlot?: React.ReactNode }) {
+  const [acc, setAcc] = useState(false);
   const [step, setStep] = useState<'splash' | 'name' | 'tutorial'>('splash');
   const [name, setName] = useState('');
   const [avatar, setAvatar] = useState(FREE_AVATARS[0]);
@@ -43,6 +45,12 @@ export function Onboarding({ onDone }: { onDone: (name: string, avatar: string, 
         <button className="btn big primary" disabled={!name.trim()} onClick={() => setStep('tutorial')}>
           Continuar
         </button>
+        {accountSlot && (
+          <button className="btn link" onClick={() => setAcc(!acc)}>
+            Já tenho conta
+          </button>
+        )}
+        {acc && accountSlot}
       </div>
     );
 

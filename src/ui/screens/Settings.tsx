@@ -6,6 +6,7 @@ import { Header } from '../App';
 import { Modal, Segmented, Toggle } from '../common';
 import { Gift } from '@phosphor-icons/react';
 import { RedeemModal } from './Redeem';
+import { AccountPanel } from './Account';
 
 export function SettingsPanel({ settings, onChange, inGame = false }: { settings: Settings; onChange: (s: Settings) => void; inGame?: boolean }) {
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => onChange({ ...settings, [k]: v });
@@ -61,12 +62,13 @@ export function SettingsPanel({ settings, onChange, inGame = false }: { settings
   );
 }
 
-export function SettingsScreen({ save, update, onBack, flash, onReset }: { save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onBack: () => void; flash: (t: string) => void; onReset: () => void }) {
+export function SettingsScreen({ save, update, onBack, flash, onReset, syncNow }: { syncNow: () => Promise<void>; save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onBack: () => void; flash: (t: string) => void; onReset: () => void }) {
   const [confirm, setConfirm] = useState(0);
   const [redeem, setRedeem] = useState(false);
   return (
     <div className="screen">
       <Header title="Configurações" onBack={onBack} />
+      <AccountPanel save={save} onSynced={(s) => update(() => s)} syncNow={syncNow} flash={flash} />
       <SettingsPanel settings={save.settings} onChange={(st) => update((s) => ({ ...s, settings: st }))} />
       <button className="btn gold" onClick={() => setRedeem(true)}>
         <Gift size={20} weight="duotone" /> Resgatar código
