@@ -1,0 +1,132 @@
+/**
+ * Layout da mesa em pixels, calculado a partir do tamanho real do feltro.
+ *
+ * Regras (ajuste "sobreposições na mesa"):
+ * - monte + vira ocupam um espaço fixo no canto inferior esquerdo do feltro;
+ * - cada jogador tem uma posição própria para a carta jogada, numa zona central
+ *   que não encosta nos lugares dos bots (avatar, nome, cartas na mão) nem no monte;
+ * - nada sai do feltro.
+ * Tudo é puro para poder ser testado sem navegador.
+ */
+
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface TableLayout {
+  /** largura das cartas jogadas */
+  cardW: number;
+  cardH: number;
+  avatar: number;
+  /** caixa de cada lugar (índice = assento; o 0, você, fica fora do feltro) */
+  seats: Box[];
+  /** centro da carta jogada de cada assento */
+  played: { x: number; y: number }[];
+  /** caixa do monte + vira + etiqueta da manilha */
+  deck: Box;
+  deckScale: number;
+  /** lugares compactos (3x3 em tela baixa): avatar e cartas da mão menores */
+  compact: boolean;
+  side: ('top' | 'left' | 'right' | 'me')[];
+}
+
+/** altura mínima do feltro para o 3x3 com lugares normais */
+const COMPACT_BELOW = 340;
+/** tamanho natural do monte + vira (px) e da etiqueta "Manilha" embaixo */
+export const DECK_W = 110;
+export const DECK_H = 64 + 4 + 24;
+
+export function seatSize(n: number, compact = false) {
+  if (compact) return { avatar: 44, w: 84, h: 44 + 6 + 2 + 18 + 2 + 26 };
+  const avatar = n === 6 ? 50 : 56;
+  const w = n === 2 ? 112 : n === 4 ? 92 : 84;
+  // avatar + borda (3+3) + nome (≈20) + cartas na mão (30) + folgas
+  const h = avatar + 6 + 2 + 20 + 2 + 30;
+  return { avatar, w, h };
+}
+
+export function tableLayout(W: number, H: number, n: number): TableLayout {
+  const compact = n === 6 && H < COMPACT_BELOW;
+  const PAD = compact ? 8 : 12;
+  const GAP = compact ? 4 : 6;
+  const { avatar, w: sw, h: sh } = seatSize(n, compact);
+  const deckScale = n === 2 ? 1 : compact ? 0.65 : 0.8;
+  const deck: Box = { x: PAD, w: DECK_W * deckScale, h: DECK_H * deckScale, y: 0 };
+  deck.y = H - PAD - deck.h;
+
+  const seats: Box[] = Array.from({ length: n }, () => ({ x: 0, y: 0, w: 0, h: 0 }));
+  const side: TableLayout['side'] = Array.from({ length: n }, () => 'top');
+  side[0] = 'me';
+  const at = (s: number, cx: number, y: number) => (seats[s] = { x: cx - sw / 2, y, w: sw, h: sh });
+  const top = n / 2;
+  at(top, W / 2, PAD);
+  const leftX = PAD + sw / 2;
+  const rightX = W - PAD - sw / 2;
+  if (n === 4) {
+    // laterais centradas na altura livre, sem descer até o monte
+    const y = Math.min((H - sh) / 2, deck.y - GAP - sh);
+    at(1, rightX, Math.max(PAD, y));
+    at(3, leftX, Math.max(PAD, y));
+    side[1] = 'right';
+    side[3] = 'left';
+  } else if (n === 6) {
+    const lower = Math.max(PAD + sh + GAP, deck.y - GAP - sh);
+    const upper = Math.max(PAD, Math.min(lower - sh - GAP, PAD + sh * 0.5));
+    at(1, rightX, lower);
+    at(2, rightX, upper);
+    at(4, leftX, upper);
+    at(5, leftX, lower);
+    side[1] = side[2] = 'right';
+    side[4] = side[5] = 'left';
+  }
+
+  // zona das cartas jogadas: abaixo do lugar de cima, entre as colunas laterais
+  const zTop = seats[top].y + sh + GAP;
+  const zBottom = H - PAD;
+  const zLeft = n === 2 ? deck.x + deck.w + GAP : PAD + sw + GAP;
+  const zRight = n === 2 ? W - zLeft : W - PAD - sw - GAP;
+  const zW = Math.max(0, zRight - zLeft);
+  const zH = Math.max(0, zBottom - zTop);
+  const cx = W / 2;
+  const cy = zTop + zH / 2;
+
+  let cardW: number;
+  const played: { x: number; y: number }[] = Array.from({ length: n }, () => ({ x: cx, y: cy }));
+  if (n === 2) {
+    cardW = Math.min(56, zW, (zH - GAP) / 2 / 1.4);
+    const dy = (cardW * 1.4 + GAP) / 2;
+    played[0] = { x: cx, y: cy + dy };
+    played[1] = { x: cx, y: cy - dy };
+  } else if (n === 4) {
+    // losango: você embaixo, parceiro em cima, adversários dos lados
+    cardW = Math.min(54, (zW - 2 * GAP) / 3, (zH - GAP) / 2.24 / 1.4);
+    const ch = cardW * 1.4;
+    const d = cardW + GAP;
+    const dy = ch * 0.62;
+    played[0] = { x: cx, y: cy + dy };
+    played[1] = { x: cx + d, y: cy };
+    played[2] = { x: cx, y: cy - dy };
+    played[3] = { x: cx - d, y: cy };
+  } else {
+    // duas fileiras de três: em cima os de longe, embaixo os de perto
+    cardW = Math.min(48, (zW - 2 * GAP) / 3, (zH - GAP) / 2 / 1.4);
+    const ch = cardW * 1.4;
+    const d = cardW + GAP;
+    const dy = (ch + GAP) / 2;
+    played[4] = { x: cx - d, y: cy - dy };
+    played[3] = { x: cx, y: cy - dy };
+    played[2] = { x: cx + d, y: cy - dy };
+    played[5] = { x: cx - d, y: cy + dy };
+    played[0] = { x: cx, y: cy + dy };
+    played[1] = { x: cx + d, y: cy + dy };
+  }
+  cardW = Math.max(30, Math.floor(cardW));
+  return { cardW, cardH: cardW * 1.4, avatar, seats, played, deck, deckScale, compact, side };
+}
+
+export function overlaps(a: Box, b: Box) {
+  return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+}

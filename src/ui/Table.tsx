@@ -23,6 +23,7 @@ import { LEVEL_LABEL } from './App';
 import { CardBack, CardView } from './CardView';
 import { DozeEdges, TrucoBanner } from './TrucoBanner';
 import { SignalChip, SignalIcon } from './SignalIcon';
+import { tableLayout } from './tableLayout';
 import { Avatar, Modal, PlayerName } from './common';
 import { SettingsPanel } from './screens/Settings';
 import { tutorialDeck } from './screens/Tutorial';
@@ -37,21 +38,6 @@ interface Props {
   onExit: () => void;
 }
 
-type Pos = { x: number; y: number };
-/** Posições (em % da mesa), sentido anti-horário a partir de você (embaixo). */
-const SEAT_POS: Record<number, Pos[]> = {
-  2: [{ x: 50, y: 104 }, { x: 50, y: 11 }],
-  4: [{ x: 50, y: 104 }, { x: 86, y: 47 }, { x: 50, y: 11 }, { x: 14, y: 47 }],
-  6: [
-    { x: 50, y: 104 },
-    { x: 85, y: 68 },
-    { x: 85, y: 28 },
-    { x: 50, y: 10 },
-    { x: 15, y: 28 },
-    { x: 15, y: 68 },
-  ],
-};
-const CENTER: Pos = { x: 50, y: 46 };
 
 // 4 manilhas (♦ ♠ ♥ ♣), depois A, 2, 3 e o joinha para baixo
 const SIGNALS: SignalType[] = ['ouros', 'espadas', 'copas', 'zap', 'A', '2', '3', 'nada'];
@@ -93,6 +79,18 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   /** mão (handNo) que o jogador mandou ordenar */
   const [sortedHand, setSortedHand] = useState(-1);
   const handRef = useRef<HTMLDivElement | null>(null);
+  // tamanho real do feltro (para o layout em pixels)
+  const feltRef = useRef<HTMLDivElement | null>(null);
+  const [feltSize, setFeltSize] = useState({ w: 360, h: 360 });
+  useLayoutEffect(() => {
+    const el = feltRef.current;
+    if (!el) return;
+    const read = () => setFeltSize((o) => (o.w === el.clientWidth && o.h === el.clientHeight ? o : { w: el.clientWidth, h: el.clientHeight }));
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
   const flipRef = useRef<Map<string, number> | null>(null);
   // animação curta das cartas trocando de lugar (FLIP)
   useLayoutEffect(() => {
@@ -171,7 +169,11 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const ctrl = ctrlRef.current!;
   const { view, players } = ui;
   const n = view.numPlayers;
-  const pos = SEAT_POS[n];
+  const lay = tableLayout(feltSize.w, feltSize.h, n);
+  // centro de cada lugar em % do feltro (para as cartas voando na distribuição)
+  const pos = lay.seats.map((b, s) =>
+    s === HUMAN ? { x: 50, y: 104 } : { x: ((b.x + b.w / 2) / feltSize.w) * 100, y: ((b.y + lay.avatar / 2) / feltSize.h) * 100 },
+  );
   const back = save.equipped.back;
   const front = save.equipped.front;
   const suits = save.equipped.suits;
@@ -279,7 +281,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   };
   const ringFor = (seat: Seat, size: number) =>
     ui.turn && ui.turn.seat === seat && !ui.paused && !dealing ? <TimeRing key={ui.turn.key} start={ui.turn.start} duration={ui.turn.duration} size={size} /> : null;
-  const avatarSize = n === 6 ? 50 : 56;
+  const avatarSize = lay.avatar;
 
   return (
     <div
@@ -315,20 +317,20 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       )}
 
       {/* mesa */}
-      <div className={`felt ${tableItem?.fx ?? ''}`}>
+      <div ref={feltRef} className={`felt ${tableItem?.fx ?? ''} ${lay.compact ? 'compact' : ''}`}>
         <div className="felt-light" aria-hidden />
         {players.map((p) => {
           if (p.human) return null;
-          const pp = pos[p.seat];
           const partner = p.team === view.team;
           const ph = ui.showPartners ? view.partnerHands.find((x) => x.seat === p.seat) : undefined;
           const rev = view.revealed.find((r) => r.seat === p.seat);
-          const side = pp.y < 20 ? 'top' : pp.x > 60 ? 'right' : 'left';
+          const side = lay.side[p.seat];
+          const box = lay.seats[p.seat];
           return (
             <div
               key={p.seat}
               className={`seat ${partner ? 'partner' : 'opp'} ${actor === p.seat ? 'turn' : ''} side-${side}`}
-              style={{ left: `${pp.x}%`, top: `${pp.y}%` }}
+              style={{ left: box.x + box.w / 2, top: box.y, width: box.w }}
             >
               <button className="seat-avatar" onClick={() => setPeek(peek === p.seat ? null : p.seat)} aria-label={`${p.name}${partner ? ', parceiro' : ', adversário'}`}>
                 <Avatar id={p.avatar} size={avatarSize} frame={lookOf(p).frame} team={partner ? 'us' : 'them'} />
@@ -398,7 +400,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
         })}
 
         {/* centro: monte + vira atravessada embaixo */}
-        <div className="center-pile">
+        <div className="center-pile" style={{ left: lay.deck.x, top: lay.deck.y, transform: `scale(${lay.deckScale})` }}>
           <div className="deck">
             <CardView
               key={`vira-${view.handNo}`}
@@ -451,15 +453,20 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
         {/* cartas jogadas */}
         {shownRound?.plays.map((pl, i) => {
           const pp = pos[pl.seat];
-          const k = n === 2 ? 0.42 : n === 4 ? 0.5 : 0.52;
-          const x = CENTER.x + (pp.x - CENTER.x) * k;
-          const y = pl.seat === HUMAN ? 68 : CENTER.y + (pp.y - CENTER.y) * k;
+          const { x, y } = lay.played[pl.seat];
           const winner = shownRound.winnerSeat === pl.seat;
           return (
             <div
               key={`${view.handNo}-${shownRoundIdx}-${pl.seat}`}
               className={`played ${winner ? 'winner' : ''} ${shownRound.result !== null && !winner ? 'faded' : ''}`}
-              style={{ left: `${x}%`, top: `${y}%`, zIndex: 10 + i, ['--from-x' as string]: `${(pp.x - x) * 3}px`, ['--from-y' as string]: `${(pp.y - y) * 4}px` }}
+              style={{
+                left: x,
+                top: y,
+                width: lay.cardW,
+                zIndex: 10 + i,
+                ['--from-x' as string]: `${(pp.x / 100) * feltSize.w - x}px`,
+                ['--from-y' as string]: `${(pp.y / 100) * feltSize.h - y}px`,
+              }}
             >
               {pl.covered ? <CardBack back={back} /> : <CardView card={pl.card} vira={view.vira} highlight={highlight} front={front} suits={suits} kit={kitFor(pl.seat)} />}
             </div>

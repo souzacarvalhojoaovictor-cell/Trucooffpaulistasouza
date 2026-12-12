@@ -987,3 +987,45 @@ h3,
 .peek .sig-chip {
   color: var(--marfim);
 }
+
+/* ------------------------------------------------------------ layout da mesa em pixels (tableLayout.ts) */
+.felt .seat {
+  transform: translateX(-50%);
+}
+.felt .seat .pname {
+  max-width: 100%;
+}
+.felt .center-pile {
+  transform-origin: 0 0;
+  align-items: flex-start;
+  gap: 4px;
+}
+.felt .center-pile .manilha-label {
+  margin-left: 6px;
+}
+/* sua etiqueta fica fora do feltro, na linha do Ordenar */
+.me-area {
+  padding-top: 4px;
+}
+.me-area .me-tag {
+  top: 4px;
+  left: 8px;
+}
+.status-line {
+  min-height: 46px;
+  align-items: center;
+}
+.felt.compact .mini-hand {
+  height: 26px;
+}
+.felt.compact .mini-hand .card,
+.felt.compact .mini-hand .card-wrap {
+  width: 18px;
+  margin-left: -7px;
+}
+.felt.compact .mini-hand > :first-child {
+  margin-left: 0;
+}
+.felt.compact .seat .pname {
+  font-size: 0.68rem;
+}
