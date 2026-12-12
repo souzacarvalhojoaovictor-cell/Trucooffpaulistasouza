@@ -13,7 +13,8 @@ import {
 } from '@phosphor-icons/react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { PHRASES } from '../bots/phrases';
-import { manilhaRank, strength, type Card } from '../engine/cards';
+import { isManilha, isZap, manilhaRank, strength, type Card } from '../engine/cards';
+import { sound } from '../audio/sound';
 import { DEFAULT_LADDER, nextValue, teamOf, valueName, type OpponentProfile, type Seat, type SignalType, type TrucoVote } from '../engine/types';
 import { itemById, teamName } from '../state/catalog';
 import { HUMAN, MatchController, SIGNAL_LABEL, type MatchSummary, type PlayerInfo, type UiState } from '../state/controller';
@@ -30,6 +31,7 @@ import { SettingsPanel } from './screens/Settings';
 import { tutorialDeck } from './screens/Tutorial';
 import { ModifierBadges } from './screens/Journey';
 import { TableFx } from './themeArt';
+import { ManilhaFx, manilhaFxFor } from './manilhaFx';
 import { activeSetBonus } from '../state/themes';
 import { BOSSES, levelById, matchRules } from '../state/journey';
 
@@ -210,6 +212,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     return p.look.kit !== 'kit:classico' ? { kit: p.look.kit, map: p.look.kitMap } : undefined;
   };
   const myKit = kitFor(HUMAN);
+  const fxSeen = useRef(new Set<string>());
+  const [feltShake, setFeltShake] = useState(0);
   const banner = ui.banner;
   const bannerOn = !!banner;
   const teach = !!setup.tutorial; // explicações só no tutorial e na mão guiada
@@ -335,7 +339,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       </div>
 
       {/* mesa */}
-      <div ref={feltRef} className={`felt ${tableItem?.fx ?? ''} ${lay.compact ? 'compact' : ''}`}>
+      <div ref={feltRef} className={`felt ${feltShake ? `mfx-shake-${feltShake}` : ''} ${tableItem?.fx ?? ''} ${lay.compact ? 'compact' : ''}`}>
         <div className="felt-light" aria-hidden />
         <TableFx fx={tableItem?.fx} />
         {players.map((p) => {
@@ -473,10 +477,22 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           const pp = pos[pl.seat];
           const { x, y } = lay.played[pl.seat];
           const winner = shownRound.winnerSeat === pl.seat;
+          const fxKey = `${view.handNo}-${shownRoundIdx}-${pl.seat}`;
+          const mfx = !pl.covered && view.vira && pl.card && isManilha(pl.card, view.vira) ? manilhaFxFor(kitFor(pl.seat)?.kit, isZap(pl.card, view.vira)) : null;
+          if (mfx && !fxSeen.current.has(fxKey)) {
+            fxSeen.current.add(fxKey);
+            queueMicrotask(() => {
+              sound.play(mfx.sound);
+              if (!reduced && mfx.tier >= 3) {
+                setFeltShake(mfx.tier >= 5 ? 2 : 1);
+                window.setTimeout(() => setFeltShake(0), 600);
+              }
+            });
+          }
           return (
             <div
               key={`${view.handNo}-${shownRoundIdx}-${pl.seat}`}
-              className={`played ${winner ? 'winner' : ''} ${shownRound.result !== null && !winner ? 'faded' : ''}`}
+              className={`played ${mfx ? 'mfx-hit' : ''} ${winner ? 'winner' : ''} ${shownRound.result !== null && !winner ? 'faded' : ''}`}
               style={{
                 left: x,
                 top: y,
@@ -487,6 +503,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               }}
             >
               {pl.covered ? <CardBack back={back} /> : <CardView card={pl.card} vira={view.vira} highlight={highlight} front={front} suits={suits} kit={kitFor(pl.seat)} />}
+              {mfx && <ManilhaFx fx={mfx} reduced={reduced} />}
             </div>
           );
         })}
