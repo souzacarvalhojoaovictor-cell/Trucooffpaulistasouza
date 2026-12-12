@@ -3,242 +3,422 @@
     {
       "id": "av01",
       "style": "lorelei",
-      "seed": "truco-lorelei-0"
+      "seed": "truco-lorelei-1",
+      "tier": "free",
+      "gender": "m"
     },
     {
       "id": "av02",
       "style": "lorelei",
-      "seed": "truco-lorelei-1"
+      "seed": "truco-lorelei-2",
+      "tier": "free",
+      "gender": "f"
     },
     {
       "id": "av03",
       "style": "lorelei",
-      "seed": "truco-lorelei-2"
+      "seed": "truco-lorelei-3",
+      "tier": "free",
+      "gender": "m"
     },
     {
       "id": "av04",
       "style": "lorelei",
-      "seed": "truco-lorelei-3"
+      "seed": "truco-lorelei-4",
+      "tier": "free",
+      "gender": "f"
     },
     {
       "id": "av05",
       "style": "lorelei",
-      "seed": "truco-lorelei-4"
+      "seed": "truco-lorelei-5",
+      "tier": "free",
+      "gender": "u"
     },
     {
       "id": "av06",
       "style": "lorelei",
-      "seed": "truco-lorelei-5"
+      "seed": "truco-lorelei-6",
+      "tier": "free",
+      "gender": "f"
     },
     {
       "id": "av07",
       "style": "lorelei",
-      "seed": "truco-lorelei-6"
+      "seed": "truco-lorelei-7",
+      "tier": "free",
+      "gender": "m"
     },
     {
       "id": "av08",
       "style": "lorelei",
-      "seed": "truco-lorelei-7"
+      "seed": "truco-lorelei-8",
+      "tier": "free",
+      "gender": "f"
     },
     {
       "id": "av09",
       "style": "lorelei",
-      "seed": "truco-lorelei-8"
+      "seed": "truco-lorelei-9",
+      "tier": "free",
+      "gender": "m"
     },
     {
       "id": "av10",
       "style": "lorelei",
-      "seed": "truco-lorelei-9"
+      "seed": "truco-lorelei-10",
+      "tier": "free",
+      "gender": "u"
     },
     {
       "id": "av11",
       "style": "lorelei",
-      "seed": "truco-lorelei-10"
+      "seed": "truco-lorelei-11",
+      "tier": "free",
+      "gender": "m"
     },
     {
       "id": "av12",
       "style": "lorelei",
-      "seed": "truco-lorelei-11"
+      "seed": "truco-lorelei-12",
+      "tier": "free",
+      "gender": "f"
     },
     {
       "id": "av13",
       "style": "lorelei",
-      "seed": "truco-lorelei-12"
+      "seed": "truco-lorelei-13",
+      "tier": "comum",
+      "gender": "m"
     },
     {
       "id": "av14",
       "style": "lorelei",
-      "seed": "truco-lorelei-13"
+      "seed": "truco-lorelei-14",
+      "tier": "comum",
+      "gender": "f"
     },
     {
       "id": "av15",
       "style": "lorelei",
-      "seed": "truco-lorelei-14"
+      "seed": "truco-lorelei-15",
+      "tier": "comum",
+      "gender": "m"
     },
     {
       "id": "av16",
       "style": "lorelei",
-      "seed": "truco-lorelei-15"
+      "seed": "truco-lorelei-16",
+      "tier": "comum",
+      "gender": "f"
     },
     {
       "id": "av17",
       "style": "lorelei",
-      "seed": "truco-lorelei-16"
+      "seed": "truco-lorelei-17",
+      "tier": "comum",
+      "gender": "u"
     },
     {
       "id": "av18",
       "style": "lorelei",
-      "seed": "truco-lorelei-17"
+      "seed": "truco-lorelei-18",
+      "tier": "comum",
+      "gender": "f"
     },
     {
       "id": "av19",
       "style": "lorelei",
-      "seed": "truco-lorelei-18"
+      "seed": "truco-lorelei-19",
+      "tier": "comum",
+      "gender": "m"
     },
     {
       "id": "av20",
       "style": "lorelei",
-      "seed": "truco-lorelei-19"
+      "seed": "truco-lorelei-20",
+      "tier": "comum",
+      "gender": "f"
     },
     {
       "id": "av21",
       "style": "lorelei",
-      "seed": "truco-lorelei-20"
+      "seed": "truco-lorelei-21",
+      "tier": "comum",
+      "gender": "m"
     },
     {
       "id": "av22",
       "style": "lorelei",
-      "seed": "truco-lorelei-21"
+      "seed": "truco-lorelei-22",
+      "tier": "comum",
+      "gender": "u"
     },
     {
       "id": "av23",
       "style": "lorelei",
-      "seed": "truco-lorelei-22"
+      "seed": "truco-lorelei-23",
+      "tier": "comum",
+      "gender": "m"
     },
     {
       "id": "av24",
       "style": "lorelei",
-      "seed": "truco-lorelei-23"
+      "seed": "truco-lorelei-24",
+      "tier": "comum",
+      "gender": "f"
     },
     {
       "id": "av25",
       "style": "lorelei",
-      "seed": "truco-lorelei-24"
+      "seed": "truco-lorelei-25",
+      "tier": "comum",
+      "gender": "m"
     },
     {
       "id": "av26",
       "style": "lorelei",
-      "seed": "truco-lorelei-25"
+      "seed": "truco-lorelei-26",
+      "tier": "comum",
+      "gender": "f"
     },
     {
       "id": "av27",
       "style": "lorelei",
-      "seed": "truco-lorelei-26"
+      "seed": "truco-lorelei-27",
+      "tier": "comum",
+      "gender": "u"
     },
     {
       "id": "av28",
       "style": "lorelei",
-      "seed": "truco-lorelei-27"
+      "seed": "truco-lorelei-28",
+      "tier": "comum",
+      "gender": "f"
     },
     {
       "id": "av29",
       "style": "lorelei",
-      "seed": "truco-lorelei-28"
+      "seed": "truco-lorelei-29",
+      "tier": "comum",
+      "gender": "m"
     },
     {
       "id": "av30",
       "style": "lorelei",
-      "seed": "truco-lorelei-29"
+      "seed": "truco-lorelei-30",
+      "tier": "comum",
+      "gender": "f"
     },
     {
       "id": "av31",
       "style": "lorelei",
-      "seed": "truco-lorelei-30"
+      "seed": "truco-lorelei-31",
+      "tier": "comum",
+      "gender": "m"
     },
     {
       "id": "av32",
       "style": "lorelei",
-      "seed": "truco-lorelei-31"
+      "seed": "truco-lorelei-32",
+      "tier": "comum",
+      "gender": "u"
     },
     {
-      "id": "av33",
-      "style": "pixel-art",
-      "seed": "truco-pixel-art-0"
+      "id": "av49",
+      "style": "lorelei",
+      "seed": "truco-lorelei-49",
+      "tier": "incomum",
+      "gender": "m"
     },
     {
-      "id": "av34",
-      "style": "pixel-art",
-      "seed": "truco-pixel-art-1"
+      "id": "av50",
+      "style": "lorelei",
+      "seed": "truco-lorelei-50",
+      "tier": "incomum",
+      "gender": "f"
     },
     {
-      "id": "av35",
-      "style": "pixel-art",
-      "seed": "truco-pixel-art-2"
+      "id": "av51",
+      "style": "lorelei",
+      "seed": "truco-lorelei-51",
+      "tier": "incomum",
+      "gender": "m"
     },
     {
-      "id": "av36",
-      "style": "pixel-art",
-      "seed": "truco-pixel-art-3"
+      "id": "av52",
+      "style": "lorelei",
+      "seed": "truco-lorelei-52",
+      "tier": "incomum",
+      "gender": "f"
     },
     {
-      "id": "av37",
-      "style": "pixel-art",
-      "seed": "truco-pixel-art-4"
+      "id": "av53",
+      "style": "lorelei",
+      "seed": "truco-lorelei-53",
+      "tier": "incomum",
+      "gender": "u"
     },
     {
-      "id": "av38",
-      "style": "pixel-art",
-      "seed": "truco-pixel-art-5"
+      "id": "av54",
+      "style": "lorelei",
+      "seed": "truco-lorelei-54",
+      "tier": "incomum",
+      "gender": "f"
     },
     {
-      "id": "av39",
-      "style": "pixel-art",
-      "seed": "truco-pixel-art-6"
+      "id": "av55",
+      "style": "lorelei",
+      "seed": "truco-lorelei-55",
+      "tier": "incomum",
+      "gender": "m"
     },
     {
-      "id": "av40",
-      "style": "pixel-art",
-      "seed": "truco-pixel-art-7"
+      "id": "av56",
+      "style": "lorelei",
+      "seed": "truco-lorelei-56",
+      "tier": "incomum",
+      "gender": "f"
     },
     {
-      "id": "av41",
-      "style": "pixel-art",
-      "seed": "truco-pixel-art-8"
+      "id": "av57",
+      "style": "lorelei",
+      "seed": "truco-lorelei-57",
+      "tier": "incomum",
+      "gender": "m"
     },
     {
-      "id": "av42",
-      "style": "pixel-art",
-      "seed": "truco-pixel-art-9"
+      "id": "av58",
+      "style": "lorelei",
+      "seed": "truco-lorelei-58",
+      "tier": "incomum",
+      "gender": "u"
     },
     {
-      "id": "av43",
-      "style": "pixel-art",
-      "seed": "truco-pixel-art-10"
+      "id": "av59",
+      "style": "lorelei",
+      "seed": "truco-lorelei-59",
+      "tier": "incomum",
+      "gender": "m"
     },
     {
-      "id": "av44",
-      "style": "pixel-art",
-      "seed": "truco-pixel-art-11"
+      "id": "av60",
+      "style": "lorelei",
+      "seed": "truco-lorelei-60",
+      "tier": "incomum",
+      "gender": "f"
     },
     {
-      "id": "av45",
-      "style": "pixel-art",
-      "seed": "truco-pixel-art-12"
+      "id": "av61",
+      "style": "lorelei",
+      "seed": "truco-lorelei-61",
+      "tier": "incomum",
+      "gender": "m"
     },
     {
-      "id": "av46",
-      "style": "pixel-art",
-      "seed": "truco-pixel-art-13"
+      "id": "av62",
+      "style": "lorelei",
+      "seed": "truco-lorelei-62",
+      "tier": "incomum",
+      "gender": "f"
     },
     {
-      "id": "av47",
-      "style": "pixel-art",
-      "seed": "truco-pixel-art-14"
+      "id": "av63",
+      "style": "lorelei",
+      "seed": "truco-lorelei-63",
+      "tier": "incomum",
+      "gender": "u"
     },
     {
-      "id": "av48",
-      "style": "pixel-art",
-      "seed": "truco-pixel-art-15"
+      "id": "av64",
+      "style": "lorelei",
+      "seed": "truco-lorelei-64",
+      "tier": "incomum",
+      "gender": "f"
+    },
+    {
+      "id": "av65",
+      "style": "lorelei",
+      "seed": "truco-lorelei-65",
+      "tier": "raro",
+      "gender": "m"
+    },
+    {
+      "id": "av66",
+      "style": "lorelei",
+      "seed": "truco-lorelei-66",
+      "tier": "raro",
+      "gender": "f"
+    },
+    {
+      "id": "av67",
+      "style": "lorelei",
+      "seed": "truco-lorelei-67",
+      "tier": "raro",
+      "gender": "m"
+    },
+    {
+      "id": "av68",
+      "style": "lorelei",
+      "seed": "truco-lorelei-68",
+      "tier": "raro",
+      "gender": "f"
+    },
+    {
+      "id": "av69",
+      "style": "lorelei",
+      "seed": "truco-lorelei-69",
+      "tier": "raro",
+      "gender": "u"
+    },
+    {
+      "id": "av70",
+      "style": "lorelei",
+      "seed": "truco-lorelei-70",
+      "tier": "raro",
+      "gender": "f"
+    },
+    {
+      "id": "av71",
+      "style": "lorelei",
+      "seed": "truco-lorelei-71",
+      "tier": "raro",
+      "gender": "m"
+    },
+    {
+      "id": "av72",
+      "style": "lorelei",
+      "seed": "truco-lorelei-72",
+      "tier": "raro",
+      "gender": "f"
+    },
+    {
+      "id": "av73",
+      "style": "lorelei",
+      "seed": "truco-lorelei-73",
+      "tier": "raro",
+      "gender": "m"
+    },
+    {
+      "id": "av74",
+      "style": "lorelei",
+      "seed": "truco-lorelei-74",
+      "tier": "raro",
+      "gender": "u"
+    },
+    {
+      "id": "av75",
+      "style": "lorelei",
+      "seed": "truco-lorelei-75",
+      "tier": "raro",
+      "gender": "m"
+    },
+    {
+      "id": "av76",
+      "style": "lorelei",
+      "seed": "truco-lorelei-76",
+      "tier": "raro",
+      "gender": "f"
     }
   ],
   "credits": {
@@ -246,15 +426,6 @@
       "title": "Lorelei",
       "creator": "Lisa Wischofsky",
       "source": "https://www.figma.com/community/file/1198749693280469639",
-      "license": {
-        "name": "CC0 1.0",
-        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
-      }
-    },
-    "pixel-art": {
-      "title": "Pixel Art",
-      "creator": "DiceBear",
-      "source": "https://www.figma.com/community/file/1198754108850888330",
       "license": {
         "name": "CC0 1.0",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/"

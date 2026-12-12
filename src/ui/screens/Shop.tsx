@@ -1,18 +1,41 @@
+import { Backpack, Sparkle } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { sound } from '../../audio/sound';
-import { AVATAR_ITEMS, BACKS, FRAMES, PHRASE_PACK, TABLES, type ShopItem } from '../../state/catalog';
-import type { SaveData } from '../../state/store';
+import { CATEGORIES, dailyHighlights, isOwned, itemsOf, RARITY, RARITY_ORDER, type ItemKind, type ShopItem } from '../../state/catalog';
+import { localDate, type SaveData } from '../../state/store';
 import { Header } from '../App';
-import { CardBack } from '../CardView';
-import { Avatar, Coins } from '../common';
+import { Coins, Modal, RarityTag } from '../common';
+import { ItemThumb, KitBuilder, PreviewTable } from './ItemPreview';
 
-type Tab = 'back' | 'table' | 'avatar' | 'extra';
+interface Props {
+  save: SaveData;
+  update: (fn: (s: SaveData) => SaveData) => void;
+  onBack: () => void;
+  onInventory: () => void;
+  flash: (t: string) => void;
+}
 
-export function Shop({ save, update, onBack, flash }: { save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onBack: () => void; flash: (t: string) => void }) {
-  const [tab, setTab] = useState<Tab>('back');
-  const owned = new Set(save.owned);
+/** Cartão de item na prateleira, com a borda da raridade. */
+export function ShelfItem({ it, save, onOpen, footer }: { it: ShopItem; save: SaveData; onOpen: () => void; footer: React.ReactNode }) {
+  return (
+    <button className={`shelf-item r-${it.rarity} ${it.animated ? 'is-animated' : ''}`} style={{ ['--rar' as string]: RARITY[it.rarity].color }} onClick={onOpen}>
+      <span className="shelf-preview">
+        <ItemThumb it={it} save={save} />
+      </span>
+      <span className="shelf-name">{it.name}</span>
+      <RarityTag rarity={it.rarity} />
+      <span className="shelf-foot">{footer}</span>
+    </button>
+  );
+}
+
+export function Shop({ save, update, onBack, onInventory, flash }: Props) {
+  const [tab, setTab] = useState<ItemKind>('avatar');
+  const [open, setOpen] = useState<ShopItem | null>(null);
+  const [builder, setBuilder] = useState<string | null>(null);
+  const has = (it: ShopItem) => isOwned(save.owned, it.id);
   const buy = (it: ShopItem) => {
-    if (owned.has(it.id)) return;
+    if (has(it)) return;
     if (save.coins < it.price) {
       flash('Moedas insuficientes');
       return;
@@ -20,67 +43,85 @@ export function Shop({ save, update, onBack, flash }: { save: SaveData; update: 
     update((s) => ({ ...s, coins: s.coins - it.price, owned: [...s.owned, it.id] }));
     sound.play('coins');
     flash(`Comprado: ${it.name}`);
+    if (it.kind === 'kit') setBuilder(it.id);
+    setOpen(null);
   };
-  const equip = (it: ShopItem) => {
-    if (it.kind === 'back' || it.kind === 'table' || it.kind === 'frame') update((s) => ({ ...s, equipped: { ...s.equipped, [it.kind]: it.id } }));
-    if (it.kind === 'avatar' && it.avatar) update((s) => ({ ...s, profile: s.profile ? { ...s.profile, avatar: it.avatar! } : s.profile }));
-  };
-  const isEquipped = (it: ShopItem) =>
-    (it.kind === 'back' && save.equipped.back === it.id) ||
-    (it.kind === 'table' && save.equipped.table === it.id) ||
-    (it.kind === 'frame' && save.equipped.frame === it.id) ||
-    (it.kind === 'avatar' && save.profile?.avatar === it.avatar);
-  const items: ShopItem[] = tab === 'back' ? BACKS : tab === 'table' ? TABLES : tab === 'avatar' ? AVATAR_ITEMS : [...FRAMES, PHRASE_PACK];
+  const items = itemsOf(tab)
+    .filter((i) => i.price > 0)
+    .sort((a, b) => RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity) || a.price - b.price);
+  const highlights = dailyHighlights(localDate());
+  const priceTag = (it: ShopItem) => (has(it) ? <span className="small ok">No inventário</span> : <Coins n={it.price} />);
   return (
-    <div className="screen">
+    <div className="screen shop">
       <Header title="Loja" onBack={onBack} />
-      <p className="center">
-        Saldo: <Coins n={save.coins} />
-      </p>
+      <div className="shop-top">
+        <span>
+          Saldo: <Coins n={save.coins} />
+        </span>
+        <button className="btn small secondary" onClick={onInventory}>
+          <Backpack size={18} weight="duotone" /> Inventário
+        </button>
+      </div>
       <p className="center small muted">Só cosméticos: nada aqui dá vantagem no jogo.</p>
-      <div className="tabs" role="tablist">
-        {([
-          ['back', 'Versos'],
-          ['table', 'Mesas'],
-          ['avatar', 'Avatares'],
-          ['extra', 'Extras'],
-        ] as [Tab, string][]).map(([t, l]) => (
-          <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
-            {l}
+
+      <h3 className="shelf-title">
+        <Sparkle size={18} weight="duotone" /> Destaques do dia
+      </h3>
+      <div className="shelf highlights-row">
+        {highlights.map((it) => (
+          <ShelfItem key={it.id} it={it} save={save} onOpen={() => setOpen(it)} footer={priceTag(it)} />
+        ))}
+      </div>
+
+      <div className="cat-chips" role="tablist">
+        {CATEGORIES.map((c) => (
+          <button key={c.kind} role="tab" aria-selected={tab === c.kind} className={`chip ${tab === c.kind ? 'on' : ''}`} onClick={() => setTab(c.kind)}>
+            {c.label}
           </button>
         ))}
       </div>
-      <div className="shop-grid">
-        {items.map((it) => {
-          const has = owned.has(it.id) || it.price === 0;
-          const eq = isEquipped(it);
-          return (
-            <div key={it.id} className={`shop-item ${eq ? 'equipped' : ''}`}>
-              <div className="shop-preview">
-                {it.kind === 'back' && <CardBack back={it.id} style={{ width: 56 }} />}
-                {it.kind === 'table' && <div className="table-swatch" style={{ background: it.css }} />}
-                {it.kind === 'avatar' && it.avatar && <Avatar id={it.avatar} size={64} />}
-                {it.kind === 'frame' && save.profile && <Avatar id={save.profile.avatar} size={60} frame={it.id} />}
-                {it.kind === 'phrases' && <div className="phr-preview">💬 “Marreco!”</div>}
-              </div>
-              <span className="shop-name">{it.name}</span>
-              {!has ? (
-                <button className="btn small gold" disabled={save.coins < it.price} onClick={() => buy(it)}>
-                  <Coins n={it.price} />
-                </button>
-              ) : it.kind === 'phrases' ? (
-                <span className="small muted">Liberado</span>
-              ) : eq ? (
-                <span className="small ok">Em uso</span>
-              ) : (
-                <button className="btn small" onClick={() => equip(it)}>
-                  Usar
-                </button>
-              )}
-            </div>
-          );
-        })}
+      <div className="shelf grid">
+        {items.map((it) => (
+          <ShelfItem key={it.id} it={it} save={save} onOpen={() => setOpen(it)} footer={priceTag(it)} />
+        ))}
       </div>
+
+      {open && (
+        <Modal onClose={() => setOpen(null)} className="sheet item-detail">
+          <div className="detail-head">
+            <h3>{open.name}</h3>
+            <RarityTag rarity={open.rarity} />
+          </div>
+          {open.desc && <p className="small muted">{open.desc}</p>}
+          <PreviewTable it={open} save={save} />
+          <div className="modal-actions">
+            <button className="btn secondary" onClick={() => setOpen(null)}>
+              Fechar
+            </button>
+            {has(open) ? (
+              <button className="btn primary" onClick={onInventory}>
+                No inventário
+              </button>
+            ) : (
+              <button className="btn gold" disabled={save.coins < open.price} onClick={() => buy(open)}>
+                Comprar · <Coins n={open.price} />
+              </button>
+            )}
+          </div>
+        </Modal>
+      )}
+      {builder && (
+        <KitBuilder
+          kitId={builder}
+          save={save}
+          onClose={() => setBuilder(null)}
+          onSave={(map) => {
+            update((s) => ({ ...s, kitMaps: { ...s.kitMaps, [builder]: map }, equipped: { ...s.equipped, kit: builder } }));
+            setBuilder(null);
+            flash('Kit montado e equipado');
+          }}
+        />
+      )}
     </div>
   );
 }

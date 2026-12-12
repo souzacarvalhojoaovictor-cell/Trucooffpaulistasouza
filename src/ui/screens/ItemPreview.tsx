@@ -1,0 +1,173 @@
+import { useState } from 'react';
+import { PHRASES } from '../../bots/phrases';
+import type { Card, Suit } from '../../engine/cards';
+import { DEFAULT_KIT_MAP, itemById, teamName, type ShopItem } from '../../state/catalog';
+import type { Equipped, SaveData } from '../../state/store';
+import { CardBack, CardView } from '../CardView';
+import { KitIcon, SuitShape } from '../cardArt';
+import { Avatar, Modal, PlayerName } from '../common';
+
+const C = (rank: Card['rank'], suit: Suit): Card => ({ rank, suit });
+/** Vira J → manilhas são os Reis. */
+const VIRA = C('J', 'o');
+const SUIT_ORDER: Suit[] = ['o', 'e', 'c', 'p'];
+const SUIT_LABEL: Record<Suit, string> = { o: '♦ Pica-fumo', e: '♠ Espadilha', c: '♥ Copas', p: '♣ Zap' };
+
+/** O que fica equipado se o item for usado. */
+export function withItem(eq: Equipped, it: ShopItem): Equipped {
+  switch (it.kind) {
+    case 'back':
+    case 'front':
+    case 'suits':
+    case 'table':
+    case 'frame':
+    case 'kit':
+      return { ...eq, [it.kind]: it.id };
+    case 'name':
+      return { ...eq, nameFx: it.id };
+    case 'team':
+      return { ...eq, teamUs: it.id };
+    default:
+      return eq;
+  }
+}
+
+/** Miniatura do item na prateleira. */
+export function ItemThumb({ it, save }: { it: ShopItem; save: SaveData }) {
+  const av = save.profile?.avatar ?? 'av01';
+  const eq = save.equipped;
+  switch (it.kind) {
+    case 'avatar':
+      return <Avatar id={it.avatar!} size={60} />;
+    case 'frame':
+      return <Avatar id={av} size={56} frame={it.id} />;
+    case 'name':
+      return (
+        <span className="name-thumb">
+          <PlayerName name={save.profile?.name ?? 'Você'} fx={it.id} />
+        </span>
+      );
+    case 'back':
+      return <CardBack back={it.id} style={{ width: 46 }} />;
+    case 'front':
+      return (
+        <span className="thumb-cards">
+          <CardView card={C('K', 'c')} front={it.id} suits={eq.suits} />
+          <CardView card={C('7', 'p')} front={it.id} suits={eq.suits} />
+        </span>
+      );
+    case 'suits':
+      return (
+        <svg viewBox="0 0 220 60" width="112" height="32" aria-hidden className="suits-thumb">
+          {SUIT_ORDER.map((s, i) => (
+            <g key={s} transform={`translate(${30 + i * 53} 30)`}>
+              <SuitShape suit={s} set={it.id} size={0.5} />
+            </g>
+          ))}
+        </svg>
+      );
+    case 'table':
+      return <span className={`table-swatch ${it.fx ?? ''}`} style={{ background: it.css }} />;
+    case 'team':
+      return (
+        <span className="team-thumb">
+          <KitIcon name={it.icon ?? 'person'} size={28} color="#f3d98b" />
+          <b>{it.name}</b>
+        </span>
+      );
+    case 'phrases': {
+      const ph = PHRASES.find((p) => `phrases:${p.pack}` === it.id);
+      return <span className="phr-preview">“{ph?.text ?? '…'}”</span>;
+    }
+    case 'kit':
+      return it.designs ? (
+        <span className="thumb-cards">
+          <CardView card={C('K', 'p')} vira={VIRA} kit={{ kit: it.id, map: DEFAULT_KIT_MAP }} front={eq.front} suits={eq.suits} />
+        </span>
+      ) : (
+        <span className="thumb-cards">
+          <CardView card={C('K', 'p')} vira={VIRA} front={eq.front} suits={eq.suits} />
+        </span>
+      );
+  }
+}
+
+/** Mesa de exemplo com o item aplicado (animado, se o item for animado). */
+export function PreviewTable({ it, save }: { it: ShopItem; save: SaveData }) {
+  const eq = withItem(save.equipped, it);
+  const table = itemById(eq.table);
+  const avatar = it.kind === 'avatar' ? it.avatar! : (save.profile?.avatar ?? 'av01');
+  const kitMap = save.kitMaps[eq.kit] ?? DEFAULT_KIT_MAP;
+  const kit = { kit: eq.kit, map: kitMap };
+  const phrase = it.kind === 'phrases' ? PHRASES.filter((p) => `phrases:${p.pack}` === it.id).slice(0, 2) : [];
+  return (
+    <div className={`preview-table ${table?.fx ?? ''}`} style={{ background: table?.css }}>
+      <div className="pv-score">
+        <span>{teamName(eq.teamUs, 'NÓS')}</span>
+        <b>7 x 5</b>
+        <span>{teamName(it.kind === 'team' ? 'team:eles' : eq.teamThem, 'ELES')}</span>
+      </div>
+      <div className="pv-player">
+        <Avatar id={avatar} size={52} frame={eq.frame} />
+        <PlayerName name={save.profile?.name ?? 'Você'} fx={eq.nameFx} />
+        {phrase.map((p) => (
+          <span key={p.id} className="bubble">
+            {p.text}
+          </span>
+        ))}
+      </div>
+      <div className="pv-cards">
+        <CardBack back={eq.back} className="pv-back" />
+        <CardView card={C('3', 'c')} vira={VIRA} front={eq.front} suits={eq.suits} />
+        <CardView card={C('A', 'e')} vira={VIRA} front={eq.front} suits={eq.suits} />
+        <CardView card={C('K', 'p')} vira={VIRA} highlight front={eq.front} suits={eq.suits} kit={kit} />
+      </div>
+      <div className="pv-vira">
+        Vira {VIRA.rank} · Manilha K
+      </div>
+    </div>
+  );
+}
+
+/** Montar manilhas: escolhe o desenho do kit em ♦ ♠ ♥ ♣ (Zap). */
+export function KitBuilder({ kitId, save, onSave, onClose }: { kitId: string; save: SaveData; onSave: (map: [number, number, number, number]) => void; onClose: () => void }) {
+  const it = itemById(kitId)!;
+  const [map, setMap] = useState<[number, number, number, number]>(save.kitMaps[kitId] ?? DEFAULT_KIT_MAP);
+  const [slot, setSlot] = useState(3);
+  const choose = (d: number) => {
+    const next = [...map] as [number, number, number, number];
+    const other = next.indexOf(d);
+    if (other >= 0 && other !== slot) next[other] = next[slot]; // troca, sem repetir desenho
+    next[slot] = d;
+    setMap(next);
+  };
+  return (
+    <Modal onClose={onClose} className="sheet kit-builder">
+      <h3>Montar manilhas: {it.name}</h3>
+      <p className="small muted">Toque numa manilha e depois no desenho. Cada naipe tem um desenho diferente.</p>
+      <div className="kb-slots">
+        {SUIT_ORDER.map((s, i) => (
+          <button key={s} className={`kb-slot ${slot === i ? 'on' : ''}`} onClick={() => setSlot(i)}>
+            <CardView card={C('K', s)} vira={VIRA} front={save.equipped.front} suits={save.equipped.suits} kit={{ kit: kitId, map }} />
+            <small>{SUIT_LABEL[s]}</small>
+          </button>
+        ))}
+      </div>
+      <div className="kb-designs">
+        {it.designs!.map((d, i) => (
+          <button key={d} className={`kb-design ${map[slot] === i ? 'on' : ''} ${map.includes(i) ? 'used' : ''}`} onClick={() => choose(i)} aria-label={d}>
+            <KitIcon name={d} color="#f5ebd7" />
+          </button>
+        ))}
+      </div>
+      <div className="modal-actions">
+        <button className="btn secondary" onClick={onClose}>
+          Cancelar
+        </button>
+        <button className="btn primary" onClick={() => onSave(map)}>
+          Salvar
+        </button>
+      </div>
+    </Modal>
+  );
+}

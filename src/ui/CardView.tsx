@@ -6,7 +6,8 @@ import {
 } from '@letele/playing-cards';
 import type { ComponentType, CSSProperties } from 'react';
 import { isManilha, isZap, strength, SUIT_NAME, type Card } from '../engine/cards';
-import { BACKS } from '../state/catalog';
+import { itemById } from '../state/catalog';
+import { CustomFace, KitIcon, needsCustomFace, SUIT_INDEX, suitColor } from './cardArt';
 
 type Svg = ComponentType<{ style?: CSSProperties; title?: string }>;
 const FACES: Record<string, Svg> = {
@@ -69,12 +70,19 @@ function ClassicBack({ color, dark }: { color: string; dark: string }) {
   );
 }
 
-export function CardBack({ back = 'back:classico', style, className = '' }: { back?: string; style?: CSSProperties; className?: string; light?: boolean }) {
-  const item = BACKS.find((b) => b.id === back);
+export function CardBack({ back = 'back:classico', style, className = '', light }: { back?: string; style?: CSSProperties; className?: string; light?: boolean }) {
+  const item = itemById(back);
   if (back === 'back:azul')
     return (
       <div className={`card ${className}`} style={style}>
         <ClassicBack color="#1f5fb8" dark="#0f3a78" />
+      </div>
+    );
+  if (item?.fx)
+    return (
+      <div className={`card card-css-back ${className}`} style={style}>
+        {/* versão leve nas mãos dos bots: sem animação pesada */}
+        <div className={`card-css-inner ${item.fx} ${light ? 'fx-light' : ''}`} />
       </div>
     );
   if (!item?.css)
@@ -90,7 +98,20 @@ export function CardBack({ back = 'back:classico', style, className = '' }: { ba
   );
 }
 
-export function CardView({ card, vira, highlight, back, className = '', style, onClick, selected, disabled, label }: Props) {
+/** Centro da manilha com o desenho do kit; o índice do canto continua visível. */
+function KitCenter({ card, kit }: { card: Card; kit: { kit: string; map: [number, number, number, number] | null } }) {
+  const it = itemById(kit.kit);
+  if (!it?.designs || !it.theme) return null;
+  const map = kit.map ?? [0, 1, 2, 3];
+  const design = it.designs[map[SUIT_INDEX[card.suit]]] ?? it.designs[0];
+  return (
+    <div className={`kit-center ${it.animated ? 'kit-anim' : ''}`} style={{ background: it.theme.bg, borderColor: it.theme.ring }}>
+      <KitIcon name={design} color={suitColor(card.suit)} />
+    </div>
+  );
+}
+
+export function CardView({ card, vira, highlight, back, className = '', style, onClick, selected, disabled, label, front, suits, kit }: Props) {
   if (!card) {
     return (
       <button type="button" className={`card-btn ${className} ${selected ? 'selected' : ''}`} style={style} onClick={onClick} disabled={disabled || !onClick} aria-label={label ?? 'Carta virada'}>
@@ -106,9 +127,11 @@ export function CardView({ card, vira, highlight, back, className = '', style, o
     'card',
     highlight && man ? (zap ? 'manilha zap' : 'manilha') : '',
   ].join(' ');
+  const showKit = man && !!kit && kit.kit !== 'kit:classico';
   const inner = (
-    <div className={cls}>
-      <Face style={{ width: '100%', height: '100%', display: 'block' }} />
+    <div className={`${cls} ${front === 'front:holo' ? 'holo' : ''}`}>
+      {needsCustomFace(front, suits) ? <CustomFace card={card} front={front} suits={suits} /> : <Face style={{ width: '100%', height: '100%', display: 'block' }} />}
+      {showKit && <KitCenter card={card} kit={kit!} />}
     </div>
   );
   const aria = label ?? `${cardName(card)}${man ? (zap ? ', Zap' : ', manilha') : ''}`;

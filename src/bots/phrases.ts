@@ -6,7 +6,7 @@ export interface Phrase {
   /** Só aparece em partidas com parceiro (2x2 / 3x3). */
   team?: boolean;
   /** Pertence ao pacote extra da loja. */
-  pack?: 'extra';
+  pack?: 'extra' | 'boteco' | 'provocacao';
 }
 
 export const PHRASES: Phrase[] = [
@@ -44,6 +44,22 @@ export const PHRASES: Phrase[] = [
   { id: 'xPeixe', text: 'Peixe grande na rede!', kind: 'zoeira', pack: 'extra' },
   { id: 'xCafe', text: 'Bota mais um café aí', kind: 'zoeira', pack: 'extra' },
   { id: 'xTremeu', text: 'A mão tremeu, hein?', kind: 'zoeira', pack: 'extra' },
+  // pacote Boteco (loja)
+  { id: 'bDesce', text: 'Desce mais uma!', kind: 'zoeira', pack: 'boteco' },
+  { id: 'bPendura', text: 'Pendura na conta', kind: 'zoeira', pack: 'boteco' },
+  { id: 'bGarcom', text: 'Garçom, traz o troco dele!', kind: 'zoeira', pack: 'boteco' },
+  { id: 'bSaideira', text: 'Essa é a saideira', kind: 'zoeira', pack: 'boteco' },
+  { id: 'bPetisco', text: 'Pede um torresmo aí', kind: 'zoeira', pack: 'boteco' },
+  { id: 'bBalcao', text: 'Aprendi no balcão', kind: 'zoeira', pack: 'boteco' },
+  { id: 'bChoro', text: 'Pode chorar no balcão', kind: 'zoeira', pack: 'boteco' },
+  // pacote Provocação (loja)
+  { id: 'pChora', text: 'Chora não!', kind: 'zoeira', pack: 'provocacao' },
+  { id: 'pFantastico', text: 'Pede música no Fantástico', kind: 'zoeira', pack: 'provocacao' },
+  { id: 'pManual', text: 'Quer que eu empreste o manual?', kind: 'zoeira', pack: 'provocacao' },
+  { id: 'pTreino', text: 'Isso foi treino?', kind: 'zoeira', pack: 'provocacao' },
+  { id: 'pCafe', text: 'Vai tomar um café e volta', kind: 'zoeira', pack: 'provocacao' },
+  { id: 'pSacola', text: 'Pega a sacola e vai', kind: 'zoeira', pack: 'provocacao' },
+  { id: 'pFreguês', text: 'Freguês de caderneta', kind: 'zoeira', pack: 'provocacao' },
 ];
 
 export const PHRASE_BY_ID: Record<string, Phrase> = Object.fromEntries(PHRASES.map((p) => [p.id, p]));

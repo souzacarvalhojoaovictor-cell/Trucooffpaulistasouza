@@ -26,7 +26,7 @@ import {
   type TrucoVote,
 } from '../engine/types';
 import { botCosmetics, type BotLook } from './cosmetics';
-import { drawBotNames } from './names';
+import { drawBotNames, type Gender } from './names';
 import type { ModeKey, ModeStats, Settings } from './store';
 
 export const HUMAN: Seat = 0;
@@ -34,6 +34,8 @@ export const HUMAN: Seat = 0;
 export interface PlayerInfo {
   seat: Seat;
   name: string;
+  /** Gênero do nome (o avatar sempre combina com ele). */
+  gender?: Gender;
   avatar: string;
   human: boolean;
   team: 0 | 1;
@@ -213,9 +215,9 @@ export class MatchController {
           look: { avatar: cfg.playerAvatar, frame: 'frame:nenhuma', nameFx: 'name:padrao', kit: 'kit:classico', kitMap: null, ...cfg.playerLook },
         } as PlayerInfo;
       }
-      const look = botCosmetics(cfg.stake, this.rng, used);
+      const look = botCosmetics(cfg.stake, this.rng, used, names[seat - 1].gender);
       used.add(look.avatar);
-      return { seat, name: names[seat - 1], avatar: look.avatar, human: false, team: teamOf(seat), look };
+      return { seat, name: names[seat - 1].name, gender: names[seat - 1].gender, avatar: look.avatar, human: false, team: teamOf(seat), look };
     });
   }
 

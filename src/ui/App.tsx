@@ -19,6 +19,7 @@ import { EndScreen } from './screens/EndScreen';
 import { Onboarding } from './screens/Onboarding';
 import { ProfileScreen } from './screens/Profile';
 import { SettingsScreen } from './screens/Settings';
+import { Inventory } from './screens/Inventory';
 import { Shop } from './screens/Shop';
 import { StatsScreen } from './screens/Stats';
 import { TutorialIntro } from './screens/Tutorial';
@@ -42,6 +43,7 @@ type Screen =
   | { id: 'game'; setup: GameSetup }
   | { id: 'end'; setup: GameSetup; summary: MatchSummary; coinsDelta: number; unlocked: string[] }
   | { id: 'shop' }
+  | { id: 'inventory'; from: 'menu' | 'shop' }
   | { id: 'stats' }
   | { id: 'tutorial' }
   | { id: 'profile' }
@@ -191,6 +193,7 @@ export function App() {
               </button>
               <div className="menu-grid">
                 <button className="btn" onClick={() => setScreen({ id: 'shop' })}>🛒 Loja</button>
+                <button className="btn" onClick={() => setScreen({ id: 'inventory', from: 'menu' })}>🎒 Inventário</button>
                 <button className="btn" onClick={() => setScreen({ id: 'stats' })}>📊 Estatísticas</button>
                 <button className="btn" onClick={() => setScreen({ id: 'tutorial' })}>🎓 Tutorial</button>
                 <button className="btn" onClick={() => setScreen({ id: 'profile' })}>👤 Perfil</button>
@@ -301,7 +304,11 @@ export function App() {
           />
         );
       case 'shop':
-        return <Shop save={save} update={update} onBack={() => setScreen({ id: 'menu' })} flash={flash} />;
+        return <Shop save={save} update={update} onBack={() => setScreen({ id: 'menu' })} onInventory={() => setScreen({ id: 'inventory', from: 'shop' })} flash={flash} />;
+      case 'inventory': {
+        const from = screen.from;
+        return <Inventory save={save} update={update} onBack={() => setScreen(from === 'shop' ? { id: 'shop' } : { id: 'menu' })} flash={flash} />;
+      }
       case 'stats':
         return <StatsScreen save={save} onBack={() => setScreen({ id: 'menu' })} />;
       case 'tutorial':
@@ -322,7 +329,7 @@ export function App() {
   }, [screen, save, daily]);
 
   return (
-    <div className="app">
+    <div className={`app ${save.settings.reducedEffects ? 'reduced-fx' : ''}`}>
       {body}
       {toast && <div className="app-toast">{toast}</div>}
     </div>

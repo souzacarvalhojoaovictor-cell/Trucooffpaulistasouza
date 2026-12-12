@@ -5,7 +5,7 @@
 import type { Level } from '../bots/ai';
 import { DEFAULT_RULES, EMPTY_PROFILE, type HouseRules, type OpponentProfile } from '../engine/types';
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export type ModeKey = '1x1' | '2x2' | '3x3';
 
@@ -133,6 +133,15 @@ export function migrate(raw: unknown): SaveData {
     delete st.confirmCard;
     if (![15, 20, 30].includes(st.turnTimer as number)) st.turnTimer = 20;
     r.settings = st as Partial<Settings>;
+  }
+  // v2 → v3: avatares Pixel Art (av33–av48) saem; vira o Lorelei equivalente (av49–av64)
+  if ((r.version ?? 1) < 3) {
+    const map = (id: string) => {
+      const n = Number(id.replace('av', ''));
+      return n >= 33 && n <= 48 ? `av${n + 16}` : id;
+    };
+    if (r.profile?.avatar) r.profile = { ...r.profile, avatar: map(r.profile.avatar) };
+    if (r.owned) r.owned = r.owned.map((o) => (o.startsWith('avatar:') ? `avatar:${map(o.slice(7))}` : o));
   }
   const stats = { ...base.stats };
   for (const m of ['1x1', '2x2', '3x3'] as ModeKey[]) stats[m] = { ...emptyStats(), ...(r.stats?.[m] ?? {}) };

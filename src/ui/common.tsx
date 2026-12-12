@@ -1,12 +1,33 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { avatarUrl, itemById } from '../state/catalog';
+import { avatarUrl, itemById, RARITY, type Rarity } from '../state/catalog';
 import { dailyAvailable, type SaveData } from '../state/store';
 
 export function Avatar({ id, size = 48, frame, className = '', style, team }: { id: string; size?: number; frame?: string; className?: string; style?: CSSProperties; team?: 'us' | 'them' }) {
-  const f = frame ? itemById(frame)?.css : undefined;
+  const it = frame ? itemById(frame) : undefined;
+  const f = it?.css;
+  const fx = it?.fx;
   return (
-    <span className={`avatar ${team ? 'team-' + team : ''} ${className}`} style={{ width: size, height: size, ...(f ? { background: f, padding: 3 } : {}), ...style }}>
+    <span
+      className={`avatar ${team ? 'team-' + team : ''} ${fx ? 'frame-fx ' + fx : ''} ${className}`}
+      style={{ width: size, height: size, ...(f || fx ? { background: f, padding: Math.max(3, Math.round(size / 16)) } : {}), ...style }}
+    >
       <img src={avatarUrl(id)} alt="" width={size} height={size} draggable={false} />
+      {fx === 'fr-cartas' && (
+        <i className="orbit" aria-hidden>
+          <b />
+          <b />
+          <b />
+        </i>
+      )}
+    </span>
+  );
+}
+
+/** Selo de raridade com a cor da raridade. */
+export function RarityTag({ rarity }: { rarity: Rarity }) {
+  return (
+    <span className={`rarity-tag r-${rarity}`} style={{ color: RARITY[rarity].color }}>
+      {RARITY[rarity].label}
     </span>
   );
 }

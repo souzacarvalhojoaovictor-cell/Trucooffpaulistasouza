@@ -48,7 +48,7 @@ describe('save versionado (v1 → v2)', () => {
       equipped: { back: 'back:azul', table: 'table:verde', frame: 'frame:nenhuma' },
     };
     const s = migrate(v1);
-    expect(s.version).toBe(2);
+    expect(s.version).toBe(3);
     expect(s.coins).toBe(250);
     expect(s.settings.sfx).toBe(false);
     expect(s.settings.turnTimer).toBe(20);
@@ -63,5 +63,14 @@ describe('save versionado (v1 → v2)', () => {
   it('mantém tempo válido (15/20/30)', () => {
     expect(migrate({ version: 1, settings: { turnTimer: 30 } }).settings.turnTimer).toBe(30);
     expect(migrate({ version: 1, settings: { turnTimer: 45 } }).settings.turnTimer).toBe(20);
+  });
+});
+
+describe('save v2 → v3 (sai o Pixel Art)', () => {
+  it('troca o avatar Pixel Art pelo Lorelei equivalente e mantém a posse', () => {
+    const s = migrate({ version: 2, profile: { name: 'Ana', avatar: 'av35', createdAt: '' }, owned: ['avatar:av40', 'back:azul'] });
+    expect(s.profile!.avatar).toBe('av51');
+    expect(s.owned).toContain('avatar:av56');
+    expect(s.owned).not.toContain('avatar:av40');
   });
 });

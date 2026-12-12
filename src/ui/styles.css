@@ -2081,3 +2081,648 @@ input[type='range'] {
     animation-duration: var(--ring-dur, var(--bar-dur)) !important;
   }
 }
+
+/* ================================================= fase B: loja, inventário, cosméticos */
+
+/* raridade */
+.rarity-tag {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.shop-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.shop-top .btn,
+.btn.small.secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.shelf-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 6px;
+  font-size: 0.95rem;
+}
+.cat-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 0;
+  scrollbar-width: none;
+}
+.cat-chips .chip {
+  flex: none;
+  white-space: nowrap;
+}
+.chip.on {
+  background: #f3d98b;
+  color: #2b1408;
+  border-color: #f3d98b;
+}
+.shelf.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px;
+  padding-bottom: 16px;
+}
+.shelf.highlights-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.shelf-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  border: 2px solid var(--rar);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.25));
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.25);
+  min-width: 0;
+}
+.shelf-item.r-lendario {
+  box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.25), 0 0 12px rgba(232, 185, 49, 0.55);
+}
+.shelf-preview {
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+.shelf-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.15;
+  min-height: 2.3em;
+  display: flex;
+  align-items: center;
+}
+.shelf-foot {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.highlights-row .shelf-preview {
+  height: 58px;
+}
+.highlights-row .shelf-name {
+  font-size: 0.7rem;
+}
+.thumb-cards {
+  display: flex;
+  gap: 3px;
+}
+.thumb-cards .card-wrap {
+  width: 42px;
+}
+.name-thumb {
+  background: rgba(0, 0, 0, 0.45);
+  padding: 4px 10px;
+  border-radius: 999px;
+  max-width: 100%;
+}
+.team-thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.8rem;
+}
+.table-swatch {
+  position: relative;
+  display: block;
+  width: 80px;
+  height: 52px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 4px #4a2511;
+}
+.phr-preview {
+  background: #fff;
+  color: #222;
+  font-size: 0.72rem;
+  padding: 6px 8px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+/* detalhe e mesa de exemplo */
+.item-detail .detail-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.preview-table {
+  position: relative;
+  border-radius: 22px;
+  padding: 14px 12px 12px;
+  margin: 10px 0;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 6px #4a2511, inset 0 0 0 8px #2b1408, inset 0 0 30px rgba(0, 0, 0, 0.5);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: 'score score' 'player cards' 'vira vira';
+  gap: 8px;
+  align-items: center;
+}
+.pv-score {
+  grid-area: score;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 0.75rem;
+  font-weight: 800;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 999px;
+  padding: 3px 10px;
+  justify-self: center;
+  position: relative;
+}
+.pv-score b {
+  color: #f3d98b;
+  font-size: 1rem;
+}
+.pv-player {
+  grid-area: player;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+  max-width: 120px;
+}
+.pv-player .bubble {
+  white-space: normal;
+  font-size: 0.7rem;
+  text-align: center;
+}
+.pv-cards {
+  grid-area: cards;
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+.pv-cards > * {
+  width: 50px;
+  flex: none;
+}
+.pv-vira {
+  grid-area: vira;
+  justify-self: center;
+  font-size: 0.7rem;
+  background: rgba(0, 0, 0, 0.45);
+  padding: 2px 8px;
+  border-radius: 999px;
+  position: relative;
+}
+.modal-actions.wrap {
+  flex-wrap: wrap;
+}
+
+/* centro da manilha com o kit */
+.kit-center {
+  position: absolute;
+  left: 21%;
+  right: 21%;
+  top: 13%;
+  bottom: 13%;
+  border-radius: 10%/7%;
+  border: 2px solid;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8%;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.7);
+  overflow: hidden;
+}
+.kit-center svg {
+  width: 100%;
+  height: auto;
+}
+.kit-anim::after {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.75) 50%, transparent 60%);
+  animation: sheen 2.8s ease-in-out infinite;
+}
+@keyframes sheen {
+  0% {
+    transform: translateX(-60%);
+  }
+  60%,
+  100% {
+    transform: translateX(60%);
+  }
+}
+
+/* montar manilhas */
+.kb-slots {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 8px 0;
+}
+.kb-slot {
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: inherit;
+  font: inherit;
+}
+.kb-slot small {
+  font-size: 0.6rem;
+}
+.kb-slot.on {
+  border-color: #f3d98b;
+  background: rgba(243, 217, 139, 0.15);
+}
+.kb-designs {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+.kb-design {
+  aspect-ratio: 1;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.3);
+  padding: 6px;
+}
+.kb-design.used {
+  opacity: 0.55;
+}
+.kb-design.on {
+  opacity: 1;
+  border-color: #f3d98b;
+  box-shadow: 0 0 8px rgba(243, 217, 139, 0.6);
+}
+
+/* efeitos de nome */
+.nfx-vermelho {
+  color: #ff6b6b;
+}
+.nfx-azul {
+  color: #79b8ff;
+}
+.nfx-verde {
+  color: #6fe0a4;
+}
+.nfx-dourado {
+  color: #e9c46a;
+}
+.nfx-por-do-sol,
+.nfx-oceano,
+.nfx-rgb,
+.nfx-ouro,
+.nfx-fogo,
+.nfx-gelo {
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.nfx-por-do-sol {
+  background-image: linear-gradient(90deg, #ffb347, #ff5e62);
+}
+.nfx-oceano {
+  background-image: linear-gradient(90deg, #4facfe, #00f2fe);
+}
+.nfx-rgb {
+  background-image: linear-gradient(90deg, #ff4d4d, #ffd84d, #4dff88, #4dd2ff, #b84dff, #ff4d4d);
+  background-size: 200% 100%;
+  animation: name-slide 3s linear infinite;
+}
+.nfx-ouro {
+  background-image: linear-gradient(100deg, #8a6a25 0%, #f3d98b 40%, #fff6d0 50%, #f3d98b 60%, #8a6a25 100%);
+  background-size: 250% 100%;
+  animation: name-slide 2.6s linear infinite;
+}
+.nfx-fogo {
+  background-image: linear-gradient(0deg, #ff3d00, #ff9100 45%, #ffe57f);
+  background-size: 100% 200%;
+  animation: name-fire 0.9s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 4px rgba(255, 90, 0, 0.8));
+}
+.nfx-gelo {
+  background-image: linear-gradient(100deg, #9be7ff 0%, #ffffff 45%, #9be7ff 55%, #5ab4e6 100%);
+  background-size: 250% 100%;
+  animation: name-slide 3.4s linear infinite;
+  filter: drop-shadow(0 0 3px rgba(155, 231, 255, 0.8));
+}
+.nfx-neon {
+  color: #fff;
+  text-shadow: 0 0 4px #ff2bd6, 0 0 10px #ff2bd6;
+  animation: neon 2.4s ease-in-out infinite;
+}
+@keyframes name-slide {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes name-fire {
+  to {
+    background-position: 0 100%;
+  }
+}
+@keyframes neon {
+  0%,
+  100% {
+    text-shadow: 0 0 4px #ff2bd6, 0 0 10px #ff2bd6;
+  }
+  50% {
+    text-shadow: 0 0 6px #2bf3ff, 0 0 16px #2bf3ff;
+  }
+}
+
+/* molduras animadas */
+.avatar.frame-fx {
+  position: relative;
+  overflow: visible;
+  isolation: isolate;
+}
+.avatar.frame-fx img {
+  border-radius: 50%;
+  position: relative;
+  z-index: 1;
+}
+.avatar.frame-fx::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  z-index: 0;
+}
+.fr-rgb::before {
+  background: conic-gradient(#ff4d4d, #ffd84d, #4dff88, #4dd2ff, #b84dff, #ff4d4d);
+  animation: spin 2.5s linear infinite;
+}
+.fr-raios::before {
+  background: conic-gradient(#1b2a6b, #9fd3ff 10%, #1b2a6b 20%, #ffffff 24%, #1b2a6b 30%, #9fd3ff 55%, #1b2a6b 70%, #fff 74%, #1b2a6b);
+  animation: spin 1.4s steps(6) infinite;
+  filter: drop-shadow(0 0 4px #9fd3ff);
+}
+.fr-fumaca::before {
+  background: radial-gradient(circle at 30% 30%, #bbb, #555 60%, #222);
+  filter: blur(1px);
+  animation: smoke 3s ease-in-out infinite;
+}
+.fr-chamas::before {
+  inset: -4px;
+  background: conic-gradient(from 0deg, #ff3d00, #ffb300, #ff6d00, #ffd54f, #ff3d00);
+  filter: blur(2px) drop-shadow(0 0 6px #ff6d00);
+  animation: spin 1.8s linear infinite, flicker 0.4s ease-in-out infinite alternate;
+}
+.fr-diamantes::before {
+  background: conic-gradient(#f3d98b, #fff 8%, #c9a04a 16%, #8a6a25 30%, #f3d98b 45%, #fff 52%, #c9a04a 60%, #8a6a25 80%, #f3d98b);
+  animation: spin 4s linear infinite;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+}
+.fr-cartas::before {
+  background: conic-gradient(#7a1f2b, #c9a04a, #7a1f2b);
+}
+.avatar .orbit {
+  position: absolute;
+  inset: -16%;
+  z-index: 2;
+  animation: spin 4s linear infinite;
+  pointer-events: none;
+}
+.avatar .orbit b {
+  position: absolute;
+  width: 22%;
+  aspect-ratio: 5 / 7;
+  background: #fff;
+  border: 1px solid #c9a04a;
+  border-radius: 2px;
+  left: 39%;
+  top: -4%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+.avatar .orbit b::after {
+  content: '♥';
+  position: absolute;
+  inset: 0;
+  font-size: 0.5em;
+  color: #c8102e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.avatar .orbit b:nth-child(2) {
+  transform: rotate(120deg);
+  transform-origin: 50% 300%;
+}
+.avatar .orbit b:nth-child(3) {
+  transform: rotate(240deg);
+  transform-origin: 50% 300%;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes flicker {
+  to {
+    filter: blur(3px) drop-shadow(0 0 10px #ffb300);
+  }
+}
+@keyframes smoke {
+  50% {
+    transform: scale(1.08) rotate(20deg);
+    opacity: 0.75;
+  }
+}
+
+/* versos animados */
+.card-css-inner[class*='bk-'] {
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 3px #fff;
+}
+.bk-lava {
+  background: radial-gradient(circle at 30% 30%, #ffd54f, transparent 30%), radial-gradient(circle at 70% 70%, #ff6d00, transparent 35%), linear-gradient(160deg, #b71c1c, #3e0a00);
+  background-size: 200% 200%;
+  animation: lava 5s ease-in-out infinite alternate;
+}
+.bk-oceano {
+  background: repeating-radial-gradient(circle at 50% 120%, #0d47a1 0 8px, #1976d2 8px 16px, #4fc3f7 16px 18px);
+  background-size: 140% 140%;
+  animation: lava 6s ease-in-out infinite alternate;
+}
+.bk-aurora {
+  background: linear-gradient(170deg, #021b2b, #04333f 40%, #0a1a3a), linear-gradient(90deg, #00e676, #00b0ff, #d500f9);
+  background-blend-mode: screen;
+  background-size: 100% 100%, 300% 100%;
+  animation: aurora 6s linear infinite;
+}
+.bk-galaxia {
+  background: radial-gradient(1px 1px at 20% 30%, #fff, transparent), radial-gradient(1.5px 1.5px at 70% 60%, #fff, transparent), radial-gradient(1px 1px at 40% 80%, #fff, transparent),
+    radial-gradient(ellipse at 50% 50%, #7c4dff, #311b92 40%, #0b0620 75%);
+  background-size: 100% 100%;
+  animation: galaxy 8s linear infinite;
+}
+.bk-ouro {
+  background: linear-gradient(120deg, #8a6a25, #f3d98b 30%, #fff6d0 40%, #c9a04a 55%, #8a6a25 75%, #f3d98b);
+  background-size: 300% 300%;
+  animation: lava 3.5s ease-in-out infinite alternate;
+}
+.bk-naipes {
+  background-color: #7a1f2b;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.14) 20%, transparent 22%);
+  background-size: 12px 12px;
+}
+.bk-naipes::before {
+  content: '♠ ♥ ♣ ♦ ♠ ♥ ♣ ♦ ♠ ♥ ♣ ♦ ♠ ♥ ♣ ♦';
+  position: absolute;
+  inset: -100% 0 0;
+  color: #f3d98b;
+  font-size: 10px;
+  line-height: 13px;
+  word-spacing: 4px;
+  text-align: center;
+  white-space: normal;
+  animation: rain 3s linear infinite;
+}
+@keyframes lava {
+  to {
+    background-position: 100% 100%;
+  }
+}
+@keyframes aurora {
+  to {
+    background-position: 0 0, -300% 0;
+  }
+}
+@keyframes galaxy {
+  to {
+    filter: hue-rotate(60deg);
+  }
+}
+@keyframes rain {
+  to {
+    transform: translateY(50%);
+  }
+}
+/* versão leve nas mãos dos bots */
+.fx-light,
+.fx-light::before {
+  animation: none !important;
+}
+
+/* frente holográfica */
+.card.holo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 6%/4.3%;
+  background: linear-gradient(115deg, transparent 25%, rgba(255, 0, 128, 0.18) 38%, rgba(0, 255, 200, 0.2) 48%, rgba(255, 230, 0, 0.18) 58%, transparent 70%);
+  background-size: 250% 250%;
+  mix-blend-mode: multiply;
+  animation: holo 3.5s linear infinite;
+  pointer-events: none;
+}
+@keyframes holo {
+  from {
+    background-position: 100% 100%;
+  }
+  to {
+    background-position: -150% -150%;
+  }
+}
+.suit-glow {
+  animation: suit-glow 2s ease-in-out infinite;
+}
+@keyframes suit-glow {
+  50% {
+    opacity: 0.85;
+  }
+}
+
+/* mesas lendárias */
+.tb-cassino::after,
+.tb-estrelas::after,
+.tb-vulcao::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.felt.tb-cassino::after,
+.preview-table.tb-cassino::after,
+.table-swatch.tb-cassino::after {
+  background: linear-gradient(110deg, transparent 35%, rgba(243, 217, 139, 0.22) 50%, transparent 65%);
+  background-size: 300% 100%;
+  animation: name-slide 5s linear infinite;
+  box-shadow: inset 0 0 0 3px rgba(243, 217, 139, 0.5);
+}
+.tb-estrelas::after {
+  background-image: radial-gradient(1.5px 1.5px at 10% 20%, #fff, transparent), radial-gradient(1px 1px at 30% 70%, #fff, transparent), radial-gradient(2px 2px at 60% 30%, #fff, transparent),
+    radial-gradient(1px 1px at 80% 80%, #fff, transparent), radial-gradient(1.5px 1.5px at 90% 15%, #fff, transparent), radial-gradient(1px 1px at 45% 50%, #fff, transparent);
+  animation: twinkle 2.5s ease-in-out infinite alternate;
+}
+.tb-vulcao::after {
+  background: radial-gradient(ellipse at 50% 110%, rgba(255, 100, 0, 0.45), transparent 60%);
+  animation: lava-glow 2.2s ease-in-out infinite alternate;
+}
+@keyframes twinkle {
+  to {
+    opacity: 0.4;
+  }
+}
+@keyframes lava-glow {
+  to {
+    opacity: 0.5;
+  }
+}
+
+/* efeitos visuais reduzidos: cosméticos ficam estáticos */
+.reduced-fx *,
+.reduced-fx *::before,
+.reduced-fx *::after {
+  animation-play-state: paused !important;
+}
+
+.suits-thumb {
+  background: #f5ebd7;
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+}
+.cat-chips .chip {
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(243, 217, 139, 0.5);
+  background: rgba(0, 0, 0, 0.35);
+  color: #f5ebd7;
+  font-weight: 700;
+  font-size: 0.85rem;
+  line-height: 1.1;
+}
+.cat-chips .chip.on {
+  background: #f3d98b;
+  color: #2b1408;
+}

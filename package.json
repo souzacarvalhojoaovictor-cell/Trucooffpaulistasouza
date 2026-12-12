@@ -22,6 +22,7 @@
   "devDependencies": {
     "@dicebear/collection": "^9.4.3",
     "@dicebear/core": "^9.4.3",
+    "@iconify-json/game-icons": "^1.2.4",
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

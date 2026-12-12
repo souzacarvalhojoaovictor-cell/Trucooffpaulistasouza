@@ -143,7 +143,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     if (ui && !ui.view.legal.canCover) setCover(false);
   }, [ui]);
 
-  const tableBg = itemById(save.equipped.table)?.css;
+  const tableItem = itemById(save.equipped.table);
+  const tableBg = tableItem?.css;
   const style = useMemo(() => ({ ['--table-bg' as string]: tableBg }) as CSSProperties, [tableBg]);
 
   if (!ui) return <div className="screen" />;
@@ -275,7 +276,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       )}
 
       {/* mesa */}
-      <div className="felt">
+      <div className={`felt ${tableItem?.fx ?? ''}`}>
         <div className="felt-light" aria-hidden />
         {players.map((p) => {
           if (p.human) return null;
