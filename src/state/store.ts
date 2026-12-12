@@ -54,6 +54,8 @@ export interface SaveData {
   equipped: Equipped;
   /** Montagem de cada kit de manilha: desenho usado em ♦ ♠ ♥ ♣. */
   kitMaps: Record<string, [number, number, number, number]>;
+  /** Lista de desejos ("Quero esse"). */
+  wishlist: string[];
   stats: Record<ModeKey, ModeStats>;
   achievements: Record<string, string>; // id → data
   settings: Settings;
@@ -147,6 +149,7 @@ export function defaultSave(): SaveData {
     owned: Object.values(DEFAULT_EQUIPPED),
     equipped: { ...DEFAULT_EQUIPPED },
     kitMaps: {},
+    wishlist: [],
     stats: { '1x1': emptyStats(), '2x2': emptyStats(), '3x3': emptyStats() },
     achievements: {},
     settings: { ...DEFAULT_SETTINGS, rules: { ...DEFAULT_RULES } },
@@ -194,6 +197,7 @@ export function migrate(raw: unknown): SaveData {
     owned: Array.from(new Set([...(base.owned), ...(r.owned ?? [])])),
     equipped: { ...base.equipped, ...(r.equipped ?? {}) },
     kitMaps: { ...(r.kitMaps ?? {}) },
+    wishlist: Array.isArray(r.wishlist) ? r.wishlist.filter((x) => typeof x === 'string') : [],
     stats,
     settings: {
       ...base.settings,

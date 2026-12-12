@@ -1,22 +1,23 @@
-import { CheckCircle, LockSimple, Sparkle } from '@phosphor-icons/react';
+import { CheckCircle, Clock, LockSimple, Sparkle, Star, Storefront } from '@phosphor-icons/react';
 import { useState } from 'react';
-import { collectionProgress, isOwned, itemsOf, RARITY_ORDER, THEMES, type ItemKind, type ShopItem } from '../../state/catalog';
+import { shopAvailability, collectionProgress, isOwned, itemsOf, RARITY_ORDER, THEMES, type ItemKind, type ShopItem } from '../../state/catalog';
 import { activeSetBonus, equipTheme, isEquipped, themeProgress } from '../../state/themes';
 import { KitIcon } from '../cardArt';
 import type { SaveData } from '../../state/store';
 import { Header } from '../App';
-import { Modal, RarityTag } from '../common';
+import { Coins, Modal, RarityTag } from '../common';
 import { KitBuilder, PreviewTable } from './ItemPreview';
-import { ShelfItem } from './Shop';
+import { countdown, ShelfItem } from './Shop';
 
 interface Props {
   save: SaveData;
   update: (fn: (s: SaveData) => SaveData) => void;
   onBack: () => void;
+  onShop: (focus: string) => void;
   flash: (t: string) => void;
 }
 
-export function Inventory({ save, update, onBack, flash }: Props) {
+export function Inventory({ save, update, onBack, onShop, flash }: Props) {
   const [tab, setTab] = useState<ItemKind | 'colecoes'>('avatar');
   const [open, setOpen] = useState<ShopItem | null>(null);
   const [builder, setBuilder] = useState<string | null>(null);
@@ -119,6 +120,7 @@ export function Inventory({ save, update, onBack, flash }: Props) {
                         it={it}
                         save={save}
                         locked={!own}
+                        wish={!own && save.wishlist.includes(it.id)}
                         onOpen={() => setOpen(it)}
                         footer={
                           !own ? (
@@ -163,6 +165,7 @@ export function Inventory({ save, update, onBack, flash }: Props) {
                 it={it}
                 save={save}
                 locked
+                wish={save.wishlist.includes(it.id)}
                 onOpen={() => setOpen(it)}
                 footer={
                   <span className="small muted">
@@ -183,12 +186,13 @@ export function Inventory({ save, update, onBack, flash }: Props) {
             <RarityTag rarity={open.rarity} />
           </div>
           <PreviewTable it={open} save={save} />
+          {!has(open) && <LockedInfo it={open} save={save} onShop={() => onShop(open.id)} onWish={() => {
+            const on = save.wishlist.includes(open.id);
+            update((s) => ({ ...s, wishlist: on ? s.wishlist.filter((x) => x !== open.id) : [...s.wishlist, open.id] }));
+            flash(on ? 'Saiu da lista de desejos' : 'Na lista de desejos: avisaremos na loja');
+          }} />}
           <div className="modal-actions wrap">
-            {!has(open) ? (
-              <span className="muted small">
-                <LockSimple size={14} weight="bold" /> Ainda não é seu. Fique de olho na loja do dia e da semana.
-              </span>
-            ) : open.kind === 'team' ? (
+            {!has(open) ? null : open.kind === 'team' ? (
               <>
                 <button className="btn primary" onClick={() => equip(open, 'us')}>
                   No meu time
@@ -233,6 +237,50 @@ export function Inventory({ save, update, onBack, flash }: Props) {
           }}
         />
       )}
+    </div>
+  );
+}
+
+/** Ficha de um item que o jogador ainda não tem: preço, tema, onde está à venda e "Quero esse". */
+function LockedInfo({ it, save, onShop, onWish }: { it: ShopItem; save: SaveData; onShop: () => void; onWish: () => void }) {
+  const now = new Date();
+  const where = shopAvailability(it.id, now);
+  const theme = it.set ? THEMES.find((t) => t.id === it.set) : undefined;
+  const wished = save.wishlist.includes(it.id);
+  return (
+    <div className="locked-info">
+      <div className="li-row">
+        <span>
+          <Coins n={it.price} />
+        </span>
+        {theme && (
+          <span className="li-theme" style={{ ['--th' as string]: theme.color }}>
+            Coleção {theme.name}
+          </span>
+        )}
+      </div>
+      {where ? (
+        <p className="li-where on">
+          <Storefront size={16} weight="duotone" /> {where.kind === 'dia' ? 'Na loja diária' : 'Na loja semanal'}
+          <span className="muted">
+            <Clock size={12} weight="bold" /> mais {countdown(where.ends, now)}
+          </span>
+        </p>
+      ) : (
+        <p className="li-where muted">
+          <LockSimple size={14} weight="bold" /> Fora da loja no momento
+        </p>
+      )}
+      <div className="modal-actions wrap">
+        {where && (
+          <button className="btn gold" onClick={onShop}>
+            Ver na loja
+          </button>
+        )}
+        <button className={`btn ${wished ? 'secondary' : 'primary'}`} onClick={onWish}>
+          <Star size={16} weight={wished ? 'fill' : 'bold'} /> {wished ? 'Na lista' : 'Quero esse'}
+        </button>
+      </div>
     </div>
   );
 }

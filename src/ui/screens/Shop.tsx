@@ -1,4 +1,4 @@
-import { Backpack, CalendarBlank, Clock, Sparkle } from '@phosphor-icons/react';
+import { Backpack, CalendarBlank, Clock, Sparkle, Star } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { sound } from '../../audio/sound';
 import { isOwned, nextRotation, packPrice, RARITY, rotatingShop, weeklyThemeOffer, type ShopItem, type ShopRotation } from '../../state/catalog';
@@ -13,6 +13,8 @@ interface Props {
   update: (fn: (s: SaveData) => SaveData) => void;
   onBack: () => void;
   onInventory: () => void;
+  /** Item para rolar até ele ao abrir ("Ver na loja"). */
+  focus?: string;
   flash: (t: string) => void;
 }
 
@@ -24,6 +26,7 @@ export function ShelfItem({
   footer,
   sold,
   locked,
+  wish,
 }: {
   it: ShopItem;
   save: SaveData;
@@ -31,14 +34,21 @@ export function ShelfItem({
   footer: React.ReactNode;
   sold?: boolean;
   locked?: boolean;
+  wish?: boolean;
 }) {
   return (
     <button
       className={`shelf-item r-${it.rarity} ${it.animated ? 'is-animated' : ''} ${sold ? 'sold' : ''} ${locked ? 'locked' : ''}`}
       style={{ ['--rar' as string]: RARITY[it.rarity].color }}
       onClick={onOpen}
+      data-item={it.id}
     >
       {sold && <span className="sold-stamp">COMPRADO</span>}
+      {wish && (
+        <span className="wish-star" aria-label="Na sua lista de desejos">
+          <Star size={13} weight="fill" />
+        </span>
+      )}
       <span className="shelf-preview">
         <ItemThumb it={it} save={save} />
       </span>
@@ -58,7 +68,15 @@ export function countdown(to: Date, now = new Date()): string {
   return d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}min` : `${m}min`;
 }
 
-export function Shop({ save, update, onBack, onInventory, flash }: Props) {
+export function Shop({ save, update, onBack, onInventory, focus, flash }: Props) {
+  useEffect(() => {
+    if (!focus) return;
+    const el = document.querySelector<HTMLElement>(`.shop [data-item="${focus}"]`);
+    if (!el) return;
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.classList.add('focus-pulse');
+  }, [focus]);
+  const wished = (it: ShopItem) => save.wishlist.includes(it.id) && !isOwned(save.owned, it.id);
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const t = window.setInterval(() => setNow(new Date()), 20000);
@@ -127,7 +145,7 @@ export function Shop({ save, update, onBack, onInventory, flash }: Props) {
       ) : (
         <div className="shelf grid">
           {offer.items.map((it) => (
-            <ShelfItem key={it.id} it={it} save={save} sold={has(it)} onOpen={() => setOpen(it)} footer={priceTag(it)} />
+            <ShelfItem key={it.id} it={it} save={save} sold={has(it)} wish={wished(it)} onOpen={() => setOpen(it)} footer={priceTag(it)} />
           ))}
         </div>
       )}
@@ -147,7 +165,7 @@ export function Shop({ save, update, onBack, onInventory, flash }: Props) {
       </div>
       <div className="shelf grid">
         {rotatingShop(kind, now).map((it) => (
-          <ShelfItem key={it.id} it={it} save={save} sold={has(it)} onOpen={() => setOpen(it)} footer={priceTag(it)} />
+          <ShelfItem key={it.id} it={it} save={save} sold={has(it)} wish={wished(it)} onOpen={() => setOpen(it)} footer={priceTag(it)} />
         ))}
       </div>
     </section>
@@ -164,6 +182,11 @@ export function Shop({ save, update, onBack, onInventory, flash }: Props) {
         </button>
       </div>
       <p className="center small muted">Só cosméticos: nada aqui dá vantagem no jogo.</p>
+      {[...rotatingShop('dia', now), ...rotatingShop('semana', now), ...(offer?.items ?? [])].some(wished) && (
+        <div className="wish-banner">
+          <Star size={16} weight="fill" /> Um item da sua lista chegou!
+        </div>
+      )}
 
       {section('dia')}
       {section('semana')}

@@ -399,3 +399,10 @@ export function weeklyThemeOffer(now = new Date()): { theme: ThemeDef; kind: 'pa
 }
 
 export const AVATAR_CREDITS = avatarData.credits;
+
+/** Onde o item está à venda agora (loja do dia, da semana ou destaque/pacote do tema). */
+export function shopAvailability(id: string, now = new Date()): { kind: ShopRotation; ends: Date } | null {
+  if (rotatingShop('dia', now).some((i) => i.id === id)) return { kind: 'dia', ends: nextRotation('dia', now) };
+  if (rotatingShop('semana', now).some((i) => i.id === id) || weeklyThemeOffer(now)?.items.some((i) => i.id === id)) return { kind: 'semana', ends: nextRotation('semana', now) };
+  return null;
+}

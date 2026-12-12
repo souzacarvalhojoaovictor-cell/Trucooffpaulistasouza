@@ -73,7 +73,7 @@ type Screen =
   | { id: 'game'; setup: GameSetup }
   | { id: 'end'; setup: GameSetup; summary: MatchSummary; coinsDelta: number; unlocked: string[]; normal?: NormalInfo }
   | { id: 'missions' }
-  | { id: 'shop' }
+  | { id: 'shop'; focus?: string }
   | { id: 'inventory'; from: 'menu' | 'shop' }
   | { id: 'stats' }
   | { id: 'tutorial' }
@@ -427,10 +427,10 @@ export function App() {
           />
         );
       case 'shop':
-        return <Shop save={save} update={update} onBack={() => setScreen({ id: 'menu' })} onInventory={() => setScreen({ id: 'inventory', from: 'shop' })} flash={flash} />;
+        return <Shop save={save} update={update} onBack={() => setScreen({ id: 'menu' })} onInventory={() => setScreen({ id: 'inventory', from: 'shop' })} focus={screen.focus} flash={flash} />;
       case 'inventory': {
         const from = screen.from;
-        return <Inventory save={save} update={update} onBack={() => setScreen(from === 'shop' ? { id: 'shop' } : { id: 'menu' })} flash={flash} />;
+        return <Inventory save={save} update={update} onBack={() => setScreen(from === 'shop' ? { id: 'shop' } : { id: 'menu' })} onShop={(focus) => setScreen({ id: 'shop', focus })} flash={flash} />;
       }
       case 'missions':
         return <MissionsScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} />;
