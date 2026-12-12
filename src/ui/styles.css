@@ -2384,13 +2384,13 @@ input[type='range'] {
   background: linear-gradient(170deg, #021b2b, #04333f 40%, #0a1a3a), linear-gradient(90deg, #00e676, #00b0ff, #d500f9);
   background-blend-mode: screen;
   background-size: 100% 100%, 300% 100%;
-  animation: aurora 6s linear infinite;
+  animation: aurora 6s ease-in-out infinite alternate;
 }
 .bk-galaxia {
   background: radial-gradient(1px 1px at 20% 30%, #fff, transparent), radial-gradient(1.5px 1.5px at 70% 60%, #fff, transparent), radial-gradient(1px 1px at 40% 80%, #fff, transparent),
     radial-gradient(ellipse at 50% 50%, #7c4dff, #311b92 40%, #0b0620 75%);
   background-size: 100% 100%;
-  animation: galaxy 8s linear infinite;
+  animation: galaxy 8s ease-in-out infinite alternate;
 }
 .bk-ouro {
   background: linear-gradient(120deg, #8a6a25, #f3d98b 30%, #fff6d0 40%, #c9a04a 55%, #8a6a25 75%, #f3d98b);
@@ -2399,20 +2399,30 @@ input[type='range'] {
 }
 .bk-naipes {
   background-color: #7a1f2b;
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.14) 20%, transparent 22%);
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.12) 20%, transparent 22%);
   background-size: 12px 12px;
 }
+/* chuva de naipes sem emenda: o ladrilho (2 colunas = 50% da largura, 40px de altura) divide a área
+   exatamente e a animação anda 1 ladrilho; margem interna e esmaecimento nas bordas para nenhum
+   naipe aparecer cortado */
 .bk-naipes::before {
-  content: '♠ ♥ ♣ ♦ ♠ ♥ ♣ ♦ ♠ ♥ ♣ ♦ ♠ ♥ ♣ ♦';
+  content: '';
   position: absolute;
-  inset: -100% 0 0;
-  color: #f3d98b;
-  font-size: 10px;
-  line-height: 13px;
-  word-spacing: 4px;
-  text-align: center;
-  white-space: normal;
-  animation: rain 3s linear infinite;
+  inset: 7%;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%20preserveAspectRatio%3D%22xMidYMid%20meet%22%3E%3Cg%20transform%3D%22translate%2810%2010%29%20scale%280.14%29%22%20fill%3D%22%23f3d98b%22%3E%3Cpath%20d%3D%22M0%20-44%20C-12%20-30%20-46%20-10%20-46%208%20C-46%2026%20-22%2032%20-6%2018%20L-14%2044%20L14%2044%20L6%2018%20C22%2032%2046%2026%2046%208%20C46%20-10%2012%20-30%200%20-44%20Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2830%2010%29%20scale%280.14%29%22%20fill%3D%22%23f3d98b%22%3E%3Cpath%20d%3D%22M0%2038%20C-12%2026%20-46%206%20-46%20-14%20C-46%20-34%20-20%20-42%200%20-22%20C20%20-42%2046%20-34%2046%20-14%20C46%206%2012%2026%200%2038%20Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2810%2030%29%20scale%280.14%29%22%20fill%3D%22%23f3d98b%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-22%22%20r%3D%2218%22%2F%3E%3Ccircle%20cx%3D%22-21%22%20cy%3D%228%22%20r%3D%2218%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%228%22%20r%3D%2218%22%2F%3E%3Cpath%20d%3D%22M-5%200%20L-14%2044%20L14%2044%20L5%200%20Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2830%2030%29%20scale%280.14%29%22%20fill%3D%22%23f3d98b%22%3E%3Cpath%20d%3D%22M0%20-46%20Q12%20-18%2034%200%20Q12%2018%200%2046%20Q-12%2018%20-34%200%20Q-12%20-18%200%20-46%20Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  background-size: 50% 40px;
+  background-repeat: repeat;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 84%, transparent 100%);
+  animation: naipes-rain 2.4s linear infinite;
+}
+@keyframes naipes-rain {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 40px;
+  }
 }
 @keyframes lava {
   to {

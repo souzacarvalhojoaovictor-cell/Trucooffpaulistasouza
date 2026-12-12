@@ -43,7 +43,8 @@ export function ItemThumb({ it, save }: { it: ShopItem; save: SaveData }) {
       return <Avatar id={av} size={56} frame={it.id} />;
     case 'name':
       return (
-        <span className="name-thumb">
+        // fonte ajustada ao tamanho do nome para ele caber inteiro na prateleira (sem "Sou…")
+        <span className="name-thumb" style={{ fontSize: `${Math.min(13, 118 / Math.max(1, (save.profile?.name ?? 'Você').length))}px` }}>
           <PlayerName name={save.profile?.name ?? 'Você'} fx={it.id} />
         </span>
       );

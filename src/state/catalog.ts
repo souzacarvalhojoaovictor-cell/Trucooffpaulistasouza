@@ -275,7 +275,8 @@ export const DEFAULT_KIT_MAP: [number, number, number, number] = [0, 1, 2, 3];
 /** Chance relativa de cada raridade no sorteio (quanto mais raro, menor). */
 export const RARITY_WEIGHT: Record<Rarity, number> = { comum: 50, incomum: 28, raro: 14, epico: 6, lendario: 2 };
 export type ShopRotation = 'dia' | 'semana';
-export const ROTATION_SIZE: Record<ShopRotation, number> = { dia: 6, semana: 8 };
+/** Quantidade de itens: diária 4–6, semanal 8–10 (sorteada junto com os itens). */
+export const ROTATION_SIZE: Record<ShopRotation, [number, number]> = { dia: [4, 6], semana: [8, 10] };
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
 const ymd = (d: Date) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
@@ -325,7 +326,9 @@ export function rotatingShop(kind: ShopRotation, now = new Date()): ShopItem[] {
   const out: ShopItem[] = [];
   const left = () => pool.filter((i) => !out.includes(i));
   if (kind === 'semana') out.push(pickFrom(left().filter((i) => i.rarity === 'epico' || i.rarity === 'lendario')));
-  while (out.length < ROTATION_SIZE[kind]) out.push(pickFrom(left()));
+  const [lo, hi] = ROTATION_SIZE[kind];
+  const size = lo + Math.floor(rng() * (hi - lo + 1));
+  while (out.length < size) out.push(pickFrom(left()));
   // mostra do mais raro para o mais comum
   return out.sort((a, b) => RARITY_ORDER.indexOf(b.rarity) - RARITY_ORDER.indexOf(a.rarity) || b.price - a.price);
 }

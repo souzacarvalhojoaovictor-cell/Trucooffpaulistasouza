@@ -29,15 +29,19 @@ describe('catálogo da loja', () => {
     expect(AVATARS.length).toBeGreaterThanOrEqual(48);
     for (let n = 33; n <= 48; n++) expect(AVATARS).not.toContain(`av${n}`);
   });
-  it('loja do dia: 6 itens sem repetir, iguais o dia todo, trocam à meia-noite', () => {
+  it('loja do dia: 4–6 itens sem repetir, iguais o dia todo, trocam à meia-noite', () => {
     const a = rotatingShop('dia', new Date(2026, 11, 12, 0, 5));
-    expect(a.length).toBe(6);
-    expect(new Set(a.map((i) => i.id)).size).toBe(6);
+    expect(a.length).toBeGreaterThanOrEqual(4);
+    expect(a.length).toBeLessThanOrEqual(6);
+    expect(new Set(a.map((i) => i.id)).size).toBe(a.length);
+    let low = 0;
+    for (let d = 0; d < 200; d++) for (const it of rotatingShop('dia', new Date(2026, 0, 1 + d))) low += it.rarity === 'comum' || it.rarity === 'incomum' ? 1 : -1;
+    expect(low).toBeGreaterThan(0); // maioria comum/incomum
     expect(rotatingShop('dia', new Date(2026, 11, 12, 23, 59))).toEqual(a);
     expect(rotatingShop('dia', new Date(2026, 11, 13, 0, 1))).not.toEqual(a);
     expect(nextRotation('dia', new Date(2026, 11, 12, 15)).getTime()).toBe(new Date(2026, 11, 13).getTime());
   });
-  it('loja da semana: 8 itens, troca na segunda, sempre com épico ou lendário', () => {
+  it('loja da semana: 8–10 itens, troca na segunda, sempre com épico ou lendário', () => {
     // 12/12/2026 é sábado; a semana começou na segunda 07/12
     const sat = rotatingShop('semana', new Date(2026, 11, 12, 10));
     expect(rotatingShop('semana', new Date(2026, 11, 7, 0, 1))).toEqual(sat);
@@ -45,10 +49,23 @@ describe('catálogo da loja', () => {
     expect(nextRotation('semana', new Date(2026, 11, 12)).getTime()).toBe(new Date(2026, 11, 14).getTime());
     for (let w = 0; w < 60; w++) {
       const s = rotatingShop('semana', new Date(2026, 0, 5 + w * 7));
-      expect(s.length).toBe(8);
-      expect(new Set(s.map((i) => i.id)).size).toBe(8);
+      expect(s.length).toBeGreaterThanOrEqual(8);
+      expect(s.length).toBeLessThanOrEqual(10);
+      expect(new Set(s.map((i) => i.id)).size).toBe(s.length);
       expect(s.some((i) => i.rarity === 'epico' || i.rarity === 'lendario')).toBe(true);
     }
+  });
+  it('semanal tem mais kits e animados que a diária', () => {
+    const share = (kind: 'dia' | 'semana') => {
+      let hit = 0, all = 0;
+      for (let d = 0; d < 400; d++)
+        for (const it of rotatingShop(kind, new Date(2025, 0, 1 + d * (kind === 'semana' ? 7 : 1)))) {
+          all++;
+          if (it.kind === 'kit' || it.animated) hit++;
+        }
+      return hit / all;
+    };
+    expect(share('semana')).toBeGreaterThan(share('dia') * 1.5);
   });
   it('sorteio com peso por raridade e rodízio por todo o catálogo', () => {
     const count: Record<string, number> = {};

@@ -1305,3 +1305,37 @@ h3,
     transform: translateY(4px);
   }
 }
+
+/* brilho do saldo preso ao formato da pílula (no iPhone, overflow + borda arredondada
+   não corta filho animado sem o isolamento/máscara) */
+.coins.coins-pill {
+  display: inline-flex;
+  align-items: center;
+  isolation: isolate;
+  -webkit-mask-image: -webkit-radial-gradient(white, black);
+  mask-image: radial-gradient(white, black);
+  vertical-align: middle;
+}
+.coins.coins-pill::after {
+  top: 0;
+  bottom: 0;
+  border-radius: inherit;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 236, 170, 0.35) 50%, transparent 80%);
+  mix-blend-mode: screen;
+  z-index: 1;
+}
+.name-thumb {
+  display: inline-block;
+  max-width: 100%;
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+.name-thumb .pname {
+  font-size: inherit;
+  overflow: visible;
+  text-overflow: clip;
+  max-width: none;
+  background: none;
+  border: 0;
+  padding: 0;
+}
