@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FREE_AVATARS } from '../../state/catalog';
 import { Avatar } from '../common';
-import { FloatingDecor, Logo } from '../design';
+import { FloatingDecor } from '../design';
 
 export function Onboarding({ onDone }: { onDone: (name: string, avatar: string, tutorial: boolean) => void }) {
   const [step, setStep] = useState<'splash' | 'name' | 'tutorial'>('splash');
@@ -19,7 +19,8 @@ export function Onboarding({ onDone }: { onDone: (name: string, avatar: string, 
     return (
       <div className="screen splash" onClick={() => setStep('name')}>
         <FloatingDecor />
-        <Logo />
+        {/* mesma arte e posição da tela de carregamento (index.html) e da abertura do iOS */}
+        <img className="splash-logo" src="icons/abertura-logo.png" alt="Truco Paulista Offline" />
       </div>
     );
 

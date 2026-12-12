@@ -2515,3 +2515,12 @@ h3,
 }
 .boteco-scene .frame-pic.l { left: 9%; }
 .boteco-scene .frame-pic.r { right: 9%; transform: rotate(-4deg); }
+.splash-logo {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: calc(min(100vw, 60vh) * 0.782);
+  height: auto;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}

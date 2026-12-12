@@ -1,12 +1,19 @@
 /**
  * Renderiza os ícones com Playwright (fontes do jogo embutidas).
  *   node scripts/icons/render.cjs preview <pasta>   → 3 opções avulsas + montagem numa tela de iPhone
- *   node scripts/icons/render.cjs final <variante>   → public/icons/* e favicon
+ *   node scripts/icons/render.cjs final <variante>   → public/icons/*, telas de abertura (public/splash) e logo da abertura
+ *   (npm run icons gera a escolhida: ficha; o favicon.svg vem de iconSvg('ficha', { full: false }))
  */
 const { chromium } = require('playwright');
 const { readFileSync, writeFileSync, mkdirSync } = require('fs');
 const { join } = require('path');
-const { iconSvg, VARIANTS } = require('./icon-art.cjs');
+const { iconSvg, chipSvg, splashHtml, VARIANTS } = require('./icon-art.cjs');
+
+/** Telas de iPhone (pt e escala) para apple-touch-startup-image, em retrato. */
+const IPHONES = [
+  [375, 667, 2], [414, 736, 3], [375, 812, 3], [414, 896, 2], [414, 896, 3], [390, 844, 3],
+  [428, 926, 3], [393, 852, 3], [430, 932, 3], [402, 874, 3], [440, 956, 3], [360, 780, 3],
+];
 
 const root = join(__dirname, '..', '..');
 const font = (pkg, file) => readFileSync(join(root, 'node_modules', '@fontsource', pkg, 'files', file)).toString('base64');
@@ -37,8 +44,39 @@ async function png(page, svg, size, path, { bg = null } = {}) {
     // maskable: zona segura de 80%, sobra preenchida com o feltro
     const mask = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#0b2a1e"/><g transform="translate(51.2 51.2) scale(0.8)">${full.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g></svg>`;
     await png(page, mask, 512, join(out, 'icon-maskable-512.png'), { bg: '#0b2a1e' });
-    await png(page, rounded, 64, join(root, 'public', 'favicon-64.png'));
-    await png(page, rounded, 1024, join(out, 'icon-1024.png'), { bg: '#0f3d2e' });
+    // ficha avulsa (tela de carregamento e boas-vindas), em PNG transparente
+    await png(page, chipSvg(512), 512, join(out, 'ficha.png'));
+    // logo da abertura (ficha + TRUCO) transparente, para a tela de carregamento do app (u = 390)
+    {
+      const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 });
+      const pg = await ctx.newPage();
+      await pg.setContent(splashHtml(390, 844, FONTS) + '<style>body{background:transparent!important}</style>');
+      await pg.evaluate(() => document.fonts.ready);
+      const box = await pg.evaluate(() => {
+        const r = [...document.body.children].filter((e) => e.tagName === 'DIV').map((e) => e.getBoundingClientRect());
+        const x0 = Math.min(...r.map((q) => q.left)), y0 = Math.min(...r.map((q) => q.top)) - 6;
+        const x1 = Math.max(...r.map((q) => q.right)), y1 = Math.max(...r.map((q) => q.bottom)) + 10;
+        return { x: Math.floor(x0), y: Math.floor(y0), width: Math.ceil(x1 - x0), height: Math.ceil(y1 - y0) };
+      });
+      await pg.screenshot({ path: join(out, 'abertura-logo.png'), omitBackground: true, clip: box });
+      console.log('logo da abertura', box);
+      await ctx.close();
+    }
+    // telas de abertura do iOS
+    const sp = join(root, 'public', 'splash');
+    mkdirSync(sp, { recursive: true });
+    const links = [];
+    for (const [w, h, d] of IPHONES) {
+      const name = `splash-${w * d}x${h * d}.jpg`;
+      const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: d });
+      const pg = await ctx.newPage();
+      await pg.setContent(splashHtml(w, h, FONTS));
+      await pg.evaluate(() => document.fonts.ready);
+      await pg.screenshot({ path: join(sp, name), type: 'jpeg', quality: 86 });
+      await ctx.close();
+      links.push(`    <link rel="apple-touch-startup-image" media="(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${d}) and (orientation: portrait)" href="splash/${name}" />`);
+    }
+    writeFileSync(join(sp, '..', '..', 'scripts', 'icons', 'splash-links.html'), links.join('\n') + '\n');
     console.log('ícones gerados:', arg);
   } else {
     const dir = arg;

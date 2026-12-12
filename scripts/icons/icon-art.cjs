@@ -142,4 +142,24 @@ function iconSvg(variant, { full = true } = {}) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">${DEFS}${VIG}${base(full)}${ART[variant]()}</svg>`;
 }
 
-module.exports = { iconSvg, VARIANTS: Object.keys(ART) };
+/** Só a ficha (fundo transparente), para a tela de abertura. */
+function chipSvg(size = 512) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 40 432 432" width="${size}" height="${size}">${DEFS}${VIG}${ficha()}</svg>`;
+}
+
+/** Tela de abertura: feltro com vinheta, ficha e o logo. Tamanho em pixels reais. */
+function splashHtml(w, h, fonts) {
+  const u = Math.min(w, h * 0.6);
+  return `<style>${fonts}
+    html,body{margin:0;width:${w}px;height:${h}px;overflow:hidden}
+    body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${u * 0.05}px;
+      background:radial-gradient(ellipse at 50% 42%,#1f6e4c 0%,#0f3d2e 50%,#05170f 100%)}
+    .t{font-family:'Playfair Display';font-weight:900;font-size:${u * 0.2}px;line-height:1;letter-spacing:${u * 0.01}px;
+      background:linear-gradient(180deg,#fff2c2,#f3d98b 30%,#c9a04a 60%,#8a6a25);-webkit-background-clip:text;color:transparent;
+      filter:drop-shadow(0 ${u * 0.008}px ${u * 0.012}px rgba(0,0,0,.6))}
+    .s{font-family:'Playfair Display';font-style:italic;font-weight:700;font-size:${u * 0.055}px;color:#f5ebd7;opacity:.85;letter-spacing:${u * 0.006}px}
+    .c{margin-bottom:${u * 0.03}px}
+  </style><div class="c">${chipSvg(Math.round(u * 0.5))}</div><div class="t">TRUCO</div><div class="s">Paulista · Offline</div>`;
+}
+
+module.exports = { iconSvg, chipSvg, splashHtml, VARIANTS: Object.keys(ART) };
