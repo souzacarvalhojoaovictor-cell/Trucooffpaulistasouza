@@ -26,6 +26,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `17-ajuste-telas-de-selecao.md` | Telas de modo, dificuldade e aposta ocupando a altura toda, cartões com mini mesa, estatística e selo "Último jogado", fundo animado do menu. |
 | `18-novo-modo-jornada.md` | Modo Jornada: 100 fases em 5 mundos (agora só 1–10), fases como dados, modificadores de regra no motor, estrelas, chefão, mapa vertical. |
 | `19-ajuste-fluxo-jogar.md` | Menu com um único JOGAR grande; tela "Como você quer jogar?" com Jornada, Normal e Apostado e atalho "Repetir última partida". |
+| `20-ajuste-icone-prioridade.md` | Reforço do 07 com prioridade: ícone Cassino Clássico em 3 opções sobre tela de iPhone, todos os tamanhos, splash combinando, avisar ao publicar. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.
