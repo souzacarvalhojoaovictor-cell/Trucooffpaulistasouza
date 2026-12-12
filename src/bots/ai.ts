@@ -71,7 +71,7 @@ const teamOf = (s: Seat) => (s % 2) as TeamId;
 
 type Constraint =
   | { seat: Seat; kind: 'card'; card: Card }
-  | { seat: Seat; kind: 'rank'; rank: Rank }
+  | { seat: Seat; kind: 'rank'; rank: Rank; count?: number }
   | { seat: Seat; kind: 'weak' }
   | { seat: Seat; kind: 'noStrong' }
   | { seat: Seat; kind: 'strong' }
@@ -202,9 +202,17 @@ function buildKnowledge(input: BotInput, rng: Rng): Knowledge {
   const partners = new Set(partnersOf(view));
   // sinais do parceiro (verdadeiros)
   if (rng() < cfg.useSignals) {
+    // o mesmo sinal repetido na mão indica quantidade (máx. 3)
+    const seen = new Map<string, number>();
     for (const s of view.signals) {
       if (s.seat === me || !partners.has(s.seat) || s.handNo !== view.handNo) continue;
-      constraints.push({ c: signalConstraint(s.seat, s.type, view.vira), prob: 1 });
+      const key = `${s.seat}:${s.type}`;
+      seen.set(key, Math.min(3, (seen.get(key) ?? 0) + 1));
+    }
+    for (const [key, count] of seen) {
+      const [seatS, type] = key.split(':');
+      const c = signalConstraint(Number(seatS), type as SignalType, view.vira);
+      constraints.push({ c: c.kind === 'rank' ? { ...c, count } : c, prob: 1 });
     }
   }
   // chat da mesa
@@ -250,7 +258,8 @@ function satisfies(c: Constraint, hand: Card[], k: Knowledge): boolean {
     case 'card':
       return covered || all.some((x) => x.rank === c.card.rank && x.suit === c.card.suit);
     case 'rank':
-      return covered || all.some((x) => x.rank === c.rank);
+      // sinal repetido = quantidade (2× A = dois Ases)
+      return all.filter((x) => x.rank === c.rank).length + (k.coveredBy.get(c.seat) ?? 0) >= (c.count ?? 1);
     case 'weak':
       return !all.some((x) => x.rank === m || x.rank === '3' || x.rank === '2' || x.rank === 'A');
     case 'strong':
@@ -286,6 +295,13 @@ function sampleWorld(view: PlayerView, k: Knowledge, rng: Rng): Card[][] | null 
         have.push(pool.splice(idx, 1)[0]);
         forced.set(c.seat, have);
       }
+      // quantidade: coloca as outras cópias pedidas pelo sinal repetido
+      if (c.kind === 'rank')
+        while (have.length < view.handSizes[c.seat] && !satisfies(c, have, k)) {
+          const j = pool.findIndex((x) => x.rank === c.rank);
+          if (j < 0) break;
+          have.push(pool.splice(j, 1)[0]);
+        }
     }
     let ok = true;
     let p = 0;
@@ -706,8 +722,15 @@ export function bestSignals(view: PlayerView): SignalType[] {
   for (const suit of SUITS) {
     if (hand.some((c) => isManilha(c, view.vira) && c.suit === suit)) out.push(names[suit]);
   }
-  if (out.length) return out;
-  for (const r of ['3', '2', 'A'] as const) if (hand.some((c) => c.rank === r)) return [r];
+  // depois a carta alta que mais tem, repetida pela quantidade (2× "3" = dois 3), até 3 sinais
+  const m = manilhaRank(view.vira);
+  const ranks = (['3', '2', 'A'] as const).filter((r) => r !== m);
+  const best = ranks.map((r) => ({ r, n: hand.filter((c) => c.rank === r).length })).filter((x) => x.n > 0);
+  if (best.length) {
+    const pickR = out.length ? best.find((x) => x.n > 1) ?? null : best.find((x) => x.n > 1) ?? best[0];
+    if (pickR) for (let i = 0; i < pickR.n && out.length < 3; i++) out.push(pickR.r);
+  }
+  if (out.length) return out.slice(0, 3);
   return ['nada'];
 }
 

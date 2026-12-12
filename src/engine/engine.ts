@@ -68,6 +68,9 @@ export class IllegalActionError extends Error {}
  * Motor puro de Truco Paulista (sem UI). Guarda o estado completo e só
  * expõe o que cada cadeira pode saber via getViewFor(seat).
  */
+/** Máximo de sinais por mão (são 3 cartas). */
+export const MAX_SIGNALS = 3;
+
 export class GameEngine {
   readonly config: Required<Pick<GameConfig, 'numPlayers' | 'rules' | 'targetScore'>> & GameConfig;
   private s: FullState;
@@ -427,7 +430,14 @@ export class GameEngine {
   /** Sinal privado para o time. Não existe no 1x1. */
   signal(seat: Seat, type: SignalType): void {
     if (this.numPlayers === 2) throw new IllegalActionError('Sem sinais no 1x1');
+    // repetir o sinal indica quantidade; são 3 cartas, então no máximo 3 sinais por mão
+    if (this.signalsLeft(seat) <= 0) throw new IllegalActionError('Já mandou 3 sinais nesta mão');
     this.s.signals.push({ seat, type, handNo: this.s.handNo, round: this.s.rounds.length - 1, t: ++this.clock });
+  }
+
+  /** Quantos sinais a cadeira ainda pode mandar nesta mão (máx. 3). */
+  signalsLeft(seat: Seat): number {
+    return MAX_SIGNALS - this.s.signals.filter((x) => x.seat === seat && x.handNo === this.s.handNo).length;
   }
 
   chat(seat: Seat, phrase: string): void {

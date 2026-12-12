@@ -186,6 +186,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const shownRound = view.rounds[shownRoundIdx];
   const dealing = ui.dealing;
   const myTurn = view.legal.canPlay && !dealing && !ui.paused;
+  const mySignals = view.signals.filter((s) => s.seat === HUMAN && s.handNo === view.handNo).map((s) => s.type);
   const ownPhrases = PHRASES.filter((p) => (n > 2 || !p.team) && (!p.pack || save.owned.includes(`phrases:${p.pack}`)));
   const bubblesFor = (seat: Seat) => ui.bubbles.filter((b) => b.seat === seat);
   const lookOf = (p: PlayerInfo) => p.look;
@@ -356,7 +357,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                     {b.sig ? (
                       <>
                         <Eye size={13} weight="bold" className="sig-eye" />
-                        <SignalChip type={b.sig} size={30} />
+                        <SignalChip type={b.sig} size={30} count={b.sigCount} />
                       </>
                     ) : (
                       b.text
@@ -383,11 +384,10 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                     <>
                       <b className="small">Sinais nesta mão</b>
                       {view.signals.filter((s) => s.seat === p.seat).length === 0 && <span className="muted small">Nenhum</span>}
-                      {view.signals
-                        .filter((s) => s.seat === p.seat)
-                        .map((s) => (
-                          <SignalChip key={s.t} type={s.type} size={22} />
-                        ))}
+                      {/* histórico agrupado: o mesmo sinal repetido aparece como quantidade (A ×2) */}
+                      {[...new Set(view.signals.filter((s) => s.seat === p.seat).map((s) => s.type))].map((t) => (
+                        <SignalChip key={t} type={t} size={22} count={view.signals.filter((s) => s.seat === p.seat && s.type === t).length} />
+                      ))}
                     </>
                   )}
                 </div>
@@ -488,7 +488,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             <div className="bubble-stack mine">
               {bubblesFor(HUMAN).map((b) => (
                 <div key={b.id} className={`bubble ${b.kind}`}>
-                  {b.sig ? <SignalChip type={b.sig} size={26} /> : b.text}
+                  {b.sig ? <SignalChip type={b.sig} size={26} count={b.sigCount} /> : b.text}
                 </div>
               ))}
             </div>
@@ -718,18 +718,24 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       {panel === 'signal' && (
         <Modal onClose={() => setPanel(null)} className="sheet">
           <h3>Sinal para o parceiro</h3>
+          <p className="small muted sig-left">
+            Repita o sinal para dizer quantas tem (2× A = dois Ases). Restam <b>{3 - mySignals.length}</b> de 3 nesta mão.
+          </p>
           {teach && <p className="small muted">Só o seu time vê. Os adversários não sabem nem que você sinalizou.</p>}
           <div className="signal-grid">
             {SIGNALS.map((s) => (
               <button
                 key={s}
                 className={`signal-btn ${s === 'zap' ? 'zap' : ''}`}
+                disabled={mySignals.length >= 3}
                 onClick={() => {
+                  // o painel fica aberto para repetir o sinal (quantidade); fecha sozinho no 3º
                   ctrl.sendSignal(s);
-                  setPanel(null);
+                  if (mySignals.length + 1 >= 3) setPanel(null);
                 }}
               >
                 <SignalIcon type={s} size={52} />
+                {mySignals.filter((x) => x === s).length > 0 && <b className="sig-sent">×{mySignals.filter((x) => x === s).length}</b>}
                 <small>{s === 'nada' ? 'Não tenho nada' : SIGNAL_LABEL[s].replace(/^[♦♠♥♣] /, '').replace('Tenho o Zap', 'Zap')}</small>
               </button>
             ))}

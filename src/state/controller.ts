@@ -49,6 +49,8 @@ export interface Bubble {
   kind: 'signal' | 'chat' | 'action';
   /** sinal: desenhado como mini carta */
   sig?: SignalType;
+  /** quantas vezes esse sinal já foi mandado na mão (repetir = ter mais de uma) */
+  sigCount?: number;
   until: number;
 }
 
@@ -297,9 +299,10 @@ export class MatchController {
     for (const l of this.listeners) l(s);
   }
 
-  private bubble(seat: Seat, text: string, kind: Bubble['kind'], ms = 3000, sig?: SignalType) {
+  private bubble(seat: Seat, text: string, kind: Bubble['kind'], ms = 3000, sig?: SignalType, sigCount?: number) {
     this.bubbles = this.bubbles.filter((b) => !(b.seat === seat && b.kind === kind));
-    this.bubbles.push({ id: ++this.idc, seat, text, kind, sig, until: Date.now() + ms });
+    this.bubbles = this.bubbles.filter((b) => !(sig && b.seat === seat && b.sig === sig));
+    this.bubbles.push({ id: ++this.idc, seat, text, kind, sig, sigCount, until: Date.now() + ms });
     this.later(ms + 50, () => this.emit());
   }
 
@@ -699,7 +702,7 @@ export class MatchController {
   }
 
   sendSignal(type: SignalType) {
-    if (this.numPlayers === 2) return;
+    if (this.numPlayers === 2 || this.engine.signalsLeft(HUMAN) <= 0) return;
     this.engine.signal(HUMAN, type);
     sound.play('signal');
     this.processSocial();
@@ -763,10 +766,11 @@ export class MatchController {
     const newChat: ChatEvent[] = v.chat.filter((c) => c.t > this.lastChatT);
     for (const s of newSig) {
       this.lastSignalT = Math.max(this.lastSignalT, s.t);
+      const count = v.signals.filter((x) => x.seat === s.seat && x.type === s.type && x.handNo === s.handNo && x.t <= s.t).length;
       if (s.seat !== HUMAN) {
-        this.bubble(s.seat, SIGNAL_LABEL[s.type], 'signal', 3000, s.type);
+        this.bubble(s.seat, SIGNAL_LABEL[s.type], 'signal', 3000, s.type, count);
         sound.play('signal');
-      } else this.bubble(s.seat, SIGNAL_LABEL[s.type], 'signal', 1800, s.type);
+      } else this.bubble(s.seat, SIGNAL_LABEL[s.type], 'signal', 1800, s.type, count);
     }
     for (const c of newChat) {
       this.lastChatT = Math.max(this.lastChatT, c.t);

@@ -224,3 +224,27 @@ describe('votação do truco', () => {
     expect(e.getViewFor(2).log.some((l) => (l as { type?: string }).type === "vote" || (l as { ev?: { type?: string } }).ev?.type === "vote")).toBe(false);
   });
 });
+
+describe('sinais com quantidade', () => {
+  const C = (rank: Rank, suit: Suit): Card => ({ rank, suit });
+  it('no máximo 3 sinais por mão; o 4º é recusado', () => {
+    const e = new GameEngine({ numPlayers: 4, rules: DEFAULT_RULES }, 3);
+    e.signal(1, 'A');
+    e.signal(1, 'A');
+    e.signal(1, '3');
+    expect(() => e.signal(1, '2')).toThrow();
+    expect(e.signalsLeft(1)).toBe(0);
+    expect(e.signalsLeft(3)).toBe(3);
+  });
+  it('bot com duas cartas iguais repete o sinal', () => {
+    const e = new GameEngine({ numPlayers: 4, rules: DEFAULT_RULES }, 3);
+    const v = e.getViewFor(1);
+    const vira = C('7', 'o'); // manilha Q
+    const view = { ...v, vira, ferro: false, hand: [C('3', 'e'), C('3', 'c'), C('5', 'p')] };
+    expect(openingSignals(view, 'dificil', makeRng(1))).toEqual(['3', '3']);
+    const three = { ...view, hand: [C('A', 'e'), C('A', 'c'), C('A', 'o')] };
+    expect(openingSignals(three, 'dificil', makeRng(1))).toEqual(['A', 'A', 'A']);
+    const zap = { ...view, hand: [C('Q', 'p'), C('2', 'c'), C('2', 'o')] };
+    expect(openingSignals(zap, 'dificil', makeRng(1))).toEqual(['zap', '2', '2']);
+  });
+});

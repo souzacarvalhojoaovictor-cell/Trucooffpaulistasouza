@@ -1339,3 +1339,31 @@ h3,
   border: 0;
   padding: 0;
 }
+.sig-count {
+  font-family: var(--serif);
+  font-weight: 900;
+  color: #7a1f2b;
+  margin-left: -2px;
+}
+.peek .sig-count {
+  color: var(--ouro-1);
+}
+.signal-btn {
+  position: relative;
+}
+.signal-btn:disabled {
+  opacity: 0.4;
+}
+.sig-sent {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-size: 0.72rem;
+  color: #2b1408;
+  background: var(--ouro);
+  border-radius: 99px;
+  padding: 0 6px;
+}
+.sig-left {
+  margin: -4px 0 4px;
+}

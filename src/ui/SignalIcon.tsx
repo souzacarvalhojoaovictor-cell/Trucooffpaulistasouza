@@ -76,11 +76,12 @@ export function SignalIcon({ type, size = 34 }: { type: SignalType; size?: numbe
 }
 
 /** Mini carta + nome curto, usada no balão, no painel e no histórico. */
-export function SignalChip({ type, size = 26 }: { type: SignalType; size?: number }) {
+export function SignalChip({ type, size = 26, count = 1 }: { type: SignalType; size?: number; count?: number }) {
   return (
     <span className="sig-chip">
       <SignalIcon type={type} size={size} />
       <span>{SIGNAL_NAME[type]}</span>
+      {count > 1 && <b className="sig-count">×{count}</b>}
     </span>
   );
 }
