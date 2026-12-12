@@ -1,0 +1,86 @@
+/**
+ * Sinais do parceiro como mini cartas vetoriais, sempre na versão clássica
+ * (nunca com kit de manilha): manilhas com o naipe grande no centro e borda
+ * dourada (Zap com o brilho mais forte), A/2/3 com o valor em destaque e o
+ * joinha para baixo para "não tenho nada".
+ */
+import type { SignalType } from '../engine/types';
+import { SuitShape } from './cardArt';
+
+const SUIT_OF: Partial<Record<SignalType, 'o' | 'e' | 'c' | 'p'>> = { ouros: 'o', espadas: 'e', copas: 'c', zap: 'p' };
+
+export const SIGNAL_NAME: Record<SignalType, string> = {
+  ouros: 'Pica-fumo',
+  espadas: 'Espadilha',
+  copas: 'Copas',
+  zap: 'Zap',
+  A: 'Ás',
+  '2': 'Dois',
+  '3': 'Três',
+  nada: 'Nada',
+};
+
+export function SignalIcon({ type, size = 34 }: { type: SignalType; size?: number }) {
+  const w = size * (5 / 7);
+  const suit = SUIT_OF[type];
+  if (type === 'nada')
+    return (
+      <svg className="sig-ico sig-nada" width={size} height={size} viewBox="0 0 70 70" role="img" aria-label="Não tenho nada">
+        <defs>
+          <linearGradient id="sg-gold-n" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#f3d98b" />
+            <stop offset="0.55" stopColor="#c9a04a" />
+            <stop offset="1" stopColor="#8a6a25" />
+          </linearGradient>
+        </defs>
+        <circle cx="35" cy="35" r="32" fill="#1b1f1b" stroke="url(#sg-gold-n)" strokeWidth="4" />
+        {/* joinha para baixo: punho + polegar */}
+        <g fill="#f5ebd7" transform="translate(35 37) rotate(180) translate(-35 -35)">
+          <path d="M22 33 h9 v22 h-9 a3 3 0 0 1 -3 -3 v-16 a3 3 0 0 1 3 -3 z" />
+          <path d="M34 33 l7 -15 c1.6 -3.4 7.6 -2.6 7.6 1.8 c0 3 -1.4 7.2 -2.4 10.2 h7.6 c3.6 0 5.6 3.4 4.6 6.4 l-4.4 15 c-0.8 2.6 -3 3.6 -5.2 3.6 h-14.8 z" />
+        </g>
+      </svg>
+    );
+  const zap = type === 'zap';
+  const red = type === 'ouros' || type === 'copas';
+  return (
+    <svg
+      className={`sig-ico ${zap ? 'sig-zap' : suit ? 'sig-manilha' : 'sig-rank'}`}
+      width={w}
+      height={size}
+      viewBox="0 0 50 70"
+      role="img"
+      aria-label={SIGNAL_NAME[type]}
+    >
+      <defs>
+        <linearGradient id={`sg-gold-${type}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fff1c4" />
+          <stop offset="0.35" stopColor="#e2bd62" />
+          <stop offset="0.7" stopColor="#a67c2c" />
+          <stop offset="1" stopColor="#f3d98b" />
+        </linearGradient>
+      </defs>
+      <rect x="2" y="2" width="46" height="66" rx="6" fill="#f8f1e1" stroke={suit ? `url(#sg-gold-${type})` : '#c9a04a'} strokeWidth={suit ? 4 : 2.5} />
+      {suit && <rect x="6.5" y="6.5" width="37" height="57" rx="3.5" fill="none" stroke="#c9a04a" strokeOpacity="0.55" strokeWidth="1" />}
+      {suit ? (
+        <g transform="translate(25 35)">
+          <SuitShape suit={suit} size={zap ? 0.36 : 0.32} />
+        </g>
+      ) : (
+        <text x="25" y="47" textAnchor="middle" fontFamily="'Playfair Display', Georgia, serif" fontWeight="800" fontSize="36" fill={red ? '#c8102e' : '#121512'}>
+          {type}
+        </text>
+      )}
+    </svg>
+  );
+}
+
+/** Mini carta + nome curto, usada no balão, no painel e no histórico. */
+export function SignalChip({ type, size = 26 }: { type: SignalType; size?: number }) {
+  return (
+    <span className="sig-chip">
+      <SignalIcon type={type} size={size} />
+      <span>{SIGNAL_NAME[type]}</span>
+    </span>
+  );
+}

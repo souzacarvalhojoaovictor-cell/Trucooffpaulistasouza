@@ -22,6 +22,7 @@ import type { GameSetup } from './App';
 import { LEVEL_LABEL } from './App';
 import { CardBack, CardView } from './CardView';
 import { DozeEdges, TrucoBanner } from './TrucoBanner';
+import { SignalChip, SignalIcon } from './SignalIcon';
 import { Avatar, Modal, PlayerName } from './common';
 import { SettingsPanel } from './screens/Settings';
 import { tutorialDeck } from './screens/Tutorial';
@@ -52,8 +53,8 @@ const SEAT_POS: Record<number, Pos[]> = {
 };
 const CENTER: Pos = { x: 50, y: 46 };
 
-const SIGNALS: SignalType[] = ['A', '2', '3', 'nada', 'ouros', 'espadas', 'copas', 'zap'];
-const SIGNAL_GLYPH: Record<SignalType, string> = { A: 'A', '2': '2', '3': '3', nada: '', ouros: '♦', espadas: '♠', copas: '♥', zap: '♣' };
+// 4 manilhas (♦ ♠ ♥ ♣), depois A, 2, 3 e o joinha para baixo
+const SIGNALS: SignalType[] = ['ouros', 'espadas', 'copas', 'zap', 'A', '2', '3', 'nada'];
 const VOTE_LABEL: Record<TrucoVote, string> = { run: 'Correr', accept: 'Aceitar', raise: 'Aumentar' };
 
 function VoteIcon({ v, size = 16 }: { v: TrucoVote; size?: number }) {
@@ -353,8 +354,14 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               <div className="bubble-stack">
                 {bubblesFor(p.seat).map((b) => (
                   <div key={b.id} className={`bubble ${b.kind}`}>
-                    {b.kind === 'signal' && <Eye size={13} weight="bold" className="sig-eye" />}
-                    {b.text}
+                    {b.sig ? (
+                      <>
+                        <Eye size={13} weight="bold" className="sig-eye" />
+                        <SignalChip type={b.sig} size={30} />
+                      </>
+                    ) : (
+                      b.text
+                    )}
                   </div>
                 ))}
               </div>
@@ -380,9 +387,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                       {view.signals
                         .filter((s) => s.seat === p.seat)
                         .map((s) => (
-                          <span key={s.t} className="small">
-                            {SIGNAL_LABEL[s.type]}
-                          </span>
+                          <SignalChip key={s.t} type={s.type} size={22} />
                         ))}
                     </>
                   )}
@@ -716,14 +721,14 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             {SIGNALS.map((s) => (
               <button
                 key={s}
-                className={`signal-btn ${s === 'zap' ? 'zap' : ''} ${s === 'ouros' || s === 'copas' ? 'red' : ''}`}
+                className={`signal-btn ${s === 'zap' ? 'zap' : ''}`}
                 onClick={() => {
                   ctrl.sendSignal(s);
                   setPanel(null);
                 }}
               >
-                <b>{s === 'nada' ? <ThumbsDown size={26} weight="fill" /> : SIGNAL_GLYPH[s]}</b>
-                <small>{s === 'A' || s === '2' || s === '3' ? SIGNAL_LABEL[s] : SIGNAL_LABEL[s].replace(/^[♦♠♥♣] /, '')}</small>
+                <SignalIcon type={s} size={52} />
+                <small>{s === 'nada' ? 'Não tenho nada' : SIGNAL_LABEL[s].replace(/^[♦♠♥♣] /, '').replace('Tenho o Zap', 'Zap')}</small>
               </button>
             ))}
           </div>

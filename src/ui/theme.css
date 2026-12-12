@@ -936,3 +936,54 @@ h3,
 .status-line .sort-btn:disabled {
   opacity: 0.45;
 }
+
+/* ------------------------------------------------------------ sinais: mini cartas */
+.signal-btn {
+  background: linear-gradient(180deg, rgba(18, 21, 18, 0.92), rgba(10, 30, 22, 0.92));
+  color: var(--marfim);
+  border: 1px solid rgba(201, 160, 74, 0.55);
+  min-height: 92px;
+  gap: 5px;
+}
+.signal-btn small {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--marfim);
+}
+.signal-btn:active {
+  transform: translateY(1px);
+}
+.signal-btn.zap {
+  background: linear-gradient(180deg, rgba(60, 46, 14, 0.95), rgba(18, 21, 18, 0.95));
+  box-shadow: 0 0 0 1px var(--ouro-1), 0 0 14px rgba(243, 217, 139, 0.45);
+}
+.sig-ico {
+  flex: none;
+  overflow: visible;
+}
+.sig-manilha {
+  filter: drop-shadow(0 0 3px rgba(243, 217, 139, 0.55)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+}
+.sig-zap {
+  filter: drop-shadow(0 0 4px rgba(255, 226, 140, 0.95)) drop-shadow(0 0 10px rgba(243, 200, 90, 0.8));
+}
+.sig-rank,
+.sig-nada {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+}
+.sig-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+.bubble.signal {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px 4px 5px;
+}
+.peek .sig-chip {
+  color: var(--marfim);
+}

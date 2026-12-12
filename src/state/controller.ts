@@ -47,6 +47,8 @@ export interface Bubble {
   seat: Seat;
   text: string;
   kind: 'signal' | 'chat' | 'action';
+  /** sinal: desenhado como mini carta */
+  sig?: SignalType;
   until: number;
 }
 
@@ -295,9 +297,9 @@ export class MatchController {
     for (const l of this.listeners) l(s);
   }
 
-  private bubble(seat: Seat, text: string, kind: Bubble['kind'], ms = 3000) {
+  private bubble(seat: Seat, text: string, kind: Bubble['kind'], ms = 3000, sig?: SignalType) {
     this.bubbles = this.bubbles.filter((b) => !(b.seat === seat && b.kind === kind));
-    this.bubbles.push({ id: ++this.idc, seat, text, kind, until: Date.now() + ms });
+    this.bubbles.push({ id: ++this.idc, seat, text, kind, sig, until: Date.now() + ms });
     this.later(ms + 50, () => this.emit());
   }
 
@@ -762,9 +764,9 @@ export class MatchController {
     for (const s of newSig) {
       this.lastSignalT = Math.max(this.lastSignalT, s.t);
       if (s.seat !== HUMAN) {
-        this.bubble(s.seat, SIGNAL_LABEL[s.type], 'signal');
+        this.bubble(s.seat, SIGNAL_LABEL[s.type], 'signal', 3000, s.type);
         sound.play('signal');
-      } else this.bubble(s.seat, SIGNAL_LABEL[s.type], 'signal', 1800);
+      } else this.bubble(s.seat, SIGNAL_LABEL[s.type], 'signal', 1800, s.type);
     }
     for (const c of newChat) {
       this.lastChatT = Math.max(this.lastChatT, c.t);
