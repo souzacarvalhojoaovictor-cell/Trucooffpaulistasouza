@@ -43,6 +43,7 @@ import { Inventory } from './screens/Inventory';
 import { Shop } from './screens/Shop';
 import { StatsScreen } from './screens/Stats';
 import { BetSelect, DifficultySelect, ModeSelect, PlayChoice } from './screens/Select';
+import { activeSetBonus } from '../state/themes';
 import { JourneyEnd, JourneyMap } from './screens/Journey';
 import { MissionsScreen } from './screens/Missions';
 import { TutorialIntro } from './screens/Tutorial';
@@ -415,6 +416,7 @@ export function App() {
             unlocked={screen.unlocked}
             normal={screen.normal}
             coins={save.coins}
+            setBonus={activeSetBonus(save)?.id ?? null}
             onMissions={() => setScreen({ id: 'missions' })}
             onAgain={() => startGame({ ...screen.setup })}
             onMenu={() => setScreen({ id: 'menu' })}

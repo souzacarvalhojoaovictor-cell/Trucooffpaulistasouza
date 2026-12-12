@@ -98,3 +98,38 @@ describe('catálogo da loja', () => {
     expect(lobbyRarities(50).map((x) => x[0])).toContain('lendario');
   });
 });
+
+describe('coleção Viking', () => {
+  it('10 peças, uma de cada categoria, com 2+ lendárias e kit raro', async () => {
+    const { themeItems, CATEGORIES, packPrice, itemById } = await import('../src/state/catalog');
+    const items = themeItems('viking');
+    expect(items).toHaveLength(10);
+    expect(new Set(items.map((i) => i.kind)).size).toBe(CATEGORIES.length);
+    expect(items.filter((i) => i.rarity === 'lendario').length).toBeGreaterThanOrEqual(2);
+    expect(itemById('kit:viking')?.rarity).toBe('raro');
+    // pacote: ~20% de desconto, e o que já tem sai do preço
+    const sum = items.reduce((a, i) => a + i.price, 0);
+    const p0 = packPrice('viking', []);
+    expect(p0.price).toBeLessThan(sum * 0.85);
+    expect(p0.price).toBeGreaterThan(sum * 0.75);
+    const p1 = packPrice('viking', ['back:viking']);
+    expect(p1.missing).toHaveLength(9);
+    expect(p1.full).toBe(sum - itemById('back:viking')!.price);
+  });
+
+  it('Equipar conjunto e bônus com as 10 peças em uso', async () => {
+    const { themeItems } = await import('../src/state/catalog');
+    const { equipTheme, activeSetBonus } = await import('../src/state/themes');
+    const { defaultSave } = await import('../src/state/store');
+    type Save = ReturnType<typeof defaultSave>;
+    let s: Save = { ...defaultSave(), profile: { name: 'A', avatar: 'av01', createdAt: '' } };
+    s = { ...s, owned: ['back:viking', 'table:viking'] };
+    s = equipTheme(s, 'viking');
+    expect(s.equipped.back).toBe('back:viking');
+    expect(s.equipped.frame).not.toBe('frame:viking');
+    expect(activeSetBonus(s)).toBeNull();
+    s = equipTheme({ ...s, owned: themeItems('viking').map((i) => i.id) }, 'viking');
+    expect(s.profile!.avatar).toBe('tema-viking');
+    expect(activeSetBonus(s)?.id).toBe('viking');
+  });
+});

@@ -6,6 +6,7 @@ import type { Equipped, SaveData } from '../../state/store';
 import { CardBack, CardView } from '../CardView';
 import { KitIcon, SuitShape } from '../cardArt';
 import { Avatar, Modal, PlayerName } from '../common';
+import { ValhallaRing } from '../themeArt';
 
 const C = (rank: Card['rank'], suit: Suit): Card => ({ rank, suit });
 /** Vira J → manilhas são os Reis. */
@@ -103,6 +104,7 @@ export function PreviewTable({ it, save }: { it: ShopItem; save: SaveData }) {
   const phrase = it.kind === 'phrases' ? PHRASES.filter((p) => `phrases:${p.pack}` === it.id).slice(0, 2) : [];
   return (
     <div className={`preview-table ${table?.fx ?? ''}`} style={{ background: table?.css }}>
+      {table?.fx === 'tb-viking' && <ValhallaRing />}
       <div className="pv-score">
         <span>{teamName(eq.teamUs, 'NÓS')}</span>
         <b>7 x 5</b>

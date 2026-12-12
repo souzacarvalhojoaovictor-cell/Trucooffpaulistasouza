@@ -29,6 +29,8 @@ import { Avatar, Modal, PlayerName } from './common';
 import { SettingsPanel } from './screens/Settings';
 import { tutorialDeck } from './screens/Tutorial';
 import { ModifierBadges } from './screens/Journey';
+import { ValhallaRing } from './themeArt';
+import { activeSetBonus } from '../state/themes';
 import { BOSSES, levelById, matchRules } from '../state/journey';
 
 interface Props {
@@ -114,6 +116,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   cbRef.current = { onAchievement, onProfile, onFinish };
 
   const jLevel = setup.journey ? levelById(setup.journey) : undefined;
+  const setBonus = activeSetBonus(save);
 
   useEffect(() => {
     const kit = save.equipped.kit;
@@ -334,6 +337,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       {/* mesa */}
       <div ref={feltRef} className={`felt ${tableItem?.fx ?? ''} ${lay.compact ? 'compact' : ''}`}>
         <div className="felt-light" aria-hidden />
+        {tableItem?.fx === 'tb-viking' && <ValhallaRing />}
         {players.map((p) => {
           if (p.human) return null;
           const partner = p.team === view.team;
@@ -496,7 +500,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
         <div className="status-line">
           <div className={`me-tag ${actor === HUMAN ? 'turn' : ''}`}>
             <span className="me-avatar">
-              <Avatar id={players[HUMAN].avatar} size={40} frame={save.equipped.frame} team="us" />
+              <Avatar id={players[HUMAN].avatar} size={40} frame={save.equipped.frame} team="us" className={setBonus ? `set-bonus set-${setBonus.id}` : ''} />
               {ringFor(HUMAN, 54)}
             </span>
             <PlayerName name={players[HUMAN].name} fx={save.equipped.nameFx} />

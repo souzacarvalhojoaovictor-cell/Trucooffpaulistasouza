@@ -13,7 +13,7 @@ export const SUIT_INDEX: Record<Suit, number> = { o: 0, e: 1, c: 2, p: 3 };
 interface SuitStyle {
   red: string;
   dark: string;
-  mode: 'classic' | 'outline' | 'geo';
+  mode: 'classic' | 'outline' | 'geo' | 'rune';
   gold?: boolean;
   glow?: boolean;
 }
@@ -24,6 +24,7 @@ export const SUIT_STYLES: Record<string, SuitStyle> = {
   'suits:geometricos': { red: '#d0182f', dark: '#14171c', mode: 'geo' },
   'suits:deco': { red: '#a8182a', dark: '#15171b', mode: 'geo', gold: true },
   'suits:neon': { red: '#ff2d55', dark: '#0d1014', mode: 'classic', glow: true },
+  'suits:viking': { red: '#a3141f', dark: '#1e2833', mode: 'rune' },
 };
 
 export function suitColor(suit: Suit, set = 'suits:classicos'): string {
@@ -40,7 +41,26 @@ export function SuitShape({ suit, set = 'suits:classicos', size = 1 }: { suit: S
   const sw = st.mode === 'outline' ? 8 : st.gold ? 4 : 0;
   const p = { fill, stroke, strokeWidth: sw, strokeLinejoin: 'round' as const };
   let body: ReactNode;
-  if (st.mode === 'geo') {
+  if (st.mode === 'rune') {
+    // pedra rúnica: forma angular cheia + entalhe claro por dentro + golpes de cinzel
+    const shape = (q: Record<string, unknown>) =>
+      suit === 'o' ? (
+        <path {...q} d="M0 -46 L30 -4 L4 46 L-30 4 Z" />
+      ) : suit === 'c' ? (
+        <path {...q} d="M0 42 L-44 -2 L-34 -36 L-12 -40 L0 -20 L12 -40 L34 -36 L44 -2 Z" />
+      ) : suit === 'e' ? (
+        <path {...q} d="M0 -46 L42 0 L30 24 L8 14 L16 44 L-16 44 L-8 14 L-30 24 L-42 0 Z" />
+      ) : (
+        <path {...q} d="M0 -46 L18 -30 L14 -10 L36 -14 L46 6 L30 24 L8 14 L16 44 L-16 44 L-8 14 L-30 24 L-46 6 L-36 -14 L-14 -10 L-18 -30 Z" />
+      );
+    body = (
+      <g>
+        {shape({ fill: color, stroke: '#000', strokeOpacity: 0.35, strokeWidth: 3, strokeLinejoin: 'round' })}
+        <g transform="scale(0.56)">{shape({ fill: 'none', stroke: '#fff', strokeOpacity: 0.45, strokeWidth: 5, strokeLinejoin: 'round' })}</g>
+        <path d="M-10 -30 L-4 -20 M14 18 L20 28" stroke="#fff" strokeOpacity="0.35" strokeWidth="3" strokeLinecap="round" />
+      </g>
+    );
+  } else if (st.mode === 'geo') {
     body =
       suit === 'o' ? (
         <path {...p} d="M0 -46 L34 0 L0 46 L-34 0 Z" />
@@ -88,6 +108,8 @@ interface FrontStyle {
   weight: number;
   index: number;
   deco?: boolean;
+  /** Frente de coleção temática: moldura e figuras próprias. */
+  theme?: 'viking';
 }
 export const FRONT_STYLES: Record<string, FrontStyle> = {
   'front:classica': { paper: '#ffffff', font: 'Georgia, "Times New Roman", serif', weight: 700, index: 46 },
@@ -97,6 +119,7 @@ export const FRONT_STYLES: Record<string, FrontStyle> = {
   'front:real': { paper: '#fffaf0', border: '#c9a04a', double: true, font: '"Playfair Display", Georgia, serif', weight: 800, index: 48 },
   'front:deco': { paper: '#f5ebd7', border: '#c9a04a', deco: true, font: '"Playfair Display", Georgia, serif', weight: 800, index: 48 },
   'front:holo': { paper: '#ffffff', font: 'Manrope, Inter, system-ui, sans-serif', weight: 800, index: 50 },
+  'front:viking': { paper: '#efe2c4', border: '#3b4855', double: true, theme: 'viking', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48 },
 };
 
 const PIPS: Record<string, [number, number][]> = {
@@ -140,6 +163,25 @@ export function CustomFace({ card, front = 'front:classica', suits = 'suits:clas
         <SuitShape suit={card.suit} set={suits} size={0.5} />
       </g>
     ));
+  } else if (f.theme === 'viking') {
+    // figuras guerreiras: Rei de elmo, Dama escudeira, Valete do machado
+    const icon = card.rank === 'K' ? 'horned-helm' : card.rank === 'Q' ? 'viking-shield' : 'battle-axe';
+    center = (
+      <g>
+        <rect x="56" y="64" width="138" height="222" rx="10" fill={color} fillOpacity="0.08" stroke="#3b4855" strokeWidth="3" />
+        <path d="M56 104 L194 104 M56 246 L194 246" stroke="#3b4855" strokeWidth="2" strokeDasharray="6 4" />
+        <svg x="70" y="108" width="110" height="110" viewBox="0 0 512 512" style={{ color }} dangerouslySetInnerHTML={{ __html: ICONS[icon] ?? '' }} />
+        <text x="125" y="96" textAnchor="middle" fontFamily={f.font} fontWeight={f.weight} fontSize="30" fill="#3b4855" letterSpacing="2">
+          {card.rank === 'K' ? 'JARL' : card.rank === 'Q' ? 'SKJALD' : 'HUSKARL'}
+        </text>
+        <text x="125" y="276" textAnchor="middle" fontFamily={f.font} fontWeight={f.weight} fontSize="36" fill={color}>
+          {card.rank}
+        </text>
+        <g transform="translate(125 232) ">
+          <SuitShape suit={card.suit} set={suits} size={0.3} />
+        </g>
+      </g>
+    );
   } else {
     // figuras: painel com a letra grande e o naipe
     const crown = card.rank === 'K';
@@ -164,6 +206,7 @@ export function CustomFace({ card, front = 'front:classica', suits = 'suits:clas
       <rect x="1" y="1" width="248" height="348" rx="16" fill={f.paper} stroke="#c8c8c8" strokeWidth="2" />
       {f.border && <rect x="9" y="9" width="232" height="332" rx="11" fill="none" stroke={f.border} strokeWidth={f.double ? 3 : 2} />}
       {f.double && <rect x="15" y="15" width="220" height="320" rx="8" fill="none" stroke={f.border} strokeWidth="1.2" />}
+      {f.theme === 'viking' && <VikingBorder />}
       {f.deco && (
         <g fill="none" stroke={f.border} strokeWidth="3">
           <path d="M18 60 L18 18 L60 18" />
@@ -176,6 +219,29 @@ export function CustomFace({ card, front = 'front:classica', suits = 'suits:clas
       <g transform={`translate(${250 - corner} 332) rotate(180)`}>{idx}</g>
       {center}
     </svg>
+  );
+}
+
+/** Moldura de nós nórdicos da frente Saga Nórdica (cantos entrelaçados + filete com runas). */
+function VikingBorder() {
+  const knot = 'M0 0 C14 -10 28 4 18 16 C8 28 -8 18 2 6 C10 -4 26 6 30 20';
+  return (
+    <g fill="none" stroke="#3b4855" strokeWidth="2.5" strokeLinecap="round">
+      <rect x="20" y="20" width="210" height="310" rx="6" strokeOpacity="0.35" strokeDasharray="2 5" />
+      {/* nós só nos cantos sem índice (o índice fica em cima à esquerda e embaixo à direita) */}
+      {[
+        [226, 24, 90],
+        [24, 326, 270],
+      ].map(([x, y, r]) => (
+        <path key={r} d={knot} transform={`translate(${x} ${y}) rotate(${r})`} stroke="#8a6a25" strokeWidth="3" />
+      ))}
+      <g stroke="#8a6a25" strokeOpacity="0.55" strokeWidth="2">
+        <path d="M116 22 L116 32 M116 22 L122 27 M116 27 L122 32" />
+        <path d="M130 22 L130 32 M126 22 L134 32 M134 22 L126 32" />
+        <path d="M116 318 L116 328 M116 318 L122 323 M116 323 L122 328" />
+        <path d="M130 318 L130 328 M126 318 L134 328 M134 318 L126 328" />
+      </g>
+    </g>
   );
 }
 

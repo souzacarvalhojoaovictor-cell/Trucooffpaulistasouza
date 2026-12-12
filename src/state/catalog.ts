@@ -51,6 +51,8 @@ export interface ShopItem {
   desc?: string;
   /** Prêmio exclusivo (não sai na loja): diz como conseguir. */
   exclusive?: string;
+  /** Coleção temática a que pertence (ex.: 'viking'). */
+  set?: string;
 }
 
 // ------------------------------------------------------------- avatares
@@ -91,6 +93,12 @@ const avatarItems: ShopItem[] = AV_ROWS.filter((a) => a.tier !== 'free').map((a,
     avatar: a.id,
   };
 });
+/** Avatares das coleções temáticas (Lorelei com acessórios do tema, gerados em gen-assets). */
+const THEME_AVATARS: ShopItem[] = [
+  { id: 'avatar:tema-viking', kind: 'avatar', name: 'Jarl Ragnar', rarity: 'epico', price: 1350, avatar: 'tema-viking', set: 'viking', desc: 'Elmo de chifres, barba de inverno e manto de pele.' },
+];
+avatarItems.push(...THEME_AVATARS);
+AVATAR_GENDER['tema-viking'] = 'm';
 export const SHOP_AVATARS = avatarItems.map((a) => a.avatar!);
 
 export function avatarUrl(id: string): string {
@@ -113,6 +121,7 @@ const FRAMES: ShopItem[] = [
   { id: 'frame:fumaca', kind: 'frame', name: 'Fumaça de Charuto', rarity: 'epico', price: 1800, fx: 'fr-fumaca', animated: true },
   { id: 'frame:chamas', kind: 'frame', name: 'Labareda', rarity: 'lendario', price: 2600, fx: 'fr-chamas', animated: true },
   { id: 'frame:diamantes', kind: 'frame', name: 'Coroa de Diamantes', rarity: 'lendario', price: 3800, fx: 'fr-diamantes', animated: true },
+  { id: 'frame:viking', kind: 'frame', name: 'Escudo do Jarl', rarity: 'epico', price: 1450, fx: 'fr-viking', animated: true, set: 'viking', desc: 'Escudo de tábuas com cravos de ferro e runas que acendem.' },
   { id: 'frame:cartas', kind: 'frame', name: 'Baralho Orbital', rarity: 'lendario', price: 4800, fx: 'fr-cartas', animated: true },
   // prêmio exclusivo da Jornada (fase 10): não sai na loja
   { id: 'frame:desbravador', kind: 'frame', name: 'Desbravador', rarity: 'epico', price: 0, fx: 'fr-desbravador', animated: true, exclusive: 'Prêmio da fase 10 da Jornada' },
@@ -130,6 +139,7 @@ const NAMES: ShopItem[] = [
   { id: 'name:rgb', kind: 'name', name: 'Arco-íris', rarity: 'epico', price: 1100, fx: 'nfx-rgb', animated: true },
   { id: 'name:neon', kind: 'name', name: 'Neon de Boate', rarity: 'epico', price: 1400, fx: 'nfx-neon', animated: true },
   { id: 'name:gelo', kind: 'name', name: 'Cristal de Gelo', rarity: 'epico', price: 1700, fx: 'nfx-gelo', animated: true },
+  { id: 'name:viking', kind: 'name', name: 'Aço Nórdico', rarity: 'raro', price: 520, fx: 'nfx-viking', set: 'viking', desc: 'Aço escovado com reflexo de gelo.' },
   { id: 'name:ouro', kind: 'name', name: 'Brilho de Ouro', rarity: 'lendario', price: 2400, fx: 'nfx-ouro', animated: true },
   { id: 'name:fogo', kind: 'name', name: 'Nome em Chamas', rarity: 'lendario', price: 3200, fx: 'nfx-fogo', animated: true },
 ];
@@ -147,6 +157,7 @@ export const BACKS: ShopItem[] = [
   { id: 'back:oceano', kind: 'back', name: 'Fundo do Oceano', rarity: 'epico', price: 1500, fx: 'bk-oceano', animated: true },
   { id: 'back:aurora', kind: 'back', name: 'Aurora Boreal', rarity: 'epico', price: 1800, fx: 'bk-aurora', animated: true },
   { id: 'back:naipes', kind: 'back', name: 'Chuva de Naipes', rarity: 'lendario', price: 2500, fx: 'bk-naipes', animated: true },
+  { id: 'back:viking', kind: 'back', name: 'Drakkar na Tempestade', rarity: 'lendario', price: 3000, fx: 'bk-viking', animated: true, set: 'viking', desc: 'O barco viking enfrenta ondas e relâmpagos numa moldura de nós dourados.' },
   { id: 'back:galaxia', kind: 'back', name: 'Galáxia', rarity: 'lendario', price: 3400, fx: 'bk-galaxia', animated: true },
   { id: 'back:ouro', kind: 'back', name: 'Ouro Líquido', rarity: 'lendario', price: 4500, fx: 'bk-ouro', animated: true },
 ];
@@ -158,6 +169,7 @@ const FRONTS: ShopItem[] = [
   { id: 'front:gigante', kind: 'front', name: 'Índice Gigante', rarity: 'incomum', price: 200, desc: 'Números enormes, fáceis de ler na tela pequena.' },
   { id: 'front:marfim', kind: 'front', name: 'Marfim Antigo', rarity: 'incomum', price: 320, desc: 'Papel envelhecido e números com serifa.' },
   { id: 'front:real', kind: 'front', name: 'Corte Real', rarity: 'raro', price: 700, desc: 'Borda dourada dupla e figuras com coroa.' },
+  { id: 'front:viking', kind: 'front', name: 'Saga Nórdica', rarity: 'raro', price: 760, set: 'viking', desc: 'Pergaminho, moldura de nós e figuras guerreiras: Rei de elmo, Dama escudeira, Valete do machado.' },
   { id: 'front:deco', kind: 'front', name: 'Art Déco', rarity: 'epico', price: 1250, desc: 'Cantoneiras geométricas douradas.' },
   { id: 'front:holo', kind: 'front', name: 'Holográfica', rarity: 'lendario', price: 3000, animated: true, fx: 'holo', desc: 'Reflexo de arco-íris que corre pela carta.' },
 ];
@@ -167,6 +179,7 @@ const SUITS: ShopItem[] = [
   { id: 'suits:classicos', kind: 'suits', name: 'Tradicionais', rarity: 'comum', price: 0 },
   { id: 'suits:vinho', kind: 'suits', name: 'Vinho e Grafite', rarity: 'comum', price: 100 },
   { id: 'suits:contorno', kind: 'suits', name: 'Traço Fino', rarity: 'incomum', price: 240 },
+  { id: 'suits:viking', kind: 'suits', name: 'Runas Talhadas', rarity: 'incomum', price: 300, set: 'viking', desc: 'Naipes entalhados como pedra rúnica: vermelho-sangue e ferro.' },
   { id: 'suits:geometricos', kind: 'suits', name: 'Geométricos', rarity: 'raro', price: 560 },
   { id: 'suits:deco', kind: 'suits', name: 'Filete de Ouro', rarity: 'epico', price: 1150 },
   { id: 'suits:neon', kind: 'suits', name: 'Neon', rarity: 'epico', price: 1600, animated: true },
@@ -183,6 +196,7 @@ export const TABLES: ShopItem[] = [
   { id: 'table:veludo', kind: 'table', name: 'Veludo Noturno', rarity: 'raro', price: 880, css: 'radial-gradient(ellipse at center,#26324f 0%,#151c30 60%,#0a0e1a 100%)' },
   { id: 'table:marmore', kind: 'table', name: 'Mármore Carrara', rarity: 'epico', price: 1400, css: 'linear-gradient(115deg,transparent 40%,rgba(120,120,130,.25) 41%,transparent 43%),linear-gradient(35deg,transparent 60%,rgba(120,120,130,.2) 61%,transparent 62%),radial-gradient(ellipse at center,#f4f1ec 0%,#d9d4cc 70%,#b9b2a7 100%)' },
   { id: 'table:cassino', kind: 'table', name: 'Cassino Real', rarity: 'lendario', price: 2800, fx: 'tb-cassino', animated: true, css: 'radial-gradient(ellipse at center,#1a5a40 0%,#0f3d2e 55%,#0a2a20 100%)' },
+  { id: 'table:viking', kind: 'table', name: 'Salão de Valhalla', rarity: 'lendario', price: 3300, fx: 'tb-viking', animated: true, set: 'viking', css: 'radial-gradient(ellipse at 50% 45%,rgba(255,170,80,.22),transparent 60%),repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 2px,transparent 2px 46px),repeating-linear-gradient(90deg,#5a3a22 0 23px,#4d311c 23px 46px)', desc: 'Mesa de tábuas do salão dos deuses, luz de fogueira e um anel de runas girando.' },
   { id: 'table:estrelas', kind: 'table', name: 'Noite Estrelada', rarity: 'lendario', price: 3600, fx: 'tb-estrelas', animated: true, css: 'radial-gradient(ellipse at center,#1b2350 0%,#0d1230 60%,#05071a 100%)' },
   { id: 'table:vulcao', kind: 'table', name: 'Vulcão', rarity: 'lendario', price: 4600, fx: 'tb-vulcao', animated: true, css: 'radial-gradient(ellipse at center,#5a1a0a 0%,#2e0c05 60%,#140502 100%)' },
 ];
@@ -199,6 +213,7 @@ const TEAMS: ShopItem[] = [
   { id: 'team:piratas', kind: 'team', name: 'Piratas', rarity: 'incomum', price: 220, icon: 'pirate-flag' },
   { id: 'team:ninjas', kind: 'team', name: 'Ninjas', rarity: 'incomum', price: 240, icon: 'ninja-head' },
   { id: 'team:caubois', kind: 'team', name: 'Caubóis', rarity: 'incomum', price: 260, icon: 'cowboy-boot' },
+  { id: 'team:vikings', kind: 'team', name: 'Vikings', rarity: 'incomum', price: 230, icon: 'viking-helmet', set: 'viking' },
   { id: 'team:boemios', kind: 'team', name: 'Boêmios', rarity: 'raro', price: 450, icon: 'beer-stein' },
 ];
 
@@ -206,6 +221,7 @@ const TEAMS: ShopItem[] = [
 export const PHRASE_PACKS: ShopItem[] = [
   { id: 'phrases:boteco', kind: 'phrases', name: 'Boteco', rarity: 'comum', price: 120, desc: '"Desce mais uma!", "Pendura na conta"…' },
   { id: 'phrases:extra', kind: 'phrases', name: 'Zoeira Extra', rarity: 'incomum', price: 300, desc: '"Marreco!", "Caiu como um pato"…' },
+  { id: 'phrases:viking', kind: 'phrases', name: 'Grito Viking', rarity: 'comum', price: 140, set: 'viking', desc: '"Por Odin!", "Skål!", "Rumo a Valhalla!"…' },
   { id: 'phrases:provocacao', kind: 'phrases', name: 'Provocação', rarity: 'raro', price: 480, desc: '"Chora não!", "Pede música no Fantástico"…' },
 ];
 
@@ -213,7 +229,7 @@ export const PHRASE_PACKS: ShopItem[] = [
 export const KITS: ShopItem[] = [
   { id: 'kit:classico', kind: 'kit', name: 'Clássico', rarity: 'comum', price: 0, desc: 'As manilhas aparecem como cartas normais.' },
   { id: 'kit:bichos', kind: 'kit', name: 'Bichos', rarity: 'incomum', price: 320, designs: ['wolf-head', 'bear-head', 'owl', 'fox-head', 'snake', 'tiger-head'], theme: { bg: 'linear-gradient(160deg,#f3f0df,#d9e8c8)', ring: '#3d7a3a' } },
-  { id: 'kit:viking', kind: 'kit', name: 'Viking', rarity: 'raro', price: 560, designs: ['horned-helm', 'viking-helmet', 'battle-axe', 'drakkar', 'rune-stone', 'thor-hammer'], theme: { bg: 'linear-gradient(160deg,#eef1f4,#c9d3dc)', ring: '#4a5a6a' } },
+  { id: 'kit:viking', kind: 'kit', name: 'Viking', rarity: 'raro', price: 560, set: 'viking', designs: ['horned-helm', 'viking-helmet', 'battle-axe', 'drakkar', 'rune-stone', 'thor-hammer'], theme: { bg: 'linear-gradient(160deg,#eef1f4,#c9d3dc)', ring: '#4a5a6a' } },
   { id: 'kit:mar', kind: 'kit', name: 'Fundo do Mar', rarity: 'raro', price: 680, designs: ['octopus', 'shark-fin', 'sea-turtle', 'jellyfish', 'seahorse', 'anchor'], theme: { bg: 'linear-gradient(160deg,#e6f6fb,#b8e0ec)', ring: '#1f6f8b' } },
   { id: 'kit:medieval', kind: 'kit', name: 'Medieval', rarity: 'raro', price: 820, designs: ['crossed-swords', 'castle', 'crown', 'black-knight-helm', 'dragon-head', 'shield'], theme: { bg: 'linear-gradient(160deg,#f6efe0,#e2d2b0)', ring: '#7a5a25' } },
   { id: 'kit:cassino', kind: 'kit', name: 'Cassino', rarity: 'epico', price: 1200, designs: ['poker-hand', 'rolling-dices', 'money-stack', 'jester-hat', 'pocket-watch', 'ace'], theme: { bg: 'linear-gradient(160deg,#fbf3dc,#ecd9a0)', ring: '#8a6a25' } },
@@ -235,6 +251,30 @@ export const ALL_ITEMS: ShopItem[] = [
   ...PHRASE_PACKS,
   ...KITS,
 ];
+// ------------------------------------------------------------- coleções temáticas
+export interface ThemeDef {
+  id: string;
+  name: string;
+  /** Cor de destaque do tema (cartões da coleção). */
+  color: string;
+  icon: string;
+  /** Nome do efeito ativado com as 10 peças equipadas. */
+  bonus: string;
+}
+export const THEMES: ThemeDef[] = [{ id: 'viking', name: 'Viking', color: '#8fb3cf', icon: 'viking-helmet', bonus: 'Vitória em Valhalla: chuva de runas ao vencer e brilho gelado no seu avatar.' }];
+
+export function themeItems(theme: string): ShopItem[] {
+  return ALL_ITEMS.filter((i) => i.set === theme);
+}
+
+/** Pacote completo: ~20% de desconto sobre a soma; peças que o jogador já tem saem do preço. */
+export function packPrice(theme: string, owned: string[]): { full: number; price: number; missing: ShopItem[] } {
+  const items = themeItems(theme);
+  const missing = items.filter((i) => !isOwned(owned, i.id));
+  const full = missing.reduce((a, i) => a + i.price, 0);
+  return { full, price: Math.round((full * 0.8) / 10) * 10, missing };
+}
+
 /** Visual dos chefões da Jornada: nunca aparecem na loja, no inventário ou na coleção. */
 export const BOSS_ITEMS: ShopItem[] = [
   { id: 'frame:chefe-ze', kind: 'frame', name: 'Moldura do Zé do Zap', rarity: 'lendario', price: 0, fx: 'fr-chefe-ze', animated: true },
@@ -339,6 +379,23 @@ export function rotatingShop(kind: ShopRotation, now = new Date()): ShopItem[] {
   while (out.length < size) out.push(pickFrom(left()));
   // mostra do mais raro para o mais comum
   return out.sort((a, b) => RARITY_ORDER.indexOf(b.rarity) - RARITY_ORDER.indexOf(a.rarity) || b.price - a.price);
+}
+
+/**
+ * Oferta temática da loja da semana (de vez em quando): o "Pacote completo" de um tema
+ * ou um "Destaque do tema" com 3–4 peças. Sorteio com semente pela semana.
+ */
+export function weeklyThemeOffer(now = new Date()): { theme: ThemeDef; kind: 'pacote' | 'destaque'; items: ShopItem[] } | null {
+  const rng = makeRng(seedOf(`tema:${ymd(rotationStart('semana', now))}`));
+  if (!THEMES.length || rng() < 0.25) return null; // ~3 de cada 4 semanas têm oferta temática
+  const theme = THEMES[Math.floor(rng() * THEMES.length)];
+  const all = themeItems(theme.id);
+  if (rng() < 0.5) return { theme, kind: 'pacote', items: all };
+  const pool = all.slice();
+  const n = 3 + Math.floor(rng() * 2);
+  const items: ShopItem[] = [];
+  while (items.length < n && pool.length) items.push(pool.splice(Math.floor(rng() * pool.length), 1)[0]);
+  return { theme, kind: 'destaque', items: items.sort((a, b) => RARITY_ORDER.indexOf(b.rarity) - RARITY_ORDER.indexOf(a.rarity)) };
 }
 
 export const AVATAR_CREDITS = avatarData.credits;

@@ -99,6 +99,56 @@ for (const b of BOSSES) {
   const svg = createAvatar(lorelei as never, { seed: b.seed, radius: 50, size: 128, ...b.opts } as never).toString();
   writeFileSync(join(outDir, `${b.id}.svg`), svg);
 }
+
+// avatares das coleções temáticas: Lorelei + acessórios do tema desenhados por cima (dentro do círculo)
+const VIKING_GEAR = `
+<g id="viking-gear">
+  <defs>
+    <linearGradient id="vk-steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9eef2"/><stop offset=".45" stop-color="#9aa8b4"/><stop offset="1" stop-color="#4c5865"/></linearGradient>
+    <linearGradient id="vk-horn" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e8dcc0"/><stop offset=".7" stop-color="#f7f0de"/><stop offset="1" stop-color="#b9a57a"/></linearGradient>
+    <linearGradient id="vk-fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6240"/><stop offset="1" stop-color="#4a301c"/></linearGradient>
+    <linearGradient id="vk-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#d4a640"/><stop offset="1" stop-color="#8a6a25"/></linearGradient>
+  </defs>
+  <!-- manto de pele nos ombros -->
+  <path d="M190 980 C210 880 300 840 400 835 C460 880 640 880 700 835 C800 840 880 900 900 980 Z" fill="url(#vk-fur)" stroke="#2b1a0e" stroke-width="10"/>
+  <path d="M260 900 l18 -22 l14 26 l20 -24 l12 26 l22 -22 M640 880 l18 -24 l14 26 l20 -22 l14 26 l18 -20" fill="none" stroke="#c9a27a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+  <circle cx="560" cy="905" r="34" fill="url(#vk-gold)" stroke="#5a4210" stroke-width="8"/>
+  <path d="M560 880 L572 905 L560 930 L548 905 Z" fill="#7a1f2b"/>
+  <!-- chifres -->
+  <path d="M410 300 C330 290 260 230 250 130 C300 190 350 215 420 228 Z" fill="url(#vk-horn)" stroke="#2b1a0e" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M760 290 C840 275 905 210 905 110 C860 175 810 205 745 218 Z" fill="url(#vk-horn)" stroke="#2b1a0e" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M300 205 l22 -14 M330 228 l18 -18 M860 185 l-22 -12 M830 208 l-18 -18" stroke="#8a7650" stroke-width="8" stroke-linecap="round"/>
+  <!-- elmo -->
+  <path d="M390 330 C385 180 480 120 585 120 C690 120 780 180 775 325 Z" fill="url(#vk-steel)" stroke="#1d242c" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M580 124 L590 124 L592 330 L578 330 Z" fill="url(#vk-gold)" stroke="#1d242c" stroke-width="6"/>
+  <path d="M378 312 C470 340 700 340 790 306 L792 352 C700 388 470 388 376 356 Z" fill="url(#vk-gold)" stroke="#1d242c" stroke-width="12" stroke-linejoin="round"/>
+  <g fill="#5a4210">${[420, 480, 540, 640, 700, 750].map((x) => `<circle cx="${x}" cy="${340 + (Math.abs(585 - x) < 120 ? 10 : 0)}" r="9"/>`).join('')}</g>
+  <!-- nasal -->
+  <path d="M572 352 L600 352 L594 440 L578 440 Z" fill="url(#vk-steel)" stroke="#1d242c" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M470 180 C500 150 540 140 570 140" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" opacity=".6"/>
+</g>`;
+const THEME_AVATARS: { id: string; seed: string; opts: Record<string, unknown>; overlay: string }[] = [
+  {
+    id: 'tema-viking',
+    seed: 'jarl',
+    opts: {
+      hair: ['variant35'],
+      beard: ['variant01'],
+      beardProbability: 100,
+      glassesProbability: 0,
+      earringsProbability: 0,
+      hairAccessoriesProbability: 0,
+      backgroundType: ['gradientLinear'],
+      backgroundColor: ['2c4a6b', '9fc3d8'],
+    },
+    overlay: VIKING_GEAR,
+  },
+];
+for (const t of THEME_AVATARS) {
+  const svg = createAvatar(lorelei as never, { seed: t.seed, radius: 50, size: 128, ...t.opts } as never).toString();
+  const i = svg.lastIndexOf('</g>');
+  writeFileSync(join(outDir, `${t.id}.svg`), svg.slice(0, i) + t.overlay + svg.slice(i));
+}
 const count = (g: Gender) => list.filter((a) => a.gender === g).length;
 if (count('m') < 12 || count('f') < 12 || count('u') < 4) throw new Error('Avatares insuficientes de algum gênero');
 const credits = { lorelei: { title: meta.title, creator: meta.creator, source: meta.source, license: meta.license } };
@@ -114,7 +164,8 @@ rocket ringed-planet alien-skull astronaut-helmet ufo satellite
 pirate-skull pirate-hat treasure-map parrot-head cannon pirate-flag
 katana samurai-helmet oni handheld-fan lotus-flower ninja-star
 trident pegasus medusa-head minotaur lightning-trio spartan-helmet
-sitting-dog cat person robot-antennas pirate-flag ninja-head cowboy-boot beer-stein`
+sitting-dog cat person robot-antennas pirate-flag ninja-head cowboy-boot beer-stein
+viking-shield raven crossed-axes viking-head round-shield`
   .split(/\s+/)
   .filter(Boolean);
 const require = createRequire(import.meta.url);

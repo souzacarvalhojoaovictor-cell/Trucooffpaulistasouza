@@ -6,7 +6,7 @@ export interface Phrase {
   /** Só aparece em partidas com parceiro (2x2 / 3x3). */
   team?: boolean;
   /** Pertence ao pacote extra da loja. */
-  pack?: 'extra' | 'boteco' | 'provocacao';
+  pack?: 'extra' | 'boteco' | 'provocacao' | 'viking';
 }
 
 export const PHRASES: Phrase[] = [
@@ -60,6 +60,14 @@ export const PHRASES: Phrase[] = [
   { id: 'pCafe', text: 'Vai tomar um café e volta', kind: 'zoeira', pack: 'provocacao' },
   { id: 'pSacola', text: 'Pega a sacola e vai', kind: 'zoeira', pack: 'provocacao' },
   { id: 'pFreguês', text: 'Freguês de caderneta', kind: 'zoeira', pack: 'provocacao' },
+  // pacote Grito Viking (coleção Viking)
+  { id: 'vOdin', text: 'Por Odin!', kind: 'zoeira', pack: 'viking' },
+  { id: 'vSkal', text: 'Skål!', kind: 'zoeira', pack: 'viking' },
+  { id: 'vValhalla', text: 'Rumo a Valhalla!', kind: 'zoeira', pack: 'viking' },
+  { id: 'vEscudos', text: 'Escudos ao alto!', kind: 'jogo', team: true, pack: 'viking' },
+  { id: 'vSaque', text: 'Esse truco vai pro saque!', kind: 'zoeira', pack: 'viking' },
+  { id: 'vRemem', text: 'Remem, remem!', kind: 'zoeira', pack: 'viking' },
+  { id: 'vDeuses', text: 'Que os deuses decidam', kind: 'zoeira', pack: 'viking' },
 ];
 
 export const PHRASE_BY_ID: Record<string, Phrase> = Object.fromEntries(PHRASES.map((p) => [p.id, p]));

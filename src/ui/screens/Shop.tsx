@@ -1,7 +1,8 @@
 import { Backpack, CalendarBlank, Clock, Sparkle } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { sound } from '../../audio/sound';
-import { isOwned, nextRotation, RARITY, rotatingShop, type ShopItem, type ShopRotation } from '../../state/catalog';
+import { isOwned, nextRotation, packPrice, RARITY, rotatingShop, weeklyThemeOffer, type ShopItem, type ShopRotation } from '../../state/catalog';
+import { KitIcon } from '../cardArt';
 import type { SaveData } from '../../state/store';
 import { Header } from '../App';
 import { Coins, Modal, RarityTag } from '../common';
@@ -78,6 +79,60 @@ export function Shop({ save, update, onBack, onInventory, flash }: Props) {
     if (it.kind === 'kit') setBuilder(it.id);
     setOpen(null);
   };
+  const offer = weeklyThemeOffer(now);
+  const pack = offer?.kind === 'pacote' ? packPrice(offer.theme.id, save.owned) : null;
+  const buyPack = () => {
+    if (!offer || !pack || !pack.missing.length) return;
+    if (save.coins < pack.price) {
+      flash('Moedas insuficientes');
+      return;
+    }
+    update((s) => ({ ...s, coins: s.coins - pack.price, owned: [...s.owned, ...pack.missing.map((i) => i.id)] }));
+    sound.play('coins');
+    flash(`Pacote ${offer.theme.name} comprado: ${pack.missing.length} peças`);
+  };
+  const themeSection = () => offer && (
+    <section className="rot rot-tema" style={{ ['--th' as string]: offer.theme.color }}>
+      <div className="rot-head">
+        <h3 className="shelf-title">
+          <KitIcon name={offer.theme.icon} color={offer.theme.color} size={20} />
+          {offer.kind === 'pacote' ? `Pacote completo ${offer.theme.name}` : `Destaque do tema: ${offer.theme.name}`}
+        </h3>
+        <span className="rot-timer">
+          <Clock size={14} weight="bold" /> Até {countdown(nextRotation('semana', now), now)}
+        </span>
+      </div>
+      {offer.kind === 'pacote' && pack ? (
+        <div className="pack-card">
+          <div className="pack-thumbs">
+            {offer.items.map((it) => (
+              <button key={it.id} className={`pack-thumb r-${it.rarity} ${has(it) ? 'have' : ''}`} style={{ ['--rar' as string]: RARITY[it.rarity].color }} onClick={() => setOpen(it)} aria-label={it.name}>
+                <ItemThumb it={it} save={save} />
+              </button>
+            ))}
+          </div>
+          <p className="small muted">
+            As {offer.items.length} peças da coleção com ~20% de desconto{pack.missing.length < offer.items.length ? ' (as que você já tem saem do preço)' : ''}.
+          </p>
+          {pack.missing.length ? (
+            <button className="btn gold big" disabled={save.coins < pack.price} onClick={buyPack}>
+              Comprar {pack.missing.length} {pack.missing.length === 1 ? 'peça' : 'peças'} · <s className="muted">{pack.full}</s> <Coins n={pack.price} />
+            </button>
+          ) : (
+            <button className="btn gold big" disabled>
+              Coleção completa
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="shelf grid">
+          {offer.items.map((it) => (
+            <ShelfItem key={it.id} it={it} save={save} sold={has(it)} onOpen={() => setOpen(it)} footer={priceTag(it)} />
+          ))}
+        </div>
+      )}
+    </section>
+  );
   const priceTag = (it: ShopItem) => (has(it) ? <span className="small muted">Já é seu</span> : <Coins n={it.price} />);
   const section = (kind: ShopRotation) => (
     <section className={`rot rot-${kind}`} key={kind}>
@@ -112,6 +167,7 @@ export function Shop({ save, update, onBack, onInventory, flash }: Props) {
 
       {section('dia')}
       {section('semana')}
+      {themeSection()}
 
       {open && (
         <Modal onClose={() => setOpen(null)} className="sheet item-detail">

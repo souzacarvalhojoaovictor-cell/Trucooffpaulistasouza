@@ -1,4 +1,4 @@
-import { CATEGORIES, collectionProgress } from './catalog';
+import { CATEGORIES, collectionProgress, isOwned, THEMES, themeItems } from './catalog';
 import { totalStars } from './journey';
 import type { ModeKey, ModeStats, SaveData } from './store';
 
@@ -27,6 +27,16 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'jornada-5', name: 'Primeiros passos', desc: 'Conquiste 5 estrelas na Jornada', reward: 100, goal: (s) => [Math.min(5, totalStars(s)), 5] },
   { id: 'jornada-chefe', name: 'Derrubou o Zé', desc: 'Vença o primeiro chefão da Jornada', reward: 150, goal: (s) => [s.journey?.[10]?.[0] ? 1 : 0, 1] },
   { id: 'jornada-30', name: 'Mundo 1 brilhando', desc: 'Conquiste 30 estrelas na Jornada', reward: 300, goal: (s) => [Math.min(30, totalStars(s)), 30] },
+  ...THEMES.map((t) => ({
+    id: `tema-${t.id}`,
+    name: t.id === 'viking' ? 'Filho de Odin' : `Coleção ${t.name}`,
+    desc: `Complete a coleção ${t.name} (todas as peças)`,
+    reward: 300,
+    goal: (s: SaveData): [number, number] => {
+      const items = themeItems(t.id);
+      return [items.filter((i) => isOwned(s.owned, i.id)).length, items.length];
+    },
+  })),
   { id: 'zapHora', name: 'Zap na hora certa', desc: 'Ganhe a 3ª rodada com o Zap', reward: 50 },
   { id: 'zap25', name: 'Amigo do Zap', desc: 'Ganhe 25 rodadas com o Zap', reward: 200, goal: (s) => [total(s, 'zapWins'), 25] },
   { id: 'blefe', name: 'Blefe de mestre', desc: 'Ganhe uma mão trucada sem manilha nem 3', reward: 100 },

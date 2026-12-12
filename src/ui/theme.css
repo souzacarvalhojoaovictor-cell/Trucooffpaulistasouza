@@ -2524,3 +2524,271 @@ h3,
   transform: translate(-50%, -50%);
   z-index: 1;
 }
+
+/* ===================== Coleção Viking ===================== */
+/* verso lendário: Drakkar na Tempestade */
+.card-css-inner.bk-viking {
+  background: #0b1626;
+  box-shadow: inset 0 0 0 3px #fff;
+}
+.vk-back {
+  position: absolute;
+  inset: 3px;
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+  border-radius: 5px;
+}
+.vkb-ship {
+  animation: vk-bob 3.2s ease-in-out infinite;
+  transform-origin: 50px 90px;
+  transform-box: view-box;
+}
+.vkb-wave.w1 {
+  animation: vk-wave 4s linear infinite;
+}
+.vkb-wave.w2 {
+  animation: vk-wave 2.8s linear infinite reverse;
+}
+.vkb-foam {
+  animation: vk-wave 4s linear infinite;
+}
+.vkb-clouds {
+  animation: vk-clouds 9s ease-in-out infinite alternate;
+}
+.vkb-bolt {
+  opacity: 0;
+  animation: vk-bolt 5.5s linear infinite;
+  filter: drop-shadow(0 0 3px #fff6c8);
+}
+@keyframes vk-bob {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(3px) rotate(3deg); }
+}
+@keyframes vk-wave {
+  to { transform: translateX(40px); }
+}
+@keyframes vk-clouds {
+  to { transform: translateX(8px); }
+}
+@keyframes vk-bolt {
+  0%, 70%, 74%, 77%, 100% { opacity: 0; }
+  71%, 73%, 75.5% { opacity: 1; }
+}
+.fx-light .vk-back *,
+.reduced-fx .vk-back * {
+  animation: none !important;
+}
+
+/* mesa lendária: Salão de Valhalla (tábuas + luz de fogueira + anel de runas) */
+.tb-viking::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 100%, rgba(255, 140, 40, 0.32), transparent 55%), radial-gradient(ellipse at 50% 0%, rgba(255, 190, 110, 0.14), transparent 45%);
+  animation: vk-fire 1.6s ease-in-out infinite alternate;
+}
+@keyframes vk-fire {
+  0% { opacity: 0.75; }
+  40% { opacity: 1; }
+  70% { opacity: 0.82; }
+  100% { opacity: 0.95; }
+}
+.vk-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(78%, 78vw);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 0;
+}
+.preview-table .vk-ring {
+  width: 70%;
+}
+.vk-ring-spin {
+  animation: spin 60s linear infinite;
+  transform-origin: 0 0;
+  transform-box: view-box;
+}
+.reduced-fx .vk-ring-spin {
+  animation: none;
+}
+
+/* moldura épica: Escudo do Jarl (tábuas, aro de ferro com cravos e runas que acendem) */
+.fr-viking::before {
+  inset: -3px;
+  background:
+    radial-gradient(circle, transparent 64%, #2b3640 65%, #6f7d89 69%, #2b3640 73%, transparent 74%),
+    repeating-conic-gradient(from 6deg, #cfd6dc 0 4deg, transparent 4deg 30deg),
+    repeating-conic-gradient(#7a4e2a 0 15deg, #5c3a1e 15deg 30deg);
+  box-shadow: 0 0 0 2px #1d242c, 0 3px 6px rgba(0, 0, 0, 0.5);
+}
+.fr-viking::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  z-index: 2;
+  pointer-events: none;
+  background: conic-gradient(from 0deg, transparent 0 70%, rgba(140, 210, 255, 0.85) 80%, transparent 90%);
+  -webkit-mask: radial-gradient(circle, transparent 66%, #000 68%, #000 72%, transparent 74%);
+  mask: radial-gradient(circle, transparent 66%, #000 68%, #000 72%, transparent 74%);
+  animation: spin 3.5s linear infinite;
+  filter: drop-shadow(0 0 3px #8cd2ff);
+}
+.reduced-fx .fr-viking::after {
+  animation: none;
+  opacity: 0;
+}
+
+/* nome raro: Aço Nórdico (aço escovado com reflexo de gelo; estático, como todo item raro) */
+.nfx-viking {
+  background-image: linear-gradient(100deg, #7d9bb4 0%, #e3f1fb 30%, #8fb0c9 46%, #ffffff 53%, #8fb0c9 62%, #cfe6f6 84%, #7d9bb4 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 #1d242c) drop-shadow(0 0 2px rgba(140, 210, 255, 0.45));
+}
+
+
+/* bônus de conjunto completo Viking: brilho gelado no avatar e chuva de runas na vitória */
+.avatar.set-bonus.set-viking {
+  box-shadow: 0 0 0 2px #cfe9ff, 0 0 14px 4px rgba(140, 210, 255, 0.75);
+  animation: vk-aura 2.4s ease-in-out infinite;
+}
+@keyframes vk-aura {
+  50% { box-shadow: 0 0 0 2px #fff, 0 0 22px 8px rgba(140, 210, 255, 0.9); }
+}
+.reduced-fx .avatar.set-bonus {
+  animation: none;
+}
+.rune-rain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.rune-rain svg {
+  position: absolute;
+  top: -40px;
+  filter: drop-shadow(0 0 4px rgba(243, 217, 139, 0.7));
+  animation: rune-fall linear infinite;
+}
+@keyframes rune-fall {
+  to { transform: translateY(110vh) rotate(200deg); }
+}
+.reduced-fx .rune-rain {
+  display: none;
+}
+.set-win-banner {
+  position: relative;
+  z-index: 1;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.2rem;
+  color: #cfe9ff;
+  text-shadow: 0 0 8px rgba(140, 210, 255, 0.8);
+}
+
+/* inventário: coleções temáticas */
+.theme-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.theme-card {
+  border: 1px solid color-mix(in srgb, var(--th) 60%, transparent);
+  border-radius: 18px;
+  padding: 12px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--th) 16%, transparent), rgba(0, 0, 0, 0.35));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.theme-card.bonus-on {
+  box-shadow: 0 0 0 2px var(--th), 0 0 18px color-mix(in srgb, var(--th) 50%, transparent);
+}
+.theme-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.theme-head > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.theme-head b {
+  font-family: var(--serif);
+  font-size: 1.25rem;
+}
+.theme-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid color-mix(in srgb, var(--th) 50%, transparent);
+}
+.theme-bonus {
+  margin: 0;
+  opacity: 0.85;
+}
+.theme-bonus.on {
+  color: #cfe9ff;
+  opacity: 1;
+}
+.chip.theme-chip {
+  border-color: var(--ouro-2);
+}
+
+/* loja: oferta temática da semana */
+.rot.rot-tema {
+  border: 1px solid color-mix(in srgb, var(--th) 55%, transparent);
+  border-radius: 18px;
+  padding: 10px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--th) 14%, transparent), rgba(0, 0, 0, 0.3));
+}
+.pack-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: stretch;
+}
+.pack-thumbs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.pack-thumb {
+  aspect-ratio: 1;
+  border-radius: 12px;
+  border: 1.5px solid var(--rar);
+  background: rgba(0, 0, 0, 0.35);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 2px;
+  position: relative;
+}
+.pack-thumb > * {
+  transform: scale(0.62);
+}
+.pack-thumb.have::after {
+  content: '✓';
+  position: absolute;
+  right: 3px;
+  top: 1px;
+  font-weight: 900;
+  color: #7fd6a0;
+}
+.pack-card .btn s {
+  font-weight: 600;
+  margin: 0 4px;
+}

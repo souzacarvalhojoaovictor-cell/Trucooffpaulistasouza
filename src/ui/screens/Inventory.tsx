@@ -1,6 +1,8 @@
-import { LockSimple } from '@phosphor-icons/react';
+import { CheckCircle, LockSimple, Sparkle } from '@phosphor-icons/react';
 import { useState } from 'react';
-import { collectionProgress, isOwned, itemsOf, RARITY_ORDER, type ItemKind, type ShopItem } from '../../state/catalog';
+import { collectionProgress, isOwned, itemsOf, RARITY_ORDER, THEMES, type ItemKind, type ShopItem } from '../../state/catalog';
+import { activeSetBonus, equipTheme, isEquipped, themeProgress } from '../../state/themes';
+import { KitIcon } from '../cardArt';
 import type { SaveData } from '../../state/store';
 import { Header } from '../App';
 import { Modal, RarityTag } from '../common';
@@ -15,17 +17,18 @@ interface Props {
 }
 
 export function Inventory({ save, update, onBack, flash }: Props) {
-  const [tab, setTab] = useState<ItemKind>('avatar');
+  const [tab, setTab] = useState<ItemKind | 'colecoes'>('avatar');
   const [open, setOpen] = useState<ShopItem | null>(null);
   const [builder, setBuilder] = useState<string | null>(null);
   const eq = save.equipped;
   const has = (it: ShopItem) => isOwned(save.owned, it.id);
   // coleção: todos os itens do jogo; os seus primeiro, depois por raridade
-  const items = itemsOf(tab).sort(
+  const items = (tab === 'colecoes' ? [] : itemsOf(tab)).sort(
     (a, b) => Number(has(b)) - Number(has(a)) || RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity) || a.price - b.price,
   );
   const prog = collectionProgress(save.owned);
-  const cur = prog.byKind.find((k) => k.kind === tab)!;
+  const cur = prog.byKind.find((k) => k.kind === tab) ?? { label: 'Coleções', have: 0, total: 0 };
+  const bonus = activeSetBonus(save);
   const pct = (h: number, t: number) => `${t ? Math.round((h / t) * 100) : 0}%`;
 
   const equippedLabel = (it: ShopItem): string | null => {
@@ -74,20 +77,82 @@ export function Inventory({ save, update, onBack, flash }: Props) {
         </div>
       </div>
       <div className="cat-chips" role="tablist">
+        <button role="tab" aria-selected={tab === 'colecoes'} className={`chip theme-chip ${tab === 'colecoes' ? 'on' : ''}`} onClick={() => setTab('colecoes')}>
+          Coleções <small className="tabnum">{THEMES.length}</small>
+        </button>
         {prog.byKind.map((c) => (
           <button key={c.kind} role="tab" aria-selected={tab === c.kind} className={`chip ${tab === c.kind ? 'on' : ''} ${c.have === c.total ? 'done' : ''}`} onClick={() => setTab(c.kind)}>
             {c.label} <small className="tabnum">{c.have}/{c.total}</small>
           </button>
         ))}
       </div>
-      <div className="coll-line small">
+      {tab === 'colecoes' && (
+        <div className="theme-list">
+          {THEMES.map((t) => {
+            const p = themeProgress(save, t.id);
+            const on = bonus?.id === t.id;
+            return (
+              <section key={t.id} className={`theme-card theme-${t.id} ${on ? 'bonus-on' : ''}`} style={{ ['--th' as string]: t.color }}>
+                <div className="theme-head">
+                  <span className="theme-icon">
+                    <KitIcon name={t.icon} color={t.color} size={34} />
+                  </span>
+                  <div>
+                    <b>{t.name}</b>
+                    <small className="tabnum">
+                      {p.have}/{p.total} peças
+                    </small>
+                  </div>
+                  <button className="btn small primary" disabled={!p.have} onClick={() => { update((s) => equipTheme(s, t.id)); flash(`Conjunto ${t.name} equipado`); }}>
+                    Equipar conjunto
+                  </button>
+                </div>
+                <div className="coll-bar thin">
+                  <i style={{ width: pct(p.have, p.total) }} />
+                </div>
+                <div className="shelf grid theme-pieces">
+                  {p.items.map((it) => {
+                    const own = has(it);
+                    return (
+                      <ShelfItem
+                        key={it.id}
+                        it={it}
+                        save={save}
+                        locked={!own}
+                        onOpen={() => setOpen(it)}
+                        footer={
+                          !own ? (
+                            <span className="small muted">
+                              <LockSimple size={12} weight="bold" /> Não tem
+                            </span>
+                          ) : isEquipped(save, it) ? (
+                            <span className="small ok">
+                              <CheckCircle size={12} weight="fill" /> Em uso
+                            </span>
+                          ) : (
+                            <span className="small">Usar</span>
+                          )
+                        }
+                      />
+                    );
+                  })}
+                </div>
+                <p className={`theme-bonus small ${on ? 'on' : ''}`}>
+                  <Sparkle size={14} weight="fill" /> <b>Bônus de conjunto completo{on ? ' (ativo!)' : ''}:</b> {t.bonus}
+                </p>
+              </section>
+            );
+          })}
+        </div>
+      )}
+      {tab !== 'colecoes' && <div className="coll-line small">
         <span>
           {cur.label} {cur.have}/{cur.total}
         </span>
         <div className="coll-bar thin">
           <i style={{ width: pct(cur.have, cur.total) }} />
         </div>
-      </div>
+      </div>}
       {tab === 'avatar' && <p className="small muted center">Os 12 avatares iniciais ficam em Perfil.</p>}
       <div className="shelf grid">
         {items.map((it) => {

@@ -5,12 +5,14 @@ import { LEVEL_LABEL } from '../App';
 import { Trophy } from '@phosphor-icons/react';
 import { Coins } from '../common';
 import { ChipRain } from '../design';
+import { RuneRain } from '../themeArt';
 
-export function EndScreen({ summary, setup, coinsDelta, unlocked, normal, coins, onAgain, onMenu, onMissions }: { summary: MatchSummary; setup: GameSetup; coinsDelta: number; unlocked: string[]; normal?: NormalInfo; coins: number; onAgain: () => void; onMenu: () => void; onMissions: () => void }) {
+export function EndScreen({ summary, setup, coinsDelta, unlocked, normal, coins, setBonus, onAgain, onMenu, onMissions }: { setBonus?: string | null; summary: MatchSummary; setup: GameSetup; coinsDelta: number; unlocked: string[]; normal?: NormalInfo; coins: number; onAgain: () => void; onMenu: () => void; onMissions: () => void }) {
   const canAgain = setup.stake === null || coins >= setup.stake;
   return (
     <div className={`screen end ${summary.won ? 'won' : 'lost'}`}>
-      {summary.won && <ChipRain />}
+      {summary.won && (setBonus === 'viking' ? <RuneRain /> : <ChipRain />)}
+      {summary.won && setBonus === 'viking' && <div className="set-win-banner viking">Vitória em Valhalla!</div>}
       <div className="end-title">{summary.won ? 'Vitória!' : summary.aborted ? 'Partida abandonada' : 'Derrota'}</div>
       <div className="end-score">
         <div>
