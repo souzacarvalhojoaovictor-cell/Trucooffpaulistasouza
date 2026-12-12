@@ -59,6 +59,9 @@ export interface SaveData {
   settings: Settings;
   humanProfile: OpponentProfile;
   lastDifficulty: Level;
+  /** Último modo jogado e última aposta (selo "Último jogado" nas telas de escolha). */
+  lastMode: ModeKey | null;
+  lastStake: number | null;
   /** Conquistas cuja recompensa já foi resgatada (id → data). */
   achievementsClaimed: Record<string, string>;
   /** Moedas ganhas hoje no modo Normal (limite diário). */
@@ -136,6 +139,8 @@ export function defaultSave(): SaveData {
     settings: { ...DEFAULT_SETTINGS, rules: { ...DEFAULT_RULES } },
     humanProfile: { ...EMPTY_PROFILE },
     lastDifficulty: 'medio',
+    lastMode: null,
+    lastStake: null,
     achievementsClaimed: {},
     normalEarned: { date: '', amount: 0 },
     missions: { daily: { key: '', ids: [], progress: [], claimed: [] }, weekly: { key: '', ids: [], progress: [], claimed: [] } },

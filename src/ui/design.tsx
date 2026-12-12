@@ -77,7 +77,7 @@ export function ChipStack({ stake }: { stake: number }) {
   return (
     <span className="chip-stack" style={{ height: 10 + count * 6 } as CSSProperties} aria-hidden>
       {Array.from({ length: count }, (_, i) => (
-        <i key={i} className={`stack-chip t-${tone}`} style={{ bottom: i * 6 } as CSSProperties} />
+        <i key={i} className={`stack-chip t-${tone}`} style={{ bottom: i * 6, '--c': i } as CSSProperties} />
       ))}
     </span>
   );

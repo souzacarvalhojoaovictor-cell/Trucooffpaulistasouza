@@ -7,7 +7,7 @@ import { claimMission, isComplete, missionDef } from '../../state/missions';
 import type { SaveData } from '../../state/store';
 import { Header } from '../App';
 import { TopBar } from '../common';
-import { ChipIcon } from '../design';
+import { ChipIcon, FloatingDecor } from '../design';
 import { countdown } from './Shop';
 
 type Tab = 'daily' | 'weekly' | 'conquistas';
@@ -52,7 +52,8 @@ export function MissionsScreen({ save, update, onBack }: { save: SaveData; updat
   };
 
   return (
-    <div className="screen missions">
+    <div className="screen missions decor">
+      <FloatingDecor />
       <TopBar save={save} />
       <Header title="Missões" onBack={onBack} />
       <div className="tabs">
@@ -71,7 +72,7 @@ export function MissionsScreen({ save, update, onBack }: { save: SaveData; updat
       </div>
 
       {tab !== 'conquistas' ? (
-        <section className="mission-sec">
+        <section className="mission-sec grow">
           <div className="rot-head">
             <h3>
               {tab === 'daily' ? <Sparkle size={18} weight="duotone" /> : <CalendarBlank size={18} weight="duotone" />}{' '}
@@ -81,7 +82,7 @@ export function MissionsScreen({ save, update, onBack }: { save: SaveData; updat
               <Clock size={14} weight="bold" /> Novas em {countdown(nextRotation(tab === 'daily' ? 'dia' : 'semana', now), now)}
             </span>
           </div>
-          <ul className="mission-list">
+          <ul className="mission-list fill">
             {save.missions[tab].ids.map((id, i) => {
               const d = missionDef(id);
               if (!d) return null;

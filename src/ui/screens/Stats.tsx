@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { emptyStats, type ModeKey, type ModeStats, type SaveData } from '../../state/store';
 import { Header } from '../App';
+import { FloatingDecor } from '../design';
 
 function sum(save: SaveData): ModeStats {
   const t = emptyStats();
@@ -18,9 +19,6 @@ export function StatsScreen({ save, onBack }: { save: SaveData; onBack: () => vo
   const s = tab === 'total' ? sum(save) : save.stats[tab];
   const pct = s.games ? Math.round((s.wins / s.games) * 100) : 0;
   const rows: [string, string | number][] = [
-    ['Partidas', s.games],
-    ['Vitórias', s.wins],
-    ['% de vitória', `${pct}%`],
     ['Maior sequência', s.bestStreak],
     ['Trucos pedidos', s.trucosAsked],
     ['…e mãos ganhas', s.trucosAskedWon],
@@ -33,7 +31,8 @@ export function StatsScreen({ save, onBack }: { save: SaveData; onBack: () => vo
     ['Saldo histórico (apostado)', s.coinsNet > 0 ? `+${s.coinsNet}` : s.coinsNet],
   ];
   return (
-    <div className="screen">
+    <div className="screen decor stats-screen">
+      <FloatingDecor />
       <Header title="Estatísticas" onBack={onBack} />
       <div className="tabs">
         {(['total', '1x1', '2x2', '3x3'] as const).map((t) => (
@@ -41,6 +40,23 @@ export function StatsScreen({ save, onBack }: { save: SaveData; onBack: () => vo
             {t === 'total' ? 'Total' : t}
           </button>
         ))}
+      </div>
+      <div className="stats-hero">
+        <div>
+          <b>{s.games}</b>
+          <small>partidas</small>
+        </div>
+        <div>
+          <b>{s.wins}</b>
+          <small>vitórias</small>
+        </div>
+        <div>
+          <b>{pct}%</b>
+          <small>de vitória</small>
+          <span className="pct-bar">
+            <i style={{ width: `${pct}%` } as CSSProperties} />
+          </span>
+        </div>
       </div>
       <table className="stats-table">
         <tbody>

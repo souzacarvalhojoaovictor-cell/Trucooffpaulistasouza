@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { manilhaRank, type Card, type Rank } from '../../engine/cards';
 import { Header } from '../App';
+import { FloatingDecor } from '../design';
 import { CardView } from '../CardView';
 
 const C = (rank: Rank, suit: Card['suit']): Card => ({ rank, suit });
@@ -124,15 +125,18 @@ export function TutorialIntro({ onBack, onPractice }: { onBack: () => void; onPr
   ];
   const s = steps[step];
   return (
-    <div className="screen tutorial">
+    <div className="screen tutorial decor">
+      <FloatingDecor />
       <Header title="Tutorial" onBack={onBack} />
       <div className="tut-dots">
         {steps.map((_, i) => (
           <i key={i} className={i === step ? 'on' : i < step ? 'done' : ''} />
         ))}
       </div>
-      <h2>{s.title}</h2>
-      <div className="tut-body">{s.body}</div>
+      <div className="tut-step">
+        <h2>{s.title}</h2>
+        <div className="tut-body">{s.body}</div>
+      </div>
       <div className="tut-actions">
         <button className="btn" disabled={step === 0} onClick={() => setStep(step - 1)}>
           Voltar

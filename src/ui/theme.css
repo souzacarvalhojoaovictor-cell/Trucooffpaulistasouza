@@ -1663,3 +1663,223 @@ h3,
   text-transform: capitalize;
   color: var(--ouro-1);
 }
+
+/* ===== Telas de escolha (modo, dificuldade, aposta) ocupando a altura toda ===== */
+.screen .header {
+  padding-top: 0; /* a .screen já desconta a área segura */
+}
+.screen.select {
+  gap: 10px;
+  overflow-x: hidden;
+}
+.screen.select > *:not(.floating-decor) {
+  position: relative;
+  z-index: 1;
+}
+.screen.select > p {
+  margin: 0;
+}
+.choice-list.fill {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(8px, 1.8vh, 16px);
+}
+.choice-list.fill > .btn.choice {
+  flex: 1 1 0;
+  min-height: 78px;
+  max-height: 190px;
+}
+.btn.choice.rich {
+  position: relative;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: 'art title badge' 'art desc desc' 'art stat stat';
+  align-content: center;
+  row-gap: 3px;
+  padding: 12px 14px;
+}
+.btn.choice.rich .choice-art {
+  grid-area: art;
+  width: clamp(56px, 11vh, 92px);
+  height: clamp(56px, 11vh, 92px);
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: radial-gradient(circle at 35% 30%, rgba(243, 217, 139, 0.18), rgba(0, 0, 0, 0.3));
+  border: 1px solid rgba(201, 160, 74, 0.45);
+}
+.btn.choice.rich .choice-art.suit-art svg {
+  width: 52%;
+  height: 52%;
+}
+.btn.choice.rich b {
+  font-size: clamp(1.15rem, 3vh, 1.5rem);
+}
+.btn.choice.rich .choice-stat {
+  grid-area: stat;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--ouro-1);
+}
+.btn.choice.rich .choice-stat .ok {
+  color: #7fd6a0;
+}
+.btn.choice.rich .choice-stat .bad {
+  color: #ff9a8a;
+}
+.btn.choice.rich .choice-stat .stars {
+  margin-left: auto;
+}
+.mini-table {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.mini-table .mt-ring {
+  animation: mt-pulse 2.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes mt-pulse {
+  0%, 100% { opacity: 0.6; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+.last-badge {
+  grid-area: badge;
+  align-self: start;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #2a1d06;
+  background: var(--ouro);
+  padding: 3px 7px;
+  border-radius: 99px;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+/* aposta: pilhas crescendo ficha por ficha */
+.stack-art .chip-stack {
+  transform: scale(1.15);
+}
+.screen.select .stack-chip {
+  animation: chip-grow 0.32s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms + var(--c, 0) * 55ms);
+}
+@keyframes chip-grow {
+  from { opacity: 0; translate: 0 -18px; }
+}
+.bet-balance {
+  margin: 0;
+}
+.bet-foot {
+  margin: 2px 0 0;
+  flex: none;
+}
+.reduced-fx .screen.select .stack-chip,
+.reduced-fx .mini-table .mt-ring {
+  animation: none;
+}
+.choice-list.fill.n3 > .btn.choice {
+  max-height: 250px;
+}
+.choice-list.fill.n3 .choice-art {
+  width: clamp(64px, 15vh, 128px);
+  height: clamp(64px, 15vh, 128px);
+}
+
+/* ===== Telas que sobravam vazias embaixo: fundo animado e conteúdo distribuído ===== */
+.screen.decor {
+  position: relative;
+  overflow-x: hidden;
+}
+.screen.decor > *:not(.floating-decor) {
+  position: relative;
+  z-index: 1;
+}
+/* estatísticas */
+.stats-hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  flex: none;
+}
+.stats-hero > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(10px, 2vh, 18px) 6px;
+  border-radius: 14px;
+  background: var(--tinta);
+  border: 1px solid rgba(201, 160, 74, 0.4);
+}
+.stats-hero b {
+  font-family: var(--serif);
+  font-size: clamp(1.5rem, 4vh, 2.1rem);
+  color: var(--ouro-1);
+  line-height: 1.1;
+}
+.stats-hero small {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: rgba(245, 235, 215, 0.7);
+}
+.stats-hero .pct-bar {
+  width: 70%;
+  height: 5px;
+  margin-top: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.stats-hero .pct-bar i {
+  display: block;
+  height: 100%;
+  background: var(--ouro);
+}
+.stats-screen .stats-table {
+  flex: 1;
+}
+.stats-screen .stats-table td {
+  padding-block: clamp(6px, 1.25vh, 13px);
+}
+/* perfil */
+.profile-screen .avatar-grid {
+  flex: 1;
+  align-content: space-evenly;
+  justify-items: center;
+  max-height: 420px;
+}
+/* tutorial: passo centralizado na altura */
+.screen.tutorial .tut-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+/* missões: cartões crescem nas diárias e semanais */
+.mission-sec.grow {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.mission-list.fill {
+  flex: 1;
+  justify-content: flex-start;
+}
+.mission-list.fill > .mission {
+  flex: 1 1 0;
+  min-height: 76px;
+  max-height: 160px;
+}
+.mission-list.fill .mission-main b {
+  font-size: clamp(0.92rem, 2.1vh, 1.05rem);
+}

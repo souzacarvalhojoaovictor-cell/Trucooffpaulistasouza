@@ -9,8 +9,6 @@ import {
   BETS,
   claimDaily,
   normalRemaining,
-  NORMAL_DAILY_CAP,
-  NORMAL_REWARD,
   dailyAvailable,
   placeBet,
   settleBet,
@@ -21,22 +19,15 @@ import {
   ArrowLeft,
   Backpack,
   ChartBar,
-  Club,
-  Diamond,
   GearSix,
   Gift,
   GraduationCap,
-  Heart,
-  Robot,
   ShoppingBagOpen,
   Trophy,
-  Spade,
   UserCircle,
-  Users,
-  UsersThree,
 } from '@phosphor-icons/react';
-import { Coins, TopBar } from './common';
-import { ChipStack, FloatingDecor, Logo, Stars } from './design';
+import { TopBar } from './common';
+import { FloatingDecor, Logo } from './design';
 import { StyleGuide } from './screens/StyleGuide';
 import { saveRepository } from '../state/repository';
 import { Credits } from './screens/Credits';
@@ -47,6 +38,7 @@ import { SettingsScreen } from './screens/Settings';
 import { Inventory } from './screens/Inventory';
 import { Shop } from './screens/Shop';
 import { StatsScreen } from './screens/Stats';
+import { BetSelect, DifficultySelect, ModeSelect } from './screens/Select';
 import { MissionsScreen } from './screens/Missions';
 import { TutorialIntro } from './screens/Tutorial';
 import { Table } from './Table';
@@ -147,6 +139,7 @@ export function App() {
       update(() => placed);
     }
     unlockedRef.current = [];
+    if (!setup.tutorial) update((s) => ({ ...s, lastMode: setup.mode, lastStake: setup.stake ?? s.lastStake }));
     setScreen({ id: 'game', setup: { ...setup, key: Date.now() } });
   };
 
@@ -275,97 +268,36 @@ export function App() {
         );
       case 'mode':
         return (
-          <div className="screen">
-            <Header title={screen.apostado ? 'Apostado: escolha o modo' : 'Escolha o modo'} onBack={() => setScreen({ id: 'menu' })} />
-            <div className="choice-list">
-              {(['1x1', '2x2', '3x3'] as ModeKey[]).map((m) => (
-                <button
-                  key={m}
-                  className="btn big choice"
-                  onClick={() => setScreen(screen.apostado ? { id: 'bet', mode: m } : { id: 'difficulty', mode: m })}
-                >
-                  <span className="choice-ico">
-                    {m === '1x1' ? <Robot size={30} weight="duotone" /> : m === '2x2' ? <Users size={30} weight="duotone" /> : <UsersThree size={30} weight="duotone" />}
-                  </span>
-                  <b>{m}</b>
-                  <span className="desc">{m === '1x1' ? 'Você contra um bot' : m === '2x2' ? 'Você + 1 parceiro contra 2' : 'Você + 2 parceiros contra 3'}</span>
-                </button>
-              ))}
-            </div>
-          </div>
+          <ModeSelect
+            save={save}
+            apostado={screen.apostado}
+            onBack={() => setScreen({ id: 'menu' })}
+            onPick={(m) => setScreen(screen.apostado ? { id: 'bet', mode: m } : { id: 'difficulty', mode: m })}
+          />
         );
       case 'difficulty':
         return (
-          <div className="screen">
-            <Header title={`${screen.mode} · Dificuldade`} onBack={() => setScreen({ id: 'mode', apostado: false })} />
-            <p className={`center small normal-cap ${normalRemaining(save) ? 'muted' : 'off'}`}>
-              {normalRemaining(save)
-                ? <>Vitória no Normal dá moedas · hoje ainda dá para ganhar <b>{normalRemaining(save)}</b> de {NORMAL_DAILY_CAP}</>
-                : 'Limite diário do modo Normal atingido · volte amanhã para ganhar mais'}
-            </p>
-            <div className="choice-list">
-              {(['facil', 'medio', 'dificil', 'mestre'] as Level[]).map((l, i) => (
-                <button
-                  key={l}
-                  className={`btn big choice ${save.lastDifficulty === l ? 'last' : ''}`}
-                  onClick={() => {
-                    update((s) => ({ ...s, lastDifficulty: l }));
-                    startGame({ mode: screen.mode, level: l, aggressive: false, stake: null });
-                  }}
-                >
-                  <span className="choice-ico">
-                    {[<Diamond key="o" size={28} weight="fill" color="#e05a6a" />, <Spade key="e" size={28} weight="fill" />, <Heart key="c" size={28} weight="fill" color="#e05a6a" />, <Club key="p" size={28} weight="fill" />][i]}
-                  </span>
-                  <b>{LEVEL_LABEL[l]}</b>
-                  <span className="desc">
-                    <span className="lvl-prize">+{NORMAL_REWARD[l]} por vitória · </span>
-                    {l === 'facil' && 'Bots distraídos, erram bastante'}
-                    {l === 'medio' && 'Jogo razoável, blefe raro'}
-                    {l === 'dificil' && 'Simulam a mão e desconfiam de blefe'}
-                    {l === 'mestre' && 'Calculam tudo e leem seu estilo'}
-                  </span>
-                  <span className="side">
-                    <Stars n={i + 1} />
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
+          <DifficultySelect
+            save={save}
+            mode={screen.mode}
+            onBack={() => setScreen({ id: 'mode', apostado: false })}
+            onPick={(l) => {
+              update((s) => ({ ...s, lastDifficulty: l }));
+              startGame({ mode: screen.mode, level: l, aggressive: false, stake: null });
+            }}
+          />
         );
       case 'bet':
         return (
-          <div className="screen">
-            <Header title={`${screen.mode} · Aposta`} onBack={() => setScreen({ id: 'mode', apostado: true })} />
-            <p className="center muted">
-              Saldo: <Coins n={save.coins} pill />
-            </p>
-            <div className="choice-list">
-              {BETS.map((b) => (
-                <button
-                  key={b.stake}
-                  className="btn big choice"
-                  disabled={save.coins < b.stake}
-                  onClick={() => startGame({ mode: screen.mode, level: b.level, aggressive: b.aggressive, stake: b.stake })}
-                >
-                  <span className="choice-ico">
-                    <ChipStack stake={b.stake} />
-                  </span>
-                  <b>
-                    <Coins n={b.stake} animate={false} />
-                  </b>
-                  <span className="desc">
-                    Bots {LEVEL_LABEL[b.level]}
-                    {b.aggressive ? ' (agressivos)' : ''} · ganha +{b.stake} / perde −{b.stake}
-                  </span>
-                  <span className="side">
-                    <Stars n={b.level === 'medio' ? 2 : b.level === 'dificil' ? 3 : 4} />
-                  </span>
-                </button>
-              ))}
-            </div>
-            {save.coins < 5 && <p className="center muted">Sem moedas? Volte amanhã para pegar mais 100.</p>}
-            <p className="center small muted">Abandonar uma partida apostada conta como derrota.</p>
-          </div>
+          <BetSelect
+            save={save}
+            mode={screen.mode}
+            onBack={() => setScreen({ id: 'mode', apostado: true })}
+            onPick={(stake) => {
+              const b = BETS.find((x) => x.stake === stake)!;
+              startGame({ mode: screen.mode, level: b.level, aggressive: b.aggressive, stake });
+            }}
+          />
         );
       case 'game':
         return (

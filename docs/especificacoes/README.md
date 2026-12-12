@@ -23,6 +23,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `14-ajustes-sinais-loja-versos.md` | Sinais repetidos indicam quantidade (máx. 3 por mão), loja diária 4–6 e semanal 8–10, verso Chuva de Naipes sem emenda, brilho do saldo e prévia de nome. |
 | `15-ajuste-moedas-normal-e-missoes.md` | Moedas por vitória no Normal (limite diário 100) e aba Missões: diárias, semanais e conquistas com resgate manual. |
 | `16-ajuste-kits-e-colecoes-tematicas.md` | Novo padrão das cartas de kit de manilha por raridade, 5 coleções temáticas (10 peças cada, pacotes, bônus de conjunto), kits avulsos novos, prévia dos itens que faltam e lista de desejos. |
+| `17-ajuste-telas-de-selecao.md` | Telas de modo, dificuldade e aposta ocupando a altura toda, cartões com mini mesa, estatística e selo "Último jogado", fundo animado do menu. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

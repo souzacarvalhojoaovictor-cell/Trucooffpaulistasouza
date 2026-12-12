@@ -1,0 +1,197 @@
+/**
+ * Telas de escolha antes da partida: modo, dificuldade e aposta.
+ * Os cartões ocupam a altura disponível; fundo animado igual ao do menu.
+ */
+import { Club, Diamond, Heart, Spade } from '@phosphor-icons/react';
+import type { CSSProperties, ReactNode } from 'react';
+import type { Level } from '../../bots/ai';
+import { BETS, NORMAL_DAILY_CAP, NORMAL_REWARD, normalRemaining, type ModeKey, type SaveData } from '../../state/store';
+import { Header, LEVEL_LABEL } from '../App';
+import { Coins } from '../common';
+import { ChipStack, FloatingDecor, Stars } from '../design';
+
+const MODES: ModeKey[] = ['1x1', '2x2', '3x3'];
+const MODE_DESC: Record<ModeKey, string> = {
+  '1x1': 'Você contra um bot',
+  '2x2': 'Você + 1 parceiro contra 2',
+  '3x3': 'Você + 2 parceiros contra 3',
+};
+
+/** Lugares na mini mesa (0 = você, embaixo; times alternados em volta). */
+const SEATS: Record<number, [number, number][]> = {
+  2: [[50, 88], [50, 12]],
+  4: [[50, 88], [88, 50], [50, 12], [12, 50]],
+  6: [[50, 88], [87, 69], [87, 31], [50, 12], [13, 31], [13, 69]],
+};
+
+/** Mesa vista de cima: você em destaque, parceiros na cor do time, adversários na deles. */
+export function MiniTable({ players }: { players: 2 | 4 | 6 }) {
+  return (
+    <svg viewBox="0 0 100 100" className="mini-table" aria-hidden>
+      <defs>
+        <radialGradient id="mt-felt" cx="0.5" cy="0.45" r="0.6">
+          <stop offset="0" stopColor="#1f7a4d" />
+          <stop offset="1" stopColor="#0b3a26" />
+        </radialGradient>
+      </defs>
+      <rect x="14" y="16" width="72" height="68" rx="20" fill="#4a2511" />
+      <rect x="18" y="20" width="64" height="60" rx="17" fill="url(#mt-felt)" stroke="rgba(243,217,139,.55)" strokeWidth="0.8" />
+      <g>
+        {[-7, 0, 7].map((dx, i) => (
+          <rect key={i} x={45 + dx} y={44 + Math.abs(dx) * 0.2} width="9" height="13" rx="1.6" fill="#f5ebd7" stroke="#8a6a25" strokeWidth="0.5" transform={`rotate(${dx * 2.2} ${49.5 + dx} 50)`} />
+        ))}
+      </g>
+      {SEATS[players].map(([x, y], i) => {
+        const me = i === 0;
+        const us = i % 2 === 0;
+        return (
+          <g key={i} className={me ? 'mt-me' : ''}>
+            {me && <circle cx={x} cy={y} r="11.5" fill="none" stroke="#f3d98b" strokeWidth="2" className="mt-ring" />}
+            <circle cx={x} cy={y} r={me ? 8.5 : 7.5} fill={us ? 'var(--us)' : 'var(--them)'} stroke="#0d0f0c" strokeWidth="1.2" />
+            <circle cx={x} cy={y - 2.2} r={me ? 2.8 : 2.4} fill="rgba(255,255,255,.9)" />
+            <path d={`M${x - (me ? 4.6 : 4)} ${y + 4.8} a${me ? 4.6 : 4} ${me ? 3.8 : 3.4} 0 0 1 ${me ? 9.2 : 8} 0`} fill="rgba(255,255,255,.9)" />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+function SelectShell({ title, onBack, top, children }: { title: string; onBack: () => void; top?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="screen select menu">
+      <FloatingDecor />
+      <Header title={title} onBack={onBack} />
+      {top}
+      <div className={`choice-list fill n${Array.isArray(children) ? children.length : 1}`}>{children}</div>
+    </div>
+  );
+}
+
+function LastBadge({ text = 'Último jogado' }: { text?: string }) {
+  return <span className="last-badge">{text}</span>;
+}
+
+export function ModeSelect({ save, apostado, onBack, onPick }: { save: SaveData; apostado: boolean; onBack: () => void; onPick: (m: ModeKey) => void }) {
+  return (
+    <SelectShell title={apostado ? 'Apostado: escolha o modo' : 'Escolha o modo'} onBack={onBack}>
+      {MODES.map((m) => {
+        const st = save.stats[m];
+        const pct = st.games ? Math.round((st.wins / st.games) * 100) : 0;
+        const last = save.lastMode === m;
+        return (
+          <button key={m} className={`btn big choice rich ${last ? 'last' : ''}`} onClick={() => onPick(m)}>
+            <span className="choice-art">
+              <MiniTable players={m === '1x1' ? 2 : m === '2x2' ? 4 : 6} />
+            </span>
+            <b>{m}</b>
+            <span className="desc">{MODE_DESC[m]}</span>
+            <span className="choice-stat">
+              {st.games
+                ? `${st.wins} ${st.wins === 1 ? 'vitória' : 'vitórias'} · ${pct}%`
+                : 'Nenhuma partida ainda'}
+              {apostado && st.apostadoWins > 0 && ` · ${st.apostadoWins} no Apostado`}
+            </span>
+            {last && <LastBadge />}
+          </button>
+        );
+      })}
+    </SelectShell>
+  );
+}
+
+const LEVEL_ICON = [
+  <Diamond key="o" size={30} weight="fill" color="#e05a6a" />,
+  <Spade key="e" size={30} weight="fill" />,
+  <Heart key="c" size={30} weight="fill" color="#e05a6a" />,
+  <Club key="p" size={30} weight="fill" />,
+];
+const LEVEL_DESC: Record<Level, string> = {
+  facil: 'Bots distraídos, erram bastante',
+  medio: 'Jogo razoável, blefe raro',
+  dificil: 'Simulam a mão e desconfiam de blefe',
+  mestre: 'Calculam tudo e leem seu estilo',
+};
+
+export function DifficultySelect({ save, mode, onBack, onPick }: { save: SaveData; mode: ModeKey; onBack: () => void; onPick: (l: Level) => void }) {
+  const left = normalRemaining(save);
+  return (
+    <SelectShell
+      title={`${mode} · Dificuldade`}
+      onBack={onBack}
+      top={
+        <p className={`center small normal-cap ${left ? 'muted' : 'off'}`}>
+          {left ? (
+            <>
+              Vitória no Normal dá moedas · hoje ainda dá para ganhar <b>{left}</b> de {NORMAL_DAILY_CAP}
+            </>
+          ) : (
+            'Limite diário do modo Normal atingido · volte amanhã para ganhar mais'
+          )}
+        </p>
+      }
+    >
+      {(['facil', 'medio', 'dificil', 'mestre'] as Level[]).map((l, i) => {
+        const last = save.lastDifficulty === l && save.lastMode !== null;
+        return (
+          <button key={l} className={`btn big choice rich ${last ? 'last' : ''}`} onClick={() => onPick(l)}>
+            <span className="choice-art suit-art">{LEVEL_ICON[i]}</span>
+            <b>{LEVEL_LABEL[l]}</b>
+            <span className="desc">{LEVEL_DESC[l]}</span>
+            <span className="choice-stat">
+              <span className="lvl-prize">+{NORMAL_REWARD[l]} por vitória</span>
+              <Stars n={i + 1} />
+            </span>
+            {last && <LastBadge />}
+          </button>
+        );
+      })}
+    </SelectShell>
+  );
+}
+
+export function BetSelect({ save, mode, onBack, onPick }: { save: SaveData; mode: ModeKey; onBack: () => void; onPick: (stake: number) => void }) {
+  return (
+    <SelectShell
+      title={`${mode} · Aposta`}
+      onBack={onBack}
+      top={
+        <p className="center muted bet-balance">
+          Saldo: <Coins n={save.coins} pill />
+        </p>
+      }
+    >
+      {BETS.map((b, i) => {
+        const last = save.lastStake === b.stake;
+        return (
+          <button
+            key={b.stake}
+            className={`btn big choice rich ${last ? 'last' : ''}`}
+            disabled={save.coins < b.stake}
+            onClick={() => onPick(b.stake)}
+            style={{ '--i': i } as CSSProperties}
+          >
+            <span className="choice-art stack-art">
+              <ChipStack stake={b.stake} />
+            </span>
+            <b>
+              <Coins n={b.stake} animate={false} />
+            </b>
+            <span className="desc">
+              Bots {LEVEL_LABEL[b.level]}
+              {b.aggressive ? ' (agressivos)' : ''}
+            </span>
+            <span className="choice-stat">
+              <span className="ok">+{b.stake}</span> / <span className="bad">−{b.stake}</span>
+              <Stars n={b.level === 'medio' ? 2 : b.level === 'dificil' ? 3 : 4} />
+            </span>
+            {last && <LastBadge text="Última aposta" />}
+          </button>
+        );
+      })}
+      <p className="center small muted bet-foot">
+        {save.coins < 5 ? 'Sem moedas? Volte amanhã para pegar mais 100. ' : ''}Abandonar uma partida apostada conta como derrota.
+      </p>
+    </SelectShell>
+  );
+}
