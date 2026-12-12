@@ -5,14 +5,15 @@ import {
   Flag,
   HandPointing,
   Lightbulb,
+  SortAscending,
   Pause,
   ThumbsDown,
   ThumbsUp,
   TrendUp,
 } from '@phosphor-icons/react';
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { PHRASES } from '../bots/phrases';
-import { manilhaRank, type Card } from '../engine/cards';
+import { manilhaRank, strength, type Card } from '../engine/cards';
 import { nextValue, teamOf, valueName, type OpponentProfile, type Seat, type SignalType, type TrucoVote } from '../engine/types';
 import { itemById, teamName } from '../state/catalog';
 import { HUMAN, MatchController, SIGNAL_LABEL, type MatchSummary, type PlayerInfo, type UiState } from '../state/controller';
@@ -88,6 +89,23 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const [panel, setPanel] = useState<null | 'signal' | 'chat' | 'pause' | 'fold' | 'quit' | 'log'>(null);
   const [peek, setPeek] = useState<Seat | null>(null);
   const [coachSeen, setCoachSeen] = useState<Set<string>>(new Set());
+  /** mão (handNo) que o jogador mandou ordenar */
+  const [sortedHand, setSortedHand] = useState(-1);
+  const handRef = useRef<HTMLDivElement | null>(null);
+  const flipRef = useRef<Map<string, number> | null>(null);
+  // animação curta das cartas trocando de lugar (FLIP)
+  useLayoutEffect(() => {
+    const before = flipRef.current;
+    if (!before || !handRef.current) return;
+    flipRef.current = null;
+    handRef.current.querySelectorAll<HTMLElement>('.hand-slot').forEach((el) => {
+      const x0 = before.get(el.dataset.key ?? '');
+      if (x0 === undefined) return;
+      const dx = x0 - el.getBoundingClientRect().left;
+      if (Math.abs(dx) < 1) return;
+      el.animate([{ translate: `${dx}px 0` }, { translate: '0 0' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    });
+  });
   const ctrlRef = useRef<MatchController | null>(null);
   const dealMount = useRef<{ handNo: number; t: number }>({ handNo: -1, t: 0 });
   const cbRef = useRef({ onAchievement, onProfile, onFinish });
@@ -191,6 +209,22 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     return deal.shuffleMs + k * deal.perCardMs;
   };
   const showDealAnim = !!deal && dealing && deal.perCardMs > 0;
+
+  // ordenar: da mais fraca (esquerda) para a mais forte (direita), Zap na ponta; só muda a exibição
+  const canSort = view.hand.length > 1 && view.hand.every((c) => c);
+  const sorted = canSort && (sortedHand === view.handNo || save.settings.autoSortHand);
+  const handOrder = view.hand.map((_, i) => i);
+  if (sorted) {
+    const key = (c: Card) => strength(c, view.vira) * 10 + 'oecp'.indexOf(c.suit);
+    handOrder.sort((a, b) => key(view.hand[a]!) - key(view.hand[b]!));
+  }
+  const sortHand = () => {
+    if (!handRef.current || sorted) return;
+    const m = new Map<string, number>();
+    handRef.current.querySelectorAll<HTMLElement>('.hand-slot').forEach((el) => m.set(el.dataset.key ?? '', el.getBoundingClientRect().left));
+    flipRef.current = m;
+    setSortedHand(view.handNo);
+  };
 
   const playCard = (i: number) => {
     if (!myTurn) return;
@@ -477,15 +511,22 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           ) : teach && myTurn ? (
             <span className="your-turn">{selected !== null ? 'Toque de novo para jogar' : 'Sua vez: toque numa carta'}</span>
           ) : null}
+          {canSort && !save.settings.autoSortHand && (
+            <button className="btn sort-btn" disabled={sorted} onClick={sortHand} aria-label="Ordenar">
+              <SortAscending size={16} weight="bold" /> Ordenar
+            </button>
+          )}
         </div>
-        <div className={`hand ${myTurn ? 'active' : ''} ${cover ? 'covering' : ''}`}>
-          {view.hand.map((c, i) => {
+        <div ref={handRef} className={`hand ${myTurn ? 'active' : ''} ${cover ? 'covering' : ''}`}>
+          {handOrder.map((i) => {
+            const c = view.hand[i];
             const arrive = showDealAnim ? dealDelay(arrivalOf(HUMAN, i) + 380) : 0;
             return (
               <div
                 key={`${view.handNo}-${c ? c.rank + c.suit : 'x' + i}`}
+                data-key={`${view.handNo}-${c ? c.rank + c.suit : 'x' + i}`}
                 className={`hand-slot ${selected === i ? 'is-selected' : ''} ${showDealAnim ? 'deal-flip' : ''}`}
-                style={{ ['--i' as string]: i, ['--n' as string]: view.hand.length, ['--arrive' as string]: `${arrive}ms` } as CSSProperties}
+                style={{ ['--i' as string]: handOrder.indexOf(i), ['--n' as string]: view.hand.length, ['--arrive' as string]: `${arrive}ms` } as CSSProperties}
               >
                 {ui.hint?.index === i && myTurn && <HandPointing className="hint-arrow" size={22} weight="fill" />}
                 <CardView

@@ -37,6 +37,8 @@ export interface Settings {
   /** Manilhas jogadas por bots aparecem com o kit deles. */
   showBotKits: boolean;
   hints: boolean;
+  /** Ordena a mão da mais fraca para a mais forte ao receber as cartas. */
+  autoSortHand: boolean;
   turnTimer: 15 | 20 | 30;
   rules: HouseRules;
 }
@@ -99,6 +101,7 @@ export const DEFAULT_SETTINGS: Settings = {
   highlightManilhas: true,
   showBotKits: true,
   hints: false,
+  autoSortHand: false,
   turnTimer: 20,
   rules: { ...DEFAULT_RULES },
 };

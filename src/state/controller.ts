@@ -148,7 +148,14 @@ export const SIGNAL_LABEL: Record<SignalType, string> = {
 export const SHUFFLE_MS = 2200;
 export const DEAL_MS = 2400;
 export const VIRA_MS = 600;
-const HAND_END_MS = 3000;
+/** depois da vira: todos olham a mão antes da primeira jogada */
+export const LOOK_MS = 1500;
+/** pausa depois de cada carta jogada */
+const AFTER_PLAY_MS = 500;
+/** fim de rodada: destaque na carta vencedora antes de recolher */
+const ROUND_END_MS = 1000;
+/** fim da mão: rodada vencedora (1 s) + resultado e "Mostrar a mão" (~1,5 s) */
+const HAND_END_MS = ROUND_END_MS + 1600;
 const REVEAL_EXTRA_MS = 2300;
 
 export class MatchController {
@@ -418,7 +425,7 @@ export class MatchController {
     // quem decide o truco espera os votos do time (o humano tem até perto do fim do anel)
     if (e.phase === 'truco') {
       const humanVoter = this.engine.getViewFor(HUMAN).legal.canVote;
-      const limit = t0 + Math.min(this.turnMs - 2500, humanVoter ? this.turnMs - 2500 : 1600);
+      const limit = t0 + Math.min(this.turnMs - 2500, humanVoter ? this.turnMs - 2500 : 4300);
       while (Date.now() < limit) {
         await this.sleep(200);
         if (!this.stillValid(key)) return this.releaseBot(key);
@@ -443,6 +450,10 @@ export class MatchController {
     if (!this.stillValid(key)) return this.releaseBot(key);
     // ritmo: rápido no óbvio, mais lento no difícil, demora sarcástica de vez em quando
     let delay = this.thinkDelay(d.think ?? 'normal');
+    const r = this.rng();
+    // pedir truco: pensa pelo menos 1,5 s; responder (aceitar, correr, aumentar, mão de 11): 2–4 s
+    if (d.action.type === 'truco') delay = Math.max(delay, 1500 + r * 1300);
+    else if (view.phase === 'truco' || d.action.type === 'mao11') delay = 2000 + r * 2000;
     let sarcastic = false;
     if (
       d.action.type === 'play' &&
@@ -492,9 +503,10 @@ export class MatchController {
 
   private thinkDelay(t: 'quick' | 'normal' | 'hard'): number {
     const r = this.rng();
-    if (t === 'quick') return 350 + r * 450;
-    if (t === 'hard') return 2000 + r * 2200;
-    return 900 + r * 1100;
+    // jogada óbvia 0,8–1,5 s; normal 1,2–3 s; decisão difícil 2,5–5 s
+    if (t === 'quick') return 800 + r * 700;
+    if (t === 'hard') return 2500 + r * 2500;
+    return 1200 + r * 1800;
   }
 
   private teamVoters(team: 0 | 1, responder: Seat): Seat[] {
@@ -515,7 +527,7 @@ export class MatchController {
       const k = `${vkey}:${seat}`;
       if (this.votedKey.has(k)) continue;
       this.votedKey.add(k);
-      this.later(500 + this.rng() * 900, () => {
+      this.later(2000 + this.rng() * 2000, () => {
         const bv = this.engine.getViewFor(seat);
         if (!bv.legal.canVote || bv.truco.pending?.value !== pend.value) return;
         this.engine.vote(seat, botVote(bv));
@@ -548,7 +560,7 @@ export class MatchController {
     const shuffleMs = fast ? 0 : SHUFFLE_MS;
     const perCardMs = fast ? 0 : DEAL_MS / order.length;
     const viraAt = now + shuffleMs + perCardMs * order.length;
-    const end = viraAt + (fast ? 0 : VIRA_MS);
+    const end = viraAt + (fast ? 0 : VIRA_MS + LOOK_MS);
     this.deal = { handNo: v.handNo, start: now, shuffleMs, perCardMs, order, viraAt, end };
     this.holdUntil = end;
     if (!fast) {
@@ -779,6 +791,7 @@ export class MatchController {
     switch (ev.type) {
       case 'play':
         sound.play('card');
+        this.holdUntil = Math.max(this.holdUntil, Date.now() + AFTER_PLAY_MS);
         break;
       case 'truco':
       case 'raise': {
@@ -831,8 +844,8 @@ export class MatchController {
         break;
       case 'roundEnd': {
         this.holdRound = ev.round;
-        this.holdUntil = Date.now() + 1300;
-        this.later(1320, () => {
+        this.holdUntil = Math.max(this.holdUntil, Date.now() + ROUND_END_MS);
+        this.later(ROUND_END_MS + 20, () => {
           if (this.holdRound === ev.round && this.engine.phase !== 'handEnd') this.holdRound = null;
           this.emit();
         });

@@ -27,6 +27,7 @@ export function SettingsPanel({ settings, onChange, inGame = false }: { settings
       <Toggle label="Efeitos visuais reduzidos" hint="Troca animações e partículas por quadros estáticos" value={settings.reducedEffects} onChange={(v) => set('reducedEffects', v)} />
       <Toggle label="Destaque dourado de manilhas" hint="Desligado = modo raiz, sem nenhum destaque de força" value={settings.highlightManilhas} onChange={(v) => set('highlightManilhas', v)} />
       <Toggle label="Mostrar kits de manilha dos bots" hint="Desligado: manilhas dos bots aparecem como carta normal" value={settings.showBotKits} onChange={(v) => set('showBotKits', v)} />
+      <Toggle label="Ordenar mão automaticamente" hint="Da mais fraca para a mais forte, Zap na ponta direita" value={settings.autoSortHand} onChange={(v) => set('autoSortHand', v)} />
       <Toggle label="Modo dica" hint="Só no modo Normal" value={settings.hints} onChange={(v) => set('hints', v)} />
       <Segmented
         label="Tempo por jogada"
