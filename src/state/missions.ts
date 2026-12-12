@@ -24,7 +24,9 @@ export type MissionEvent =
   | 'winMestre'
   | 'winHard'
   | 'mao11'
-  | 'trucoPedido';
+  | 'trucoPedido'
+  | 'jornadaStar'
+  | 'jornadaWin';
 
 export interface MissionDef {
   id: string;
@@ -49,6 +51,7 @@ export const DAILY_MISSIONS: MissionDef[] = [
   { id: 'd-maos', text: 'Ganhar 8 mãos', event: 'handWin', target: 8, reward: 30, group: 'maos' },
   { id: 'd-truco', text: 'Pedir truco e ganhar a mão 2 vezes', event: 'trucoPedido', target: 2, reward: 40, group: 'trucada' },
   { id: 'd-apostada', text: 'Vencer uma partida apostada', event: 'winApostado', target: 1, reward: 50, group: 'win' },
+  { id: 'd-jornada', text: 'Vencer uma fase da Jornada', event: 'jornadaWin', target: 1, reward: 30, group: 'jornada' },
   { id: 'd-dificil', text: 'Vencer no Difícil ou no Mestre', event: 'winHard', target: 1, reward: 60, group: 'win' },
 ];
 
@@ -63,6 +66,7 @@ export const WEEKLY_MISSIONS: MissionDef[] = [
   { id: 's-zap5', text: 'Vencer 5 rodadas com o Zap', event: 'zap', target: 5, reward: 200, group: 'zap' },
   { id: 's-sinais20', text: 'Fazer 20 sinais para o parceiro', event: 'signals', target: 20, reward: 150, group: 'sinais' },
   { id: 's-trio3', text: 'Vencer 3 partidas no 3x3', event: 'winTrio', target: 3, reward: 300, group: 'modo' },
+  { id: 's-estrelas5', text: 'Conquistar 5 estrelas na Jornada', event: 'jornadaStar', target: 5, reward: 250, group: 'jornada' },
   { id: 's-maos40', text: 'Ganhar 40 mãos', event: 'handWin', target: 40, reward: 200, group: 'maos' },
 ];
 
@@ -116,10 +120,12 @@ export interface MatchContext {
   level: Level;
   stake: number | null;
   summary: MatchSummary;
+  /** Partida da Jornada: vitória e estrelas novas. */
+  journey?: { won: boolean; newStars: number; boss: boolean };
 }
 
 /** Quanto cada evento avançou nesta partida. Partida abandonada não conta como jogada nem vencida. */
-export function matchEvents({ mode, level, stake, summary }: MatchContext): Record<MissionEvent, number> {
+export function matchEvents({ mode, level, stake, summary, journey }: MatchContext): Record<MissionEvent, number> {
   const done = summary.aborted ? 0 : 1;
   const won = summary.won ? 1 : 0;
   const ev = summary.events;
@@ -139,6 +145,8 @@ export function matchEvents({ mode, level, stake, summary }: MatchContext): Reco
     winHard: level === 'mestre' || level === 'dificil' ? won : 0,
     mao11: summary.stats.mao11Won ?? 0,
     trucoPedido: summary.stats.trucosAskedWon ?? 0,
+    jornadaWin: journey?.won ? 1 : 0,
+    jornadaStar: journey?.newStars ?? 0,
   };
 }
 

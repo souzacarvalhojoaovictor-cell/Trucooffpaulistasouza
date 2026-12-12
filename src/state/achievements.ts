@@ -1,4 +1,5 @@
 import { CATEGORIES, collectionProgress } from './catalog';
+import { totalStars } from './journey';
 import type { ModeKey, ModeStats, SaveData } from './store';
 
 export interface Achievement {
@@ -23,6 +24,9 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'modo-2x2', name: 'Dupla afinada', desc: 'Primeira vitória no 2x2', reward: 50, goal: modeWin('2x2') },
   { id: 'modo-3x3', name: 'Trio de ferro', desc: 'Primeira vitória no 3x3', reward: 50, goal: modeWin('3x3') },
   { id: 'apostado', name: 'Valendo moeda', desc: 'Primeira vitória no Apostado', reward: 50, goal: (s) => [total(s, 'apostadoWins'), 1] },
+  { id: 'jornada-5', name: 'Primeiros passos', desc: 'Conquiste 5 estrelas na Jornada', reward: 100, goal: (s) => [Math.min(5, totalStars(s)), 5] },
+  { id: 'jornada-chefe', name: 'Derrubou o Zé', desc: 'Vença o primeiro chefão da Jornada', reward: 150, goal: (s) => [s.journey?.[10]?.[0] ? 1 : 0, 1] },
+  { id: 'jornada-30', name: 'Mundo 1 brilhando', desc: 'Conquiste 30 estrelas na Jornada', reward: 300, goal: (s) => [Math.min(30, totalStars(s)), 30] },
   { id: 'zapHora', name: 'Zap na hora certa', desc: 'Ganhe a 3ª rodada com o Zap', reward: 50 },
   { id: 'zap25', name: 'Amigo do Zap', desc: 'Ganhe 25 rodadas com o Zap', reward: 200, goal: (s) => [total(s, 'zapWins'), 25] },
   { id: 'blefe', name: 'Blefe de mestre', desc: 'Ganhe uma mão trucada sem manilha nem 3', reward: 100 },

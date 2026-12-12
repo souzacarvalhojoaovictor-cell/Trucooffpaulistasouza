@@ -1,0 +1,114 @@
+{
+  "worlds": [
+    { "id": 1, "name": "Boteco da Esquina", "level": "facil", "from": 1, "to": 20, "scene": "boteco" }
+  ],
+  "bosses": {
+    "ze-do-zap": { "name": "Zé do Zap", "avatar": "chefe-ze", "frame": "frame:chefe-ze", "nameFx": "name:ouro", "gender": "m" }
+  },
+  "levels": [
+    {
+      "id": 1,
+      "name": "Primeira Mesa",
+      "mode": "1x1",
+      "level": "facil",
+      "target": 12,
+      "modifiers": [],
+      "stars": [{ "goal": "win" }, { "goal": "trucadaWon", "n": 1 }, { "goal": "oppBelow", "n": 6 }],
+      "reward": { "coins": 10 }
+    },
+    {
+      "id": 2,
+      "name": "Pegando o Jeito",
+      "mode": "1x1",
+      "level": "facil",
+      "target": 12,
+      "modifiers": [],
+      "stars": [{ "goal": "win" }, { "goal": "zapRounds", "n": 1 }, { "goal": "noRun" }],
+      "reward": { "coins": 15 }
+    },
+    {
+      "id": 3,
+      "name": "Chegou o Parceiro",
+      "mode": "2x2",
+      "level": "facil",
+      "target": 12,
+      "modifiers": [],
+      "intro": "Agora você tem um parceiro! Use o botão Sinal para contar a ele, em segredo, quais cartas fortes você tem.",
+      "stars": [{ "goal": "win" }, { "goal": "signals", "n": 3 }, { "goal": "oppBelow", "n": 8 }],
+      "reward": { "coins": 20 }
+    },
+    {
+      "id": 4,
+      "name": "Tabelinha",
+      "mode": "2x2",
+      "level": "facil",
+      "target": 12,
+      "modifiers": [],
+      "stars": [{ "goal": "win" }, { "goal": "handsWon", "n": 6 }, { "goal": "noRun" }],
+      "reward": { "coins": 20 }
+    },
+    {
+      "id": 5,
+      "name": "Baralho Limpo",
+      "mode": "1x1",
+      "level": "facil",
+      "target": 12,
+      "modifiers": [{ "id": "BARALHO_LIMPO" }],
+      "stars": [{ "goal": "win" }, { "goal": "trucadaWon", "n": 1 }, { "goal": "oppBelow", "n": 6 }],
+      "reward": { "coins": 40 }
+    },
+    {
+      "id": 6,
+      "name": "Hora do Truco",
+      "mode": "2x2",
+      "level": "facil",
+      "target": 12,
+      "modifiers": [],
+      "stars": [{ "goal": "win" }, { "goal": "trucoAskedWon", "n": 2 }, { "goal": "handWorth", "n": 6 }],
+      "reward": { "coins": 25 }
+    },
+    {
+      "id": 7,
+      "name": "Virada",
+      "mode": "1x1",
+      "level": "facil",
+      "target": 12,
+      "modifiers": [{ "id": "COMECA_PERDENDO", "scores": [0, 6] }],
+      "stars": [{ "goal": "win" }, { "goal": "oppBelow", "n": 10 }, { "goal": "noRun" }],
+      "reward": { "coins": 30 }
+    },
+    {
+      "id": 8,
+      "name": "Chegou a Turma",
+      "mode": "3x3",
+      "level": "facil",
+      "target": 12,
+      "modifiers": [],
+      "intro": "Agora são trios! Você joga com dois parceiros contra três adversários. Os sinais valem para os dois.",
+      "stars": [{ "goal": "win" }, { "goal": "trucadaWon", "n": 2 }, { "goal": "oppBelow", "n": 8 }],
+      "reward": { "coins": 30 }
+    },
+    {
+      "id": 9,
+      "name": "Sem Fala",
+      "mode": "2x2",
+      "level": "facil",
+      "target": 12,
+      "modifiers": [{ "id": "PARCEIRO_MUDO" }],
+      "stars": [{ "goal": "win" }, { "goal": "noRun" }, { "goal": "oppBelow", "n": 6 }],
+      "reward": { "coins": 30 }
+    },
+    {
+      "id": 10,
+      "name": "Zé do Zap",
+      "mode": "2x2",
+      "level": "facil",
+      "target": 12,
+      "modifiers": [{ "id": "TODOS_SAO_ZAP" }],
+      "boss": "ze-do-zap",
+      "intro": "O Zé do Zap manda neste boteco: aqui as quatro manilhas são Zap e empatam entre si.",
+      "stars": [{ "goal": "win" }, { "goal": "zapRounds", "n": 2 }, { "goal": "oppBelow", "n": 8 }],
+      "reward": { "coins": 50, "item": "frame:desbravador" }
+    }
+  ]
+}

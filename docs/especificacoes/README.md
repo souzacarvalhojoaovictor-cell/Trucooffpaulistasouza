@@ -24,6 +24,8 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `15-ajuste-moedas-normal-e-missoes.md` | Moedas por vitória no Normal (limite diário 100) e aba Missões: diárias, semanais e conquistas com resgate manual. |
 | `16-ajuste-kits-e-colecoes-tematicas.md` | Novo padrão das cartas de kit de manilha por raridade, 5 coleções temáticas (10 peças cada, pacotes, bônus de conjunto), kits avulsos novos, prévia dos itens que faltam e lista de desejos. |
 | `17-ajuste-telas-de-selecao.md` | Telas de modo, dificuldade e aposta ocupando a altura toda, cartões com mini mesa, estatística e selo "Último jogado", fundo animado do menu. |
+| `18-novo-modo-jornada.md` | Modo Jornada: 100 fases em 5 mundos (agora só 1–10), fases como dados, modificadores de regra no motor, estrelas, chefão, mapa vertical. |
+| `19-ajuste-fluxo-jogar.md` | Menu com um único JOGAR grande; tela "Como você quer jogar?" com Jornada, Normal e Apostado e atalho "Repetir última partida". |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

@@ -196,7 +196,7 @@ function buildKnowledge(input: BotInput, rng: Rng): Knowledge {
       }
     }
   }
-  const pool = fullDeck().filter((c) => !seen.has(key(c)));
+  const pool = fullDeck(view.vira.rule?.ranks).filter((c) => !seen.has(key(c)));
 
   const constraints: { c: Constraint; prob: number }[] = [];
   const partners = new Set(partnersOf(view));

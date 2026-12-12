@@ -40,7 +40,7 @@ function drawRarity(stake: number | null, rng: Rng): Rarity {
 /** Item de uma categoria na raridade pedida (ou na mais próxima abaixo, se não houver). */
 function pickOf(kind: ShopItem['kind'], rarity: Rarity, rng: Rng, avoid: Set<string> = new Set(), ok: (it: ShopItem) => boolean = () => true): ShopItem | undefined {
   for (let i = RARITY_ORDER.indexOf(rarity); i >= 0; i--) {
-    const pool = itemsOf(kind).filter((it) => it.rarity === RARITY_ORDER[i] && !avoid.has(it.avatar ?? it.id) && ok(it));
+    const pool = itemsOf(kind).filter((it) => it.rarity === RARITY_ORDER[i] && !avoid.has(it.avatar ?? it.id) && !it.exclusive && ok(it));
     if (pool.length) return pool[Math.floor(rng() * pool.length)];
   }
   return undefined;

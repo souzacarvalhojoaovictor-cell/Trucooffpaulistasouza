@@ -49,6 +49,8 @@ export interface ShopItem {
   /** Times: ícone. */
   icon?: string;
   desc?: string;
+  /** Prêmio exclusivo (não sai na loja): diz como conseguir. */
+  exclusive?: string;
 }
 
 // ------------------------------------------------------------- avatares
@@ -112,6 +114,8 @@ const FRAMES: ShopItem[] = [
   { id: 'frame:chamas', kind: 'frame', name: 'Labareda', rarity: 'lendario', price: 2600, fx: 'fr-chamas', animated: true },
   { id: 'frame:diamantes', kind: 'frame', name: 'Coroa de Diamantes', rarity: 'lendario', price: 3800, fx: 'fr-diamantes', animated: true },
   { id: 'frame:cartas', kind: 'frame', name: 'Baralho Orbital', rarity: 'lendario', price: 4800, fx: 'fr-cartas', animated: true },
+  // prêmio exclusivo da Jornada (fase 10): não sai na loja
+  { id: 'frame:desbravador', kind: 'frame', name: 'Desbravador', rarity: 'epico', price: 0, fx: 'fr-desbravador', animated: true, exclusive: 'Prêmio da fase 10 da Jornada' },
 ];
 
 // ------------------------------------------------------------- nomes
@@ -231,7 +235,11 @@ export const ALL_ITEMS: ShopItem[] = [
   ...PHRASE_PACKS,
   ...KITS,
 ];
-const BY_ID = new Map(ALL_ITEMS.map((i) => [i.id, i]));
+/** Visual dos chefões da Jornada: nunca aparecem na loja, no inventário ou na coleção. */
+export const BOSS_ITEMS: ShopItem[] = [
+  { id: 'frame:chefe-ze', kind: 'frame', name: 'Moldura do Zé do Zap', rarity: 'lendario', price: 0, fx: 'fr-chefe-ze', animated: true },
+];
+const BY_ID = new Map([...ALL_ITEMS, ...BOSS_ITEMS].map((i) => [i.id, i]));
 
 export function itemById(id: string): ShopItem | undefined {
   return BY_ID.get(id);
@@ -242,7 +250,7 @@ export function itemsOf(kind: ItemKind): ShopItem[] {
 }
 
 /** Itens gratuitos: sempre no inventário. */
-export const FREE_ITEMS = ALL_ITEMS.filter((i) => i.price === 0).map((i) => i.id);
+export const FREE_ITEMS = ALL_ITEMS.filter((i) => i.price === 0 && !i.exclusive).map((i) => i.id);
 
 export function isOwned(owned: string[], id: string): boolean {
   return owned.includes(id) || FREE_ITEMS.includes(id);

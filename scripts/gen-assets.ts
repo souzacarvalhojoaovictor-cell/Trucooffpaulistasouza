@@ -77,6 +77,28 @@ for (const b of batches) {
     list.push({ id, style: 'lorelei', seed, tier: b.tier, gender });
   });
 }
+// chefões da Jornada: avatar exclusivo (não sai na loja)
+const BOSSES: { id: string; seed: string; opts: Record<string, unknown> }[] = [
+  {
+    id: 'chefe-ze',
+    seed: 'chefe-ze-do-zap',
+    opts: {
+      hair: ['variant04'],
+      beard: ['variant02'],
+      beardProbability: 100,
+      glasses: ['variant04'],
+      glassesProbability: 100,
+      earringsProbability: 0,
+      hairAccessoriesProbability: 0,
+      backgroundType: ['gradientLinear'],
+      backgroundColor: ['7a1f2b', 'c9a04a'],
+    },
+  },
+];
+for (const b of BOSSES) {
+  const svg = createAvatar(lorelei as never, { seed: b.seed, radius: 50, size: 128, ...b.opts } as never).toString();
+  writeFileSync(join(outDir, `${b.id}.svg`), svg);
+}
 const count = (g: Gender) => list.filter((a) => a.gender === g).length;
 if (count('m') < 12 || count('f') < 12 || count('u') < 4) throw new Error('Avatares insuficientes de algum gênero');
 const credits = { lorelei: { title: meta.title, creator: meta.creator, source: meta.source, license: meta.license } };

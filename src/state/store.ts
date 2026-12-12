@@ -62,11 +62,24 @@ export interface SaveData {
   /** Último modo jogado e última aposta (selo "Último jogado" nas telas de escolha). */
   lastMode: ModeKey | null;
   lastStake: number | null;
+  /** Última partida (atalho "Repetir última partida"). */
+  lastSetup: LastSetup | null;
   /** Conquistas cuja recompensa já foi resgatada (id → data). */
   achievementsClaimed: Record<string, string>;
   /** Moedas ganhas hoje no modo Normal (limite diário). */
   normalEarned: { date: string; amount: number };
   missions: { daily: MissionSet; weekly: MissionSet };
+  /** Jornada: estrelas de cada fase (a 1ª = fase vencida). */
+  journey: Record<number, [boolean, boolean, boolean]>;
+}
+
+export interface LastSetup {
+  kind: 'normal' | 'apostado' | 'jornada';
+  mode: ModeKey;
+  level: Level;
+  aggressive: boolean;
+  stake: number | null;
+  journey?: number;
 }
 
 /** Missões sorteadas de um período (dia ou semana). */
@@ -141,6 +154,8 @@ export function defaultSave(): SaveData {
     lastDifficulty: 'medio',
     lastMode: null,
     lastStake: null,
+    lastSetup: null,
+    journey: {},
     achievementsClaimed: {},
     normalEarned: { date: '', amount: 0 },
     missions: { daily: { key: '', ids: [], progress: [], claimed: [] }, weekly: { key: '', ids: [], progress: [], claimed: [] } },
@@ -191,6 +206,7 @@ export function migrate(raw: unknown): SaveData {
     // até o v3 a recompensa das conquistas entrava direto: as já ganhas contam como resgatadas
     achievementsClaimed: { ...((r.version ?? 1) < 4 ? (r.achievements ?? {}) : (r.achievementsClaimed ?? {})) },
     normalEarned: { ...base.normalEarned, ...(r.normalEarned ?? {}) },
+    journey: { ...(r.journey ?? {}) },
     missions: {
       daily: { ...base.missions.daily, ...(r.missions?.daily ?? {}) },
       weekly: { ...base.missions.weekly, ...(r.missions?.weekly ?? {}) },

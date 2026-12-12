@@ -2,7 +2,7 @@
  * Telas de escolha antes da partida: modo, dificuldade e aposta.
  * Os cartões ocupam a altura disponível; fundo animado igual ao do menu.
  */
-import { Club, Diamond, Heart, Spade } from '@phosphor-icons/react';
+import { ArrowClockwise, Club, Diamond, Heart, MapTrifold, Spade } from '@phosphor-icons/react';
 import type { CSSProperties, ReactNode } from 'react';
 import type { Level } from '../../bots/ai';
 import { BETS, NORMAL_DAILY_CAP, NORMAL_REWARD, normalRemaining, type ModeKey, type SaveData } from '../../state/store';
@@ -192,6 +192,72 @@ export function BetSelect({ save, mode, onBack, onPick }: { save: SaveData; mode
       <p className="center small muted bet-foot">
         {save.coins < 5 ? 'Sem moedas? Volte amanhã para pegar mais 100. ' : ''}Abandonar uma partida apostada conta como derrota.
       </p>
+    </SelectShell>
+  );
+}
+
+/** "Como você quer jogar?": Jornada, Normal e Apostado, com atalho para repetir a última partida. */
+export function PlayChoice({
+  save,
+  journeyLine,
+  onBack,
+  onJourney,
+  onNormal,
+  onApostado,
+  onRepeat,
+  repeatLabel,
+}: {
+  save: SaveData;
+  journeyLine: string;
+  onBack: () => void;
+  onJourney: () => void;
+  onNormal: () => void;
+  onApostado: () => void;
+  onRepeat: (() => void) | null;
+  repeatLabel: string;
+}) {
+  return (
+    <SelectShell
+      title="Como você quer jogar?"
+      onBack={onBack}
+      top={
+        onRepeat ? (
+          <button className="btn repeat-btn" onClick={onRepeat}>
+            <ArrowClockwise size={18} weight="bold" />
+            <span>
+              Repetir última partida
+              <small>{repeatLabel}</small>
+            </span>
+          </button>
+        ) : undefined
+      }
+    >
+      <button className="btn big choice rich play-card journey-card" onClick={onJourney}>
+        <span className="choice-art">
+          <MapTrifold size={44} weight="duotone" />
+        </span>
+        <b>JORNADA</b>
+        <span className="desc">Fases com regras especiais, estrelas e chefões</span>
+        <span className="choice-stat">{journeyLine}</span>
+      </button>
+      <button className="btn big choice rich play-card normal-card" onClick={onNormal}>
+        <span className="choice-art">
+          <MiniTable players={4} />
+        </span>
+        <b>NORMAL</b>
+        <span className="desc">Jogue sem apostar · 1x1, 2x2 ou 3x3</span>
+        <span className="choice-stat">Vitória dá moedas (até {NORMAL_DAILY_CAP} por dia)</span>
+      </button>
+      <button className="btn big choice rich play-card bet-card" onClick={onApostado}>
+        <span className="choice-art stack-art">
+          <ChipStack stake={50} />
+        </span>
+        <b>APOSTADO</b>
+        <span className="desc">Aposte moedas contra bots mais fortes</span>
+        <span className="choice-stat">
+          Saldo <Coins n={save.coins} animate={false} />
+        </span>
+      </button>
     </SelectShell>
   );
 }

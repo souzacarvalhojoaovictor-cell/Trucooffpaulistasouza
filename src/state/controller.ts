@@ -24,6 +24,7 @@ import {
   type SignalEvent,
   type SignalType,
   type TrucoVote,
+  type Variant,
 } from '../engine/types';
 import { botCosmetics, type BotLook } from './cosmetics';
 import { itemById } from './catalog';
@@ -41,6 +42,8 @@ export interface PlayerInfo {
   human: boolean;
   team: 0 | 1;
   look: BotLook;
+  /** Chefão da Jornada. */
+  boss?: boolean;
 }
 
 export interface Bubble {
@@ -145,6 +148,11 @@ export interface MatchConfig {
   tutorial?: boolean;
   /** Pula a animação de distribuição (testes). */
   fastDeal?: boolean;
+  /** Jornada: pontos para vencer, regras da fase, tempo por jogada e chefão. */
+  targetScore?: number;
+  variant?: Variant;
+  turnSeconds?: number;
+  boss?: { name: string; avatar: string; frame: string; nameFx: string; gender: Gender };
   onAchievement?: (id: string) => void;
   onProfile?: (p: OpponentProfile) => void;
   onFinish?: (s: MatchSummary) => void;
@@ -224,6 +232,8 @@ export class MatchController {
       presetDeck: cfg.presetDeck,
       firstDealer: cfg.firstDealer,
       initialScores: cfg.initialScores,
+      targetScore: cfg.targetScore,
+      variant: cfg.variant,
     };
     this.engine = new GameEngine(conf, seed);
     const names = drawBotNames(n - 1, this.rng, [cfg.playerName]);
@@ -238,6 +248,12 @@ export class MatchController {
           team: 0,
           look: { avatar: cfg.playerAvatar, frame: 'frame:nenhuma', nameFx: 'name:padrao', kit: 'kit:classico', kitMap: null, ...cfg.playerLook },
         } as PlayerInfo;
+      }
+      // chefão: o primeiro adversário, com nome, avatar e moldura exclusivos
+      if (cfg.boss && seat === 1) {
+        const b = cfg.boss;
+        const look: BotLook = { avatar: b.avatar, frame: b.frame, nameFx: b.nameFx, kit: 'kit:classico', kitMap: null };
+        return { seat, name: b.name, gender: b.gender, avatar: b.avatar, human: false, team: teamOf(seat), look, boss: true };
       }
       const look = botCosmetics(cfg.stake, this.rng, used, names[seat - 1].gender);
       used.add(look.avatar);
@@ -279,7 +295,7 @@ export class MatchController {
   }
 
   private get turnMs() {
-    return (this.cfg.settings.turnTimer || 20) * 1000;
+    return (this.cfg.turnSeconds ?? (this.cfg.settings.turnTimer || 20)) * 1000;
   }
 
   snapshot(): UiState {
@@ -604,6 +620,7 @@ export class MatchController {
         sigs.forEach((sig, i) => {
           this.later(end - now + 500 + i * 500 + this.rng() * 800, () => {
             if (this.engine.handNo !== v.handNo || this.engine.phase === 'handEnd') return;
+            if (this.engine.signalsLeft(p.seat) <= 0) return;
             this.engine.signal(p.seat, sig);
             this.processSocial();
             this.emit();
@@ -667,7 +684,7 @@ export class MatchController {
     const d = await botClient.decide({ view: v, params: { level: 'dificil' }, seed: 12345 });
     if (!this.stillValid(key)) return;
     let reason = d.reason;
-    if (d.action.type === 'truco') reason = `Peça ${valueName(v.legal.trucoValue ?? 3)}! ${d.reason}`.replace(/: peça (truco|aumento)$/, '');
+    if (d.action.type === 'truco') reason = `Peça ${valueName(v.legal.trucoValue ?? 3, v.variant.trucoLadder)}! ${d.reason}`.replace(/: peça (truco|aumento)$/, '');
     if (d.action.type === 'accept') reason = `Aceite: ${reason}`;
     if (d.action.type === 'run') reason = `Corra: ${reason}`;
     if (d.action.type === 'raise') reason = `Aumente! ${reason}`;
@@ -737,7 +754,7 @@ export class MatchController {
         if (this.cfg.level === 'facil' && this.rng() < 0.4) continue;
         this.later(800 + this.rng() * 600, () => {
           if (this.engine.handNo !== v.handNo) return;
-          for (const sig of bestSignals(this.engine.getViewFor(p.seat))) this.engine.signal(p.seat, sig);
+          for (const sig of bestSignals(this.engine.getViewFor(p.seat))) if (this.engine.signalsLeft(p.seat) > 0) this.engine.signal(p.seat, sig);
           this.processSocial();
           this.emit();
         });
@@ -818,7 +835,7 @@ export class MatchController {
         break;
       case 'truco':
       case 'raise': {
-        const word = valueName(ev.value);
+        const word = valueName(ev.value, v.variant.trucoLadder);
         // a animação toca primeiro, sozinha; só depois corre o tempo e aparece a resposta
         const reduced = this.cfg.settings.reducedEffects;
         const dur = reduced ? 1000 : ev.value >= 12 ? 2500 : ev.value >= 9 ? 2100 : ev.value >= 6 ? 1900 : 1500;

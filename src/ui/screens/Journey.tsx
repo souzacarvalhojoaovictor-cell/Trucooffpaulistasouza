@@ -1,0 +1,377 @@
+/**
+ * Jornada: mapa vertical de fases (estilo "caminho"), ficha da fase e fim de fase.
+ * Visual Cassino Clássico: fases são fichas no caminho; chefões, fichas maiores.
+ */
+import {
+  ArrowsOut,
+  Broom,
+  Coins as CoinsIcon,
+  Crown,
+  EyeSlash,
+  HandPalm,
+  Hourglass,
+  Lightning,
+  LockSimple,
+  Prohibit,
+  PushPin,
+  SpeakerSlash,
+  Star,
+  Timer,
+  TrendDown,
+} from '@phosphor-icons/react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { itemById } from '../../state/catalog';
+import {
+  BOSSES,
+  LEVELS,
+  MODIFIERS,
+  PLANNED_LEVELS,
+  STAR_COINS,
+  levelStars,
+  starText,
+  totalStars,
+  unlockedUpTo,
+  worldOf,
+  type JourneyLevel,
+  type JourneyResult,
+  type ModifierRef,
+} from '../../state/journey';
+import type { SaveData } from '../../state/store';
+import { Header, LEVEL_LABEL } from '../App';
+import { Avatar, Coins, Modal, PlayerName, TopBar } from '../common';
+import { ChipRain, FloatingDecor } from '../design';
+import { MiniTable } from './Select';
+
+const MOD_ICON: Record<string, ReactNode> = {
+  broom: <Broom weight="duotone" />,
+  prohibit: <Prohibit weight="duotone" />,
+  lightning: <Lightning weight="fill" />,
+  'push-pin': <PushPin weight="duotone" />,
+  'trend-down': <TrendDown weight="bold" />,
+  timer: <Timer weight="duotone" />,
+  'speaker-slash': <SpeakerSlash weight="duotone" />,
+  'hand-palm': <HandPalm weight="duotone" />,
+  'arrows-out': <ArrowsOut weight="bold" />,
+  'eye-slash': <EyeSlash weight="duotone" />,
+  hourglass: <Hourglass weight="duotone" />,
+};
+
+/** Selos dos modificadores (ficha da fase e topo da mesa). */
+export function ModifierBadges({ mods, compact }: { mods: ModifierRef[]; compact?: boolean }) {
+  if (!mods.length) return <span className="mod-badge plain">Regras normais</span>;
+  return (
+    <>
+      {mods.map((m) => (
+        <span key={m.id} className={`mod-badge ${compact ? 'compact' : ''}`} title={MODIFIERS[m.id].short(m)}>
+          {MOD_ICON[MODIFIERS[m.id].icon]}
+          {MODIFIERS[m.id].label}
+        </span>
+      ))}
+    </>
+  );
+}
+
+function StarsRow({ got, size = 16, animate }: { got: boolean[]; size?: number; animate?: boolean }) {
+  return (
+    <span className={`jstars ${animate ? 'pop' : ''}`}>
+      {got.map((g, i) => (
+        <Star key={i} size={size} weight="fill" className={g ? 'on' : ''} style={{ '--k': i } as CSSProperties} />
+      ))}
+    </span>
+  );
+}
+
+/** Posição de cada fase no caminho (de baixo para cima, serpenteando). */
+const STEP = 112;
+const xOf = (i: number) => 50 + Math.sin(i * 1.05) * 27;
+
+export function JourneyMap({ save, onBack, onPlay }: { save: SaveData; onBack: () => void; onPlay: (id: number) => void }) {
+  const [open, setOpen] = useState<JourneyLevel | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const current = unlockedUpTo(save);
+  const stars = totalStars(save);
+  const world = worldOf(current) ?? worldOf(1)!;
+  // o mapa mostra o mundo inteiro (20 fases); as que ainda não existem aparecem como "em breve"
+  const slots = Array.from({ length: world.to - world.from + 1 }, (_, i) => world.from + i);
+  const height = slots.length * STEP + 260;
+  const yOf = (i: number) => height - 150 - i * STEP;
+  const path = useMemo(() => {
+    const pts = slots.map((_, i) => [xOf(i), yOf(i)] as const);
+    return pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [height]);
+
+  useEffect(() => {
+    // centraliza a fase atual na tela
+    const el = scrollRef.current?.querySelector('.jnode.current') as HTMLElement | null;
+    if (el && scrollRef.current) scrollRef.current.scrollTop = el.offsetTop - scrollRef.current.clientHeight / 2;
+  }, []);
+
+  return (
+    <div className="screen journey">
+      <TopBar save={save} />
+      <Header title="Jornada" onBack={onBack} />
+      <div className="journey-sum">
+        <span>
+          Fase <b>{current}</b>
+        </span>
+        <span>
+          <Star size={15} weight="fill" className="on" /> <b>{stars}</b> de {LEVELS.length * 3}
+        </span>
+        <span className="muted">{LEVELS.length} de {PLANNED_LEVELS} fases</span>
+      </div>
+      <div className="journey-scroll" ref={scrollRef}>
+        <div className={`journey-world scene-${world.scene}`} style={{ height }}>
+          <BotecoScene
+            height={height}
+            sideAt={(y) => {
+              // fases mais próximas dessa altura: decoração vai para o lado com mais espaço
+              const near = slots.map((_, i) => i).filter((i) => Math.abs(yOf(i) - y) < STEP * 1.1);
+              const avg = near.length ? near.reduce((a, i) => a + xOf(i), 0) / near.length : 50;
+              return avg > 50 ? 'l' : 'r';
+            }}
+          />
+          <div className="world-banner">
+            <small>Mundo {world.id} · bots {LEVEL_LABEL[world.level]}</small>
+            <b>{world.name}</b>
+          </div>
+          <svg className="journey-path" viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" aria-hidden>
+            <path d={path} vectorEffect="non-scaling-stroke" />
+            <path d={path} vectorEffect="non-scaling-stroke" className="dash" />
+          </svg>
+          {slots.map((id, i) => {
+            const l = LEVELS.find((x) => x.id === id);
+            const st = levelStars(save, id);
+            const locked = !l || id > current;
+            const boss = id % 10 === 0;
+            const cls = ['jnode', boss ? 'boss' : '', locked ? 'locked' : '', id === current ? 'current' : '', st[0] ? 'done' : '', !l ? 'soon' : ''].join(' ');
+            return (
+              <button
+                key={id}
+                className={cls}
+                style={{ left: `${xOf(i)}%`, top: yOf(i) }}
+                disabled={!l}
+                onClick={() => l && setOpen(l)}
+                aria-label={`Fase ${id}${locked ? ', bloqueada' : ''}`}
+              >
+                {id === current && save.profile && (
+                  <span className="jpin">
+                    <Avatar id={save.profile.avatar} size={34} frame={save.equipped.frame} />
+                  </span>
+                )}
+                <span className="jchip">
+                  {boss && l?.boss ? <Avatar id={BOSSES[l.boss].avatar} size={46} /> : <b>{id}</b>}
+                  {locked && (
+                    <i className="jlock">
+                      <LockSimple size={14} weight="fill" />
+                    </i>
+                  )}
+                  {boss && <Crown className="jcrown" size={20} weight="fill" />}
+                </span>
+                {l && !locked && <StarsRow got={st} size={boss ? 15 : 13} />}
+                {!l && <small className="jsoon">em breve</small>}
+                {boss && l && <small className="jboss-name">{BOSSES[l.boss!]?.name}</small>}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      {open && (
+        <LevelSheet
+          level={open}
+          save={save}
+          locked={open.id > current}
+          onClose={() => setOpen(null)}
+          onPlay={() => {
+            setOpen(null);
+            onPlay(open.id);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+/** Cenário do Mundo 1: parede de tijolos, letreiros neon, lâmpadas, prateleiras e quadros ao longo do caminho. */
+function BotecoScene({ height, sideAt }: { height: number; sideAt: (y: number) => 'l' | 'r' }) {
+  const rows = Math.floor((height - 260) / 300);
+  const signs = ['Cerveja gelada', 'Truco toda noite', 'Fiado só amanhã', 'Pastel'];
+  return (
+    <div className="boteco-scene" aria-hidden>
+      <div className="neon">Boteco da Esquina</div>
+      {[18, 50, 82].map((x) => (
+        <i key={x} className="lamp" style={{ left: `${x}%` }} />
+      ))}
+      {Array.from({ length: rows }, (_, r) => {
+        const top = 230 + r * 300;
+        // decoração do lado oposto ao caminho naquela altura
+        const left = sideAt(top + 60) === 'l';
+        return (
+          <div key={r} className="decor-row" style={{ top }}>
+            <i className={`glow ${left ? 'l' : 'r'}`} />
+            {r % 3 === 0 && <span className={`neon small ${left ? 'l' : 'r'}`}>{signs[(r / 3) % signs.length]}</span>}
+            {r % 3 === 1 && (
+              <div className={`shelf mini ${left ? 'l' : 'r'}`}>
+                {Array.from({ length: 4 }, (_, i) => (
+                  <i key={i} className={`bottle b${(i + r) % 3}`} />
+                ))}
+              </div>
+            )}
+            {r % 3 === 2 && <i className={`frame-pic ${left ? 'l' : 'r'}`} />}
+          </div>
+        );
+      })}
+      <div className="shelf">
+        {Array.from({ length: 9 }, (_, i) => (
+          <i key={i} className={`bottle b${i % 3}`} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function LevelSheet({ level: l, save, locked, onClose, onPlay }: { level: JourneyLevel; save: SaveData; locked: boolean; onClose: () => void; onPlay: () => void }) {
+  const st = levelStars(save, l.id);
+  const boss = l.boss ? BOSSES[l.boss] : undefined;
+  const players = l.mode === '1x1' ? 2 : l.mode === '2x2' ? 4 : 6;
+  const reward = l.reward.item ? itemById(l.reward.item) : undefined;
+  return (
+    <Modal onClose={onClose} className="level-sheet">
+      <div className="ls-head">
+        <span className="ls-num">{l.id}</span>
+        <div>
+          <small>{boss ? 'CHEFÃO' : `Fase ${l.id}`}</small>
+          <h2>{l.name}</h2>
+        </div>
+        <StarsRow got={st} size={18} />
+      </div>
+      <div className="ls-row">
+        <span className="ls-table">
+          <MiniTable players={players as 2 | 4 | 6} />
+        </span>
+        <div className="ls-facts">
+          <span>
+            <b>{l.mode}</b> · bots {LEVEL_LABEL[l.level]}
+          </span>
+          <span>
+            Até <b>{l.modifiers.find((m) => m.id === 'PARTIDA_CURTA')?.points ?? l.target}</b> pontos
+          </span>
+          {boss && (
+            <span className="ls-boss">
+              <Avatar id={boss.avatar} size={30} frame={boss.frame} /> <PlayerName name={boss.name} fx={boss.nameFx} />
+            </span>
+          )}
+        </div>
+      </div>
+      {l.intro && <p className="ls-intro">{l.intro}</p>}
+      <h3>Regras da fase</h3>
+      {l.modifiers.length ? (
+        <ul className="ls-mods">
+          {l.modifiers.map((m) => (
+            <li key={m.id}>
+              <span className="mod-badge">
+                {MOD_ICON[MODIFIERS[m.id].icon]}
+                {MODIFIERS[m.id].label}
+              </span>
+              <small>{MODIFIERS[m.id].short(m)}</small>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="small muted">Truco Paulista normal.</p>
+      )}
+      <h3>Estrelas</h3>
+      <ul className="ls-stars">
+        {l.stars.map((g, i) => (
+          <li key={i} className={st[i] ? 'got' : ''}>
+            <Star size={16} weight="fill" />
+            {starText(g)}
+          </li>
+        ))}
+      </ul>
+      <p className="small ls-reward">
+        <CoinsIcon size={15} weight="duotone" /> 1ª vitória: <Coins n={l.reward.coins} animate={false} /> · cada estrela nova: +{STAR_COINS}
+        {reward && (
+          <>
+            {' '}
+            · prêmio exclusivo: <b>{reward.name}</b>
+          </>
+        )}
+      </p>
+      <div className="modal-actions">
+        <button className="btn" onClick={onClose}>
+          Fechar
+        </button>
+        <button className="btn primary shine" disabled={locked} onClick={onPlay}>
+          {locked ? 'Vença a fase anterior' : st[0] ? 'Jogar de novo' : 'Jogar'}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+/** Fim de fase: estrelas aparecendo uma a uma, moedas, prêmio e próxima fase. */
+export function JourneyEnd({ level: l, result, won, scores, coins, avatar, onNext, onRetry, onMap }: { level: JourneyLevel; result: JourneyResult; won: boolean; scores: [number, number]; coins: number; avatar: string; onNext: () => void; onRetry: () => void; onMap: () => void }) {
+  const item = result.item ? itemById(result.item) : undefined;
+  return (
+    <div className={`screen end journey-end ${won ? 'won' : 'lost'}`}>
+      <FloatingDecor />
+      {won && <ChipRain count={18} />}
+      <small className="je-fase">
+        Fase {l.id} · {l.name}
+      </small>
+      <div className="end-title">{won ? 'Fase vencida!' : 'Não foi dessa vez'}</div>
+      <StarsRow got={result.stars} size={54} animate />
+      <ul className="je-goals">
+        {l.stars.map((g, i) => (
+          <li key={i} className={result.stars[i] ? 'got' : ''} style={{ '--k': i } as CSSProperties}>
+            <Star size={14} weight="fill" /> {starText(g)}
+            {result.newStars[i] && <em>nova!</em>}
+          </li>
+        ))}
+      </ul>
+      <div className="end-score small-score">
+        <div>
+          <small>NÓS</small>
+          <b>{scores[0]}</b>
+        </div>
+        <span>x</span>
+        <div>
+          <small>ELES</small>
+          <b>{scores[1]}</b>
+        </div>
+      </div>
+      {result.coins > 0 ? (
+        <p className="end-coins ok je-coins">
+          +{result.coins} moedas · saldo <Coins n={coins} />
+        </p>
+      ) : (
+        won && <p className="small muted">Sem estrelas novas desta vez: só estrelas novas dão moedas.</p>
+      )}
+      {item && (
+        <div className="je-item">
+          <Avatar id={avatar} size={44} frame={item.id} />
+          <span>
+            Prêmio exclusivo: <b>{item.name}</b>
+            <small className="block muted">Já está no seu inventário</small>
+          </span>
+        </div>
+      )}
+      <div className="end-actions">
+        {won && result.next ? (
+          <button className="btn big primary shine" onClick={onNext}>
+            Próxima fase
+          </button>
+        ) : (
+          <button className="btn big primary" onClick={onRetry}>
+            {won ? 'Jogar de novo' : 'Tentar de novo'}
+          </button>
+        )}
+        <button className="btn big" onClick={onMap}>
+          Mapa
+        </button>
+      </div>
+      {won && !result.next && <p className="small muted center">Novas fases chegam em breve!</p>}
+    </div>
+  );
+}

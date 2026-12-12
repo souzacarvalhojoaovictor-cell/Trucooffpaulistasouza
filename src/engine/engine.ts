@@ -1,9 +1,10 @@
-import { fullDeck, strength, type Card } from './cards';
+import { fullDeck, strength, type Card, type ViraRule } from './cards';
 import { makeRng, randomSeed, shuffle, type Rng } from './rng';
 import { handOutcome, resolveRound } from './rules';
 import {
+  DEFAULT_LADDER,
   DEFAULT_RULES,
-  nextValue,
+  nextValue as ladderNext,
   teamOf,
   type Action,
   type ChatEvent,
@@ -20,6 +21,7 @@ import {
   type TeamId,
   type TrucoState,
   type TrucoVote,
+  type Variant,
   type VoteEvent,
   type RevealEvent,
 } from './types';
@@ -78,6 +80,8 @@ export class GameEngine {
   private seq = 0;
   private clock = 0;
   readonly seed: number;
+  private ladder: number[];
+  private viraRule: ViraRule | null;
 
   constructor(config: GameConfig, seed: number = randomSeed()) {
     this.seed = seed;
@@ -86,7 +90,16 @@ export class GameEngine {
       ...config,
       rules: { ...DEFAULT_RULES, ...config.rules },
       targetScore: config.targetScore ?? 12,
+      variant: { ...(config.variant ?? {}) },
     };
+    const v = this.config.variant!;
+    this.ladder = v.trucoLadder ?? DEFAULT_LADDER;
+    const rule: ViraRule = {};
+    if (v.deckRanks) rule.ranks = [...v.deckRanks];
+    if (v.noManilha) rule.none = true;
+    if (v.allZap) rule.allZap = true;
+    if (v.fixedManilha) rule.fixed = v.fixedManilha;
+    this.viraRule = Object.keys(rule).length ? rule : null;
     const n = config.numPlayers;
     const dealer = config.firstDealer ?? Math.floor(this.rng() * n);
     this.s = {
@@ -161,7 +174,7 @@ export class GameEngine {
     if (this.config.presetDeck && s.handNo === 1) {
       deck = this.config.presetDeck.slice();
     } else {
-      deck = shuffle(fullDeck(), this.rng);
+      deck = shuffle(fullDeck(this.config.variant?.deckRanks), this.rng);
     }
     s.hands = Array.from({ length: n }, () => [] as Card[]);
     // distribui a partir do "mão" (à direita do pé), no sentido anti-horário
@@ -171,7 +184,8 @@ export class GameEngine {
         s.hands[(s.dealer + i) % n].push(deck[k++]);
       }
     }
-    s.vira = deck[k++];
+    s.vira = { ...deck[k++] };
+    if (this.viraRule) s.vira.rule = this.viraRule;
     s.initialHands = s.hands.map((h) => h.slice());
     const starter = (s.dealer + 1) % n;
     s.rounds = [{ starter, plays: [], result: null, winnerSeat: null }];
@@ -185,6 +199,13 @@ export class GameEngine {
     s.votes = [];
     s.revealed = [];
     this.emit({ type: 'deal', handNo: s.handNo, dealer: s.dealer, vira: s.vira });
+    // MAO_DE_FERRO_SEMPRE: todas as mãos às cegas
+    if (this.config.variant?.ferroAlways) {
+      s.ferro = true;
+      this.emit({ type: 'ferro' });
+      s.phase = 'playing';
+      return;
+    }
 
     const t = this.config.targetScore - 1;
     const at11 = [s.scores[0] === t, s.scores[1] === t];
@@ -266,6 +287,11 @@ export class GameEngine {
     return team;
   }
 
+  /** Próximo valor na escada de truco da partida. */
+  private next(v: number): number | null {
+    return ladderNext(v, this.ladder);
+  }
+
   private canVote(seat: Seat): boolean {
     const p = this.s.truco.pending;
     return (
@@ -277,7 +303,7 @@ export class GameEngine {
   vote(seat: Seat, vote: TrucoVote): void {
     if (!this.canVote(seat)) throw new IllegalActionError('Não pode votar agora');
     const p = this.s.truco.pending!;
-    if (vote === 'raise' && nextValue(p.value) === null) throw new IllegalActionError('Não dá para aumentar');
+    if (vote === 'raise' && this.next(p.value) === null) throw new IllegalActionError('Não dá para aumentar');
     this.s.votes = this.s.votes.filter((v) => v.seat !== seat);
     this.s.votes.push({ seat, vote, value: p.value });
     this.emit({ type: 'vote', seat, team: teamOf(seat), vote, value: p.value });
@@ -306,11 +332,12 @@ export class GameEngine {
     const s = this.s;
     return (
       s.phase === 'playing' &&
+      !this.config.variant?.noTruco &&
       seat === s.currentSeat &&
       s.mao11Team === null &&
       !s.ferro &&
       !this.anyAt11() &&
-      nextValue(s.truco.value) !== null &&
+      this.next(s.truco.value) !== null &&
       s.truco.lastRaiseTeam !== teamOf(seat)
     );
   }
@@ -335,7 +362,7 @@ export class GameEngine {
     const s = this.s;
     if (!this.canTruco(seat)) throw new IllegalActionError('Não pode pedir truco agora');
     const team = teamOf(seat);
-    const value = nextValue(s.truco.value)!;
+    const value = this.next(s.truco.value)!;
     const other = (1 - team) as TeamId;
     s.truco.pending = { value, byTeam: team, bySeat: seat, responder: this.nextToPlay(other) };
     s.votes = [];
@@ -360,7 +387,7 @@ export class GameEngine {
       s.truco.pending = null;
       this.endHand({ winnerTeam: p.byTeam, points: s.truco.value, reason: 'run', bySeat: seat });
     } else {
-      const nv = nextValue(p.value);
+      const nv = this.next(p.value);
       if (nv === null) throw new IllegalActionError('Não dá para aumentar além de doze');
       // aumentar = aceitar o pedido anterior + pedir o próximo
       s.truco.value = p.value;
@@ -430,6 +457,7 @@ export class GameEngine {
   /** Sinal privado para o time. Não existe no 1x1. */
   signal(seat: Seat, type: SignalType): void {
     if (this.numPlayers === 2) throw new IllegalActionError('Sem sinais no 1x1');
+    if (this.config.variant?.noSignals) throw new IllegalActionError('Parceiro mudo: sem sinais nesta fase');
     // repetir o sinal indica quantidade; são 3 cartas, então no máximo 3 sinais por mão
     if (this.signalsLeft(seat) <= 0) throw new IllegalActionError('Já mandou 3 sinais nesta mão');
     this.s.signals.push({ seat, type, handNo: this.s.handNo, round: this.s.rounds.length - 1, t: ++this.clock });
@@ -437,6 +465,7 @@ export class GameEngine {
 
   /** Quantos sinais a cadeira ainda pode mandar nesta mão (máx. 3). */
   signalsLeft(seat: Seat): number {
+    if (this.config.variant?.noSignals) return 0;
     return MAX_SIGNALS - this.s.signals.filter((x) => x.seat === seat && x.handNo === this.s.handNo).length;
   }
 
@@ -468,10 +497,11 @@ export class GameEngine {
       numPlayers: n,
       rules: { ...this.config.rules },
       targetScore: this.config.targetScore,
+      variant: structuredClone(this.config.variant ?? {}) as Variant,
       scores: [...s.scores],
       handNo: s.handNo,
       dealer: s.dealer,
-      vira: { ...s.vira },
+      vira: structuredClone(s.vira),
       hand: s.hands[seat].map((c) => (s.ferro ? null : { ...c })),
       handSizes: s.hands.map((h) => h.length),
       rounds: s.rounds.map((r) => ({
@@ -502,11 +532,11 @@ export class GameEngine {
         canPlay: myTurn,
         canCover: this.canCover(seat),
         canTruco,
-        trucoValue: canTruco ? nextValue(s.truco.value) : null,
+        trucoValue: canTruco ? this.next(s.truco.value) : null,
         canFold: myTurn,
         mustRespond,
-        canRaise: mustRespond && nextValue(pending!.value) !== null,
-        raiseValue: mustRespond ? nextValue(pending!.value) : null,
+        canRaise: mustRespond && this.next(pending!.value) !== null,
+        raiseValue: mustRespond ? this.next(pending!.value) : null,
         mao11Decision: s.phase === 'mao11' && s.mao11Decider === seat,
         canVote: this.canVote(seat),
         canReveal: this.canReveal(seat),

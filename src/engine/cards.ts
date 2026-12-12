@@ -13,6 +13,20 @@ export type Suit = (typeof SUITS)[number];
 export interface Card {
   rank: Rank;
   suit: Suit;
+  /** Só na vira: regras de manilha da fase (Jornada). Viaja junto com a vira até os bots. */
+  rule?: ViraRule;
+}
+
+/** Regras de manilha vindas dos modificadores de fase. */
+export interface ViraRule {
+  /** Baralho reduzido: a manilha é a carta seguinte dentro dessas posições. */
+  ranks?: Rank[];
+  /** SEM_MANILHA: não há manilhas. */
+  none?: boolean;
+  /** TODOS_SAO_ZAP: as 4 manilhas têm a força máxima e empatam entre si. */
+  allZap?: boolean;
+  /** MANILHA_FIXA: manilha definida pela fase. */
+  fixed?: Rank;
 }
 
 export const SUIT_SYMBOL: Record<Suit, string> = { o: '♦', e: '♠', c: '♥', p: '♣' };
@@ -32,27 +46,31 @@ export function sameCard(a: Card | null | undefined, b: Card | null | undefined)
   return !!a && !!b && a.rank === b.rank && a.suit === b.suit;
 }
 
-export function fullDeck(): Card[] {
+/** Baralho (40 cartas, ou só as posições pedidas no baralho reduzido). */
+export function fullDeck(ranks: readonly Rank[] = RANKS): Card[] {
   const d: Card[] = [];
-  for (const suit of SUITS) for (const rank of RANKS) d.push({ rank, suit });
+  for (const suit of SUITS) for (const rank of RANKS) if (ranks.includes(rank)) d.push({ rank, suit });
   return d;
 }
 
 export function manilhaRank(vira: Card): Rank {
-  return RANKS[(RANKS.indexOf(vira.rank) + 1) % RANKS.length];
+  if (vira.rule?.fixed) return vira.rule.fixed;
+  const order = vira.rule?.ranks ?? RANKS;
+  return order[(order.indexOf(vira.rank) + 1) % order.length];
 }
 
 export function isManilha(card: Card, vira: Card): boolean {
+  if (vira.rule?.none) return false;
   return card.rank === manilhaRank(vira);
 }
 
 export function isZap(card: Card, vira: Card): boolean {
-  return isManilha(card, vira) && card.suit === 'p';
+  return isManilha(card, vira) && (card.suit === 'p' || !!vira.rule?.allZap);
 }
 
 /** Força absoluta: comuns 0..9, manilhas 10..13. Carta coberta = -1 (use COVERED_STRENGTH). */
 export function strength(card: Card, vira: Card): number {
-  if (isManilha(card, vira)) return 10 + SUITS.indexOf(card.suit);
+  if (isManilha(card, vira)) return vira.rule?.allZap ? 13 : 10 + SUITS.indexOf(card.suit);
   return RANKS.indexOf(card.rank);
 }
 

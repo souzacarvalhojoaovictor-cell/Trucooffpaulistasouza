@@ -1,4 +1,4 @@
-import type { Card } from './cards';
+import type { Card, Rank } from './cards';
 
 export type Seat = number;
 export type TeamId = 0 | 1;
@@ -28,7 +28,31 @@ export interface GameConfig {
   /** Placar inicial (testes). */
   initialScores?: [number, number];
   targetScore?: number;
+  /** Regras especiais de fase (Jornada). */
+  variant?: Variant;
 }
+
+/** Regras especiais vindas dos modificadores de uma fase. */
+export interface Variant {
+  /** BARALHO_LIMPO: posições do baralho em jogo. */
+  deckRanks?: Rank[];
+  /** SEM_MANILHA */
+  noManilha?: boolean;
+  /** TODOS_SAO_ZAP */
+  allZap?: boolean;
+  /** MANILHA_FIXA */
+  fixedManilha?: Rank;
+  /** PARCEIRO_MUDO */
+  noSignals?: boolean;
+  /** SEM_TRUCO */
+  noTruco?: boolean;
+  /** TRUCO_DOBRADO: [1, 6, 12]. Padrão [1, 3, 6, 9, 12]. */
+  trucoLadder?: number[];
+  /** MAO_DE_FERRO_SEMPRE */
+  ferroAlways?: boolean;
+}
+
+export const DEFAULT_LADDER = [1, 3, 6, 9, 12];
 
 export type SignalType = 'A' | '2' | '3' | 'nada' | 'ouros' | 'espadas' | 'copas' | 'zap';
 
@@ -169,6 +193,8 @@ export interface PlayerView {
   numPlayers: number;
   rules: HouseRules;
   targetScore: number;
+  /** Regras especiais da fase (vazio fora da Jornada). */
+  variant: Variant;
   /** Placar absoluto: [time 0, time 1]. */
   scores: [number, number];
   handNo: number;
@@ -219,14 +245,15 @@ export function teamOf(seat: Seat): TeamId {
   return (seat % 2) as TeamId;
 }
 
-export function nextValue(v: number): number | null {
-  if (v === 1) return 3;
-  if (v === 3) return 6;
-  if (v === 6) return 9;
-  if (v === 9) return 12;
-  return null;
+/** Próximo valor do truco (na escada da fase; padrão 1 → 3 → 6 → 9 → 12). */
+export function nextValue(v: number, ladder: number[] = DEFAULT_LADDER): number | null {
+  const i = ladder.indexOf(v);
+  return i >= 0 && i < ladder.length - 1 ? ladder[i + 1] : null;
 }
 
-export function valueName(v: number): string {
+/** Nome do pedido. No truco dobrado: TRUCO vale 6 e SEIS vale 12. */
+export function valueName(v: number, ladder: number[] = DEFAULT_LADDER): string {
+  const i = ladder.indexOf(v);
+  if (i >= 1 && ladder !== DEFAULT_LADDER && ladder.join() !== DEFAULT_LADDER.join()) return ['TRUCO', 'SEIS', 'NOVE', 'DOZE'][i - 1] ?? String(v);
   return v === 3 ? 'TRUCO' : v === 6 ? 'SEIS' : v === 9 ? 'NOVE' : v === 12 ? 'DOZE' : String(v);
 }

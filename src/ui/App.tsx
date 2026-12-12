@@ -3,6 +3,7 @@ import { sound } from '../audio/sound';
 import type { Level } from '../bots/ai';
 import { ACHIEVEMENTS, claimableAchievements, syncAchievements } from '../state/achievements';
 import { applyMatch, claimableMissions, refreshMissions } from '../state/missions';
+import { applyJourney, levelById, totalStars, unlockedUpTo, type JourneyResult } from '../state/journey';
 import type { MatchSummary } from '../state/controller';
 import {
   awardNormalWin,
@@ -12,12 +13,15 @@ import {
   dailyAvailable,
   placeBet,
   settleBet,
+  type LastSetup,
   type ModeKey,
   type SaveData,
 } from '../state/store';
 import {
   ArrowLeft,
   Backpack,
+  Cards,
+  Info,
   ChartBar,
   GearSix,
   Gift,
@@ -38,7 +42,8 @@ import { SettingsScreen } from './screens/Settings';
 import { Inventory } from './screens/Inventory';
 import { Shop } from './screens/Shop';
 import { StatsScreen } from './screens/Stats';
-import { BetSelect, DifficultySelect, ModeSelect } from './screens/Select';
+import { BetSelect, DifficultySelect, ModeSelect, PlayChoice } from './screens/Select';
+import { JourneyEnd, JourneyMap } from './screens/Journey';
 import { MissionsScreen } from './screens/Missions';
 import { TutorialIntro } from './screens/Tutorial';
 import { Table } from './Table';
@@ -49,12 +54,17 @@ export type GameSetup = {
   aggressive: boolean;
   stake: number | null;
   tutorial?: boolean;
+  /** Fase da Jornada. */
+  journey?: number;
   key: number;
 };
 
 type Screen =
   | { id: 'onboarding' }
   | { id: 'menu' }
+  | { id: 'play' }
+  | { id: 'journey' }
+  | { id: 'journeyEnd'; setup: GameSetup; summary: MatchSummary; result: JourneyResult }
   | { id: 'mode'; apostado: boolean }
   | { id: 'difficulty'; mode: ModeKey }
   | { id: 'bet'; mode: ModeKey }
@@ -139,14 +149,53 @@ export function App() {
       update(() => placed);
     }
     unlockedRef.current = [];
-    if (!setup.tutorial) update((s) => ({ ...s, lastMode: setup.mode, lastStake: setup.stake ?? s.lastStake }));
+    if (!setup.tutorial) {
+      const last: LastSetup = {
+        kind: setup.journey ? 'jornada' : setup.stake !== null ? 'apostado' : 'normal',
+        mode: setup.mode,
+        level: setup.level,
+        aggressive: setup.aggressive,
+        stake: setup.stake,
+        journey: setup.journey,
+      };
+      update((s) => ({ ...s, lastMode: setup.journey ? s.lastMode : setup.mode, lastStake: setup.stake ?? s.lastStake, lastSetup: last }));
+    }
     setScreen({ id: 'game', setup: { ...setup, key: Date.now() } });
+  };
+
+  const startJourney = (id: number) => {
+    const l = levelById(id);
+    if (!l) return;
+    startGame({ mode: l.mode, level: l.level, aggressive: false, stake: null, journey: id });
   };
 
   const finishGame = (setup: GameSetup, summary: MatchSummary) => {
     if (setup.tutorial) {
       update((s) => ({ ...s, tutorialDone: true }));
       setScreen({ id: 'menu' });
+      return;
+    }
+    const jl = setup.journey ? levelById(setup.journey) : undefined;
+    if (jl) {
+      // Jornada: estrelas, moedas da fase e prêmio; conta para estatísticas e missões
+      const result = applyJourney(saveRef.current, jl, summary).result;
+      update((s) => {
+        let next = applyJourney(s, jl, summary).save;
+        const st = { ...next.stats[setup.mode] };
+        st.games += 1;
+        if (summary.won) {
+          st.wins += 1;
+          st.streak += 1;
+          st.bestStreak = Math.max(st.bestStreak, st.streak);
+        } else st.streak = 0;
+        for (const k of ['trucosAsked', 'trucosAskedWon', 'trucosAccepted', 'trucosRan', 'zapWins', 'mao11Played', 'mao11Won'] as const) st[k] += summary.stats[k] ?? 0;
+        next.stats = { ...next.stats, [setup.mode]: st };
+        next = applyMatch(next, { mode: setup.mode, level: setup.level, stake: null, summary, journey: { won: summary.won, newStars: result.newStars.filter(Boolean).length, boss: !!jl.boss } });
+        const sync = syncAchievements(next);
+        for (const id of sync.unlocked) if (!unlockedRef.current.includes(id)) unlockedRef.current.push(id);
+        return sync.save;
+      });
+      window.setTimeout(() => setScreen({ id: 'journeyEnd', setup, summary, result }), summary.aborted ? 0 : 1800);
       return;
     }
     let coinsDelta = setup.stake !== null ? (summary.won ? setup.stake : -setup.stake) : 0;
@@ -227,15 +276,13 @@ export function App() {
             <div className="menu-panel">
               <Logo />
               <div className="menu-buttons">
-                <button className="btn big primary shine" onClick={() => setScreen({ id: 'mode', apostado: false })}>
+                <button className="btn big primary shine play-main" onClick={() => setScreen({ id: 'play' })}>
+                  <Cards size={34} weight="duotone" />
                   JOGAR
                 </button>
-                <button className="btn big gold" onClick={() => setScreen({ id: 'mode', apostado: true })}>
-                  APOSTADO
-                </button>
-                <div className="menu-grid">
-                  <button className="btn wide missions-btn" onClick={() => setScreen({ id: 'missions' })}>
-                    <Trophy size={24} weight="duotone" /> MISSÕES
+                <div className="menu-grid g4">
+                  <button className="btn" onClick={() => setScreen({ id: 'missions' })}>
+                    <Trophy size={24} weight="duotone" /> Missões
                     {toClaim > 0 && <span className="dot-new" aria-label={`${toClaim} recompensas para resgatar`} />}
                   </button>
                   <button className="btn" onClick={() => setScreen({ id: 'shop' })}>
@@ -254,24 +301,71 @@ export function App() {
                     <UserCircle size={24} weight="duotone" /> Perfil
                   </button>
                   <button className="btn" onClick={() => setScreen({ id: 'settings' })} aria-label="Configurações">
-                    <GearSix size={24} weight="duotone" /> Configurações
+                    <GearSix size={24} weight="duotone" /> Ajustes
                   </button>
-                </div>
-                <div className="menu-foot">
-                  <button className="btn link" onClick={() => setScreen({ id: 'credits' })}>
-                    Créditos
+                  <button className="btn" onClick={() => setScreen({ id: 'credits' })}>
+                    <Info size={24} weight="duotone" /> Créditos
                   </button>
                 </div>
               </div>
             </div>
           </div>
         );
+      case 'play': {
+        const last = save.lastSetup;
+        const lastLevel = last?.kind === 'jornada' && last.journey ? levelById(last.journey) : undefined;
+        const canRepeat = !!last && (last.kind !== 'apostado' || save.coins >= (last.stake ?? 0)) && (last.kind !== 'jornada' || !!lastLevel);
+        const repeatLabel = !last
+          ? ''
+          : last.kind === 'jornada'
+            ? `Jornada · Fase ${last.journey} · ${lastLevel?.name ?? ''}`
+            : last.kind === 'apostado'
+              ? `Apostado · ${last.mode} · aposta ${last.stake}`
+              : `Normal · ${last.mode} · ${LEVEL_LABEL[last.level]}`;
+        return (
+          <PlayChoice
+            save={save}
+            journeyLine={`Fase ${unlockedUpTo(save)} · ${totalStars(save)} ${totalStars(save) === 1 ? 'estrela' : 'estrelas'}`}
+            onBack={() => setScreen({ id: 'menu' })}
+            onJourney={() => setScreen({ id: 'journey' })}
+            onNormal={() => setScreen({ id: 'mode', apostado: false })}
+            onApostado={() => setScreen({ id: 'mode', apostado: true })}
+            repeatLabel={repeatLabel}
+            onRepeat={
+              canRepeat
+                ? () =>
+                    last!.kind === 'jornada'
+                      ? startJourney(last!.journey!)
+                      : startGame({ mode: last!.mode, level: last!.level, aggressive: last!.aggressive, stake: last!.stake })
+                : null
+            }
+          />
+        );
+      }
+      case 'journey':
+        return <JourneyMap save={save} onBack={() => setScreen({ id: 'play' })} onPlay={startJourney} />;
+      case 'journeyEnd': {
+        const l = levelById(screen.setup.journey!)!;
+        return (
+          <JourneyEnd
+            level={l}
+            result={screen.result}
+            won={screen.summary.won}
+            scores={screen.summary.scores}
+            coins={save.coins}
+            avatar={save.profile?.avatar ?? 'av01'}
+            onNext={() => startJourney(screen.result.next!)}
+            onRetry={() => startJourney(l.id)}
+            onMap={() => setScreen({ id: 'journey' })}
+          />
+        );
+      }
       case 'mode':
         return (
           <ModeSelect
             save={save}
             apostado={screen.apostado}
-            onBack={() => setScreen({ id: 'menu' })}
+            onBack={() => setScreen({ id: 'play' })}
             onPick={(m) => setScreen(screen.apostado ? { id: 'bet', mode: m } : { id: 'difficulty', mode: m })}
           />
         );
@@ -309,7 +403,7 @@ export function App() {
             onProfile={(p) => update((s) => ({ ...s, humanProfile: p }))}
             onSettings={(st) => update((s) => ({ ...s, settings: st }))}
             onFinish={(summary) => finishGame(screen.setup, summary)}
-            onExit={() => setScreen({ id: 'menu' })}
+            onExit={() => setScreen(screen.setup.journey ? { id: 'journey' } : { id: 'menu' })}
           />
         );
       case 'end':

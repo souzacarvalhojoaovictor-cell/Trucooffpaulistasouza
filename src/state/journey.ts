@@ -1,0 +1,242 @@
+/**
+ * Modo Jornada: fases definidas em dados (src/data/journey/levels.json).
+ * Para criar fases novas basta editar o arquivo de fases: os modificadores
+ * viram configuração do motor (Variant) e da partida (pontos, placar, tempo).
+ */
+import type { Level } from '../bots/ai';
+import type { Rank } from '../engine/cards';
+import type { Variant } from '../engine/types';
+import data from '../data/journey/levels.json';
+import type { MatchSummary } from './controller';
+import type { ModeKey, SaveData } from './store';
+
+export type ModifierId =
+  | 'BARALHO_LIMPO'
+  | 'SEM_MANILHA'
+  | 'TODOS_SAO_ZAP'
+  | 'MANILHA_FIXA'
+  | 'COMECA_PERDENDO'
+  | 'PARTIDA_CURTA'
+  | 'PARCEIRO_MUDO'
+  | 'SEM_TRUCO'
+  | 'TRUCO_DOBRADO'
+  | 'MAO_DE_FERRO_SEMPRE'
+  | 'TEMPO_CURTO';
+
+export interface ModifierRef {
+  id: ModifierId;
+  /** MANILHA_FIXA */
+  rank?: Rank;
+  /** COMECA_PERDENDO */
+  scores?: [number, number];
+  /** PARTIDA_CURTA */
+  points?: number;
+  /** TEMPO_CURTO */
+  seconds?: number;
+}
+
+export type StarGoal =
+  | { goal: 'win' }
+  | { goal: 'trucadaWon'; n: number }
+  | { goal: 'oppBelow'; n: number }
+  | { goal: 'noRun' }
+  | { goal: 'zapRounds'; n: number }
+  | { goal: 'signals'; n: number }
+  | { goal: 'handsWon'; n: number }
+  | { goal: 'trucoAskedWon'; n: number }
+  | { goal: 'handWorth'; n: number }
+  | { goal: 'mao11Won'; n: number };
+
+export interface JourneyLevel {
+  id: number;
+  name: string;
+  mode: ModeKey;
+  level: Level;
+  target: number;
+  modifiers: ModifierRef[];
+  stars: [StarGoal, StarGoal, StarGoal];
+  reward: { coins: number; item?: string };
+  boss?: string;
+  intro?: string;
+}
+
+export interface BossDef {
+  name: string;
+  avatar: string;
+  frame: string;
+  nameFx: string;
+  gender: 'm' | 'f';
+}
+
+export interface World {
+  id: number;
+  name: string;
+  level: Level;
+  from: number;
+  to: number;
+  scene: string;
+}
+
+export const LEVELS = data.levels as unknown as JourneyLevel[];
+export const WORLDS = data.worlds as unknown as World[];
+export const BOSSES = data.bosses as unknown as Record<string, BossDef>;
+/** Total planejado (as fases chegam aos poucos). */
+export const PLANNED_LEVELS = 100;
+/** Moedas por estrela nova (2ª e 3ª), na primeira vitória ou depois. */
+export const STAR_COINS = 10;
+
+export function levelById(id: number): JourneyLevel | undefined {
+  return LEVELS.find((l) => l.id === id);
+}
+
+export function worldOf(id: number): World | undefined {
+  return WORLDS.find((w) => id >= w.from && id <= w.to);
+}
+
+/** Selo de cada modificador: nome, explicação curta e ícone. */
+export const MODIFIERS: Record<ModifierId, { label: string; short: (m: ModifierRef) => string; icon: string }> = {
+  BARALHO_LIMPO: { label: 'Baralho limpo', short: () => 'Só Q, J, K, A, 2 e 3 (sem 4, 5, 6 e 7). A manilha segue essa ordem.', icon: 'broom' },
+  SEM_MANILHA: { label: 'Sem manilha', short: () => 'Não tem vira nem manilha: vale só a força normal das cartas.', icon: 'prohibit' },
+  TODOS_SAO_ZAP: { label: 'Todos são Zap', short: () => 'As 4 manilhas têm a força do Zap e empatam entre si.', icon: 'lightning' },
+  MANILHA_FIXA: { label: 'Manilha fixa', short: (m) => `A manilha é sempre o ${m.rank ?? '4'}, seja qual for a vira.`, icon: 'push-pin' },
+  COMECA_PERDENDO: { label: 'Começa perdendo', short: (m) => `A partida começa ${m.scores?.[0] ?? 0} x ${m.scores?.[1] ?? 6} para eles.`, icon: 'trend-down' },
+  PARTIDA_CURTA: { label: 'Partida curta', short: (m) => `Vence quem fizer ${m.points ?? 6} pontos.`, icon: 'timer' },
+  PARCEIRO_MUDO: { label: 'Parceiro mudo', short: () => 'Sem sinais nesta fase: confie no seu parceiro.', icon: 'speaker-slash' },
+  SEM_TRUCO: { label: 'Sem truco', short: () => 'Ninguém pode pedir truco.', icon: 'hand-palm' },
+  TRUCO_DOBRADO: { label: 'Truco dobrado', short: () => 'Truco vale 6 e seis vale 12. A mão vale no máximo 12.', icon: 'arrows-out' },
+  MAO_DE_FERRO_SEMPRE: { label: 'Mão de ferro', short: () => 'Todas as mãos são jogadas às cegas.', icon: 'eye-slash' },
+  TEMPO_CURTO: { label: 'Tempo curto', short: (m) => `Só ${m.seconds ?? 8} s por jogada.`, icon: 'hourglass' },
+};
+
+const has = (l: JourneyLevel, id: ModifierId) => l.modifiers.find((m) => m.id === id);
+
+/** Configuração da partida a partir dos modificadores da fase. */
+export function matchRules(l: JourneyLevel): { variant: Variant; targetScore: number; initialScores?: [number, number]; turnSeconds?: number } {
+  const variant: Variant = {};
+  if (has(l, 'BARALHO_LIMPO')) variant.deckRanks = ['Q', 'J', 'K', 'A', '2', '3'];
+  if (has(l, 'SEM_MANILHA')) variant.noManilha = true;
+  if (has(l, 'TODOS_SAO_ZAP')) variant.allZap = true;
+  const fixa = has(l, 'MANILHA_FIXA');
+  if (fixa) variant.fixedManilha = fixa.rank ?? '4';
+  if (has(l, 'PARCEIRO_MUDO')) variant.noSignals = true;
+  if (has(l, 'SEM_TRUCO')) variant.noTruco = true;
+  if (has(l, 'TRUCO_DOBRADO')) variant.trucoLadder = [1, 6, 12];
+  if (has(l, 'MAO_DE_FERRO_SEMPRE')) variant.ferroAlways = true;
+  const curta = has(l, 'PARTIDA_CURTA');
+  const perdendo = has(l, 'COMECA_PERDENDO');
+  const tempo = has(l, 'TEMPO_CURTO');
+  return {
+    variant,
+    targetScore: curta ? curta.points ?? 6 : l.target,
+    initialScores: perdendo ? perdendo.scores ?? [0, 6] : undefined,
+    turnSeconds: tempo ? tempo.seconds ?? 8 : undefined,
+  };
+}
+
+export function starText(g: StarGoal): string {
+  switch (g.goal) {
+    case 'win':
+      return 'Vença a partida';
+    case 'trucadaWon':
+      return g.n === 1 ? 'Vença uma mão trucada' : `Vença ${g.n} mãos trucadas`;
+    case 'oppBelow':
+      return `Vença com eles abaixo de ${g.n} pontos`;
+    case 'noRun':
+      return 'Vença sem correr de nenhum truco';
+    case 'zapRounds':
+      return g.n === 1 ? 'Ganhe uma rodada com o Zap' : `Ganhe ${g.n} rodadas com o Zap`;
+    case 'signals':
+      return `Mande ${g.n} sinais ao parceiro`;
+    case 'handsWon':
+      return `Ganhe ${g.n} mãos`;
+    case 'trucoAskedWon':
+      return `Peça truco e ganhe a mão ${g.n} ${g.n === 1 ? 'vez' : 'vezes'}`;
+    case 'handWorth':
+      return `Ganhe uma mão valendo ${g.n} ou mais`;
+    case 'mao11Won':
+      return `Vença ${g.n} ${g.n === 1 ? 'mão de 11' : 'mãos de 11'}`;
+  }
+}
+
+/** Estrelas conseguidas nesta partida. Sem vitória, nenhuma (a 1ª é vencer). */
+export function evaluateStars(l: JourneyLevel, s: MatchSummary): [boolean, boolean, boolean] {
+  if (!s.won || s.aborted) return [false, false, false];
+  const ok = (g: StarGoal): boolean => {
+    switch (g.goal) {
+      case 'win':
+        return true;
+      case 'trucadaWon':
+        return s.events.trucadaWon >= g.n;
+      case 'oppBelow':
+        return s.scores[1] < g.n;
+      case 'noRun':
+        return (s.stats.trucosRan ?? 0) === 0;
+      case 'zapRounds':
+        return (s.stats.zapWins ?? 0) >= g.n;
+      case 'signals':
+        return s.events.signals >= g.n;
+      case 'handsWon':
+        return s.events.handsWon >= g.n;
+      case 'trucoAskedWon':
+        return (s.stats.trucosAskedWon ?? 0) >= g.n;
+      case 'handWorth':
+        return s.events.bestHandWon >= g.n;
+      case 'mao11Won':
+        return (s.stats.mao11Won ?? 0) >= g.n;
+    }
+  };
+  return [ok(l.stars[0]), ok(l.stars[1]), ok(l.stars[2])];
+}
+
+export function levelStars(save: SaveData, id: number): [boolean, boolean, boolean] {
+  return save.journey[id] ?? [false, false, false];
+}
+
+export function isCleared(save: SaveData, id: number): boolean {
+  return !!save.journey[id]?.[0];
+}
+
+/** Maior fase liberada: as fases liberam em sequência. */
+export function unlockedUpTo(save: SaveData): number {
+  let n = 1;
+  while (isCleared(save, n) && levelById(n + 1)) n++;
+  return n;
+}
+
+export function totalStars(save: SaveData): number {
+  return Object.values(save.journey).reduce((a, st) => a + st.filter(Boolean).length, 0);
+}
+
+export interface JourneyResult {
+  stars: [boolean, boolean, boolean];
+  /** Estrelas conquistadas pela primeira vez agora. */
+  newStars: [boolean, boolean, boolean];
+  firstWin: boolean;
+  coins: number;
+  item?: string;
+  /** Próxima fase (se existir). */
+  next?: number;
+}
+
+/** Aplica o resultado da fase no save: estrelas guardadas, moedas e prêmio. */
+export function applyJourney(save: SaveData, l: JourneyLevel, summary: MatchSummary): { save: SaveData; result: JourneyResult } {
+  const got = evaluateStars(l, summary);
+  const before = levelStars(save, l.id);
+  const newStars = got.map((g, i) => g && !before[i]) as [boolean, boolean, boolean];
+  const firstWin = newStars[0];
+  let coins = 0;
+  if (firstWin) coins += l.reward.coins;
+  coins += (Number(newStars[1]) + Number(newStars[2])) * STAR_COINS;
+  const item = firstWin && l.reward.item && !save.owned.includes(l.reward.item) ? l.reward.item : undefined;
+  const merged = before.map((b, i) => b || got[i]) as [boolean, boolean, boolean];
+  const next = levelById(l.id + 1) ? l.id + 1 : undefined;
+  return {
+    save: {
+      ...save,
+      coins: save.coins + coins,
+      owned: item ? [...save.owned, item] : save.owned,
+      journey: { ...save.journey, [l.id]: merged },
+    },
+    result: { stars: got, newStars, firstWin, coins, item, next },
+  };
+}

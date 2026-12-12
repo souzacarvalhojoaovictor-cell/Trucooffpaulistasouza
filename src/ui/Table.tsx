@@ -14,7 +14,7 @@ import {
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { PHRASES } from '../bots/phrases';
 import { manilhaRank, strength, type Card } from '../engine/cards';
-import { nextValue, teamOf, valueName, type OpponentProfile, type Seat, type SignalType, type TrucoVote } from '../engine/types';
+import { DEFAULT_LADDER, nextValue, teamOf, valueName, type OpponentProfile, type Seat, type SignalType, type TrucoVote } from '../engine/types';
 import { itemById, teamName } from '../state/catalog';
 import { HUMAN, MatchController, SIGNAL_LABEL, type MatchSummary, type PlayerInfo, type UiState } from '../state/controller';
 import type { SaveData, Settings } from '../state/store';
@@ -28,6 +28,8 @@ import { ChipIcon } from './design';
 import { Avatar, Modal, PlayerName } from './common';
 import { SettingsPanel } from './screens/Settings';
 import { tutorialDeck } from './screens/Tutorial';
+import { ModifierBadges } from './screens/Journey';
+import { BOSSES, levelById, matchRules } from '../state/journey';
 
 interface Props {
   setup: GameSetup;
@@ -111,8 +113,12 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const cbRef = useRef({ onAchievement, onProfile, onFinish });
   cbRef.current = { onAchievement, onProfile, onFinish };
 
+  const jLevel = setup.journey ? levelById(setup.journey) : undefined;
+
   useEffect(() => {
     const kit = save.equipped.kit;
+    const rules = jLevel ? matchRules(jLevel) : undefined;
+    const boss = jLevel?.boss ? BOSSES[jLevel.boss] : undefined;
     const ctrl = new MatchController({
       mode: setup.mode,
       level: setup.level,
@@ -126,7 +132,11 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       tutorial: setup.tutorial,
       presetDeck: setup.tutorial ? tutorialDeck() : undefined,
       firstDealer: setup.tutorial ? 3 : undefined,
-      initialScores: debugScores(),
+      initialScores: debugScores() ?? rules?.initialScores,
+      targetScore: rules?.targetScore,
+      variant: rules?.variant,
+      turnSeconds: rules?.turnSeconds,
+      boss,
       fastDeal: new URLSearchParams(location.search).has('fastdeal'),
       onAchievement: (id) => cbRef.current.onAchievement(id),
       onProfile: (p) => cbRef.current.onProfile(p),
@@ -169,6 +179,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   if (!ui) return <div className="screen" />;
   const ctrl = ctrlRef.current!;
   const { view, players } = ui;
+  const LADDER = view.variant?.trucoLadder ?? DEFAULT_LADDER;
   const n = view.numPlayers;
   const lay = tableLayout(feltSize.w, feltSize.h, n);
   // centro de cada lugar em % do feltro (para as cartas voando na distribuição)
@@ -278,7 +289,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     return (
       <span className={`vote-chip ${v.vote}`} title={`Votou ${VOTE_LABEL[v.vote]}`}>
         <VoteIcon v={v.vote} size={14} />
-        {v.vote === 'raise' && pending ? valueName(nextValue(pending.value) ?? 12) : VOTE_LABEL[v.vote]}
+        {v.vote === 'raise' && pending ? valueName(nextValue(pending.value, LADDER) ?? 12, LADDER) : VOTE_LABEL[v.vote]}
       </span>
     );
   };
@@ -296,6 +307,12 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       }}
     >
       {/* placar */}
+      {jLevel && (
+        <div className="mod-strip" aria-label={`Fase ${jLevel.id}: ${jLevel.name}`}>
+          <span className="mod-level">Fase {jLevel.id}</span>
+          <ModifierBadges mods={jLevel.modifiers} compact />
+        </div>
+      )}
       <div className="scorebar">
         <div className="score us">
           <small>{ourName}</small>
@@ -399,7 +416,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
         {/* centro: monte + vira atravessada embaixo */}
         <div className="center-pile" style={{ left: lay.deck.x, top: lay.deck.y, transform: `scale(${lay.deckScale})` }}>
           <div className="deck">
-            <CardView
+            {!view.vira.rule?.none && <CardView
               key={`vira-${view.handNo}`}
               card={view.vira}
               front={front}
@@ -407,7 +424,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               className={`vira ${showDealAnim ? 'vira-in' : ''}`}
               style={showDealAnim ? ({ animationDelay: `${dealDelay(deal!.viraAt - deal!.start)}ms` } as CSSProperties) : undefined}
               label={`Vira: ${view.vira.rank}`}
-            />
+            />}
             <div
               key={`pile-${view.handNo}`}
               className={`pile ${showDealAnim ? 'riffle' : ''}`}
@@ -422,7 +439,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             className={`manilha-label ${showDealAnim ? 'vira-label-in' : ''}`}
             style={showDealAnim ? ({ animationDelay: `${dealDelay(deal!.viraAt - deal!.start + 300)}ms` } as CSSProperties) : undefined}
           >
-            Manilha: <b>{manilhaRank(view.vira)}</b>
+            {manilhaText(view.vira)}
           </div>
         </div>
 
@@ -559,9 +576,9 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             disabled={!view.legal.canTruco || dealing}
             onClick={() => ctrl.humanAct({ type: 'truco' })}
           >
-            {valueName(view.legal.trucoValue ?? (view.truco.lastRaiseTeam === null ? 3 : nextValue(view.truco.value) ?? 12))}
+            {valueName(view.legal.trucoValue ?? (view.truco.lastRaiseTeam === null ? LADDER[1] : nextValue(view.truco.value, LADDER) ?? 12), LADDER)}
           </button>
-          {n > 2 && (
+          {n > 2 && !view.variant?.noSignals && (
             <button className="btn act" onClick={() => setPanel('signal')} aria-label="Sinal">
               <Eye size={22} weight="duotone" />
               <small>Sinal</small>
@@ -588,16 +605,16 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       {view.legal.canVote && pending && !ui.paused && !bannerOn && (
         <div className="vote-panel" role="dialog" aria-label="Votação do truco">
           <div className="vote-title">
-            {seatName(pending.bySeat)} pediu <b className="gold-text">{valueName(pending.value)}!</b>
+            {seatName(pending.bySeat)} pediu <b className="gold-text">{valueName(pending.value, LADDER)}!</b>
           </div>
           {ui.turn && <TimeBar start={ui.turn.start} duration={ui.turn.duration} key={ui.turn.key} />}
           {teach && <div className="vote-sub muted small">Quem decide é {seatName(pending.responder)}. Seu voto só o seu time vê.</div>}
           <div className="vote-buttons">
             {(['run', 'accept', 'raise'] as TrucoVote[]).map((v) =>
-              v === 'raise' && nextValue(pending.value) === null ? null : (
+              v === 'raise' && nextValue(pending.value, LADDER) === null ? null : (
                 <button key={v} className={`btn vote ${v} ${myVote?.vote === v ? 'on' : ''}`} onClick={() => ctrl.humanVote(v)}>
                   <VoteIcon v={v} size={18} />
-                  {v === 'raise' ? valueName(nextValue(pending.value)!) : VOTE_LABEL[v]}
+                  {v === 'raise' ? valueName(nextValue(pending.value, LADDER)!, LADDER) : VOTE_LABEL[v]}
                 </button>
               ),
             )}
@@ -611,7 +628,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           <div className="truco-ask">
             <Avatar id={players[pending.bySeat].avatar} size={56} frame={players[pending.bySeat].look.frame} />
             <h2>
-              {seatName(pending.bySeat)} pediu <span className="gold-text">{valueName(pending.value)}!</span>
+              {seatName(pending.bySeat)} pediu <span className="gold-text">{valueName(pending.value, LADDER)}!</span>
             </h2>
             {teach && (
               <p className="muted">
@@ -637,7 +654,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                         {p.name}:{' '}
                         {v ? (
                           <span className={`vote-chip inline ${v.vote}`}>
-                            <VoteIcon v={v.vote} size={13} /> {v.vote === 'raise' ? valueName(nextValue(pending.value) ?? 12) : VOTE_LABEL[v.vote]}
+                            <VoteIcon v={v.vote} size={13} /> {v.vote === 'raise' ? valueName(nextValue(pending.value, LADDER) ?? 12, LADDER) : VOTE_LABEL[v.vote]}
                           </span>
                         ) : (
                           <span className="muted">pensando…</span>
@@ -662,7 +679,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             </button>
             {view.legal.canRaise && (
               <button className="btn big gold" onClick={() => ctrl.humanAct({ type: 'raise' })}>
-                {valueName(view.legal.raiseValue!)}!
+                {valueName(view.legal.raiseValue!, LADDER)}!
               </button>
             )}
           </div>
@@ -696,7 +713,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             ))}
           </div>
           <p className="small">
-            Vira: {view.vira.rank} · Manilha: {manilhaRank(view.vira)}
+            {view.vira.rule?.none ? 'Sem vira e sem manilha' : <>Vira: {view.vira.rank} · {manilhaText(view.vira)}</>}
           </p>
           {ui.hint && (
             <div className="hint-text">
@@ -881,6 +898,15 @@ function TimeBar({ start, duration }: { start: number; duration: number }) {
 }
 
 /** Depuração: ?debug&scores=11,5 começa a partida com esse placar. */
+/** Rótulo da manilha conforme a regra da fase. */
+function manilhaText(vira: Card) {
+  const r = vira.rule;
+  if (r?.none) return <>Sem manilha</>;
+  if (r?.allZap) return <>Manilha: <b>{manilhaRank(vira)}</b> · todas Zap</>;
+  if (r?.fixed) return <>Manilha fixa: <b>{manilhaRank(vira)}</b></>;
+  return <>Manilha: <b>{manilhaRank(vira)}</b></>;
+}
+
 function debugScores(): [number, number] | undefined {
   const q = new URLSearchParams(location.search);
   if (!q.has('debug') || !q.get('scores')) return undefined;
