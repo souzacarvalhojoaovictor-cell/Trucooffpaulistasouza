@@ -8,7 +8,8 @@ import { CleanAceOfSpades } from './AceOfSpades';
 import type { ComponentType, CSSProperties } from 'react';
 import { isManilha, isZap, strength, SUIT_NAME, type Card } from '../engine/cards';
 import { itemById } from '../state/catalog';
-import { CustomFace, KitIcon, needsCustomFace, SUIT_INDEX, suitColor } from './cardArt';
+import { CustomFace, needsCustomFace, SUIT_INDEX } from './cardArt';
+import { KitFace, kitStyleOf } from './kitArt';
 
 type Svg = ComponentType<{ style?: CSSProperties; title?: string }>;
 const FACES: Record<string, Svg> = {
@@ -45,6 +46,8 @@ interface Props {
   suits?: string;
   /** Kit de manilha de quem jogou a carta. */
   kit?: { kit: string; map: [number, number, number, number] | null };
+  /** Sem animação do kit (miniaturas, mãos mostradas, histórico). */
+  still?: boolean;
 }
 
 /** Verso clássico (desenho próprio, SVG): moldura branca, treliça e ornamento central. */
@@ -100,20 +103,16 @@ export function CardBack({ back = 'back:classico', style, className = '', light 
   );
 }
 
-/** Centro da manilha com o desenho do kit; o índice do canto continua visível. */
-function KitCenter({ card, kit }: { card: Card; kit: { kit: string; map: [number, number, number, number] | null } }) {
+/** Manilha com kit: a ilustração do kit ocupa todo o miolo (ver kitArt). */
+function KitLayer({ card, kit, front, suits, zap, still }: { card: Card; kit: { kit: string; map: [number, number, number, number] | null }; front?: string; suits?: string; zap: boolean; still?: boolean }) {
   const it = itemById(kit.kit);
-  if (!it?.designs || !it.theme) return null;
+  if (!it?.designs) return null;
   const map = kit.map ?? [0, 1, 2, 3];
   const design = it.designs[map[SUIT_INDEX[card.suit]]] ?? it.designs[0];
-  return (
-    <div className={`kit-center ${it.animated ? 'kit-anim' : ''}`} style={{ background: it.theme.bg, borderColor: it.theme.ring }}>
-      <KitIcon name={design} color={suitColor(card.suit)} />
-    </div>
-  );
+  return <KitFace card={card} design={design} style={kitStyleOf(it.id, it.rarity, it.theme?.ring)} front={front} suits={suits} zap={zap} animate={!still} />;
 }
 
-export function CardView({ card, vira, highlight, back, className = '', style, onClick, selected, disabled, label, front, suits, kit }: Props) {
+export function CardView({ card, vira, highlight, back, className = '', style, onClick, selected, disabled, label, front, suits, kit, still }: Props) {
   if (!card) {
     return (
       <button type="button" className={`card-btn ${className} ${selected ? 'selected' : ''}`} style={style} onClick={onClick} disabled={disabled || !onClick} aria-label={label ?? 'Carta virada'}>
@@ -133,7 +132,7 @@ export function CardView({ card, vira, highlight, back, className = '', style, o
   const inner = (
     <div className={`${cls} ${front === 'front:holo' ? 'holo' : ''}`}>
       {needsCustomFace(front, suits) ? <CustomFace card={card} front={front} suits={suits} /> : <Face style={{ width: '100%', height: '100%', display: 'block' }} />}
-      {showKit && <KitCenter card={card} kit={kit!} />}
+      {showKit && <KitLayer card={card} kit={kit!} front={front} suits={suits} zap={zap} still={still} />}
     </div>
   );
   const aria = label ?? `${cardName(card)}${man ? (zap ? ', Zap' : ', manilha') : ''}`;

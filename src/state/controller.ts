@@ -26,6 +26,7 @@ import {
   type TrucoVote,
 } from '../engine/types';
 import { botCosmetics, type BotLook } from './cosmetics';
+import { itemById } from './catalog';
 import { drawBotNames, type Gender } from './names';
 import type { ModeKey, ModeStats, Settings } from './store';
 
@@ -585,6 +586,8 @@ export class MatchController {
       this.later(shuffleMs * 0.5, () => sound.play('shuffle'));
       order.forEach((_, k) => this.later(shuffleMs + k * perCardMs, () => sound.play('deal')));
       this.later(viraAt - now, () => sound.play('card'));
+      // kit lendário: som próprio quando a manilha chega na mão
+      if (this.legendKit(HUMAN) && v.hand.some((c) => c && isManilha(c, v.vira))) this.later(viraAt - now + 350, () => sound.play('legend'));
     }
     this.later(end - now + 20, () => {
       this.emit();
@@ -810,6 +813,7 @@ export class MatchController {
     switch (ev.type) {
       case 'play':
         sound.play('card');
+        if (ev.card && isManilha(ev.card, v.vira) && this.legendKit(ev.seat)) sound.play('legend');
         this.holdUntil = Math.max(this.holdUntil, Date.now() + AFTER_PLAY_MS);
         break;
       case 'truco':
@@ -955,6 +959,11 @@ export class MatchController {
     const v = this.engine.getViewFor(HUMAN);
     const mine = v.chat.filter((c) => c.seat === HUMAN && c.handNo === v.handNo);
     return mine.length > 0 && ids.includes(mine[mine.length - 1].phrase);
+  }
+
+  private legendKit(seat: number): boolean {
+    const kit = this.players[seat]?.look?.kit;
+    return !!kit && itemById(kit)?.rarity === 'lendario';
   }
 
   private unlock(id: string) {

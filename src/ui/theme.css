@@ -1537,3 +1537,129 @@ h3,
   top: -4px;
   right: -4px;
 }
+
+/* ===== Kits de manilha (novo padrão: ilustração substitui o miolo) ===== */
+.kit-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  border-radius: 6%/4.3%;
+}
+.kit-face * {
+  transform-box: view-box;
+}
+.kit-face .kf-sheen {
+  transform: translateX(-80px);
+}
+.kit-face.animate .kf-sheen {
+  animation: kf-sheen 5.5s ease-in-out infinite;
+}
+.kit-face.tier-raro.animate .kf-sheen {
+  animation-delay: 1.2s;
+}
+@keyframes kf-sheen {
+  0%, 62% { transform: translateX(-80px); }
+  86%, 100% { transform: translateX(330px); }
+}
+.kit-face.animate .kf-float {
+  animation: kf-float 3.6s ease-in-out infinite;
+}
+@keyframes kf-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.kit-face.animate .kf-twinkle {
+  animation: kf-twinkle 3s ease-in-out infinite;
+}
+@keyframes kf-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+.kit-face.animate .kf-drift { animation: kf-drift 9s ease-in-out infinite alternate; }
+.kit-face.animate .kf-drift2 { animation: kf-drift 11s ease-in-out infinite alternate-reverse; }
+@keyframes kf-drift {
+  from { transform: translate(-8px, 4px); }
+  to { transform: translate(10px, -6px); }
+}
+.kit-face.animate .kf-orbit { animation: kf-orbit 7s linear infinite; }
+@keyframes kf-orbit {
+  to { transform: rotate(360deg); }
+}
+.kit-face .kf-spin-slow { transform-box: fill-box; transform-origin: center; }
+.kit-face.animate .kf-spin-slow { animation: kf-wobble 6s ease-in-out infinite; }
+@keyframes kf-wobble {
+  0%, 100% { transform: rotate(0); }
+  50% { transform: rotate(8deg); }
+}
+.kit-face.animate .kf-foil { animation: kf-foil 6s ease-in-out infinite alternate; }
+@keyframes kf-foil {
+  from { transform: translate(-30px, -40px); }
+  to { transform: translate(30px, 40px); }
+}
+.kit-face.animate .kf-halo { animation: kf-halo 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes kf-halo {
+  0%, 100% { opacity: 0.75; transform: scale(0.94); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+/* lendário */
+.kit-face.animate .kf-rays { animation: kf-orbit 40s linear infinite; }
+.kit-face .kf-bolt { opacity: 0; }
+.kit-face.animate .kf-bolt { animation: kf-bolt 3.4s steps(1, end) infinite; }
+.kit-face.animate .kf-bolt.b2 { animation-delay: 1.5s; animation-duration: 4.1s; }
+@keyframes kf-bolt {
+  0%, 70%, 78%, 100% { opacity: 0; }
+  72%, 76%, 80% { opacity: 1; }
+}
+.kit-face:not(.animate) .kf-bolt { opacity: 0.85; }
+.kit-face.animate .kf-spark { animation-name: kf-spark; animation-iteration-count: infinite; animation-timing-function: ease-out; }
+@keyframes kf-spark {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateY(-190px); opacity: 0; }
+}
+.kit-face.animate .kf-holo { animation: kf-holo 4s linear infinite; }
+@keyframes kf-holo {
+  0% { transform: translateX(-250px); }
+  100% { transform: translateX(250px); }
+}
+.kit-face:not(.animate) .kf-holo { transform: translateX(0); opacity: 0.6; }
+.kit-face.animate .kf-clouds { animation: kf-drift 8s ease-in-out infinite alternate; }
+.kit-face .kf-burst { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.kit-face.animate .kf-burst { animation: kf-burst 1.1s ease-out 0.15s 1 both; }
+@keyframes kf-burst {
+  0% { opacity: 0.95; transform: scale(0.3); stroke-width: 22; }
+  100% { opacity: 0; transform: scale(3.6); stroke-width: 1; }
+}
+.kit-face.animate .kf-zap-glow { animation: kf-zap 2.4s ease-in-out infinite; }
+@keyframes kf-zap {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; filter: drop-shadow(0 0 5px #f3d98b); }
+}
+/* lendário: brilho ao ser distribuída e ao ser jogada */
+.card:has(.kit-face.tier-lendario.animate) {
+  animation: kf-card-flash 0.9s ease-out 1;
+}
+@keyframes kf-card-flash {
+  0% { filter: brightness(1.9) drop-shadow(0 0 14px #fff3b0); }
+  100% { filter: none; }
+}
+/* efeitos reduzidos: tudo vira quadro estático */
+.reduced-fx .kit-face *,
+.reduced-fx .card:has(.kit-face) {
+  animation: none !important;
+}
+.reduced-fx .kit-face .kf-burst { opacity: 0; }
+.sg-kit-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  margin: 6px 0;
+}
+.sg-kit h4 {
+  margin: 10px 0 2px;
+  text-transform: capitalize;
+  color: var(--ouro-1);
+}

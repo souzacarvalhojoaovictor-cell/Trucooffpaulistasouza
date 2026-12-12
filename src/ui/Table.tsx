@@ -368,7 +368,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               {rev && (
                 <div className="revealed-row">
                   {rev.cards.map((c, i) => (
-                    <CardView key={i} card={c} vira={view.vira} highlight={highlight} front={front} suits={suits} kit={kitFor(p.seat)} className="mini face" />
+                    <CardView key={i} card={c} vira={view.vira} highlight={highlight} front={front} suits={suits} kit={kitFor(p.seat)} still className="mini face" />
                   ))}
                 </div>
               )}
@@ -621,7 +621,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             {ui.turn && <TimeBar start={ui.turn.start} duration={ui.turn.duration} key={ui.turn.key} />}
             <div className="mini-hand-row">
               {view.hand.map((c, i) => (
-                <CardView key={i} card={c} vira={view.vira} highlight={highlight} front={front} suits={suits} kit={myKit} className="small-card" />
+                <CardView key={i} card={c} vira={view.vira} highlight={highlight} front={front} suits={suits} kit={myKit} still className="small-card" />
               ))}
             </div>
             {n > 2 && (
@@ -680,7 +680,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               <small>Você</small>
               <div className="mini-hand-row">
                 {view.hand.map((c, i) => (
-                  <CardView key={i} card={c} vira={view.vira} highlight={highlight} front={front} suits={suits} kit={myKit} className="small-card" />
+                  <CardView key={i} card={c} vira={view.vira} highlight={highlight} front={front} suits={suits} kit={myKit} still className="small-card" />
                 ))}
               </div>
             </div>

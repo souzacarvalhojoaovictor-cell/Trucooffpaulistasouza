@@ -10,6 +10,7 @@ type Sfx =
   | 'roundLose'
   | 'truco'
   | 'coins'
+  | 'legend'
   | 'win'
   | 'lose'
   | 'click'
@@ -171,6 +172,10 @@ class SoundEngine {
       case 'count':
         this.tone(440, 0.12, 'square', 0.12);
         this.tone(220, 0.12, 'sine', 0.2);
+        break;
+      case 'legend': // kit lendário: brilho cristalino
+        [1046, 1318, 1568, 2093, 2637].forEach((f, i) => this.tone(f, 0.5, 'sine', 0.1, i * 0.05));
+        this.tone(523, 0.6, 'triangle', 0.08, 0, 1046);
         break;
       case 'epic':
         [110, 147, 196, 262].forEach((f, i) => this.tone(f, 0.9, 'sawtooth', 0.14, i * 0.06, f * 2));

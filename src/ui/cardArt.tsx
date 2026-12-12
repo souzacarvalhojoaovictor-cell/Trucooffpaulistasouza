@@ -89,7 +89,7 @@ interface FrontStyle {
   index: number;
   deco?: boolean;
 }
-const FRONT_STYLES: Record<string, FrontStyle> = {
+export const FRONT_STYLES: Record<string, FrontStyle> = {
   'front:classica': { paper: '#ffffff', font: 'Georgia, "Times New Roman", serif', weight: 700, index: 46 },
   'front:moderna': { paper: '#ffffff', font: 'Manrope, Inter, system-ui, sans-serif', weight: 800, index: 50 },
   'front:gigante': { paper: '#ffffff', font: 'Manrope, Inter, system-ui, sans-serif', weight: 900, index: 82 },

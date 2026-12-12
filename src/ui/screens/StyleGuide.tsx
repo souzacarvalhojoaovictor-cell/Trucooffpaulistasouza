@@ -144,6 +144,33 @@ export function StyleGuide({ save }: { save: SaveData }) {
           ))}
         </div>
       </section>
+      <section id="kits-novos" className="sg-kits">
+        <h3>Kits de manilha · novo padrão (vira 3: manilha 4, Zap 4♣)</h3>
+        {['kit:bichos', 'kit:viking', 'kit:espacial', 'kit:mitologia'].map((kit) => (
+          <div key={kit} className="sg-kit" data-kit={kit}>
+            <h4>{kit.slice(4)}</h4>
+            <div className="sg-kit-row hand-size">
+              {(['o', 'e', 'c', 'p'] as const).map((suit) => (
+                <div key={suit} style={{ width: 88 }}>
+                  <CardView card={C('4', suit)} vira={VIRA} highlight kit={{ kit, map: [0, 1, 2, 3] }} />
+                </div>
+              ))}
+            </div>
+            <div className="sg-kit-row table-size">
+              {(['o', 'e', 'c', 'p'] as const).map((suit) => (
+                <div key={suit} style={{ width: 48 }}>
+                  <CardView card={C('4', suit)} vira={VIRA} highlight kit={{ kit, map: [0, 1, 2, 3] }} />
+                </div>
+              ))}
+              {(['front:marfim', 'front:gigante'] as const).map((front) => (
+                <div key={front} style={{ width: 48 }}>
+                  <CardView card={C('4', 'c')} vira={VIRA} front={front} kit={{ kit, map: [0, 1, 2, 3] }} />
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </section>
     </div>
   );
 }
