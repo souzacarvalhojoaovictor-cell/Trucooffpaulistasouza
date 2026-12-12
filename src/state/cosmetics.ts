@@ -14,18 +14,13 @@ export interface BotLook {
 
 /** Raridades sorteadas para os bots em cada lobby (com peso). */
 export function lobbyRarities(stake: number | null): [Rarity, number][] {
-  switch (stake) {
-    case 10:
-      return [['incomum', 0.55], ['raro', 0.45]];
-    case 25:
-      return [['raro', 0.8], ['epico', 0.2]];
-    case 50:
-      return [['epico', 0.75], ['lendario', 0.25]];
-    case 100:
-      return [['epico', 0.5], ['lendario', 0.5]];
-    default: // Normal e Apostado 5
-      return [['comum', 0.6], ['incomum', 0.4]];
-  }
+  if (stake === null || stake < 10) return [['comum', 0.6], ['incomum', 0.4]]; // Normal e Apostado 5
+  if (stake < 25) return [['incomum', 0.55], ['raro', 0.45]];
+  if (stake < 50) return [['raro', 0.8], ['epico', 0.2]];
+  if (stake < 100) return [['epico', 0.75], ['lendario', 0.25]];
+  if (stake < 250) return [['epico', 0.5], ['lendario', 0.5]];
+  if (stake < 500) return [['epico', 0.3], ['lendario', 0.7]];
+  return [['lendario', 1]]; // 500 e 1000: mesa de lendários
 }
 
 function drawRarity(stake: number | null, rng: Rng): Rarity {

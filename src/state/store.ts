@@ -238,12 +238,16 @@ export interface BetOption {
   aggressive: boolean;
 }
 
+/** Apostas: 5–10 Médio; 25–50 Difícil; 100–250 Mestre; 500–1000 Mestre agressivo. */
 export const BETS: BetOption[] = [
   { stake: 5, level: 'medio', aggressive: false },
-  { stake: 10, level: 'dificil', aggressive: false },
+  { stake: 10, level: 'medio', aggressive: false },
   { stake: 25, level: 'dificil', aggressive: false },
-  { stake: 50, level: 'mestre', aggressive: false },
-  { stake: 100, level: 'mestre', aggressive: true },
+  { stake: 50, level: 'dificil', aggressive: false },
+  { stake: 100, level: 'mestre', aggressive: false },
+  { stake: 250, level: 'mestre', aggressive: false },
+  { stake: 500, level: 'mestre', aggressive: true },
+  { stake: 1000, level: 'mestre', aggressive: true },
 ];
 
 /** Debita a aposta no início (fica "na mesa"). Abandonar = perder a aposta. */

@@ -72,12 +72,25 @@ export function Logo({ small }: { small?: boolean }) {
 
 /** Pilha de fichas crescendo com o valor da aposta. */
 export function ChipStack({ stake }: { stake: number }) {
-  const count = stake >= 100 ? 9 : stake >= 50 ? 7 : stake >= 25 ? 5 : stake >= 10 ? 3 : 1;
-  const tone = stake >= 50 ? 'wine' : stake >= 25 ? 'emerald' : 'gold';
+  // 250, 500 e 1000: mesa alta, com pilhas lado a lado de fichas pretas e douradas
+  const stacks: [number, string][] =
+    stake >= 1000
+      ? [[8, 'black'], [11, 'lux'], [6, 'black']]
+      : stake >= 500
+        ? [[10, 'black'], [8, 'lux']]
+        : stake >= 250
+          ? [[9, 'black'], [6, 'black']]
+          : [[stake >= 100 ? 9 : stake >= 50 ? 7 : stake >= 25 ? 5 : stake >= 10 ? 3 : 1, stake >= 50 ? 'wine' : stake >= 25 ? 'emerald' : 'gold']];
+  const tall = Math.max(...stacks.map(([n]) => n));
+  let c = 0;
   return (
-    <span className="chip-stack" style={{ height: 10 + count * 6 } as CSSProperties} aria-hidden>
-      {Array.from({ length: count }, (_, i) => (
-        <i key={i} className={`stack-chip t-${tone}`} style={{ bottom: i * 6, '--c': i } as CSSProperties} />
+    <span className={`chip-stacks ${stake >= 250 ? 'lux' : ''} ${stake >= 1000 ? 'top' : ''}`} aria-hidden>
+      {stacks.map(([count, tone], k) => (
+        <span key={k} className="chip-stack" style={{ height: 10 + tall * 6 } as CSSProperties}>
+          {Array.from({ length: count }, (_, i) => (
+            <i key={i} className={`stack-chip t-${tone}`} style={{ bottom: i * 6, '--c': c++ } as CSSProperties} />
+          ))}
+        </span>
       ))}
     </span>
   );

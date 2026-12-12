@@ -2,7 +2,7 @@
  * Telas de escolha antes da partida: modo, dificuldade e aposta.
  * Os cartões ocupam a altura disponível; fundo animado igual ao do menu.
  */
-import { ArrowClockwise, Club, Diamond, Heart, MapTrifold, Spade } from '@phosphor-icons/react';
+import { ArrowClockwise, Club, Diamond, Heart, LockSimple, MapTrifold, Spade } from '@phosphor-icons/react';
 import type { CSSProperties, ReactNode } from 'react';
 import type { Level } from '../../bots/ai';
 import { BETS, NORMAL_DAILY_CAP, NORMAL_REWARD, normalRemaining, type ModeKey, type SaveData } from '../../state/store';
@@ -57,13 +57,13 @@ export function MiniTable({ players }: { players: 2 | 4 | 6 }) {
   );
 }
 
-function SelectShell({ title, onBack, top, children }: { title: string; onBack: () => void; top?: ReactNode; children: ReactNode }) {
+function SelectShell({ title, onBack, top, children, grid }: { title: string; onBack: () => void; top?: ReactNode; children: ReactNode; grid?: boolean }) {
   return (
     <div className="screen select menu">
       <FloatingDecor />
       <Header title={title} onBack={onBack} />
       {top}
-      <div className={`choice-list fill n${Array.isArray(children) ? children.length : 1}`}>{children}</div>
+      <div className={`choice-list fill ${grid ? 'grid2' : ''} n${Array.isArray(children) ? children.length : 1}`}>{children}</div>
     </div>
   );
 }
@@ -155,6 +155,7 @@ export function BetSelect({ save, mode, onBack, onPick }: { save: SaveData; mode
     <SelectShell
       title={`${mode} · Aposta`}
       onBack={onBack}
+      grid
       top={
         <p className="center muted bet-balance">
           Saldo: <Coins n={save.coins} pill />
@@ -163,34 +164,40 @@ export function BetSelect({ save, mode, onBack, onPick }: { save: SaveData; mode
     >
       {BETS.map((b, i) => {
         const last = save.lastStake === b.stake;
+        const locked = save.coins < b.stake;
         return (
           <button
             key={b.stake}
-            className={`btn big choice rich ${last ? 'last' : ''}`}
-            disabled={save.coins < b.stake}
+            className={`btn choice bet-card ${last ? 'last' : ''} ${locked ? 'locked' : ''} ${b.stake >= 250 ? 'high' : ''}`}
+            disabled={locked}
             onClick={() => onPick(b.stake)}
             style={{ '--i': i } as CSSProperties}
+            aria-label={`Aposta de ${b.stake}${locked ? ', saldo insuficiente' : ''}`}
           >
-            <span className="choice-art stack-art">
+            <span className="bet-art">
               <ChipStack stake={b.stake} />
             </span>
-            <b>
-              <Coins n={b.stake} animate={false} />
-            </b>
-            <span className="desc">
-              Bots {LEVEL_LABEL[b.level]}
-              {b.aggressive ? ' (agressivos)' : ''}
-            </span>
-            <span className="choice-stat">
-              <span className="ok">+{b.stake}</span> / <span className="bad">−{b.stake}</span>
+            <span className="bet-info">
+              <b className="bet-value">
+                <Coins n={b.stake} animate={false} />
+              </b>
+              <span className="bet-level">
+                {LEVEL_LABEL[b.level]}
+                {b.aggressive ? ' agressivo' : ''}
+              </span>
               <Stars n={b.level === 'medio' ? 2 : b.level === 'dificil' ? 3 : 4} />
             </span>
-            {last && <LastBadge text="Última aposta" />}
+            {locked && (
+              <span className="bet-lock">
+                <LockSimple size={14} weight="fill" /> Faltam {b.stake - save.coins}
+              </span>
+            )}
+            {last && <LastBadge text="Última" />}
           </button>
         );
       })}
       <p className="center small muted bet-foot">
-        {save.coins < 5 ? 'Sem moedas? Volte amanhã para pegar mais 100. ' : ''}Abandonar uma partida apostada conta como derrota.
+        {save.coins < 5 ? 'Sem moedas? Volte amanhã para pegar mais 100. ' : ''}Vitória paga o valor apostado; abandonar conta como derrota.
       </p>
     </SelectShell>
   );
