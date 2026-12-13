@@ -21,7 +21,11 @@ Jogo
 
 Modos
 - Botão único JOGAR > Jornada / Normal / Apostado, com "Repetir última partida".
-- Jornada: 10 fases com regras especiais, estrelas e chefões.
+- Jornada: 20 fases (Mundo 1 · Boteco da Esquina) com regras especiais,
+  estrelas, chefões (Zé do Zap e Seu Valdir, o Dono do Boteco) e prêmios
+  exclusivos que só saem lá (tabela dos 5 mundos já cadastrada).
+- Baús sorteados (Comum a Lendário): ganhos em fases, chefões, Marcos de
+  estrelas e missões semanais; abertos em Missões › Baús com animação.
 - Normal: vitória dá moedas (limite diário).
 - Apostado: apostas de 5 a 1000 moedas (acima do saldo ficam com cadeado).
 
