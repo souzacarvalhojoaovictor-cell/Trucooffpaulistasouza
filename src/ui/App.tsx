@@ -35,7 +35,7 @@ import { TopBar } from './common';
 import { FloatingDecor, Logo } from './design';
 import { StyleGuide } from './screens/StyleGuide';
 import { requestPersistentStorage, saveRepository } from '../state/repository';
-import { getSession, mergeSaves, sync as cloudSync } from '../state/cloud';
+import { getSession, mergeSaves, saveDuelResult, sync as cloudSync } from '../state/cloud';
 import { AccountPanel } from './screens/Account';
 import { Credits } from './screens/Credits';
 import { EndScreen } from './screens/EndScreen';
@@ -49,6 +49,7 @@ import { RivalsScreen } from './screens/Rivals';
 import { FriendsScreen } from './screens/Friends';
 import { BetSelect, DifficultySelect, ModeSelect, PlayChoice } from './screens/Select';
 import { RankedScreen } from './screens/Ranked';
+import { DUEL_COINS, duelResult, opponentOf, type Duel } from '../state/duel';
 import { applyRival, pickRival, rivalById, rivalRecord } from '../state/rivals';
 import { applyRanked, rankedLevel, rankedState, settleSeason, type RankedResult } from '../state/ranked';
 import { activeSetBonus, equipItems } from '../state/themes';
@@ -78,6 +79,9 @@ export type GameSetup = {
   ranked?: boolean;
   /** Rival fixo na mesa (pedido 32.5). */
   rival?: string;
+  /** Duelo da mesma mão (pedido 32.7). */
+  duel?: Duel;
+  duelMe?: string;
   key: number;
 };
 
@@ -92,7 +96,7 @@ type Screen =
   | { id: 'difficulty'; mode: ModeKey }
   | { id: 'bet'; mode: ModeKey }
   | { id: 'game'; setup: GameSetup }
-  | { id: 'end'; setup: GameSetup; summary: MatchSummary; coinsDelta: number; unlocked: string[]; normal?: NormalInfo; trailStars?: [boolean, boolean, boolean]; ranked?: RankedResult }
+  | { id: 'end'; duelInfo?: { score: number; vs: string; status: string }; setup: GameSetup; summary: MatchSummary; coinsDelta: number; unlocked: string[]; normal?: NormalInfo; trailStars?: [boolean, boolean, boolean]; ranked?: RankedResult }
   | { id: 'ranked' }
   | { id: 'missions' }
   | { id: 'event' }
@@ -243,7 +247,7 @@ export function App() {
       update(() => placed);
     }
     unlockedRef.current = [];
-    if (!setup.tutorial && !isEventLevel(setup.journey) && !setup.daily && !setup.ranked) {
+    if (!setup.tutorial && !isEventLevel(setup.journey) && !setup.daily && !setup.ranked && !setup.duel) {
       const last: LastSetup = {
         kind: setup.journey ? 'jornada' : setup.stake !== null ? 'apostado' : 'normal',
         mode: setup.mode,
@@ -254,7 +258,7 @@ export function App() {
       };
       update((s) => ({ ...s, lastMode: setup.journey ? s.lastMode : setup.mode, lastStake: setup.stake ?? s.lastStake, lastSetup: last }));
     }
-    const rival = !setup.tutorial && !setup.journey && !setup.daily ? pickRival()?.id : undefined;
+    const rival = !setup.tutorial && !setup.journey && !setup.daily && !setup.duel ? pickRival()?.id : undefined;
     setScreen({ id: 'game', setup: { ...setup, rival, key: Date.now() } });
   };
 
@@ -278,6 +282,34 @@ export function App() {
     if (setup.tutorial) {
       update((s) => ({ ...s, tutorialDone: true }));
       setScreen({ id: 'menu' });
+      return;
+    }
+    if (setup.duel) {
+      // duelo: conta nas estatísticas; o resultado vai para o arquivo do duelo na nuvem
+      const duel = setup.duel;
+      const me = setup.duelMe ?? getSession()?.username ?? '';
+      const res = duelResult(summary);
+      update((s) => {
+        let next = { ...s };
+        const st = { ...next.stats[setup.mode] };
+        st.games += 1;
+        if (summary.won) {
+          st.wins += 1;
+          st.streak += 1;
+          st.bestStreak = Math.max(st.bestStreak, st.streak);
+        } else st.streak = 0;
+        for (const k of ['trucosAsked', 'trucosAskedWon', 'trucosAccepted', 'trucosRan', 'zapWins', 'mao11Played', 'mao11Won'] as const) st[k] += summary.stats[k] ?? 0;
+        next.stats = { ...next.stats, [setup.mode]: st };
+        next = applyMatch(next, { mode: setup.mode, level: setup.level, stake: null, summary });
+        const sync = syncAchievements(next);
+        for (const id of sync.unlocked) if (!unlockedRef.current.includes(id)) unlockedRef.current.push(id);
+        return sync.save;
+      });
+      const vs = opponentOf(duel, me);
+      const other = duel.results[vs];
+      const status = !other ? `Resultado quando @${vs} jogar as mesmas cartas.` : res.score > other.score ? `Você venceu (${res.score} x ${other.score})! +${DUEL_COINS} moedas em Amigos.` : res.score < other.score ? `@${vs} venceu (${other.score} x ${res.score}).` : `Empate (${res.score} x ${other.score}).`;
+      saveDuelResult(duel, me, res).catch(() => flash('Não deu para enviar o duelo agora'));
+      window.setTimeout(() => setScreen({ id: 'end', setup, summary, coinsDelta: 0, unlocked: unlockedRef.current.slice(), duelInfo: { score: res.score, vs, status } }), summary.aborted ? 0 : 1800);
       return;
     }
     if (setup.ranked) {
@@ -635,6 +667,7 @@ export function App() {
             normal={screen.normal}
             trailStars={screen.trailStars}
             ranked={screen.ranked}
+            duelInfo={screen.duelInfo}
             rivalRec={(() => {
               const r = rivalById(screen.setup.rival);
               return r ? { name: r.name, ...rivalRecord(save, r.id) } : undefined;
@@ -644,7 +677,7 @@ export function App() {
             names={teamNames}
             onMissions={() => setScreen({ id: 'missions' })}
             reveillon={evPhase === 'reveillon'}
-            onAgain={() => (screen.setup.ranked ? startRanked(screen.setup.mode) : startGame({ ...screen.setup }))}
+            onAgain={() => (screen.setup.duel ? setScreen({ id: 'friends' }) : screen.setup.ranked ? startRanked(screen.setup.mode) : startGame({ ...screen.setup }))}
             onMenu={() => setScreen({ id: 'menu' })}
           />
         );
@@ -674,7 +707,7 @@ export function App() {
       case 'missions':
         return <MissionsScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} />;
       case 'friends':
-        return <FriendsScreen save={save} update={update} flash={flash} onBack={() => setScreen({ id: 'menu' })} onSettings={() => setScreen({ id: 'settings' })} />;
+        return <FriendsScreen save={save} update={update} flash={flash} onDuel={(d, me) => startGame({ mode: d.mode, level: d.level, aggressive: false, stake: null, seed: d.seed, duel: d, duelMe: me })} onBack={() => setScreen({ id: 'menu' })} onSettings={() => setScreen({ id: 'settings' })} />;
       case 'rivals':
         return <RivalsScreen save={save} onBack={() => setScreen({ id: 'stats' })} />;
       case 'stats':

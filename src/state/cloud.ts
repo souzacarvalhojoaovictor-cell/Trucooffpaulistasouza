@@ -13,6 +13,7 @@
  */
 import { localDate, migrate, type SaveData } from './store';
 import { summarize, type PublicSummary } from './friends';
+import { duelFile, duelInvolves, type Duel, type DuelResult } from './duel';
 import { doubleCountedCoins } from './rewards';
 
 const REPO = (import.meta.env.VITE_SAVES_REPO as string | undefined) ?? '';
@@ -321,4 +322,47 @@ export async function fetchSummary(username: string): Promise<PublicSummary | nu
   const u = await readUser(username);
   if (!u) return null;
   return summarize(u.file.username, migrate(u.file.save), localDate());
+}
+
+// ---------------------------------------------------------------- duelos (pedido 32.7)
+async function readJson<T>(path: string): Promise<{ data: T; sha: string } | null> {
+  const r = await fetch(`${api(path)}?t=${Date.now()}`, { headers: headers(), cache: 'no-store' });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new CloudError(`Erro ${r.status} ao ler.`);
+  const j = (await r.json()) as { content: string; sha: string };
+  return { data: JSON.parse(unb64(j.content)) as T, sha: j.sha };
+}
+async function writeJson(path: string, data: unknown, sha?: string): Promise<void> {
+  const r = await fetch(api(path), {
+    method: 'PUT',
+    headers: { ...headers(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: `duelo ${path}`, content: b64(JSON.stringify(data, null, 1)), ...(sha ? { sha } : {}) }),
+  });
+  if (r.status === 409 || r.status === 422) throw new CloudError('conflito');
+  if (!r.ok) throw new CloudError(`Erro ${r.status} ao salvar.`);
+}
+
+/** Duelos em que eu estou (como desafiante ou desafiado). */
+export async function listDuels(me: string, max = 60): Promise<Duel[]> {
+  if (!cloudConfigured()) return [];
+  const r = await fetch(`${api('duels')}?t=${Date.now()}`, { headers: headers(), cache: 'no-store' });
+  if (r.status === 404) return [];
+  if (!r.ok) throw new CloudError(`Erro ${r.status} ao ler os duelos.`);
+  const names = ((await r.json()) as { name: string }[]).map((f) => f.name).filter((n) => n.endsWith('.json') && duelInvolves(n, me)).slice(-max);
+  const got = await Promise.all(names.map((n) => readJson<Duel>(`duels/${n}`).catch(() => null)));
+  return got.filter((x): x is { data: Duel; sha: string } => !!x).map((x) => x.data).sort((a, b) => b.created.localeCompare(a.created));
+}
+
+/** Grava meu resultado no duelo (cria o arquivo se for o desafiante). */
+export async function saveDuelResult(duel: Duel, me: string, result: DuelResult, tries = 3): Promise<Duel> {
+  const path = duelFile(duel);
+  const cur = await readJson<Duel>(path);
+  const next: Duel = { ...(cur?.data ?? duel), results: { ...(cur?.data.results ?? {}), [me]: result } };
+  try {
+    await writeJson(path, next, cur?.sha);
+  } catch (e) {
+    if (e instanceof CloudError && e.message === 'conflito' && tries > 1) return saveDuelResult(duel, me, result, tries - 1);
+    throw e;
+  }
+  return next;
 }

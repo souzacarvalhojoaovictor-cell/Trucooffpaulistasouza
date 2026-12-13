@@ -82,6 +82,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   // rivais fixos (pedido 32.5)
   { id: 'rival1', name: 'Primeiro rival', desc: 'Vença um rival fixo', reward: 100, goal: (s) => [rivalsBeaten(s), 1] },
   { id: 'rival5', name: 'Freguês garantido', desc: 'Vença o mesmo rival 5 vezes', reward: 250, goal: (s) => [bestRivalWins(s), 5] },
+  { id: 'duelo1', name: 'Mesma mão, melhor jogo', desc: 'Vença um duelo contra um amigo', reward: 150, goal: (s) => [s.duelStats?.w ?? 0, 1] },
+  { id: 'duelo10', name: 'Duelista', desc: 'Vença 10 duelos contra amigos', reward: 500, goal: (s) => [s.duelStats?.w ?? 0, 10] },
   { id: 'rivaltodos', name: 'Ninguém escapa', desc: `Vença todos os ${RIVALS.length} rivais`, reward: 600, goal: (s) => [rivalsBeaten(s), RIVALS.length] },
 ];
 

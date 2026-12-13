@@ -95,6 +95,8 @@ export interface SaveData {
   rivals?: Record<string, import('./rivals').RivalRecord>;
   /** Amigos por nome de usuário (pedido 32.6). */
   friends?: import('./friends').FriendList;
+  /** Duelos fechados (pedido 32.7). */
+  duelStats?: import('./duel').DuelStats;
   /** Marca de cada envio para a nuvem: confirma se o último envio chegou mesmo sem resposta. */
   syncRev?: string;
 }

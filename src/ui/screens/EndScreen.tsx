@@ -12,7 +12,7 @@ import { Biscoito, Fireworks } from './Event';
 import { RankedEndBanner } from './Ranked';
 import type { RankedResult } from '../../state/ranked';
 
-export function EndScreen({ rivalRec, names = ['NÓS', 'ELES'], summary, setup, coinsDelta, unlocked, normal, trailStars, ranked, coins, setBonus, reveillon, onAgain, onMenu, onMissions }: { rivalRec?: { name: string; w: number; l: number }; reveillon?: boolean; ranked?: RankedResult; trailStars?: [boolean, boolean, boolean]; names?: [string, string]; setBonus?: string | null; summary: MatchSummary; setup: GameSetup; coinsDelta: number; unlocked: string[]; normal?: NormalInfo; coins: number; onAgain: () => void; onMenu: () => void; onMissions: () => void }) {
+export function EndScreen({ duelInfo, rivalRec, names = ['NÓS', 'ELES'], summary, setup, coinsDelta, unlocked, normal, trailStars, ranked, coins, setBonus, reveillon, onAgain, onMenu, onMissions }: { duelInfo?: { score: number; vs: string; status: string }; rivalRec?: { name: string; w: number; l: number }; reveillon?: boolean; ranked?: RankedResult; trailStars?: [boolean, boolean, boolean]; names?: [string, string]; setBonus?: string | null; summary: MatchSummary; setup: GameSetup; coinsDelta: number; unlocked: string[]; normal?: NormalInfo; coins: number; onAgain: () => void; onMenu: () => void; onMissions: () => void }) {
   const bonusTheme = setBonus ? THEMES.find((t) => t.id === setBonus) : undefined;
   const canAgain = setup.stake === null || coins >= setup.stake;
   return (
@@ -67,6 +67,13 @@ export function EndScreen({ rivalRec, names = ['NÓS', 'ELES'], summary, setup, 
         );
       })()}
       {ranked && <RankedEndBanner result={ranked} />}
+      {duelInfo && (
+        <div className="duel-end">
+          <small>Duelo contra @{duelInfo.vs}</small>
+          <b>{duelInfo.score} pontos</b>
+          <span>{duelInfo.status}</span>
+        </div>
+      )}
       <div className="end-title">{summary.won ? 'Vitória!' : summary.aborted ? 'Partida abandonada' : 'Derrota'}</div>
       <div className="end-score">
         <div>
@@ -128,7 +135,7 @@ export function EndScreen({ rivalRec, names = ['NÓS', 'ELES'], summary, setup, 
       )}
       <div className="end-actions">
         <button className="btn big primary" disabled={!canAgain} onClick={onAgain}>
-          Jogar de novo
+          {duelInfo ? 'Ver duelos' : 'Jogar de novo'}
         </button>
         <button className="btn big" onClick={onMenu}>
           Menu
