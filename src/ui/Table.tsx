@@ -17,7 +17,7 @@ import { isManilha, isZap, manilhaRank, strength, type Card } from '../engine/ca
 import { sound } from '../audio/sound';
 import { DEFAULT_LADDER, nextValue, teamOf, valueName, type OpponentProfile, type Seat, type SignalType, type TrucoVote } from '../engine/types';
 import { itemById, teamName } from '../state/catalog';
-import { HUMAN, MatchController, SIGNAL_LABEL, type MatchSummary, type PlayerInfo, type UiState } from '../state/controller';
+import { HUMAN, MatchController, SIGNAL_LABEL, signalHandText, type MatchSummary, type PlayerInfo, type UiState } from '../state/controller';
 import type { SaveData, Settings } from '../state/store';
 import type { GameSetup } from './App';
 import { LEVEL_LABEL } from './App';
@@ -420,9 +420,12 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                       <b className="small">Sinais nesta mão</b>
                       {view.signals.filter((s) => s.seat === p.seat).length === 0 && <span className="muted small">Nenhum</span>}
                       {/* histórico agrupado: o mesmo sinal repetido aparece como quantidade (A ×2) */}
-                      {[...new Set(view.signals.filter((s) => s.seat === p.seat).map((s) => s.type))].map((t) => (
-                        <SignalChip key={t} type={t} size={22} count={view.signals.filter((s) => s.seat === p.seat && s.type === t).length} />
-                      ))}
+                      <span className="sig-row">
+                        {[...new Set(view.signals.filter((s) => s.seat === p.seat).map((s) => s.type))].map((t) => (
+                          <SignalChip key={t} type={t} size={22} count={view.signals.filter((s) => s.seat === p.seat && s.type === t).length} />
+                        ))}
+                      </span>
+                      {view.signals.some((s) => s.seat === p.seat) && <span className="small sig-text">{signalHandText(view.signals.filter((s) => s.seat === p.seat).map((s) => s.type))}</span>}
                     </>
                   )}
                 </div>
@@ -787,7 +790,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               >
                 <SignalIcon type={s} size={52} />
                 {mySignals.filter((x) => x === s).length > 0 && <b className="sig-sent">×{mySignals.filter((x) => x === s).length}</b>}
-                <small>{s === 'nada' ? 'Não tenho nada' : SIGNAL_LABEL[s].replace(/^[♦♠♥♣] /, '').replace('Tenho o Zap', 'Zap')}</small>
+                <small>{s === 'nada' ? (mySignals.some((x) => x !== 'nada') ? 'Carta fraca' : 'Nada forte / fraca') : SIGNAL_LABEL[s].replace(/^[♦♠♥♣] /, '').replace('Tenho o Zap', 'Zap')}</small>
               </button>
             ))}
           </div>

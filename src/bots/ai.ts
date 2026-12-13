@@ -73,6 +73,8 @@ type Constraint =
   | { seat: Seat; kind: 'card'; card: Card }
   | { seat: Seat; kind: 'rank'; rank: Rank; count?: number }
   | { seat: Seat; kind: 'weak' }
+  /** 👎 junto com outros sinais: cada 👎 = uma carta fraca no resto da mão. */
+  | { seat: Seat; kind: 'weakCount'; count: number }
   | { seat: Seat; kind: 'noStrong' }
   | { seat: Seat; kind: 'strong' }
   | { seat: Seat; kind: 'decent' };
@@ -211,6 +213,11 @@ function buildKnowledge(input: BotInput, rng: Rng): Knowledge {
     }
     for (const [key, count] of seen) {
       const [seatS, type] = key.split(':');
+      // 👎 sozinho = mão sem nada forte; 👎 com outros sinais = "o resto é fraco" (cada 👎 uma carta fraca)
+      if (type === 'nada' && [...seen.keys()].some((k2) => k2.startsWith(`${seatS}:`) && !k2.endsWith(':nada'))) {
+        constraints.push({ c: { seat: Number(seatS), kind: 'weakCount', count }, prob: 1 });
+        continue;
+      }
       const c = signalConstraint(Number(seatS), type as SignalType, view.vira);
       constraints.push({ c: c.kind === 'rank' ? { ...c, count } : c, prob: 1 });
     }
@@ -262,6 +269,8 @@ function satisfies(c: Constraint, hand: Card[], k: Knowledge): boolean {
       return all.filter((x) => x.rank === c.rank).length + (k.coveredBy.get(c.seat) ?? 0) >= (c.count ?? 1);
     case 'weak':
       return !all.some((x) => x.rank === m || x.rank === '3' || x.rank === '2' || x.rank === 'A');
+    case 'weakCount':
+      return all.filter((x) => !(x.rank === m || x.rank === '3' || x.rank === '2' || x.rank === 'A')).length + (k.coveredBy.get(c.seat) ?? 0) >= c.count;
     case 'strong':
       return all.some((x) => x.rank === m || x.rank === '3');
     case 'noStrong':
@@ -763,8 +772,11 @@ export function bestSignals(view: PlayerView): SignalType[] {
     const pickR = out.length ? best.find((x) => x.n > 1) ?? null : best.find((x) => x.n > 1) ?? best[0];
     if (pickR) for (let i = 0; i < pickR.n && out.length < 3; i++) out.push(pickR.r);
   }
-  if (out.length) return out.slice(0, 3);
-  return ['nada'];
+  if (!out.length) return ['nada'];
+  // o resto da mão fraco: um 👎 por carta fraca (máx. 3 sinais no total)
+  const weak = hand.filter((c) => !isManilha(c, view.vira) && !['3', '2', 'A'].includes(c.rank)).length;
+  for (let i = 0; i < weak && out.length < 3; i++) out.push('nada');
+  return out.slice(0, 3);
 }
 
 /** Sinais do início da mão conforme o nível. */

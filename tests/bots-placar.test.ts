@@ -90,3 +90,19 @@ describe('bots fazem a conta do placar antes de aumentar', () => {
     });
   }
 });
+
+describe('👎 combinado com outros sinais', () => {
+  it('bot sinaliza "3 · fraca · fraca" e o texto do histórico bate', async () => {
+    const { bestSignals } = await import('../src/bots/ai');
+    const { signalHandText } = await import('../src/state/controller');
+    const e = new GameEngine({ numPlayers: 4, rules: DEFAULT_RULES }, 2);
+    const v = e.getViewFor(1);
+    const view = { ...v, ferro: false, vira: C('4', 'o'), hand: [C('3', 'e'), C('6', 'c'), C('7', 'p')] } as PlayerView;
+    const sigs = bestSignals(view);
+    expect(sigs).toEqual(['3', 'nada', 'nada']);
+    expect(signalHandText(sigs)).toBe('3 · fraca · fraca');
+    expect(signalHandText(['nada'])).toBe('nada forte');
+    expect(bestSignals({ ...view, hand: [C('4', 'e'), C('6', 'c'), C('7', 'p')] })).toEqual(['nada']);
+    expect(bestSignals({ ...view, hand: [C('5', 'p'), C('3', 'c'), C('7', 'p')] }).length).toBeLessThanOrEqual(3);
+  });
+});

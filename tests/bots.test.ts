@@ -241,7 +241,7 @@ describe('sinais com quantidade', () => {
     const v = e.getViewFor(1);
     const vira = C('7', 'o'); // manilha Q
     const view = { ...v, vira, ferro: false, hand: [C('3', 'e'), C('3', 'c'), C('5', 'p')] };
-    expect(openingSignals(view, 'dificil', makeRng(1))).toEqual(['3', '3']);
+    expect(openingSignals(view, 'dificil', makeRng(1))).toEqual(['3', '3', 'nada']);
     const three = { ...view, hand: [C('A', 'e'), C('A', 'c'), C('A', 'o')] };
     expect(openingSignals(three, 'dificil', makeRng(1))).toEqual(['A', 'A', 'A']);
     const zap = { ...view, hand: [C('Q', 'p'), C('2', 'c'), C('2', 'o')] };

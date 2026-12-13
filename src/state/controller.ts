@@ -158,6 +158,14 @@ export interface MatchConfig {
   onFinish?: (s: MatchSummary) => void;
 }
 
+/** Mão sinalizada em texto curto, na ordem: "3 · fraca · fraca"; 👎 sozinho = "nada forte". */
+export function signalHandText(types: SignalType[]): string {
+  const short: Record<SignalType, string> = { ouros: '♦ manilha', espadas: '♠ manilha', copas: '♥ manilha', zap: 'Zap', A: 'Ás', '2': '2', '3': '3', nada: 'fraca' };
+  if (types.length && types.every((t) => t === 'nada')) return 'nada forte';
+  const strong = types.filter((t) => t !== 'nada');
+  return [...strong, ...types.filter((t) => t === 'nada')].map((t) => short[t]).join(' · ');
+}
+
 export const SIGNAL_LABEL: Record<SignalType, string> = {
   A: 'Tenho Ás',
   '2': 'Tenho 2',
@@ -800,10 +808,11 @@ export class MatchController {
     for (const s of newSig) {
       this.lastSignalT = Math.max(this.lastSignalT, s.t);
       const count = v.signals.filter((x) => x.seat === s.seat && x.type === s.type && x.handNo === s.handNo && x.t <= s.t).length;
+      const combo = s.type === 'nada' && v.signals.some((x) => x.seat === s.seat && x.handNo === s.handNo && x.type !== 'nada');
       if (s.seat !== HUMAN) {
-        this.bubble(s.seat, SIGNAL_LABEL[s.type], 'signal', 3000, s.type, count);
+        this.bubble(s.seat, combo ? 'Carta fraca' : SIGNAL_LABEL[s.type], 'signal', 3000, s.type, count);
         sound.play('signal');
-      } else this.bubble(s.seat, SIGNAL_LABEL[s.type], 'signal', 1800, s.type, count);
+      } else this.bubble(s.seat, combo ? 'Carta fraca' : SIGNAL_LABEL[s.type], 'signal', 1800, s.type, count);
     }
     for (const c of newChat) {
       this.lastChatT = Math.max(this.lastChatT, c.t);
