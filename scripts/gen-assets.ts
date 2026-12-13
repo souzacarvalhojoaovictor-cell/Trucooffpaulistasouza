@@ -235,7 +235,8 @@ trident pegasus medusa-head minotaur lightning-trio spartan-helmet
 sitting-dog cat person robot-antennas pirate-flag ninja-head cowboy-boot beer-stein
 viking-shield raven crossed-axes viking-head round-shield
 ninja-mask running-ninja ninja-heroic-stance bamboo werewolf wolf-howl direwolf moon-claws claw-slashes moon-bats paw
-pirate-captain pirate-hook galleon two-coins compass imperial-crown cut-diamond queen-crown crowned-heart gem-necklace jewel-crown`
+pirate-captain pirate-hook galleon two-coins compass imperial-crown cut-diamond queen-crown crowned-heart gem-necklace jewel-crown
+lion rooster frog bee penguin monkey eagle-head shark-jaws bull-horns horse-head scorpion gorilla ghost wizard-face vampire-dracula cyborg-face unicorn dinosaur-rex volcano`
   .split(/\s+/)
   .filter(Boolean);
 const require = createRequire(import.meta.url);

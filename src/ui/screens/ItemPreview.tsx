@@ -73,9 +73,11 @@ export function ItemThumb({ it, save }: { it: ShopItem; save: SaveData }) {
       return <span className={`table-swatch ${it.fx ?? ''}`} style={{ background: it.css }} />;
     case 'team':
       return (
-        <span className="team-thumb">
-          <KitIcon name={it.icon ?? 'person'} size={28} color="#f3d98b" />
-          <b>{it.name}</b>
+        <span className={`team-thumb r-${it.rarity}`}>
+          {/* só o brasão: o nome já aparece embaixo do cartão */}
+          <span className="team-crest">
+            <KitIcon name={it.icon ?? 'person'} size={30} color="#fff7dc" />
+          </span>
         </span>
       );
     case 'phrases': {

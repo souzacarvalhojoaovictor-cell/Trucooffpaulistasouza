@@ -3285,3 +3285,12 @@ h3,
   transform: translate(-50%, -100%);
   animation: none;
 }
+
+/* Times: brasão com visual por raridade (sem repetir o nome no cartão) */
+.team-thumb .team-crest { display: grid; place-items: center; width: 48px; height: 52px; clip-path: polygon(50% 0, 100% 14%, 100% 58%, 50% 100%, 0 58%, 0 14%); background: linear-gradient(160deg, #4b5a52, #26302b); box-shadow: inset 0 0 0 2px rgba(255,255,255,.15); }
+.team-thumb.r-incomum .team-crest { background: linear-gradient(160deg, #2f8f5b, #154a30); }
+.team-thumb.r-raro .team-crest { background: linear-gradient(160deg, #2f6fd0, #16336b); }
+.team-thumb.r-epico .team-crest { background: linear-gradient(160deg, #9a4ee0, #4a1f78); }
+.team-thumb.r-lendario .team-crest { background: linear-gradient(160deg, #f3c250, #a8621a); animation: crestShine 2.6s ease-in-out infinite; }
+.team-thumb.r-epico .team-crest, .team-thumb.r-lendario .team-crest { filter: drop-shadow(0 0 6px rgba(255,220,140,.5)); }
+@keyframes crestShine { 50% { filter: drop-shadow(0 0 12px rgba(255,220,140,.9)) brightness(1.15); } }
