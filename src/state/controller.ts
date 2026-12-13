@@ -30,6 +30,7 @@ import {
 import { botCosmetics, type BotLook } from './cosmetics';
 import { itemById } from './catalog';
 import { drawBotNames, type Gender } from './names';
+import type { Rival } from './rivals';
 import type { ModeKey, ModeStats, Settings } from './store';
 
 export const HUMAN: Seat = 0;
@@ -45,6 +46,8 @@ export interface PlayerInfo {
   look: BotLook;
   /** Chefão da Jornada. */
   boss?: boolean;
+  /** Rival fixo. */
+  rival?: string;
 }
 
 export interface Bubble {
@@ -154,6 +157,8 @@ export interface MatchConfig {
   variant?: Variant;
   turnSeconds?: number;
   boss?: { name: string; avatar: string; frame: string; nameFx: string; gender: Gender; taunt?: string };
+  /** Rival fixo na cadeira 1 (pedido 32.5). */
+  rival?: Rival;
   /** Nível do time adversário quando há chefão (um degrau acima do mundo). */
   bossLevel?: Level;
   onAchievement?: (id: string) => void;
@@ -292,6 +297,12 @@ export class MatchController {
         const look: BotLook = { avatar: b.avatar, frame: b.frame, nameFx: b.nameFx, kit: 'kit:classico', kitMap: null };
         return { seat, name: b.name, gender: b.gender, avatar: b.avatar, human: false, team: teamOf(seat), look, boss: true };
       }
+      if (cfg.rival && seat === 1 && !cfg.boss) {
+        const r = cfg.rival;
+        used.add(r.avatar);
+        const look: BotLook = { avatar: r.avatar, frame: r.frame, nameFx: r.nameFx, kit: 'kit:classico', kitMap: null };
+        return { seat, name: r.name, gender: r.gender, avatar: r.avatar, human: false, team: teamOf(seat), look, rival: r.id };
+      }
       const look = botCosmetics(cfg.stake, this.rng, used, names[seat - 1].gender);
       used.add(look.avatar);
       return { seat, name: names[seat - 1].name, gender: names[seat - 1].gender, avatar: look.avatar, human: false, team: teamOf(seat), look };
@@ -309,9 +320,23 @@ export class MatchController {
       const taunt = this.cfg.boss.taunt;
       if (taunt) this.later(BOSS_INTRO_MS - 300, () => { this.engine.chat(1, taunt); this.processSocial(); this.emit(); });
     }
+    // rival: cumprimento com a fala dele
+    if (this.cfg.rival && !this.cfg.boss && !this.cfg.tutorial) this.rivalSay('hello', 900);
     this.onHandStart();
     this.processLog();
     this.pump();
+  }
+
+  /** Fala própria do rival (cadeira 1). */
+  private rivalSay(kind: keyof Rival['lines'], delay = 0, prob = 1) {
+    const r = this.cfg.rival;
+    if (!r || this.cfg.boss || this.rng() > prob) return;
+    const text = pick(r.lines[kind], this.rng);
+    this.later(delay, () => {
+      this.engine.chat(1, text);
+      this.processSocial();
+      this.emit();
+    });
   }
 
   dispose() {
@@ -517,7 +542,7 @@ export class MatchController {
     try {
       d = await botClient.decide({
         view,
-        params: { level: this.cfg.bossLevel && teamOf(seat) === 1 ? this.cfg.bossLevel : this.cfg.level, aggressive: this.cfg.aggressive },
+        params: { level: this.cfg.bossLevel && teamOf(seat) === 1 ? this.cfg.bossLevel : this.cfg.level, aggressive: this.cfg.aggressive, style: seat === 1 && !this.cfg.boss ? this.cfg.rival?.style : undefined },
         seed: Math.floor(this.rng() * 2 ** 31),
         profile: this.profile,
         humanSeat: HUMAN,
@@ -979,6 +1004,7 @@ export class MatchController {
         break;
       case 'truco':
       case 'raise': {
+        if (ev.seat === 1 && this.cfg.rival) this.rivalSay('truco', 400, 0.5);
         const word = valueName(ev.value, v.variant.trucoLadder);
         // a animação toca primeiro, sozinha; só depois corre o tempo e aparece a resposta
         const reduced = this.cfg.settings.reducedEffects;
@@ -1158,7 +1184,8 @@ export class MatchController {
       sound.play(won ? 'win' : 'lose');
       sound.vibrate(won ? [80, 60, 80] : 200);
       const winners = this.players.filter((p) => !p.human && p.team === v.winnerTeam);
-      if (winners.length && !this.cfg.tutorial) this.botChat(winners[0].seat, 'gg', true);
+      if (this.cfg.rival && !this.cfg.boss) this.rivalSay(teamOf(1) === v.winnerTeam ? 'win' : 'lose', 300);
+      else if (winners.length && !this.cfg.tutorial) this.botChat(winners[0].seat, 'gg', true);
     }
     this.cfg.onProfile?.({ ...this.profile });
     this.cfg.onFinish?.(this.summary);

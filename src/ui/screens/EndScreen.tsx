@@ -12,7 +12,7 @@ import { Biscoito, Fireworks } from './Event';
 import { RankedEndBanner } from './Ranked';
 import type { RankedResult } from '../../state/ranked';
 
-export function EndScreen({ names = ['NÓS', 'ELES'], summary, setup, coinsDelta, unlocked, normal, trailStars, ranked, coins, setBonus, reveillon, onAgain, onMenu, onMissions }: { reveillon?: boolean; ranked?: RankedResult; trailStars?: [boolean, boolean, boolean]; names?: [string, string]; setBonus?: string | null; summary: MatchSummary; setup: GameSetup; coinsDelta: number; unlocked: string[]; normal?: NormalInfo; coins: number; onAgain: () => void; onMenu: () => void; onMissions: () => void }) {
+export function EndScreen({ rivalRec, names = ['NÓS', 'ELES'], summary, setup, coinsDelta, unlocked, normal, trailStars, ranked, coins, setBonus, reveillon, onAgain, onMenu, onMissions }: { rivalRec?: { name: string; w: number; l: number }; reveillon?: boolean; ranked?: RankedResult; trailStars?: [boolean, boolean, boolean]; names?: [string, string]; setBonus?: string | null; summary: MatchSummary; setup: GameSetup; coinsDelta: number; unlocked: string[]; normal?: NormalInfo; coins: number; onAgain: () => void; onMenu: () => void; onMissions: () => void }) {
   const bonusTheme = setBonus ? THEMES.find((t) => t.id === setBonus) : undefined;
   const canAgain = setup.stake === null || coins >= setup.stake;
   return (
@@ -24,6 +24,11 @@ export function EndScreen({ names = ['NÓS', 'ELES'], summary, setup, coinsDelta
         </div>
       )}
       {summary.won && reveillon && <Fireworks />}
+      {rivalRec && (
+        <div className="rival-end">
+          Contra <b>{rivalRec.name}</b>: <span className="w">{rivalRec.w}</span> x <span className="l">{rivalRec.l}</span>
+        </div>
+      )}
       {unlocked.includes('evento:kit:natal') ? (
         <div className="ev-prize">
           <Snowflake size={16} weight="bold" /> Você derrotou o Noel do Zap! <b>Kit Natal do Zap</b> é seu.

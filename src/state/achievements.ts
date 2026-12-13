@@ -2,6 +2,7 @@ import { claimed, record, rid } from './rewards';
 import { ALL_ITEMS, CATEGORIES, collectionProgress, isOwned, THEMES, themeItems } from './catalog';
 import { MILESTONES, WORLDS, totalStars } from './journey';
 import type { ModeKey, ModeStats, SaveData } from './store';
+import { bestRivalWins, RIVALS, rivalsBeaten } from './rivals';
 
 export interface Achievement {
   id: string;
@@ -78,6 +79,10 @@ export const ACHIEVEMENTS: Achievement[] = [
       return [c.have, c.total];
     },
   },
+  // rivais fixos (pedido 32.5)
+  { id: 'rival1', name: 'Primeiro rival', desc: 'Vença um rival fixo', reward: 100, goal: (s) => [rivalsBeaten(s), 1] },
+  { id: 'rival5', name: 'Freguês garantido', desc: 'Vença o mesmo rival 5 vezes', reward: 250, goal: (s) => [bestRivalWins(s), 5] },
+  { id: 'rivaltodos', name: 'Ninguém escapa', desc: `Vença todos os ${RIVALS.length} rivais`, reward: 600, goal: (s) => [rivalsBeaten(s), RIVALS.length] },
 ];
 
 /** Progresso exibido: marcos pelo save; por evento, 0/1 ou 1/1. */

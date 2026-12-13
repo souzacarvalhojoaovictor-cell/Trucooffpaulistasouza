@@ -3916,3 +3916,29 @@ h3,
 
 .play-main { position: relative; }
 .play-main .dot-new { position: absolute; top: 8px; right: 10px; }
+
+/* Rivais fixos (pedido 32.5) */
+.rival-list { display: flex; flex-direction: column; gap: 8px; padding: 4px 14px 24px; }
+.rival-row { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 14px; border: 1px solid rgba(212, 175, 55, 0.25); background: rgba(10, 30, 20, 0.6); color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.rival-row.unmet { opacity: 0.75; }
+.rival-row .rv-name { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.rival-row .rv-name small { opacity: 0.7; font-size: 12px; }
+.rival-row .rv-score { display: flex; align-items: baseline; gap: 6px; font-size: 20px; }
+.rival-row .rv-score small { font-size: 11px; opacity: 0.6; }
+.rival-row .rv-score i { font-style: normal; opacity: 0.6; font-size: 14px; }
+.rv-score .w, .rival-end .w { color: #7ee08a; }
+.rv-score .l, .rival-end .l { color: #ff8a7a; }
+.rival-sheet { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; max-width: 340px; }
+.rival-sheet h3 { margin: 6px 0 0; }
+.rival-sheet .rv-pers { margin: 6px 0; }
+.rival-sheet .rv-traits { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; font-size: 12px; }
+.rival-sheet .rv-traits span { padding: 3px 8px; border-radius: 10px; background: rgba(212, 175, 55, 0.15); }
+.rival-sheet .stats-hero { width: 100%; }
+.rival-end { margin: 6px auto; padding: 6px 14px; border-radius: 12px; background: rgba(0, 0, 0, 0.35); font-size: 14px; }
+.rival-end span { font-weight: 700; font-size: 16px; }
+.rivals-link { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px auto 10px; width: calc(100% - 28px); max-width: 420px; }
+.rivals-link small { opacity: 0.7; font-size: 12px; }
+.screen.decor.rivals-screen > .modal-backdrop:not(.floating-decor) { position: fixed; inset: 0; z-index: 300; }
+/* falas longas (rivais): quebram em até 3 linhas e não saem da tela */
+.bubble { width: max-content; white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.seat.side-top .bubble-stack .bubble { max-width: min(42vw, calc(50vw - 52px)); }

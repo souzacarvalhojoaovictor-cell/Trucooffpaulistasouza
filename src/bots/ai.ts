@@ -20,6 +20,8 @@ export interface BotParams {
   level: Level;
   /** Mestre agressivo (apostas altas): blefa melhor e pressiona mais. */
   aggressive?: boolean;
+  /** Personalidade de rival fixo: só desloca limiares (o bom senso vem antes). */
+  style?: { truco: number; bluff: number; accept: number };
 }
 
 export interface BotInput {
@@ -907,6 +909,7 @@ function wantsTruco(input: BotInput, p: number, rng: Rng): { yes: boolean; bluff
   }
   let thr = cfg.trucoThr + (nv > 3 ? 0.04 * (nv / 3) : 0);
   if (params.aggressive) thr -= 0.05;
+  if (params.style) thr += params.style.truco;
   if (partnerSaid(view, ['nada'])) thr += 0.08;
   const my = view.scores[view.team];
   const opp = view.scores[1 - view.team];
@@ -915,7 +918,7 @@ function wantsTruco(input: BotInput, p: number, rng: Rng): { yes: boolean; bluff
   if (partnerSaid(view, ['naoPede', 'pedeTruco']) === 'pedeTruco' && p > 0.3)
     return { yes: true, bluff: false, reason: 'Parceiro pediu truco' };
   if (p >= thr) return { yes: true, bluff: false, reason: `Chance de ganhar ~${Math.round(p * 100)}%: peça ${nv === 3 ? 'truco' : 'aumento'}` };
-  let bluff = cfg.bluff * (params.aggressive ? 1.6 : 1);
+  let bluff = cfg.bluff * (params.aggressive ? 1.6 : 1) * (params.style?.bluff ?? 1);
   if (params.level === 'mestre' && input.profile && input.profile.trucoFaced > 3) {
     const runRate = input.profile.runs / input.profile.trucoFaced;
     bluff *= 0.5 + runRate * 1.5;
@@ -975,6 +978,7 @@ function respondTruco(input: BotInput, p: number, rng: Rng): { action: Action; r
   }
   let thr = (nv - cur) / (2 * nv) + cfg.acceptMargin;
   if (params.aggressive) thr -= 0.04;
+  if (params.style) thr += params.style.accept;
   // correr daria a partida ao adversário → aceita
   const runLosesGame = opp + cur >= view.targetScore;
   let raiseThr = cfg.raiseThr - (params.aggressive ? 0.05 : 0);

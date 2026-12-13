@@ -2,6 +2,8 @@ import { useState, type CSSProperties } from 'react';
 import { emptyStats, type ModeKey, type ModeStats, type SaveData } from '../../state/store';
 import { Header } from '../App';
 import { FloatingDecor } from '../design';
+import { Sword } from '@phosphor-icons/react';
+import { RIVALS, rivalsBeaten } from '../../state/rivals';
 
 function sum(save: SaveData): ModeStats {
   const t = emptyStats();
@@ -14,7 +16,7 @@ function sum(save: SaveData): ModeStats {
   return t;
 }
 
-export function StatsScreen({ save, onBack }: { save: SaveData; onBack: () => void }) {
+export function StatsScreen({ save, onBack, onRivals }: { save: SaveData; onBack: () => void; onRivals: () => void }) {
   const [tab, setTab] = useState<'total' | ModeKey>('total');
   const s = tab === 'total' ? sum(save) : save.stats[tab];
   const pct = s.games ? Math.round((s.wins / s.games) * 100) : 0;
@@ -34,6 +36,12 @@ export function StatsScreen({ save, onBack }: { save: SaveData; onBack: () => vo
     <div className="screen decor stats-screen">
       <FloatingDecor />
       <Header title="Estatísticas" onBack={onBack} />
+      <button className="btn rivals-link" onClick={onRivals}>
+        <Sword size={22} weight="duotone" /> Rivais
+        <small>
+          vencidos {rivalsBeaten(save)}/{RIVALS.length}
+        </small>
+      </button>
       <div className="tabs">
         {(['total', '1x1', '2x2', '3x3'] as const).map((t) => (
           <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>

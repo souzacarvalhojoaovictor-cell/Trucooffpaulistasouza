@@ -45,8 +45,10 @@ import { SettingsScreen } from './screens/Settings';
 import { Inventory } from './screens/Inventory';
 import { Shop } from './screens/Shop';
 import { StatsScreen } from './screens/Stats';
+import { RivalsScreen } from './screens/Rivals';
 import { BetSelect, DifficultySelect, ModeSelect, PlayChoice } from './screens/Select';
 import { RankedScreen } from './screens/Ranked';
+import { applyRival, pickRival, rivalById, rivalRecord } from '../state/rivals';
 import { applyRanked, rankedLevel, rankedState, settleSeason, type RankedResult } from '../state/ranked';
 import { activeSetBonus, equipItems } from '../state/themes';
 import { JourneyEnd, JourneyMap } from './screens/Journey';
@@ -73,6 +75,8 @@ export type GameSetup = {
   seed?: number;
   /** Partida ranqueada (pedido 32.3). */
   ranked?: boolean;
+  /** Rival fixo na mesa (pedido 32.5). */
+  rival?: string;
   key: number;
 };
 
@@ -94,6 +98,7 @@ type Screen =
   | { id: 'shop'; focus?: string }
   | { id: 'inventory'; from: 'menu' | 'shop' }
   | { id: 'stats' }
+  | { id: 'rivals' }
   | { id: 'tutorial' }
   | { id: 'profile' }
   | { id: 'settings' }
@@ -247,7 +252,8 @@ export function App() {
       };
       update((s) => ({ ...s, lastMode: setup.journey ? s.lastMode : setup.mode, lastStake: setup.stake ?? s.lastStake, lastSetup: last }));
     }
-    setScreen({ id: 'game', setup: { ...setup, key: Date.now() } });
+    const rival = !setup.tutorial && !setup.journey && !setup.daily ? pickRival()?.id : undefined;
+    setScreen({ id: 'game', setup: { ...setup, rival, key: Date.now() } });
   };
 
   const startDaily = () => {
@@ -277,6 +283,7 @@ export function App() {
       const result = applyRanked(saveRef.current, summary).result;
       update((s) => {
         let next = applyRanked(s, summary).save;
+        next = applyRival(next, setup.rival, summary.won && !summary.aborted);
         const st = { ...next.stats[setup.mode] };
         st.games += 1;
         if (summary.won) {
@@ -382,7 +389,7 @@ export function App() {
       if (summary.won && before > 0 && before - gained <= 0) flash('Limite diário do modo Normal atingido');
     }
     update((s) => {
-      let next = { ...s };
+      let next = applyRival({ ...s }, setup.rival, summary.won && !summary.aborted);
       if (setup.stake !== null) {
         next = settleBet(next, setup.stake, summary.won);
       } else if (summary.won) {
@@ -626,6 +633,10 @@ export function App() {
             normal={screen.normal}
             trailStars={screen.trailStars}
             ranked={screen.ranked}
+            rivalRec={(() => {
+              const r = rivalById(screen.setup.rival);
+              return r ? { name: r.name, ...rivalRecord(save, r.id) } : undefined;
+            })()}
             coins={save.coins}
             setBonus={activeSetBonus(save)?.id ?? null}
             names={teamNames}
@@ -660,8 +671,10 @@ export function App() {
         return <EventScreen save={save} update={update} flash={flash} onBack={() => setScreen({ id: 'menu' })} onPlay={(id) => startJourney(id)} />;
       case 'missions':
         return <MissionsScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} />;
+      case 'rivals':
+        return <RivalsScreen save={save} onBack={() => setScreen({ id: 'stats' })} />;
       case 'stats':
-        return <StatsScreen save={save} onBack={() => setScreen({ id: 'menu' })} />;
+        return <StatsScreen save={save} onBack={() => setScreen({ id: 'menu' })} onRivals={() => setScreen({ id: 'rivals' })} />;
       case 'tutorial':
         return (
           <TutorialIntro

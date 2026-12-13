@@ -91,6 +91,8 @@ export interface SaveData {
   /** Desafio diário: última tentativa oficial e sequência (pedido 32.2). */
   daily?: import('./daily').DailySave;
   ranked?: import('./ranked').RankedSave;
+  /** Confronto contra cada rival fixo (pedido 32.5). */
+  rivals?: Record<string, import('./rivals').RivalRecord>;
   /** Marca de cada envio para a nuvem: confirma se o último envio chegou mesmo sem resposta. */
   syncRev?: string;
 }

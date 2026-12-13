@@ -12,6 +12,7 @@ import {
   ThumbsUp,
   TrendUp,
 } from '@phosphor-icons/react';
+import { rivalById } from '../state/rivals';
 import { dailyChallenge, DAILY_ID } from '../state/daily';
 import { isTrailLevel } from '../state/event';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
@@ -161,6 +162,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       turnSeconds: rules?.turnSeconds,
       boss,
       bossLevel: jLevel?.bossLevel,
+      rival: rivalById(setup.rival),
       fastDeal: new URLSearchParams(location.search).has('fastdeal'),
       onAchievement: (id) => cbRef.current.onAchievement(id),
       onProfile: (p) => cbRef.current.onProfile(p),
