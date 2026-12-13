@@ -40,7 +40,7 @@ import { TableFx } from './themeArt';
 import { KitIcon } from './cardArt';
 import { ManilhaFx, manilhaFxFor, ZapScene, type ManilhaFxDef, type ManilhaSuit } from './manilhaFx';
 import { activeSetBonus } from '../state/themes';
-import { BOSSES, levelById, matchRules } from '../state/journey';
+import { BOSSES, isSeries, levelById, matchRules } from '../state/journey';
 
 interface Props {
   setup: GameSetup;
@@ -143,7 +143,9 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const jLevel = setup.daily ? dailyChallenge(setup.daily).level : setup.journey ? levelById(setup.journey) : undefined;
   const setBonus = activeSetBonus(save);
   const bossDef = jLevel?.boss ? BOSSES[jLevel.boss] : undefined;
-  const [bossIntro, setBossIntro] = useState(!!bossDef);
+  // série MELHOR_DE_3: a apresentação do chefão só na 1ª partida
+  const seriesWins = setup.series?.wins;
+  const [bossIntro, setBossIntro] = useState(!!bossDef && !seriesWins);
   useEffect(() => {
     if (!bossIntro) return;
     const t = window.setTimeout(() => setBossIntro(false), BOSS_INTRO_MS);
@@ -437,6 +439,11 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       {jLevel && (
         <div className="mod-strip" aria-label={`Fase ${jLevel.id}: ${jLevel.name}`}>
           <span className="mod-level">{jLevel.id === DAILY_ID ? 'Desafio do dia' : jLevel.boss === 'noel' ? 'Evento de Natal' : isTrailLevel(jLevel.id) ? `Natal · ${jLevel.name}` : `Fase ${jLevel.id}`}</span>
+          {jLevel && isSeries(jLevel) && (
+            <span className="series-score" title="Placar da série (melhor de 3)">
+              Série {seriesWins?.[0] ?? 0} x {seriesWins?.[1] ?? 0} · partida {(seriesWins?.[0] ?? 0) + (seriesWins?.[1] ?? 0) + 1}/3
+            </span>
+          )}
           <ModifierBadges mods={jLevel.modifiers} compact />
         </div>
       )}
@@ -553,6 +560,9 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
         {/* centro: monte + vira atravessada embaixo */}
         <div className="center-pile" style={{ left: lay.deck.x, top: lay.deck.y, transform: `scale(${lay.deckScale})` }}>
           <div className="deck">
+            {view.viraHidden && (
+              <CardBack key={`viraH-${view.handNo}`} back="mesa" className={`vira vira-hidden ${showDealAnim ? 'vira-in' : ''}`} />
+            )}
             {!view.vira.rule?.none && <CardView
               key={`vira-${view.handNo}`}
               card={view.vira}
@@ -586,7 +596,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             className={`manilha-label ${showDealAnim ? 'vira-label-in' : ''}`}
             style={showDealAnim ? ({ animationDelay: `${dealDelay(deal!.viraAt - deal!.start + 300)}ms` } as CSSProperties) : undefined}
           >
-            {manilhaText(view.vira)}
+            {view.viraHidden ? <>Vira escondida: a manilha aparece no fim da 1ª rodada</> : manilhaText(view.vira)}
           </div>
         </div>
 
@@ -621,7 +631,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             !pl.covered && view.vira && pl.card && isManilha(pl.card, view.vira)
               ? manilhaFxFor(kitFor(pl.seat)?.kit, isZap(pl.card, view.vira), (pl.card.suit === 'p' ? 'o' : pl.card.suit) as ManilhaSuit)
               : null;
-          const cardNode = pl.covered ? <CardBack back={backOf(pl.seat)} /> : <CardView card={pl.card} vira={view.vira} highlight={highlight} front={front} suits={suits} kit={kitFor(pl.seat)} />;
+          const cardNode = pl.covered || pl.hidden || !pl.card ? <CardBack back={backOf(pl.seat)} /> : <CardView card={pl.card} vira={view.vira} highlight={highlight} front={front} suits={suits} kit={kitFor(pl.seat)} />;
           if (mfx && !fxSeen.current.has(fxKey)) {
             fxSeen.current.add(fxKey);
             queueMicrotask(() => {
@@ -865,7 +875,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           </div>
           <div className="vote-buttons">
             {(['run', 'accept', 'raise'] as TrucoVote[]).map((v) =>
-              v === 'raise' && nextValue(pending.value, LADDER) === null ? null : (
+              (v === 'raise' && nextValue(pending.value, LADDER) === null) || (v === 'run' && view.variant?.noRun) ? null : (
                 <button key={v} className={`btn vote ${v} ${myVote?.vote === v ? 'on' : ''}`} onClick={() => ctrl.humanVote(v)}>
                   <VoteIcon v={v} size={18} />
                   {v === 'raise' ? valueName(nextValue(pending.value, LADDER)!, LADDER) : VOTE_LABEL[v]}
@@ -924,9 +934,11 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             )}
           </div>
           <div className="modal-actions three">
-            <button className="btn big danger" onClick={() => ctrl.humanAct({ type: 'run' })}>
-              Correr
-            </button>
+            {view.legal.canRun && (
+              <button className="btn big danger" onClick={() => ctrl.humanAct({ type: 'run' })}>
+                Correr
+              </button>
+            )}
             <button className="btn big primary" onClick={() => ctrl.humanAct({ type: 'accept' })}>
               Aceitar
             </button>
@@ -969,7 +981,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             ))}
           </div>
           <p className="small">
-            {view.vira.rule?.none ? 'Sem vira e sem manilha' : <>Vira: {view.vira.rank} · {manilhaText(view.vira)}</>}
+            {view.viraHidden ? 'Vira escondida até o fim da 1ª rodada' : view.vira.rule?.none ? 'Sem vira e sem manilha' : <>Vira: {view.vira.rank} · {manilhaText(view.vira)}</>}
           </p>
           {ui.hint && (
             <div className="hint-text">

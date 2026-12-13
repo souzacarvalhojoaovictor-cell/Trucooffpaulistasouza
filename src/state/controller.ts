@@ -5,7 +5,7 @@
  * Bots e UI só recebem PlayerView (engine.getViewFor).
  */
 import { personaOf, revealChance, RevealMemory } from '../bots/reveal';
-import { basicPlay, bestSignals, botVote, openingSignals, quickStrength, readPlays, type BotDecision, type Level } from '../bots/ai';
+import { basicPlay, blindView, bestSignals, botVote, openingSignals, quickStrength, readPlays, type BotDecision, type Level } from '../bots/ai';
 import { botClient } from '../bots/client';
 import { PHRASE_BY_ID, phraseText } from '../bots/phrases';
 import { sound } from '../audio/sound';
@@ -84,6 +84,8 @@ export interface MatchSummary {
   aborted: boolean;
   /** Contagens da partida usadas pelas missões. */
   events: MatchEvents;
+  /** MELHOR_DE_3: placar da série [nós, eles] (só no resumo final da série). */
+  series?: [number, number];
 }
 
 export interface MatchEvents {
@@ -746,6 +748,7 @@ export class MatchController {
       if (count.run + count.accept + count.raise > 0) {
         choice = count.accept + count.raise > count.run ? (count.raise > count.accept && v.legal.canRaise ? 'raise' : 'accept') : 'run';
       } else choice = quickStrength(v) >= 0.55 ? 'accept' : 'run';
+      if (choice === 'run' && !v.legal.canRun) choice = 'accept';
       this.showToast('Tempo esgotado');
       this.humanAct({ type: choice });
     } else if (v.legal.mao11Decision) {
@@ -753,7 +756,7 @@ export class MatchController {
       this.humanAct({ type: 'mao11', play: quickStrength(v) >= 0.6 });
     } else if (v.legal.canPlay) {
       this.showToast('Tempo esgotado: jogada automática');
-      this.humanAct({ type: 'play', index: basicPlay(v) });
+      this.humanAct({ type: 'play', index: basicPlay(blindView(v)) });
     }
   }
 

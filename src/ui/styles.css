@@ -3120,3 +3120,9 @@ input[type='range'] {
   -webkit-text-stroke: 2px #4a0d00;
   font-size: 6rem;
 }
+
+/* VIRA_ESCONDIDA: vira virada até o fim da 1ª rodada */
+.deck .vira.vira-hidden {
+  box-shadow: 0 0 0 2px rgba(255, 90, 90, 0.75), 0 0 14px rgba(255, 60, 60, 0.45);
+  border-radius: 4px;
+}

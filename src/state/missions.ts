@@ -28,7 +28,9 @@ export type MissionEvent =
   | 'mao11'
   | 'trucoPedido'
   | 'jornadaStar'
-  | 'jornadaWin';
+  | 'jornadaWin'
+  /** Fase vencida nos mundos novos (3 em diante); quem ainda não chegou lá conta qualquer fase. */
+  | 'jornadaNova';
 
 export interface MissionDef {
   id: string;
@@ -73,6 +75,7 @@ export const WEEKLY_MISSIONS: MissionDef[] = [
   { id: 's-estrelas5', text: 'Conquistar 5 estrelas na Jornada', event: 'jornadaStar', target: 5, reward: 200, chest: 'incomum', group: 'jornada' },
   { id: 's-estrelas10', text: 'Conquistar 10 estrelas na Jornada', event: 'jornadaStar', target: 10, reward: 250, chest: 'raro', group: 'jornada' },
   { id: 's-fases3', text: 'Vencer 3 fases da Jornada', event: 'jornadaWin', target: 3, reward: 200, chest: 'incomum', group: 'jornada' },
+  { id: 's-mundos-novos', text: 'Vencer 2 fases do Cassino Clandestino em diante', event: 'jornadaNova', target: 2, reward: 300, chest: 'raro', group: 'jornada' },
   { id: 's-maos40', text: 'Ganhar 40 mãos', event: 'handWin', target: 40, reward: 200, group: 'maos' },
 ];
 
@@ -127,7 +130,7 @@ export interface MatchContext {
   stake: number | null;
   summary: MatchSummary;
   /** Partida da Jornada: vitória e estrelas novas. */
-  journey?: { won: boolean; newStars: number; boss: boolean };
+  journey?: { won: boolean; newStars: number; boss: boolean; series?: [number, number]; world?: number; reachedNew?: boolean };
 }
 
 /** Quanto cada evento avançou nesta partida. Partida abandonada não conta como jogada nem vencida. */
@@ -153,6 +156,7 @@ export function matchEvents({ mode, level, stake, summary, journey }: MatchConte
     trucoPedido: summary.stats.trucosAskedWon ?? 0,
     jornadaWin: journey?.won ? 1 : 0,
     jornadaStar: journey?.newStars ?? 0,
+    jornadaNova: journey?.won && ((journey.world ?? 0) >= 3 || !journey.reachedNew) ? 1 : 0,
   };
 }
 

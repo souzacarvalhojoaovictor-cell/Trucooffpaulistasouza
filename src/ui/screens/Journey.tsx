@@ -8,6 +8,10 @@ import {
   Broom,
   Coins as CoinsIcon,
   Crown,
+  Gift,
+  LockKey,
+  Question,
+  Trophy,
   EyeSlash,
   HandPalm,
   Hourglass,
@@ -35,6 +39,8 @@ import {
   claimMilestone,
   LEVELS,
   MODIFIERS,
+  SERIES_TARGET,
+  isSeries,
   PLANNED_LEVELS,
   STAR_COINS,
   levelStars,
@@ -67,6 +73,10 @@ const MOD_ICON: Record<string, ReactNode> = {
   copy: <Copy weight="duotone" />,
   eye: <Eye weight="duotone" />,
   cards: <Cards weight="duotone" />,
+  question: <Question weight="bold" />,
+  gift: <Gift weight="duotone" />,
+  lock: <LockKey weight="duotone" />,
+  trophy: <Trophy weight="duotone" />,
 };
 
 /** Selos dos modificadores (ficha da fase e topo da mesa). */
@@ -161,6 +171,7 @@ export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { sav
       <div className="journey-scroll" ref={scrollRef} key={world.id}>
         <div className={`journey-world scene-${world.scene}`} style={{ height }}>
           {world.scene === 'clube' && <ClubScene height={height} />}
+          {world.scene === 'cassino' && <CasinoScene height={height} />}
           <BotecoScene
             hidden={world.scene !== 'boteco'}
             height={height}
@@ -286,6 +297,26 @@ function ClubScene({ height }: { height: number }) {
   );
 }
 
+/** Cenário do Mundo 3: porão escuro, luz vermelha, roletas, fichas e fumaça. */
+function CasinoScene({ height }: { height: number }) {
+  const rows = Math.floor((height - 260) / 320);
+  return (
+    <div className="casino-scene" aria-hidden>
+      <div className="casino-sign" style={{ top: height - 70 }}>
+        Cassino Clandestino
+      </div>
+      {Array.from({ length: rows }, (_, r) => (
+        <div key={r} className="casino-row" style={{ top: 210 + r * 320 }}>
+          <i className={`red-lamp ${r % 2 ? 'l' : 'r'}`} />
+          {r % 2 === 0 ? <i className="roulette l" /> : <i className="roulette r" />}
+          <i className={`chips ${r % 2 ? 'r' : 'l'}`} />
+          <i className={`smoke ${r % 2 ? 'l' : 'r'}`} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function BotecoScene({ height, sideAt, hidden }: { height: number; sideAt: (y: number) => 'l' | 'r'; hidden?: boolean }) {
   if (hidden) return null;
   const rows = Math.floor((height - 260) / 300);
@@ -346,10 +377,18 @@ export function LevelSheet({ level: l, save, locked, onClose, onPlay }: { level:
         <div className="ls-facts">
           <span>
             <b>{l.mode}</b> · bots {LEVEL_LABEL[l.level]}
-            {l.bossLevel && <> · chefão no {LEVEL_LABEL[l.bossLevel]}</>}
+            {l.bossLevel && <> · time do chefão no {LEVEL_LABEL[l.bossLevel]}</>}
           </span>
           <span>
-            Até <b>{l.modifiers.find((m) => m.id === 'PARTIDA_CURTA')?.points ?? l.target}</b> pontos
+            {isSeries(l) ? (
+              <>
+                Melhor de 3 partidas de <b>{SERIES_TARGET}</b> pontos
+              </>
+            ) : (
+              <>
+                Até <b>{l.modifiers.find((m) => m.id === 'PARTIDA_CURTA')?.points ?? l.target}</b> pontos
+              </>
+            )}
           </span>
           {boss && (
             <span className="ls-boss">
@@ -406,7 +445,7 @@ export function LevelSheet({ level: l, save, locked, onClose, onPlay }: { level:
 }
 
 /** Fim de fase: estrelas aparecendo uma a uma, moedas, prêmios exclusivos e próxima fase. */
-export function JourneyEnd({ level: l, result, won, scores, coins, save, names = ['NÓS', 'ELES'], onNext, onRetry, onMap, onMenu, onEquip }: { onMenu?: () => void; names?: [string, string]; level: JourneyLevel; result: JourneyResult; won: boolean; scores: [number, number]; coins: number; save: SaveData; onNext: () => void; onRetry: () => void; onMap: () => void; onEquip: (ids: string[]) => void }) {
+export function JourneyEnd({ level: l, result, won, scores, series, coins, save, names = ['NÓS', 'ELES'], onNext, onRetry, onMap, onMenu, onEquip }: { series?: boolean; onMenu?: () => void; names?: [string, string]; level: JourneyLevel; result: JourneyResult; won: boolean; scores: [number, number]; coins: number; save: SaveData; onNext: () => void; onRetry: () => void; onMap: () => void; onEquip: (ids: string[]) => void }) {
   const items = result.items.map((id) => itemById(id)).filter((i): i is NonNullable<typeof i> => !!i);
   const [equipped, setEquipped] = useState(false);
   const boss = l.boss ? BOSSES[l.boss] : undefined;
@@ -435,6 +474,7 @@ export function JourneyEnd({ level: l, result, won, scores, coins, save, names =
           </li>
         ))}
       </ul>
+      {series && <div className="series-end">Placar da série (melhor de 3)</div>}
       <div className="end-score small-score">
         <div>
           <small>{names[0]}</small>

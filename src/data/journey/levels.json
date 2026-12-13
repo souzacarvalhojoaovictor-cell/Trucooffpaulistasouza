@@ -112,6 +112,24 @@
    "nameFx": "name:ouro",
    "gender": "m",
    "taunt": "Bem-vindo ao Clube. Aqui cada um recebe quatro cartas e o truco vale seis."
+  },
+  "madame-roleta": {
+   "name": "Madame Roleta",
+   "title": "a Dona do Porão",
+   "avatar": "cassino-roleta",
+   "frame": "frame:rubi",
+   "nameFx": "name:fogo",
+   "gender": "f",
+   "taunt": "Faça sua aposta, querido. A vira só eu sei qual é."
+  },
+  "coringa": {
+   "name": "O Coringa Mascarado",
+   "title": "o dono do Cassino",
+   "avatar": "cassino-coringa",
+   "frame": "frame:cartas",
+   "nameFx": "name:neon",
+   "gender": "m",
+   "taunt": "Por trás da máscara, todo mundo é coringa. Aqui ninguém corre!"
   }
  },
  "levels": [
@@ -1237,6 +1255,611 @@
    "boss": "barao",
    "bossLevel": "dificil",
    "intro": "O presidente do clube recebe você: duas viras, quatro cartas na mão e truco valendo 6. Ele e o parceiro jogam no Difícil."
+  },
+  {
+   "id": 41,
+   "name": "Entrada pelos fundos",
+   "mode": "2x2",
+   "level": "dificil",
+   "target": 12,
+   "modifiers": [],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "signals",
+     "n": 4
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 110
+   }
+  },
+  {
+   "id": 42,
+   "name": "Vira no escuro",
+   "mode": "1x1",
+   "level": "dificil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "VIRA_ESCONDIDA"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 1
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 110
+   },
+   "intro": "A vira fica virada até o fim da 1ª rodada: a primeira carta vai sem saber a manilha."
+  },
+  {
+   "id": 43,
+   "name": "Mesa dos fundos",
+   "mode": "3x3",
+   "level": "dificil",
+   "target": 12,
+   "modifiers": [],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handsWon",
+     "n": 6
+    },
+    {
+     "goal": "noRun"
+    }
+   ],
+   "reward": {
+    "coins": 110
+   }
+  },
+  {
+   "id": 44,
+   "name": "Ninguém foge",
+   "mode": "2x2",
+   "level": "dificil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "SEM_CORRER"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 2
+    },
+    {
+     "goal": "handWorth",
+     "n": 6
+    }
+   ],
+   "reward": {
+    "coins": 110
+   },
+   "intro": "Aqui ninguém corre de truco: só aceitar ou aumentar. Pense duas vezes antes de trucar."
+  },
+  {
+   "id": 45,
+   "name": "Baralho em dobro",
+   "mode": "1x1",
+   "level": "dificil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "DUAS_VIRAS"
+    },
+    {
+     "id": "MAO_DE_4"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "zapRounds",
+     "n": 1
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 110
+   }
+  },
+  {
+   "id": 46,
+   "name": "Carta marcada",
+   "mode": "2x2",
+   "level": "dificil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "MINHA_CARTA_ABERTA"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucoAskedWon",
+     "n": 1
+    },
+    {
+     "goal": "oppBelow",
+     "n": 9
+    }
+   ],
+   "reward": {
+    "coins": 110
+   },
+   "intro": "Uma das suas cartas fica virada para cima: os adversários sabem dela. Use isso a seu favor."
+  },
+  {
+   "id": 47,
+   "name": "Silêncio na roleta",
+   "mode": "3x3",
+   "level": "dificil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "TEMPO_CURTO",
+     "seconds": 8
+    },
+    {
+     "id": "PARCEIRO_MUDO"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handsWon",
+     "n": 6
+    },
+    {
+     "goal": "oppBelow",
+     "n": 9
+    }
+   ],
+   "reward": {
+    "coins": 110
+   }
+  },
+  {
+   "id": 48,
+   "name": "Primeira surpresa",
+   "mode": "1x1",
+   "level": "dificil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "PRIMEIRA_SURPRESA"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handsWon",
+     "n": 7
+    },
+    {
+     "goal": "oppBelow",
+     "n": 7
+    }
+   ],
+   "reward": {
+    "coins": 110
+   },
+   "intro": "Na 1ª rodada todos jogam a carta virada e ela só aparece no fim da rodada."
+  },
+  {
+   "id": 49,
+   "name": "Dívida de jogo",
+   "mode": "2x2",
+   "level": "dificil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "COMECA_PERDENDO",
+     "scores": [
+      3,
+      9
+     ]
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 2
+    },
+    {
+     "goal": "handWorth",
+     "n": 6
+    }
+   ],
+   "reward": {
+    "coins": 110
+   },
+   "intro": "Você chega devendo: a partida começa 3 x 9 para eles."
+  },
+  {
+   "id": 50,
+   "name": "Madame Roleta, a Dona do Porão",
+   "mode": "2x2",
+   "level": "dificil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "VIRA_ESCONDIDA"
+    },
+    {
+     "id": "TRUCO_DOBRADO"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 2
+    },
+    {
+     "goal": "oppBelow",
+     "n": 6
+    }
+   ],
+   "reward": {
+    "coins": 300
+   },
+   "boss": "madame-roleta",
+   "bossLevel": "mestre",
+   "intro": "A dona do porão gira a roleta: a vira fica escondida até o fim da 1ª rodada e o truco vale 6. Ela e o parceiro jogam no Mestre."
+  },
+  {
+   "id": 51,
+   "name": "Sem rede",
+   "mode": "1x1",
+   "level": "dificil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "SEM_MANILHA"
+    },
+    {
+     "id": "SEM_CORRER"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handsWon",
+     "n": 7
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 110
+   }
+  },
+  {
+   "id": 52,
+   "name": "Cartas na mesa",
+   "mode": "3x3",
+   "level": "dificil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "CARTA_ABERTA"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucoAskedWon",
+     "n": 1
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 110
+   }
+  },
+  {
+   "id": 53,
+   "name": "Baralho limpo, vira suja",
+   "mode": "2x2",
+   "level": "dificil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "BARALHO_LIMPO"
+    },
+    {
+     "id": "VIRA_ESCONDIDA"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "signals",
+     "n": 4
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 110
+   }
+  },
+  {
+   "id": 54,
+   "name": "Aposta rápida",
+   "mode": "1x1",
+   "level": "dificil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "PARTIDA_CURTA",
+     "points": 6
+    },
+    {
+     "id": "TRUCO_DOBRADO"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handWorth",
+     "n": 6
+    },
+    {
+     "goal": "oppBelow",
+     "n": 3
+    }
+   ],
+   "reward": {
+    "coins": 110
+   }
+  },
+  {
+   "id": 55,
+   "name": "Chuva de Zap",
+   "mode": "2x2",
+   "level": "dificil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "TODOS_SAO_ZAP"
+    },
+    {
+     "id": "DUAS_VIRAS"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "zapRounds",
+     "n": 2
+    },
+    {
+     "goal": "noRun"
+    }
+   ],
+   "reward": {
+    "coins": 110
+   }
+  },
+  {
+   "id": 56,
+   "name": "Quatro na manga",
+   "mode": "3x3",
+   "level": "dificil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "MAO_DE_4"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handsWon",
+     "n": 6
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 2
+    }
+   ],
+   "reward": {
+    "coins": 110
+   }
+  },
+  {
+   "id": 57,
+   "name": "Olho no relógio",
+   "mode": "1x1",
+   "level": "dificil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "MINHA_CARTA_ABERTA"
+    },
+    {
+     "id": "TEMPO_CURTO",
+     "seconds": 8
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 1
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 110
+   }
+  },
+  {
+   "id": 58,
+   "name": "Surpresa em silêncio",
+   "mode": "2x2",
+   "level": "dificil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "PRIMEIRA_SURPRESA"
+    },
+    {
+     "id": "PARCEIRO_MUDO"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucoAskedWon",
+     "n": 1
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 110
+   }
+  },
+  {
+   "id": 59,
+   "name": "Virada no porão",
+   "mode": "3x3",
+   "level": "dificil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "COMECA_PERDENDO",
+     "scores": [
+      0,
+      8
+     ]
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 2
+    },
+    {
+     "goal": "handWorth",
+     "n": 6
+    }
+   ],
+   "reward": {
+    "coins": 110
+   },
+   "intro": "A partida começa 0 x 8 para eles. Só uma virada salva o trio."
+  },
+  {
+   "id": 60,
+   "name": "O Coringa Mascarado",
+   "mode": "2x2",
+   "level": "dificil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "MELHOR_DE_3"
+    },
+    {
+     "id": "VIRA_ESCONDIDA"
+    },
+    {
+     "id": "SEM_CORRER"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "seriesSweep"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 3
+    }
+   ],
+   "reward": {
+    "coins": 450
+   },
+   "boss": "coringa",
+   "bossLevel": "mestre",
+   "intro": "O dono de verdade do cassino. Melhor de 3 partidas de 6 pontos, vira escondida e ninguém corre de truco. Ele e o parceiro jogam no Mestre."
   }
  ],
  "milestones": [
@@ -1280,6 +1903,21 @@
    "stars": 120,
    "chest": "epico",
    "after": 38
+  },
+  {
+   "stars": 135,
+   "chest": "epico",
+   "after": 44
+  },
+  {
+   "stars": 150,
+   "chest": "epico",
+   "after": 53
+  },
+  {
+   "stars": 165,
+   "chest": "epico",
+   "after": 57
   }
  ]
 }

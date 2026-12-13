@@ -1,6 +1,6 @@
 import { claimed, record, rid } from './rewards';
 import { ALL_ITEMS, CATEGORIES, collectionProgress, isOwned, THEMES, themeItems } from './catalog';
-import { MILESTONES, WORLDS, totalStars } from './journey';
+import { BOSSES, LEVELS, MILESTONES, WORLDS, isSeries, levelById, totalStars } from './journey';
 import type { ModeKey, ModeStats, SaveData } from './store';
 import { bestRivalWins, RIVALS, rivalsBeaten } from './rivals';
 
@@ -31,6 +31,22 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'jornada-30', name: 'Mundo 1 brilhando', desc: 'Conquiste 30 estrelas na Jornada', reward: 300, goal: (s) => [Math.min(30, totalStars(s)), 30] },
   { id: 'jornada-valdir', name: 'Derrotou o Dono do Boteco', desc: 'Vença o Seu Valdir, chefão do Mundo 1', reward: 300, goal: (s) => [s.journey?.[20]?.[0] ? 1 : 0, 1] },
   { id: 'jornada-mundo1', name: 'Mundo 1 com todas as estrelas', desc: 'Pegue as 3 estrelas de todas as fases do Boteco da Esquina', reward: 500, goal: (s) => [worldStars(s, 1), 60] },
+  // pedido 43: chefão de cada mundo e cada mundo com 3 estrelas em todas as fases (os mundos entram quando as fases chegam)
+  ...WORLDS.filter((w) => w.id >= 2 && LEVELS.some((l) => l.id === w.to)).flatMap((w) => {
+    const boss = levelById(w.to)?.boss;
+    const bossName = (boss ? BOSSES[boss]?.name ?? 'o chefão' : 'o chefão').replace(/^(O|A) /, (m) => m.toLowerCase());
+    return [
+      { id: `jornada-chefe-mundo${w.id}`, name: `Derrotou ${bossName}`, desc: `Vença ${bossName}, chefão do ${w.name}`, reward: 300 + (w.id - 1) * 100, goal: (s: SaveData): [number, number] => [s.journey?.[w.to]?.[0] ? 1 : 0, 1] },
+      { id: `jornada-mundo${w.id}`, name: `Mundo ${w.id} com todas as estrelas`, desc: `Pegue as 3 estrelas de todas as fases do ${w.name}`, reward: 500 + (w.id - 1) * 150, goal: (s: SaveData): [number, number] => [worldStars(s, w.id), (w.to - w.from + 1) * 3] },
+    ];
+  }),
+  {
+    id: 'serie-2x0',
+    name: 'Varrida',
+    desc: 'Vença uma série Melhor de 3 por 2 a 0',
+    reward: 250,
+    goal: (s: SaveData): [number, number] => [LEVELS.some((l) => isSeries(l) && l.stars.some((g, i) => g.goal === 'seriesSweep' && s.journey?.[l.id]?.[i])) ? 1 : 0, 1],
+  },
   ...WORLDS.map((w) => ({
     id: `jornada-colecao-${w.id}`,
     name: w.id === 1 ? 'Colecionador da Jornada' : `Colecionador da Jornada · Mundo ${w.id}`,

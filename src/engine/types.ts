@@ -56,6 +56,14 @@ export interface Variant {
   openCard?: boolean;
   /** MAO_DE_4: quatro cartas para cada um (continua melhor de 3). */
   handSize?: number;
+  /** VIRA_ESCONDIDA: a vira fica virada até o fim da 1ª rodada. */
+  hiddenVira?: boolean;
+  /** PRIMEIRA_SURPRESA: na 1ª rodada as cartas ficam viradas e são reveladas juntas no fim. */
+  blindFirstRound?: boolean;
+  /** MINHA_CARTA_ABERTA: só estas cadeiras têm 1 carta virada para cima. */
+  openCardSeats?: number[];
+  /** SEM_CORRER: ninguém corre de truco (a mão de 11 não muda). */
+  noRun?: boolean;
 }
 
 export const DEFAULT_LADDER = [1, 3, 6, 9, 12];
@@ -83,6 +91,8 @@ export interface PlayView {
   /** null quando a carta foi jogada coberta. */
   card: Card | null;
   covered: boolean;
+  /** PRIMEIRA_SURPRESA: carta virada que só aparece no fim da 1ª rodada (não é carta coberta). */
+  hidden?: boolean;
 }
 
 export interface RoundView {
@@ -155,6 +165,7 @@ export type GameEvent =
   | { type: 'run'; seat: Seat; team: TeamId; value: number }
   | { type: 'fold'; seat: Seat; team: TeamId }
   | { type: 'roundEnd'; round: number; result: RoundResult; winnerSeat: Seat | null }
+  | { type: 'surprise'; plays: { seat: Seat; card: Card }[] }
   | { type: 'vote'; seat: Seat; team: TeamId; vote: TrucoVote; value: number }
   | { type: 'reveal'; seat: Seat; cards: Card[] }
   | { type: 'handEnd'; result: HandResult; scores: [number, number] }
@@ -231,6 +242,8 @@ export interface PlayerView {
   revealed: RevealEvent[];
   /** CARTA_ABERTA: a carta aberta de cada cadeira enquanto ainda está na mão (null se já saiu). */
   openCards: (Card | null)[];
+  /** VIRA_ESCONDIDA: a vira ainda está virada (a `vira` da visão não tem manilha). */
+  viraHidden?: boolean;
   chat: ChatEvent[];
   handResult: HandResult | null;
   winnerTeam: TeamId | null;
@@ -244,6 +257,8 @@ export interface PlayerView {
     canFold: boolean;
     mustRespond: boolean;
     canRaise: boolean;
+    /** Pode correr do truco pendente (SEM_CORRER tira essa opção). */
+    canRun: boolean;
     raiseValue: number | null;
     mao11Decision: boolean;
     /** Pode votar no truco pendente (time trucado, sem ser quem decide). */

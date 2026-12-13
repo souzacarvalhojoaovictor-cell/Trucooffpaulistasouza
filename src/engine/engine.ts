@@ -62,8 +62,11 @@ interface FullState {
   revealed: RevealEvent[];
   /** Cartas iniciais da mão (para estatísticas/conquistas do próprio jogador). */
   initialHands: Card[][];
-  openCards?: Card[];
+  openCards?: (Card | null)[];
 }
+
+/** Vira de mentira enquanto a verdadeira está virada: sem manilha nenhuma (força só pela ordem das cartas). */
+const HIDDEN_VIRA = (): Card => ({ rank: '4', suit: 'o', rule: { none: true } });
 
 export class IllegalActionError extends Error {}
 
@@ -193,7 +196,12 @@ export class GameEngine {
       s.vira.rule = { ...(s.vira.rule ?? {}), second: { rank: v2.rank, suit: v2.suit } };
     }
     // carta aberta: a primeira carta recebida por cada um fica virada para cima
-    s.openCards = this.config.variant?.openCard ? s.hands.map((h) => ({ ...h[0] })) : [];
+    const openSeats = this.config.variant?.openCardSeats;
+    s.openCards = this.config.variant?.openCard
+      ? s.hands.map((h) => ({ ...h[0] }))
+      : openSeats
+        ? s.hands.map((h, i) => (openSeats.includes(i) ? { ...h[0] } : null))
+        : [];
     s.initialHands = s.hands.map((h) => h.slice());
     const starter = (s.dealer + 1) % n;
     s.rounds = [{ starter, plays: [], result: null, winnerSeat: null }];
@@ -277,6 +285,7 @@ export class GameEngine {
         return this.respond(seat, action.type);
       case 'fold': {
         if (s.phase !== 'playing' || seat !== s.currentSeat) throw new IllegalActionError('Não é sua vez');
+        if (this.noFold()) throw new IllegalActionError('Sem correr nesta fase');
         const team = teamOf(seat);
         this.emit({ type: 'fold', seat, team });
         this.endHand({ winnerTeam: (1 - team) as TeamId, points: s.truco.value, reason: 'fold', bySeat: seat });
@@ -382,6 +391,7 @@ export class GameEngine {
     const s = this.s;
     const p = s.truco.pending;
     if (s.phase !== 'truco' || !p || seat !== p.responder) throw new IllegalActionError('Não há truco para responder');
+    if (kind === 'run' && this.config.variant?.noRun) throw new IllegalActionError('Sem correr nesta fase: aceite ou aumente');
     const team = teamOf(seat);
     s.votes = [];
     if (kind === 'accept') {
@@ -415,7 +425,8 @@ export class GameEngine {
     const [card] = hand.splice(index, 1);
     const round = s.rounds[s.rounds.length - 1];
     round.plays.push({ seat, card, covered });
-    this.emit({ type: 'play', seat, card: covered ? null : card, covered, round: s.rounds.length - 1 });
+    const blind = this.blindRound();
+    this.emit({ type: 'play', seat, card: covered || blind ? null : card, covered, round: s.rounds.length - 1 });
 
     if (round.plays.length < this.numPlayers) {
       s.currentSeat = (seat + 1) % this.numPlayers;
@@ -424,6 +435,8 @@ export class GameEngine {
     const { result, winnerSeat } = resolveRound(round.plays, s.vira);
     round.result = result;
     round.winnerSeat = winnerSeat;
+    // PRIMEIRA_SURPRESA: as cartas viradas aparecem todas juntas agora
+    if (blind) this.emit({ type: 'surprise', plays: round.plays.map((x) => ({ seat: x.seat, card: { ...x.card } })) });
     this.emit({ type: 'roundEnd', round: s.rounds.length - 1, result, winnerSeat });
 
     const outcome = handOutcome(s.rounds.map((r) => r.result!));
@@ -442,6 +455,23 @@ export class GameEngine {
       return;
     }
     this.endHand({ winnerTeam: outcome, points: s.truco.value, reason: 'rounds' });
+  }
+
+  /** SEM_CORRER: depois de aceito o truco, também não dá para largar a mão. */
+  private noFold(): boolean {
+    return !!this.config.variant?.noRun && this.s.truco.value > 1 && this.s.mao11Team === null;
+  }
+
+  /** PRIMEIRA_SURPRESA: 1ª rodada em andamento (cartas viradas). */
+  private blindRound(): boolean {
+    const s = this.s;
+    return !!this.config.variant?.blindFirstRound && !s.ferro && s.rounds.length === 1 && s.rounds[0].result === null;
+  }
+
+  /** VIRA_ESCONDIDA: a vira só aparece quando a 1ª rodada termina. */
+  private viraHidden(): boolean {
+    const s = this.s;
+    return !!this.config.variant?.hiddenVira && s.phase !== 'handEnd' && s.phase !== 'gameOver' && s.rounds.length === 1 && s.rounds[0].result === null;
   }
 
   private endHand(result: HandResult) {
@@ -493,6 +523,8 @@ export class GameEngine {
     const pending = s.truco.pending;
     const mustRespond = s.phase === 'truco' && !!pending && pending.responder === seat;
     const canTruco = this.canTruco(seat);
+    const viraHidden = this.viraHidden();
+    const blind = this.blindRound();
     const partnerHands =
       s.mao11Team === team && n > 2
         ? Array.from({ length: n }, (_, i) => i)
@@ -509,14 +541,19 @@ export class GameEngine {
       scores: [...s.scores],
       handNo: s.handNo,
       dealer: s.dealer,
-      vira: structuredClone(s.vira),
+      vira: viraHidden ? HIDDEN_VIRA() : structuredClone(s.vira),
+      viraHidden,
       hand: s.hands[seat].map((c) => (s.ferro ? null : { ...c })),
       handSizes: s.hands.map((h) => h.length),
       rounds: s.rounds.map((r) => ({
         starter: r.starter,
         result: r.result,
         winnerSeat: r.winnerSeat,
-        plays: r.plays.map((p) => ({ seat: p.seat, covered: p.covered, card: p.covered ? null : { ...p.card } })),
+        plays: r.plays.map((p) =>
+          blind && p.seat !== seat
+            ? { seat: p.seat, covered: false, hidden: true, card: null }
+            : { seat: p.seat, covered: p.covered, card: p.covered ? null : { ...p.card } },
+        ),
       })),
       currentRound: s.rounds.length - 1,
       currentSeat: s.currentSeat,
@@ -536,15 +573,16 @@ export class GameEngine {
       log: s.log
         .filter((e) => e.ev.type !== 'vote' || teamOf(e.ev.seat) === team)
         .slice(-60)
-        .map((e) => structuredClone(e)),
+        .map((e) => (viraHidden && e.ev.type === 'deal' ? { ...e, ev: { ...e.ev, vira: HIDDEN_VIRA() } } : structuredClone(e))),
       legal: {
         canPlay: myTurn,
         canCover: this.canCover(seat),
         canTruco,
         trucoValue: canTruco ? this.next(s.truco.value) : null,
-        canFold: myTurn,
+        canFold: myTurn && !this.noFold(),
         mustRespond,
         canRaise: mustRespond && this.next(pending!.value) !== null,
+        canRun: mustRespond && !this.config.variant?.noRun,
         raiseValue: mustRespond ? this.next(pending!.value) : null,
         mao11Decision: s.phase === 'mao11' && s.mao11Decider === seat,
         canVote: this.canVote(seat),

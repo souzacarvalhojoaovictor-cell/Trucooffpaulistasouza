@@ -355,6 +355,38 @@ for (const t of [
   const i = svg.lastIndexOf('</g>');
   writeFileSync(join(outDir, `${t.id}.svg`), svg.slice(0, i) + t.gear + svg.slice(i));
 }
+// Mundo 3 "Cassino Clandestino": chefões Madame Roleta e O Coringa Mascarado
+const ROLETA_GEAR = `<g>
+  <path d="M300 360 C360 250 480 210 588 210 C696 210 816 250 876 360 C760 320 420 320 300 360 Z" fill="#8a0a14" stroke="#3a0208" stroke-width="10"/>
+  <circle cx="588" cy="300" r="58" fill="#141414" stroke="#d8b450" stroke-width="10"/>
+  <circle cx="588" cy="300" r="40" fill="none" stroke="#c8141e" stroke-width="16" stroke-dasharray="12 12"/>
+  <circle cx="588" cy="300" r="14" fill="#d8b450"/>
+  <path d="M588 240 C560 150 600 90 650 60 C640 120 630 170 600 240 Z" fill="#141414" stroke="#3a0208" stroke-width="6"/>
+  <circle cx="330" cy="660" r="20" fill="#d8b450"/><circle cx="846" cy="660" r="20" fill="#d8b450"/>
+  <path d="M200 990 C220 900 320 870 420 870 L760 870 C860 875 920 905 940 990 Z" fill="#8a0a14" stroke="#3a0208" stroke-width="10"/>
+  <path d="M440 880 C500 940 676 940 736 880" fill="none" stroke="#d8b450" stroke-width="14"/>
+</g>`;
+const CORINGA_GEAR = `<g>
+  <path d="M330 380 C300 250 220 170 140 150 C210 230 250 300 300 400 Z" fill="#7a1ad8" stroke="#2a0a50" stroke-width="10"/>
+  <path d="M588 330 C560 200 560 110 588 40 C616 110 616 200 588 330 Z" fill="#c8141e" stroke="#5a0a0e" stroke-width="10"/>
+  <path d="M846 380 C876 250 956 170 1036 150 C966 230 926 300 876 400 Z" fill="#1f8a3a" stroke="#0c3a16" stroke-width="10"/>
+  <path d="M290 400 C420 300 756 300 886 400 L870 440 C740 360 436 360 306 440 Z" fill="#14141a" stroke="#000" stroke-width="8"/>
+  <circle cx="140" cy="150" r="28" fill="#ffd27a" stroke="#8a6420" stroke-width="6"/>
+  <circle cx="588" cy="40" r="28" fill="#ffd27a" stroke="#8a6420" stroke-width="6"/>
+  <circle cx="1036" cy="150" r="28" fill="#ffd27a" stroke="#8a6420" stroke-width="6"/>
+  <path d="M380 500 C430 450 540 460 588 500 C636 460 746 450 796 500 C800 560 760 590 700 590 C650 590 620 560 588 545 C556 560 526 590 476 590 C416 590 376 560 380 500 Z" fill="#14141a" stroke="#d8b450" stroke-width="8"/>
+  <ellipse cx="480" cy="525" rx="40" ry="22" fill="#2a2a34"/><ellipse cx="696" cy="525" rx="40" ry="22" fill="#2a2a34"/>
+  <path d="M200 990 C220 880 320 860 420 860 L760 860 C860 865 920 900 940 990 Z" fill="#2a0a50" stroke="#000" stroke-width="10"/>
+  <path d="M420 860 L470 920 L520 860 L570 920 L620 860 L670 920 L720 860 L760 900" fill="none" stroke="#ffd27a" stroke-width="12"/>
+</g>`;
+for (const t of [
+  { id: 'cassino-roleta', seed: 'madame-roleta', hair: 'variant41', bg: ['1c0408', 'a01020'] as [string, string], gear: ROLETA_GEAR },
+  { id: 'cassino-coringa', seed: 'coringa-mascarado', hair: 'variant08', bg: ['0c0410', '5a1a8a'] as [string, string], gear: CORINGA_GEAR },
+]) {
+  const svg = createAvatar(lorelei as never, { seed: t.seed, radius: 50, size: 128, hair: [t.hair], beardProbability: 0, glassesProbability: 0, earringsProbability: 0, hairAccessoriesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: t.bg } as never).toString();
+  const i = svg.lastIndexOf('</g>');
+  writeFileSync(join(outDir, `${t.id}.svg`), svg.slice(0, i) + t.gear + svg.slice(i));
+}
 const count = (g: Gender) => list.filter((a) => a.gender === g).length;
 if (count('m') < 12 || count('f') < 12 || count('u') < 4) throw new Error('Avatares insuficientes de algum gênero');
 const credits = { lorelei: { title: meta.title, creator: meta.creator, source: meta.source, license: meta.license } };

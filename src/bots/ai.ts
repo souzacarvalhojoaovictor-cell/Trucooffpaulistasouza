@@ -189,7 +189,7 @@ function buildKnowledge(input: BotInput, rng: Rng): Knowledge {
   if (myHand.length === view.hand.length) known.set(me, myHand);
   for (const ph of view.partnerHands) known.set(ph.seat, ph.cards);
   for (const cs of known.values()) cs.forEach((c) => seen.add(key(c)));
-  seen.add(key(view.vira));
+  if (!view.viraHidden) seen.add(key(view.vira));
   const v2 = view.vira.rule?.second;
   if (v2) seen.add(key({ rank: v2.rank, suit: v2.suit }));
   const playedBy = new Map<Seat, Card[]>();
@@ -596,7 +596,7 @@ export function readPlays(view: Pick<PlayerView, 'rounds' | 'vira' | 'numPlayers
 
 /** Maior força que ainda pode aparecer (cartas que eu não vi). */
 function unseenMax(view: PlayerView): number {
-  const seen = new Set<string>([key(view.vira)]);
+  const seen = new Set<string>(view.viraHidden ? [] : [key(view.vira)]);
   for (const c of view.hand) if (c) seen.add(key(c));
   for (const ph of view.partnerHands) for (const c of ph.cards) seen.add(key(c));
   for (const r of view.rounds) for (const p of r.plays) if (p.card) seen.add(key(p.card));
@@ -997,6 +997,12 @@ function respondTruco(input: BotInput, p: number, rng: Rng): { action: Action; r
 
 /** Voto honesto de um bot no truco pendente, pela própria mão. */
 export function botVote(view: PlayerView): 'run' | 'accept' | 'raise' {
+  const v = botVoteRaw(blindView(view));
+  // SEM_CORRER: correr não é opção, então o voto vira "aceitar"
+  return v === 'run' && view.variant?.noRun ? 'accept' : v;
+}
+
+function botVoteRaw(view: PlayerView): 'run' | 'accept' | 'raise' {
   const sc = handScore(view.hand.filter((c): c is Card => !!c), view.vira);
   const pend = view.truco.pending;
   const rule = pend ? scoreRule(view, pend.value) : null;
@@ -1018,7 +1024,37 @@ function thinkFor(p: number | undefined, close: boolean, nCards: number): 'quick
 }
 
 /** Ponto de entrada: decide a ação de um bot a partir da sua visão da mesa. */
+/**
+ * PRIMEIRA_SURPRESA: na 1ª rodada as cartas dos outros estão viradas. Para o bot é como
+ * abrir a rodada: tira as jogadas viradas da mesa e devolve essa carta (desconhecida) à mão de quem jogou.
+ */
+export function blindView(view: PlayerView): PlayerView {
+  const cur = view.rounds[view.rounds.length - 1];
+  if (!cur || !cur.plays.some((p) => p.hidden)) return view;
+  const hidden = new Set(cur.plays.filter((p) => p.hidden).map((p) => p.seat));
+  const kept = cur.plays.filter((p) => !p.hidden);
+  const mine = kept.some((p) => p.seat === view.seat);
+  return {
+    ...view,
+    handSizes: view.handSizes.map((n, i) => (hidden.has(i) ? n + 1 : n)),
+    rounds: [...view.rounds.slice(0, -1), { ...cur, starter: view.seat, plays: kept }],
+    currentSeat: mine ? (view.seat + 1) % view.numPlayers : view.currentSeat,
+  };
+}
+
+/** SEM_CORRER: quando não dá para correr, o bot aceita. */
+function noRunFix(d: BotDecision, view: PlayerView): BotDecision {
+  if (d.action.type === 'run' && view.legal.mustRespond && !view.legal.canRun) return { ...d, action: { type: 'accept' }, reason: 'Sem correr nesta fase: aceita' };
+  return d;
+}
+
 export function decide(input: BotInput): BotDecision {
+  const real = input.view;
+  const view = blindView(real);
+  return noRunFix(decideInner(view === real ? input : { ...input, view }), real);
+}
+
+function decideInner(input: BotInput): BotDecision {
   const { view } = input;
   const rng = makeRng(input.seed);
   const L = view.legal;

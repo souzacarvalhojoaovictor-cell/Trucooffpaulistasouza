@@ -4,7 +4,7 @@ import { sound } from '../audio/sound';
 import type { Level } from '../bots/ai';
 import { ACHIEVEMENTS, claimableAchievements, syncAchievements } from '../state/achievements';
 import { applyMatch, claimableMissions, refreshMissions } from '../state/missions';
-import { applyJourney, levelById, totalStars, unlockedUpTo, type JourneyResult } from '../state/journey';
+import { applyJourney, worldOf, isSeries, levelById, seriesStep, totalStars, unlockedUpTo, type JourneyResult, type SeriesState } from '../state/journey';
 import type { MatchSummary } from '../state/controller';
 import {
   awardNormalWin,
@@ -83,6 +83,8 @@ export type GameSetup = {
   /** Duelo da mesma mão (pedido 32.7). */
   duel?: Duel;
   duelMe?: string;
+  /** Série MELHOR_DE_3 em andamento (fase da Jornada). */
+  series?: SeriesState;
   key: number;
 };
 
@@ -92,6 +94,7 @@ type Screen =
   | { id: 'play' }
   | { id: 'journey'; focus?: number }
   | { id: 'journeyEnd'; setup: GameSetup; summary: MatchSummary; result: JourneyResult }
+  | { id: 'seriesNext'; setup: GameSetup; summary: MatchSummary }
   | { id: 'dailyEnd'; setup: GameSetup; summary: MatchSummary; result: DailyResult }
   | { id: 'mode'; apostado: boolean }
   | { id: 'difficulty'; mode: ModeKey }
@@ -391,10 +394,33 @@ export function App() {
     }
     const jl = setup.journey ? levelById(setup.journey) : undefined;
     if (jl) {
+      // MELHOR_DE_3: cada partida conta nas estatísticas; a fase (estrelas e prêmio) só no fim da série
+      const step = isSeries(jl) ? seriesStep(setup.series, summary) : undefined;
+      if (step && !step.done) {
+        update((s) => {
+          let next = { ...s };
+          const st = { ...next.stats[setup.mode] };
+          st.games += 1;
+          if (summary.won) {
+            st.wins += 1;
+            st.streak += 1;
+            st.bestStreak = Math.max(st.bestStreak, st.streak);
+          } else st.streak = 0;
+          for (const k of ['trucosAsked', 'trucosAskedWon', 'trucosAccepted', 'trucosRan', 'zapWins', 'mao11Played', 'mao11Won'] as const) st[k] += summary.stats[k] ?? 0;
+          next.stats = { ...next.stats, [setup.mode]: st };
+          next = applyMatch(next, { mode: setup.mode, level: setup.level, stake: null, summary });
+          const sync = syncAchievements(next);
+          for (const id of sync.unlocked) if (!unlockedRef.current.includes(id)) unlockedRef.current.push(id);
+          return sync.save;
+        });
+        window.setTimeout(() => setScreen({ id: 'seriesNext', setup: { ...setup, series: step.state }, summary }), 1800);
+        return;
+      }
+      const jsum = step ? step.summary : summary;
       // Jornada: estrelas, moedas da fase e prêmio; conta para estatísticas e missões
-      const result = applyJourney(saveRef.current, jl, summary).result;
+      const result = applyJourney(saveRef.current, jl, jsum).result;
       update((s) => {
-        let next = applyJourney(s, jl, summary).save;
+        let next = applyJourney(s, jl, jsum).save;
         const st = { ...next.stats[setup.mode] };
         st.games += 1;
         if (summary.won) {
@@ -404,13 +430,13 @@ export function App() {
         } else st.streak = 0;
         for (const k of ['trucosAsked', 'trucosAskedWon', 'trucosAccepted', 'trucosRan', 'zapWins', 'mao11Played', 'mao11Won'] as const) st[k] += summary.stats[k] ?? 0;
         next.stats = { ...next.stats, [setup.mode]: st };
-        next = applyMatch(next, { mode: setup.mode, level: setup.level, stake: null, summary, journey: { won: summary.won, newStars: result.newStars.filter(Boolean).length, boss: !!jl.boss } });
+        next = applyMatch(next, { mode: setup.mode, level: setup.level, stake: null, summary, journey: { won: jsum.won, newStars: result.newStars.filter(Boolean).length, boss: !!jl.boss, series: jsum.series, world: worldOf(jl.id)?.id, reachedNew: unlockedUpTo(s) >= 41 } });
         next = applyEventMatch(next, { mode: setup.mode, level: setup.level, stake: null, summary });
         const sync = syncAchievements(next);
         for (const id of sync.unlocked) if (!unlockedRef.current.includes(id)) unlockedRef.current.push(id);
         return sync.save;
       });
-      window.setTimeout(() => setScreen({ id: 'journeyEnd', setup, summary, result }), summary.aborted ? 0 : 1800);
+      window.setTimeout(() => setScreen({ id: 'journeyEnd', setup, summary: jsum, result }), summary.aborted ? 0 : 1800);
       return;
     }
     let coinsDelta = setup.stake !== null ? (summary.won ? setup.stake : -setup.stake) : 0;
@@ -625,6 +651,32 @@ export function App() {
       }
       case 'journey':
         return <JourneyMap save={save} update={update} flash={flash} focus={screen.focus} onBack={() => setScreen({ id: 'play' })} onPlay={startJourney} />;
+      case 'seriesNext': {
+        const w = screen.setup.series?.wins ?? [0, 0];
+        const l = levelById(screen.setup.journey!)!;
+        return (
+          <div className="screen series-screen">
+            <TopBar save={save} />
+            <div className="series-next">
+              <small className="muted">Fase {l.id} · Melhor de 3</small>
+              <h2>{screen.summary.won ? 'Você venceu a partida!' : 'Eles venceram a partida'}</h2>
+              <div className="sn-score">
+                {w[0]} x {w[1]}
+              </div>
+              <p className="muted">Série · partida {w[0] + w[1] + 1} de 3. Vence a fase quem ganhar 2 partidas.</p>
+              <button className="btn big primary" onClick={() => setScreen({ id: 'game', setup: { ...screen.setup, key: Date.now() } })}>
+                Próxima partida
+              </button>
+              <button
+                className="btn"
+                onClick={() => setScreen({ id: 'journey', focus: l.id })}
+              >
+                Desistir da série
+              </button>
+            </div>
+          </div>
+        );
+      }
       case 'journeyEnd': {
         const l = levelById(screen.setup.journey!)!;
         return (
@@ -632,7 +684,8 @@ export function App() {
             level={l}
             result={screen.result}
             won={screen.summary.won}
-            scores={screen.summary.scores}
+            scores={screen.summary.series ?? screen.summary.scores}
+            series={!!screen.summary.series}
             coins={save.coins}
             save={save}
             onEquip={(ids) => update((s) => equipItems(s, ids))}

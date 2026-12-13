@@ -28,7 +28,12 @@ export type ModifierId =
   | 'TEMPO_CURTO'
   | 'DUAS_VIRAS'
   | 'CARTA_ABERTA'
-  | 'MAO_DE_4';
+  | 'MAO_DE_4'
+  | 'VIRA_ESCONDIDA'
+  | 'PRIMEIRA_SURPRESA'
+  | 'MINHA_CARTA_ABERTA'
+  | 'SEM_CORRER'
+  | 'MELHOR_DE_3';
 
 export interface ModifierRef {
   id: ModifierId;
@@ -52,7 +57,9 @@ export type StarGoal =
   | { goal: 'handsWon'; n: number }
   | { goal: 'trucoAskedWon'; n: number }
   | { goal: 'handWorth'; n: number }
-  | { goal: 'mao11Won'; n: number };
+  | { goal: 'mao11Won'; n: number }
+  /** MELHOR_DE_3: vencer a série sem perder nenhuma partida (2 a 0). */
+  | { goal: 'seriesSweep' };
 
 export interface JourneyLevel {
   id: number;
@@ -149,6 +156,11 @@ export const MODIFIERS: Record<ModifierId, { label: string; short: (m: ModifierR
   DUAS_VIRAS: { label: 'Duas viras', short: () => 'Duas viras: 8 manilhas. O grupo da carta mais forte fica acima; dentro do grupo vale o naipe.', icon: 'copy' },
   CARTA_ABERTA: { label: 'Carta aberta', short: () => 'Cada jogador tem 1 carta virada para cima, visível para todos.', icon: 'eye' },
   MAO_DE_4: { label: 'Mão de 4', short: () => 'Quatro cartas para cada um; continua melhor de 3 (sobra uma).', icon: 'cards' },
+  VIRA_ESCONDIDA: { label: 'Vira escondida', short: () => 'A vira fica virada até o fim da 1ª rodada: ninguém sabe a manilha ao jogar a 1ª carta.', icon: 'question' },
+  PRIMEIRA_SURPRESA: { label: 'Primeira surpresa', short: () => 'Na 1ª rodada todos jogam a carta virada; as cartas aparecem juntas no fim da rodada.', icon: 'gift' },
+  MINHA_CARTA_ABERTA: { label: 'Minha carta aberta', short: () => 'Uma das suas cartas fica virada para cima, visível para todos.', icon: 'eye' },
+  SEM_CORRER: { label: 'Sem correr', short: () => 'Ninguém corre de truco, seis, nove ou doze: só aceitar ou aumentar. A mão de 11 não muda.', icon: 'lock' },
+  MELHOR_DE_3: { label: 'Melhor de 3', short: () => 'Série de partidas de 6 pontos: vence a fase quem ganhar 2 partidas.', icon: 'trophy' },
 };
 
 const has = (l: JourneyLevel, id: ModifierId) => l.modifiers.find((m) => m.id === id);
@@ -168,15 +180,64 @@ export function matchRules(l: JourneyLevel): { variant: Variant; targetScore: nu
   if (has(l, 'DUAS_VIRAS')) variant.twoViras = true;
   if (has(l, 'CARTA_ABERTA')) variant.openCard = true;
   if (has(l, 'MAO_DE_4')) variant.handSize = 4;
+  if (has(l, 'VIRA_ESCONDIDA')) variant.hiddenVira = true;
+  if (has(l, 'PRIMEIRA_SURPRESA')) variant.blindFirstRound = true;
+  if (has(l, 'MINHA_CARTA_ABERTA')) variant.openCardSeats = [0];
+  if (has(l, 'SEM_CORRER')) variant.noRun = true;
   const curta = has(l, 'PARTIDA_CURTA');
   const perdendo = has(l, 'COMECA_PERDENDO');
   const tempo = has(l, 'TEMPO_CURTO');
   return {
     variant,
-    targetScore: curta ? curta.points ?? 6 : l.target,
+    targetScore: has(l, 'MELHOR_DE_3') ? SERIES_TARGET : curta ? curta.points ?? 6 : l.target,
     initialScores: perdendo ? perdendo.scores ?? [0, 6] : undefined,
     turnSeconds: tempo ? tempo.seconds ?? 8 : undefined,
   };
+}
+
+// ------------------------------------------------------------------ série MELHOR_DE_3
+
+/** Pontos de cada partida da série e partidas para vencer. */
+export const SERIES_TARGET = 6;
+export const SERIES_WINS = 2;
+
+export function isSeries(l: JourneyLevel | undefined): boolean {
+  return !!l && !!has(l, 'MELHOR_DE_3');
+}
+
+/** Andamento da série: vitórias [nós, eles] e o somatório das partidas já jogadas. */
+export interface SeriesState {
+  wins: [number, number];
+  acc?: MatchSummary;
+}
+
+function mergeSummary(a: MatchSummary | undefined, b: MatchSummary): MatchSummary {
+  if (!a) return b;
+  const stats: Record<string, number> = { ...(a.stats as Record<string, number>) };
+  for (const [k, v] of Object.entries(b.stats)) if (typeof v === 'number') stats[k] = (stats[k] ?? 0) + v;
+  return {
+    ...b,
+    highlights: [...a.highlights, ...b.highlights],
+    stats,
+    events: {
+      handsWon: a.events.handsWon + b.events.handsWon,
+      trucadaWon: a.events.trucadaWon + b.events.trucadaWon,
+      bestHandWon: Math.max(a.events.bestHandWon, b.events.bestHandWon),
+      signals: a.events.signals + b.events.signals,
+    },
+  };
+}
+
+/**
+ * Fim de uma partida da série. `done` quando alguém chega a 2 vitórias (ou o jogador sai):
+ * aí `summary` vale pela série inteira (venceu = ganhou a série; contagens somadas; `series` = placar).
+ */
+export function seriesStep(st: SeriesState | undefined, s: MatchSummary): { state: SeriesState; done: boolean; summary: MatchSummary } {
+  const wins: [number, number] = [...(st?.wins ?? [0, 0])] as [number, number];
+  if (!s.aborted) wins[s.won ? 0 : 1] += 1;
+  const acc = mergeSummary(st?.acc, s);
+  const done = s.aborted || wins[0] >= SERIES_WINS || wins[1] >= SERIES_WINS;
+  return { state: { wins, acc }, done, summary: { ...acc, won: !s.aborted && wins[0] >= SERIES_WINS, aborted: s.aborted, series: wins } };
 }
 
 export function starText(g: StarGoal): string {
@@ -201,6 +262,8 @@ export function starText(g: StarGoal): string {
       return `Ganhe uma mão valendo ${g.n} ou mais`;
     case 'mao11Won':
       return `Vença ${g.n} ${g.n === 1 ? 'mão de 11' : 'mãos de 11'}`;
+    case 'seriesSweep':
+      return 'Vença a série por 2 a 0';
   }
 }
 
@@ -229,6 +292,8 @@ export function evaluateStars(l: JourneyLevel, s: MatchSummary): [boolean, boole
         return s.events.bestHandWon >= g.n;
       case 'mao11Won':
         return (s.stats.mao11Won ?? 0) >= g.n;
+      case 'seriesSweep':
+        return !!s.series && s.series[0] >= SERIES_WINS && s.series[1] === 0;
     }
   };
   return [ok(l.stars[0]), ok(l.stars[1]), ok(l.stars[2])];
