@@ -1,7 +1,8 @@
 import { eventPhase } from '../../state/event';
-import { CheckCircle, Clock, LockSimple, Sparkle, Star, Storefront } from '@phosphor-icons/react';
+import { CheckCircle, Clock, Funnel, LockSimple, Sparkle, Star, Storefront } from '@phosphor-icons/react';
+import { activeFilters, applyFilter, DEFAULT_FILTER, GROUPS, SORTS, type InvFilter } from '../../state/invFilter';
 import { useState } from 'react';
-import { shopAvailability, collectionProgress, isOwned, itemsOf, RARITY_ORDER, THEMES, type ItemKind, type ShopItem } from '../../state/catalog';
+import { shopAvailability, collectionProgress, isOwned, itemsOf, RARITY, RARITY_ORDER, THEMES, type ItemKind, type Rarity, type ShopItem } from '../../state/catalog';
 import { activeSetBonus, equipTheme, isEquipped, themeProgress } from '../../state/themes';
 import { KitIcon } from '../cardArt';
 import type { SaveData } from '../../state/store';
@@ -26,9 +27,19 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
   const eq = save.equipped;
   const has = (it: ShopItem) => isOwned(save.owned, it.id);
   // coleção: todos os itens do jogo; os seus primeiro, depois por raridade
-  const items = (tab === 'colecoes' ? [] : itemsOf(tab)).sort(
-    (a, b) => Number(has(b)) - Number(has(a)) || RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity) || a.price - b.price,
-  );
+  const [filter, setFilter] = useState<InvFilter>(loadFilter);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const setF = (f: InvFilter) => {
+    setFilter(f);
+    try {
+      sessionStorage.setItem(FILTER_KEY, JSON.stringify(f));
+    } catch {
+      /* sem armazenamento */
+    }
+  };
+  const allOfKind = tab === 'colecoes' ? [] : itemsOf(tab);
+  const items = applyFilter(allOfKind, filter, has);
+  const nActive = activeFilters(filter);
   const prog = collectionProgress(save.owned);
   const cur = prog.byKind.find((k) => k.kind === tab) ?? { label: 'Coleções', have: 0, total: 0 };
   const bonus = activeSetBonus(save);
@@ -156,7 +167,20 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
         <div className="coll-bar thin">
           <i style={{ width: pct(cur.have, cur.total) }} />
         </div>
+        <button className={`btn small filter-btn ${nActive ? 'on' : ''}`} onClick={() => setFiltersOpen(true)}>
+          <Funnel size={16} weight={nActive ? 'fill' : 'bold'} /> Filtros{nActive ? <span className="filter-count">{nActive}</span> : null}
+        </button>
       </div>}
+      {tab !== 'colecoes' && nActive > 0 && (
+        <p className="small muted filter-summary">
+          Mostrando {items.length} de {allOfKind.length} ·{' '}
+          <button className="btn link" onClick={() => setF(DEFAULT_FILTER)}>
+            Limpar filtros
+          </button>
+        </p>
+      )}
+      {tab !== 'colecoes' && items.length === 0 && <p className="muted center">Nenhum item com esses filtros.</p>}
+      {filtersOpen && <FilterSheet value={filter} onChange={setF} onClose={() => setFiltersOpen(false)} />}
       {tab === 'avatar' && <p className="small muted center">Toque num avatar liberado para usar. Os bloqueados se desbloqueiam na loja.</p>}
       <div className="shelf grid">
         {items.map((it) => {
@@ -250,6 +274,88 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
 }
 
 /** Item exclusivo da Jornada: selo com a fase e atalho para o mapa. */
+const FILTER_KEY = 'truco-offline:filtro-inventario';
+function loadFilter(): InvFilter {
+  try {
+    const raw = sessionStorage.getItem(FILTER_KEY);
+    if (raw) return { ...DEFAULT_FILTER, ...(JSON.parse(raw) as Partial<InvFilter>) };
+  } catch {
+    /* ignore */
+  }
+  return DEFAULT_FILTER;
+}
+
+/** Painel de filtros: Raridade (quais aparecem), Ordenar e Grupo. */
+function FilterSheet({ value, onChange, onClose }: { value: InvFilter; onChange: (f: InvFilter) => void; onClose: () => void }) {
+  const [sec, setSec] = useState<'raridade' | 'ordenar' | 'grupo'>('raridade');
+  const all = value.rarities.length === 0;
+  const toggle = (r: Rarity) => {
+    const cur = all ? [...RARITY_ORDER] : value.rarities;
+    const next = cur.includes(r) ? cur.filter((x) => x !== r) : [...cur, r];
+    onChange({ ...value, rarities: next.length === RARITY_ORDER.length ? [] : next });
+  };
+  return (
+    <Modal onClose={onClose} className="sheet filter-sheet">
+      <h3>Filtros</h3>
+      <div className="filter-tabs" role="tablist">
+        {(
+          [
+            ['raridade', 'Raridade'],
+            ['ordenar', 'Ordenar'],
+            ['grupo', 'Grupo'],
+          ] as const
+        ).map(([id, label]) => (
+          <button key={id} role="tab" aria-selected={sec === id} className={`btn ${sec === id ? 'gold' : ''}`} onClick={() => setSec(id)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {sec === 'raridade' && (
+        <div className="filter-opts">
+          <p className="small muted">Escolha quais raridades aparecem.</p>
+          {RARITY_ORDER.map((r) => {
+            const on = all || value.rarities.includes(r);
+            return (
+              <button key={r} className={`filter-opt ${on ? 'on' : ''}`} style={{ ['--c' as string]: RARITY[r].color }} onClick={() => toggle(r)} aria-pressed={on}>
+                <i className="fo-check">{on ? '✓' : ''}</i> <span style={{ color: RARITY[r].color }}>{RARITY[r].label}</span>
+              </button>
+            );
+          })}
+          <button className="btn link" onClick={() => onChange({ ...value, rarities: [] })}>
+            Todas
+          </button>
+        </div>
+      )}
+      {sec === 'ordenar' && (
+        <div className="filter-opts">
+          {SORTS.map((o) => (
+            <button key={o.id} className={`filter-opt radio ${value.sort === o.id ? 'on' : ''}`} onClick={() => onChange({ ...value, sort: o.id })} aria-pressed={value.sort === o.id}>
+              <i className="fo-check">{value.sort === o.id ? '●' : ''}</i> {o.label}
+            </button>
+          ))}
+        </div>
+      )}
+      {sec === 'grupo' && (
+        <div className="filter-opts">
+          {GROUPS.map((g) => (
+            <button key={g.id} className={`filter-opt radio ${value.group === g.id ? 'on' : ''}`} style={g.color ? { ['--c' as string]: g.color } : undefined} onClick={() => onChange({ ...value, group: g.id })} aria-pressed={value.group === g.id}>
+              <i className="fo-check">{value.group === g.id ? '●' : ''}</i> <span style={g.color ? { color: g.color } : undefined}>{g.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="modal-actions">
+        <button className="btn" onClick={() => onChange(DEFAULT_FILTER)}>
+          Limpar
+        </button>
+        <button className="btn primary" onClick={onClose}>
+          Ver itens
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
 /** Rótulo das peças de evento que o jogador não tem: no evento, onde ganhar; depois, "Evento passado". */
 function eventLabel(): string {
   return eventPhase() === 'fora' ? 'Evento passado · pode voltar no próximo ano' : 'Missão do Evento de Natal';
