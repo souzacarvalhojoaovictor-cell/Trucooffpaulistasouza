@@ -77,7 +77,11 @@ type Constraint =
   | { seat: Seat; kind: 'weakCount'; count: number }
   | { seat: Seat; kind: 'noStrong' }
   | { seat: Seat; kind: 'strong' }
-  | { seat: Seat; kind: 'decent' };
+  | { seat: Seat; kind: 'decent' }
+  /** Dedução pelo descarte: as cartas que ainda tem são de força >= s. */
+  | { seat: Seat; kind: 'above'; s: number }
+  /** Venceu com carta alta sem precisar: não tem nada de força entre lo e hi. */
+  | { seat: Seat; kind: 'noBetween'; lo: number; hi: number };
 
 interface Knowledge {
   me: Seat;
@@ -254,6 +258,20 @@ function buildKnowledge(input: BotInput, rng: Rng): Knowledge {
       }
     }
   }
+  // dedução pelo descarte (cartas jogadas abertas na mesa; vale para humano e bots)
+  const dw = DEDUCE_WEIGHT[params.level];
+  if (dw > 0) {
+    const burnTrust = params.level === 'mestre' ? 1 - burnBluffRate(input.profile) : 1;
+    for (const d of readPlays(view)) {
+      if (d.seat === me || known.has(d.seat) || d.contradicted) continue;
+      if (d.kind === 'above') {
+        const w = dw * (isHuman(d.seat) ? burnTrust : 1);
+        constraints.push({ c: { seat: d.seat, kind: 'above', s: d.s }, prob: w });
+      } else if (params.level === 'dificil' || params.level === 'mestre') {
+        constraints.push({ c: { seat: d.seat, kind: 'noBetween', lo: d.lo, hi: d.hi }, prob: dw * 0.6 });
+      }
+    }
+  }
   return { me, n: view.numPlayers, vira: view.vira, pool, known, constraints, playedBy, coveredBy };
 }
 
@@ -277,12 +295,23 @@ function satisfies(c: Constraint, hand: Card[], k: Knowledge): boolean {
       return !all.some((x) => x.rank === m || x.rank === '3');
     case 'decent':
       return all.some((x) => x.rank === m || x.rank === '3' || x.rank === '2');
+    case 'above':
+      return hand.every((x) => strength(x, k.vira) >= c.s);
+    case 'noBetween':
+      return !hand.some((x) => {
+        const v = strength(x, k.vira);
+        return v > c.lo && v < c.hi;
+      });
   }
 }
 
 /** Sorteia uma distribuição das cartas não vistas entre os outros jogadores. */
 function sampleWorld(view: PlayerView, k: Knowledge, rng: Rng): Card[][] | null {
-  const active = k.constraints.filter((x) => rng() < x.prob).map((x) => x.c);
+  // restrições de "mão forte pelo descarte" vão por último (completam a mão com cartas fortes)
+  const active = k.constraints
+    .filter((x) => rng() < x.prob)
+    .map((x) => x.c)
+    .sort((a, b) => Number(a.kind === 'above') - Number(b.kind === 'above'));
   const hands: Card[][] = [];
   for (let attempt = 0; attempt < 25; attempt++) {
     const pool = k.pool.slice();
@@ -296,6 +325,15 @@ function sampleWorld(view: PlayerView, k: Knowledge, rng: Rng): Card[][] | null 
       if (k.known.has(c.seat)) continue;
       const have = forced.get(c.seat) ?? [];
       if (have.length >= view.handSizes[c.seat]) continue;
+      if (c.kind === 'above') {
+        while (have.length < view.handSizes[c.seat]) {
+          const j = pool.findIndex((x) => strength(x, k.vira) >= c.s);
+          if (j < 0) break;
+          have.push(pool.splice(j, 1)[0]);
+        }
+        forced.set(c.seat, have);
+        continue;
+      }
       if (satisfies(c, have, k) && c.kind !== 'weak') continue;
       let idx = -1;
       if (c.kind === 'card') idx = pool.findIndex((x) => x.rank === c.card.rank && x.suit === c.card.suit);
@@ -327,7 +365,7 @@ function sampleWorld(view: PlayerView, k: Knowledge, rng: Rng): Card[][] | null 
       // mão de ferro: nem a própria mão é conhecida — já sorteada acima
     }
     for (const c of active) {
-      if (c.kind === 'weak' || c.kind === 'strong' || c.kind === 'decent' || c.kind === 'noStrong') {
+      if (c.kind === 'weak' || c.kind === 'strong' || c.kind === 'decent' || c.kind === 'noStrong' || c.kind === 'above' || c.kind === 'noBetween') {
         if (!k.known.has(c.seat) && !satisfies(c, hands[c.seat], k)) {
           ok = false;
           break;
@@ -485,11 +523,206 @@ export function handScore(cards: Card[], vira: Card): number {
   return Math.min(1, best * 0.6 + second * 0.4 + (s.length === 3 && s[2] >= 7 ? 0.08 : 0));
 }
 
-// ------------------------------------------------------------------ decisões
+// ------------------------------------------------------------------ leitura pelo descarte
 
-function legalPlayIndices(view: PlayerView): number[] {
-  return view.hand.map((_, i) => i);
+/** Peso da dedução pelo descarte por nível (Fácil não deduz). */
+const DEDUCE_WEIGHT: Record<Level, number> = { facil: 0, medio: 0.6, dificil: 0.85, mestre: 0.9 };
+
+/** Com que frequência o humano "queima alto para blefar" (histórico público). */
+export function burnBluffRate(profile?: OpponentProfile): number {
+  const obs = profile?.burnObs ?? 0;
+  const bl = profile?.burnBluffs ?? 0;
+  return Math.max(0, Math.min(0.95, (bl + 0.3) / (obs + 3)));
 }
+
+export type PlayReading =
+  | { seat: Seat; kind: 'above'; s: number; card: Card; contradicted: boolean }
+  | { seat: Seat; kind: 'noBetween'; lo: number; hi: number; card: Card; contradicted: boolean };
+
+/**
+ * Lê as jogadas abertas da mão atual como um jogador experiente:
+ * - "queimou" (carta que não mudava quem ganhava a rodada) → o que sobrou deve ser mais forte;
+ * - venceu com carta alta sem adversário depois → não tinha carta intermediária que vencesse.
+ * `contradicted`: uma carta jogada depois desmente a leitura (ele queimou alto de propósito).
+ * Só usa o que aconteceu na mesa.
+ */
+export function readPlays(view: Pick<PlayerView, 'rounds' | 'vira' | 'numPlayers'>, extraKnown?: Map<Seat, Card[]>): PlayReading[] {
+  const out: PlayReading[] = [];
+  const n = view.numPlayers;
+  const st = (c: Card | null) => (c ? strength(c, view.vira) : -1);
+  view.rounds.forEach((r, ri) => {
+    const left = 2 - ri; // cartas que sobram na mão depois desta rodada
+    if (left <= 0) return;
+    r.plays.forEach((p, j) => {
+      if (!p.card) return;
+      let T = -Infinity, O = -Infinity;
+      for (const q of r.plays.slice(0, j)) {
+        if (teamOf(q.seat) === teamOf(p.seat)) T = Math.max(T, st(q.card));
+        else O = Math.max(O, st(q.card));
+      }
+      if (j === 0) return; // abriu a rodada: nada a deduzir
+      const sc = st(p.card);
+      const M = Math.max(T, O);
+      const later: Card[] = [];
+      for (const r2 of view.rounds.slice(ri + 1)) for (const q of r2.plays) if (q.seat === p.seat && q.card) later.push(q.card);
+      later.push(...(extraKnown?.get(p.seat) ?? []));
+      const burn = sc < M || (sc === M && T === M);
+      if (burn) {
+        out.push({ seat: p.seat, kind: 'above', s: sc, card: p.card, contradicted: later.some((c) => st(c) < sc) });
+        return;
+      }
+      // venceu sem adversário depois dele na rodada: deveria ter usado a menor que vence
+      const oppAfter = Array.from({ length: n - j - 1 }, (_, k) => (p.seat + k + 1) % n).some((s) => teamOf(s) !== teamOf(p.seat));
+      if (!oppAfter && sc > M && M > -Infinity && sc - M > 1) {
+        out.push({
+          seat: p.seat, kind: 'noBetween', lo: M, hi: sc, card: p.card,
+          contradicted: later.some((c) => st(c) > M && st(c) < sc),
+        });
+      }
+    });
+  });
+  return out;
+}
+
+// ------------------------------------------------------------------ bom senso (camada obrigatória)
+
+/** Maior força que ainda pode aparecer (cartas que eu não vi). */
+function unseenMax(view: PlayerView): number {
+  const seen = new Set<string>([key(view.vira)]);
+  for (const c of view.hand) if (c) seen.add(key(c));
+  for (const ph of view.partnerHands) for (const c of ph.cards) seen.add(key(c));
+  for (const r of view.rounds) for (const p of r.plays) if (p.card) seen.add(key(p.card));
+  let m = -Infinity;
+  for (const c of fullDeck(view.vira.rule?.ranks)) if (!seen.has(key(c))) m = Math.max(m, strength(c, view.vira));
+  return m;
+}
+
+function tableBest(view: PlayerView): { T: number; O: number } {
+  const cur = view.rounds[view.rounds.length - 1];
+  let T = -Infinity, O = -Infinity;
+  for (const p of cur.plays) {
+    const s = p.card ? strength(p.card, view.vira) : -1;
+    if (teamOf(p.seat) === view.team) T = Math.max(T, s);
+    else O = Math.max(O, s);
+  }
+  return { T, O };
+}
+
+/** Cadeiras que ainda jogam nesta rodada depois de `from` (exclusive). */
+function seatsAfter(view: PlayerView, from: Seat, includeFrom = false): Seat[] {
+  const cur = view.rounds[view.rounds.length - 1];
+  const left = view.numPlayers - cur.plays.length;
+  const r: Seat[] = [];
+  for (let k = includeFrom ? 0 : 1; k < left; k++) r.push((from + k) % view.numPlayers);
+  return r;
+}
+
+/**
+ * Jogadas de bom senso permitidas agora (vale para TODOS os níveis; nem os erros
+ * propositais escapam disso):
+ * - carta que não muda quem ganha a rodada (rodada perdida, ou parceiro já ganhando) → só a MAIS FRACA;
+ * - rodada já garantida pelo parceiro → a mais fraca (nunca gastar manilha ou 3);
+ * - para vencer sendo o último adversário a jogar → a MENOR carta que vence;
+ * - nunca gastar carta maior que a menor carta imbatível;
+ * - último a jogar: nunca escolher uma carta que perde a mão se outra não perde.
+ */
+export function sensiblePlays(view: PlayerView): number[] {
+  const idxs = view.hand.map((_, i) => i);
+  if (view.ferro || view.hand.some((c) => !c) || idxs.length <= 1) return idxs;
+  const cur = view.rounds[view.rounds.length - 1];
+  if (cur.plays.length === 0) return idxs; // abre a rodada: decisão de leitura
+  const ss = (view.hand as Card[]).map((c) => strength(c, view.vira));
+  const asc = idxs.slice().sort((a, b) => ss[a] - ss[b]);
+  const lowest = asc[0];
+  const { T, O } = tableBest(view);
+  const M = Math.max(T, O);
+  const after = seatsAfter(view, view.seat);
+  const oppAfter = after.filter((s) => teamOf(s) !== view.team).length;
+  const unseen = unseenMax(view);
+  const allowed = new Set<number>([lowest]);
+  const decided = T > O && (oppAfter === 0 || T > unseen);
+  if (!decided) {
+    const tie = asc.find((i) => ss[i] === O && O === M && T < M);
+    if (tie !== undefined) allowed.add(tie);
+    const above = asc.filter((i) => ss[i] > M);
+    if (above.length) {
+      if (oppAfter === 0) allowed.add(above[0]);
+      else {
+        const firstSafe = above.find((i) => ss[i] > unseen);
+        for (const i of above) if (firstSafe === undefined || ss[i] <= ss[firstSafe]) allowed.add(i);
+      }
+    }
+  }
+  if (after.length === 0) {
+    // último da rodada: resultado exato de cada opção
+    const prev: RoundResult[] = [];
+    for (const r of view.rounds) if (r.result !== null) prev.push(r.result);
+    const rank = (i: number): number => {
+      const mine = Math.max(T, ss[i]);
+      const r: RoundResult = mine > O ? view.team : mine === O ? 'tie' : ((1 - view.team) as TeamId);
+      const o = outcome(prev.concat([r]));
+      return o === view.team ? 2 : o === null || o === 'tie' ? 1 : 0;
+    };
+    const best = Math.max(...[...allowed].map(rank), ...idxs.map(rank));
+    // se alguma carta ganha a mão (ou evita perder), fica só com a menor que faz isso
+    const okIdx = asc.filter((i) => rank(i) === best);
+    const keep = [...allowed].filter((i) => rank(i) === best);
+    if (!keep.length) return [okIdx[0]];
+    return keep.sort((a, b) => ss[a] - ss[b]);
+  }
+  return [...allowed].sort((a, b) => ss[a] - ss[b]);
+}
+
+/** Ajusta uma escolha para a jogada de bom senso mais próxima. */
+function clampPlay(view: PlayerView, index: number, ok: number[]): number {
+  if (ok.includes(index)) return index;
+  const hand = view.hand as Card[];
+  const ss = hand.map((c) => strength(c, view.vira));
+  const { T, O } = tableBest(view);
+  const M = Math.max(T, O);
+  if (ss[index] > M) {
+    const up = ok.filter((i) => ss[i] > M);
+    if (up.length) return up[0];
+  }
+  return ok[0];
+}
+
+/**
+ * Mão já decidida com certeza (só com o que está na mesa e a própria mão):
+ * 'win' = nada que falta jogar muda o resultado a nosso favor perdido; 'loss' = idem contra.
+ */
+export function certainHand(view: PlayerView): 'win' | 'loss' | null {
+  if (view.ferro || view.hand.some((c) => !c)) return null;
+  const cur = view.rounds[view.rounds.length - 1];
+  const prev: RoundResult[] = [];
+  for (const r of view.rounds) if (r.result !== null) prev.push(r.result);
+  if (cur.result !== null) return null;
+  const { T, O } = tableBest(view);
+  const remaining = seatsAfter(view, view.currentSeat, true);
+  const myMax = Math.max(-Infinity, ...(view.hand as Card[]).map((c) => strength(c, view.vira)));
+  const unseen = unseenMax(view);
+  let myBestPossible = T;
+  let myGuaranteed = T;
+  let oppBestPossible = O;
+  for (const s of remaining) {
+    if (teamOf(s) === view.team) {
+      if (s === view.seat) {
+        myBestPossible = Math.max(myBestPossible, myMax);
+        myGuaranteed = Math.max(myGuaranteed, myMax);
+      } else {
+        const ph = view.partnerHands.find((h) => h.seat === s);
+        const pm = ph ? Math.max(-Infinity, ...ph.cards.map((c) => strength(c, view.vira))) : Infinity;
+        myBestPossible = Math.max(myBestPossible, pm);
+      }
+    } else oppBestPossible = Math.max(oppBestPossible, unseen);
+  }
+  const oppTeam = (1 - view.team) as TeamId;
+  if (myBestPossible < O && outcome(prev.concat([oppTeam])) === oppTeam) return 'loss';
+  if (myGuaranteed > oppBestPossible && outcome(prev.concat([view.team])) === view.team) return 'win';
+  return null;
+}
+
+// ------------------------------------------------------------------ decisões
 
 function currentOppBest(view: PlayerView): { my: number; opp: number } {
   const cur = view.rounds[view.rounds.length - 1];
@@ -506,37 +739,40 @@ function chooseCard(input: BotInput, k: Knowledge, rng: Rng): { index: number; c
   const { view, params } = input;
   const cfg = LEVEL_CFG[params.level];
   const hand = view.hand as Card[];
-  const idxs = legalPlayIndices(view);
+  // camada de bom senso: só jogadas razoáveis entram na decisão do nível
+  const idxs = sensiblePlays(view);
+  const fix = (i: number) => clampPlay(view, i, idxs);
   const ss = hand.map((c) => strength(c, view.vira));
-  const lowest = idxs.reduce((a, b) => (ss[b] < ss[a] ? b : a));
-  const highest = idxs.reduce((a, b) => (ss[b] > ss[a] ? b : a));
+  const all = hand.map((_, i) => i);
+  const lowest = all.reduce((a, b) => (ss[b] < ss[a] ? b : a));
+  const highest = all.reduce((a, b) => (ss[b] > ss[a] ? b : a));
   const { my, opp } = currentOppBest(view);
-  const winners = idxs.filter((i) => ss[i] > opp).sort((a, b) => ss[a] - ss[b]);
+  const winners = all.filter((i) => ss[i] > opp).sort((a, b) => ss[a] - ss[b]);
   const partnerWinning = my > opp && my > -Infinity;
 
   // instruções do parceiro (alta prioridade)
   const instr = partnerSaid(view, ['faz', 'deixa', 'eufaco', 'maior', 'baixo'], true);
   if (instr === 'faz') {
-    if (partnerWinning) return { index: lowest, covered: false, reason: 'Parceiro pediu, mas o time já está ganhando', p: 0.5 };
-    if (winners.length) return { index: winners[0], covered: false, reason: 'Parceiro pediu: menor carta que vence', p: 0.5 };
-    return { index: lowest, covered: false, reason: 'Não dá para fazer a rodada', p: 0.3, chat: ['naoDa'] };
+    if (partnerWinning) return { index: fix(lowest), covered: false, reason: 'Parceiro pediu, mas o time já está ganhando', p: 0.5 };
+    if (winners.length) return { index: fix(winners[0]), covered: false, reason: 'Parceiro pediu: menor carta que vence', p: 0.5 };
+    return { index: fix(lowest), covered: false, reason: 'Não dá para fazer a rodada', p: 0.3, chat: ['naoDa'] };
   }
   if (instr === 'deixa' || instr === 'eufaco' || instr === 'baixo') {
-    return { index: lowest, covered: false, reason: 'Parceiro vai fazer: queimar a menor', p: 0.5 };
+    return { index: fix(lowest), covered: false, reason: 'Parceiro vai fazer: queimar a menor', p: 0.5 };
   }
-  if (instr === 'maior') return { index: highest, covered: false, reason: 'Parceiro pediu a maior', p: 0.5 };
+  if (instr === 'maior') return { index: fix(highest), covered: false, reason: 'Parceiro pediu a maior', p: 0.5 };
 
   let index: number;
   let p: number;
   if (cfg.sims === 0) {
     const plays = simStart(view).plays;
-    index = policy(ss.slice(), plays, view.seat, view.currentRound);
+    index = fix(policy(ss.slice(), plays, view.seat, view.currentRound));
     p = handScore(hand, view.vira);
   } else {
     // avalia cada carta distinta
     const seenS = new Set<number>();
     let bestP = -1;
-    index = lowest;
+    index = idxs[0];
     const per = Math.max(20, Math.round(cfg.sims / Math.max(1, idxs.length)));
     for (const i of idxs.slice().sort((a, b) => ss[a] - ss[b])) {
       if (seenS.has(ss[i]) && ss[i] < 10) continue;
@@ -550,7 +786,9 @@ function chooseCard(input: BotInput, k: Knowledge, rng: Rng): { index: number; c
     }
     p = bestP;
   }
+  // erro proposital: só entre as jogadas de bom senso (o Fácil erra em "segurar ou não", nunca absurdo)
   if (rng() < cfg.err) index = idxs[Math.floor(rng() * idxs.length)];
+  index = fix(index);
 
   let reason: string;
   if (partnerWinning && index === lowest) reason = 'Seu parceiro já está ganhando: jogue a mais baixa';
@@ -641,6 +879,13 @@ function respondTruco(input: BotInput, p: number, rng: Rng): { action: Action; r
   const cur = view.truco.value;
   const nv = pend.value;
   const opp = view.scores[1 - view.team];
+  // bom senso: mão já decidida na mesa
+  const sure = certainHand(view);
+  if (sure === 'win') {
+    if (view.legal.canRaise && scoreRule(view, nv) !== 'hold') return { action: { type: 'raise' }, reason: 'Mão garantida: aumenta' };
+    return { action: { type: 'accept' }, reason: 'Mão garantida: aceita' };
+  }
+  if (sure === 'loss' && opp + cur < view.targetScore) return { action: { type: 'run' }, reason: 'Não tem como ganhar esta mão: corre' };
   let pp = p;
   const said = partnerSaid(view, ['aceita', 'corre']);
   if (said === 'aceita') pp += 0.25;
@@ -693,6 +938,9 @@ export function botVote(view: PlayerView): 'run' | 'accept' | 'raise' {
   const pend = view.truco.pending;
   const rule = pend ? scoreRule(view, pend.value) : null;
   const canRaise = pend ? pend.value < 12 && rule !== 'hold' : false;
+  const sure = certainHand(view);
+  if (sure === 'win') return canRaise ? 'raise' : 'accept';
+  if (sure === 'loss' && pend && view.scores[1 - view.team] + view.truco.value < view.targetScore) return 'run';
   if (rule === 'all-in' && canRaise) return 'raise';
   if (sc >= 0.8 && canRaise) return 'raise';
   if (sc < 0.4) return 'run';

@@ -4,7 +4,7 @@
  * a leitura do jogador e as estatísticas.
  * Bots e UI só recebem PlayerView (engine.getViewFor).
  */
-import { bestSignals, botVote, openingSignals, quickStrength, type BotDecision, type Level } from '../bots/ai';
+import { bestSignals, botVote, openingSignals, quickStrength, readPlays, type BotDecision, type Level } from '../bots/ai';
 import { botClient } from '../bots/client';
 import { PHRASE_BY_ID, phraseText } from '../bots/phrases';
 import { sound } from '../audio/sound';
@@ -1066,6 +1066,13 @@ export class MatchController {
       if (said.includes('nada')) {
         pr.chatClaims++;
         if (strong) pr.chatLies++;
+      }
+      // leitura do descarte: queimou alto e depois mostrou carta mais fraca = blefe pelo descarte
+      const rest = new Map<number, Card[]>([[HUMAN, rev ? rev.cards : []]]);
+      for (const r of readPlays(v, rest)) {
+        if (r.seat !== HUMAN || r.kind !== 'above') continue;
+        pr.burnObs = (pr.burnObs ?? 0) + 1;
+        if (r.contradicted) pr.burnBluffs = (pr.burnBluffs ?? 0) + 1;
       }
       if (said.includes('deixa') || said.includes('eufaco')) {
         pr.chatClaims++;

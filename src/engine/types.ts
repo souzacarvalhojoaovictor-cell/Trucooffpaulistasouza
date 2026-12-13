@@ -176,10 +176,14 @@ export interface OpponentProfile {
   chatClaims: number;
   /** Desses, quantas eram mentira. */
   chatLies: number;
+  /** Cartas "queimadas" (rodada que não mudava) com o resto da mão conhecido depois. */
+  burnObs?: number;
+  /** Desses, quantas vezes queimou alto e depois mostrou carta mais fraca (blefe pelo descarte). */
+  burnBluffs?: number;
 }
 
 export const EMPTY_PROFILE: OpponentProfile = {
-  hands: 0, trucoCalls: 0, knownCalls: 0, weakTrucoCalls: 0, runs: 0, trucoFaced: 0, chatClaims: 0, chatLies: 0,
+  hands: 0, trucoCalls: 0, knownCalls: 0, weakTrucoCalls: 0, runs: 0, trucoFaced: 0, chatClaims: 0, chatLies: 0, burnObs: 0, burnBluffs: 0,
 };
 
 /**
