@@ -45,6 +45,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `36-filtros-inventario.md` | Botão Filtros no inventário com 3 abas: Raridade (quais aparecem), Ordenar (raridade, preço, nome, meus/faltando primeiro) e Grupo (coleções, Natal, Réveillon, Jornada, avulsos). |
 | `37-decide-voce-natal-jornada-duplicacao.md` | Botão "Decide você" nas decisões; evento de Natal vira mini jornada; correção definitiva da duplicação de baús/missões na sincronização; sem emojis no evento; publicar cada item. |
 | `38-biscoitos-trilha-natal.md` | Na Trilha de Natal as estrelas viram biscoitos de Natal (imagem PNG gratuita do game-icons). |
+| `39-natal-sem-missoes-menu.md` | Evento de Natal sem missões: peças por vitória nas fases e por biscoitos (melhor prêmio com 24); "Sair da partida" volta para a Home; explicação do desafio diário. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

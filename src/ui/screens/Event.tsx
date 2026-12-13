@@ -7,10 +7,10 @@ import { CheckCircle, Coins, Crown, Gift, LockSimple, Snowflake, Sparkle } from 
 import { ChestArt } from '../chestArt';
 import { LEVEL_LABEL } from '../App';
 import { itemById, themeItems, isOwned } from '../../state/catalog';
-import { claimEventMission, claimTrailPrize, EVENT_BOSS_ID, TRAIL_LEVELS, TRAIL_PRIZES, trailPrizeClaimed, trailStars, trailTotal, trailUnlocked, EVENT_MISSIONS, eventEnds, eventPhase, eventState, missionDone, type EventPhase } from '../../state/event';
+import { claimTrailPrize, EVENT_BOSS_ID, TRAIL_LEVELS, TRAIL_PRIZES, trailPrizeClaimed, trailStars, trailTotal, trailUnlocked, eventEnds, eventPhase, eventState, type EventPhase } from '../../state/event';
 import type { SaveData } from '../../state/store';
 import { BOSSES } from '../../state/journey';
-import { Avatar, RarityTag, TopBar } from '../common';
+import { Avatar, TopBar } from '../common';
 import { Header } from '../App';
 import { countdown } from './Shop';
 import { ItemThumb } from './ItemPreview';
@@ -73,14 +73,14 @@ export function EventBanner({ save, phase, onOpen }: { save: SaveData; phase: Ev
   const now = useNow();
   const ends = eventEnds(now);
   const st = eventState(save, now);
-  const done = EVENT_MISSIONS.filter((m) => m.phase === 'natal' && st.claimed.includes(m.id)).length;
+  const done = trailTotal(st);
   return (
     <button className={`event-banner ev-${phase}`} onClick={onOpen}>
       <span className="eb-icon" aria-hidden>{phase === 'reveillon' ? <Sparkle size={26} weight="fill" /> : <Snowflake size={26} weight="bold" />}</span>
       <span className="eb-text">
         <b>{phase === 'reveillon' ? 'Réveillon no Boteco' : 'Natal no Boteco'}</b>
         <small>
-          {done}/10 peças · {phase === 'natal' ? `Réveillon em ${countdown(ends.natal, now)}` : `acaba em ${countdown(ends.fim, now)}`}
+          {done}/{TRAIL_LEVELS.length * 3} biscoitos · {phase === 'natal' ? `Réveillon em ${countdown(ends.natal, now)}` : `acaba em ${countdown(ends.fim, now)}`}
         </small>
       </span>
       <span className="eb-go">Ver evento</span>
@@ -93,7 +93,6 @@ export function EventScreen({ save, update, flash, onBack, onPlay }: { save: Sav
   const phase = eventPhase(now);
   const st = eventState(save, now);
   const ends = eventEnds(now);
-  const kitOwned = save.owned.includes('kit:natal');
   const total = trailTotal(st);
   const claimPrize = (n: number) => {
     const r = claimTrailPrize(save, n);
@@ -102,63 +101,7 @@ export function EventScreen({ save, update, flash, onBack, onPlay }: { save: Sav
     sound.play('coins');
     flash(`Prêmio de ${n} biscoitos: ${r.prize.item && r.coins >= 300 ? `${r.prize.label} (já tinha: +${r.coins} moedas)` : r.prize.label}`);
   };
-  const natal = EVENT_MISSIONS.filter((m) => m.phase === 'natal');
-  const rev = EVENT_MISSIONS.filter((m) => m.phase === 'reveillon');
   const have = themeItems('natal').filter((i) => isOwned(save.owned, i.id)).length;
-
-  const claim = (id: string) => {
-    const r = claimEventMission(save, id);
-    if (!r.item && !r.coins) return;
-    update((s) => claimEventMission(s, id).save);
-    sound.play('coins');
-    flash(`Você ganhou: ${r.item ? itemById(r.item)?.name ?? r.item : `${r.coins} moedas`}${r.chest ? ' · e um Baú Lendário!' : ''}`);
-  };
-
-  const row = (m: (typeof EVENT_MISSIONS)[number], locked: boolean) => {
-    const it = m.item ? itemById(m.item) : undefined;
-    const p = st.progress[m.id] ?? 0;
-    const ok = missionDone(st, m);
-    const claimed = st.claimed.includes(m.id);
-    return (
-      <li key={m.id} className={`ev-mission ${claimed ? 'claimed' : ok ? 'ready' : ''} ${locked ? 'locked' : ''}`}>
-        <span className="evm-thumb">
-          {it ? <ItemThumb it={it} save={save} /> : <Coins size={30} weight="duotone" className="evm-coins" />}
-        </span>
-        <span className="evm-body">
-          <b>{m.text}</b>
-          <small>
-            {it ? (
-              <>
-                {it.name} <RarityTag rarity={it.rarity} />
-              </>
-            ) : (
-              `${m.coins} moedas`
-            )}
-          </small>
-          <span className="evm-bar" aria-hidden>
-            <i style={{ width: `${(p / m.target) * 100}%` }} />
-          </span>
-        </span>
-        {claimed ? (
-          <span className="evm-done">
-            <CheckCircle size={22} weight="fill" /> Ganho
-          </span>
-        ) : locked ? (
-          <span className="evm-lock">
-            <LockSimple size={16} /> 31/12
-          </span>
-        ) : ok ? (
-          <button className="btn small primary" onClick={() => claim(m.id)}>
-            Resgatar
-          </button>
-        ) : (
-          <span className="evm-count tabnum">
-            {p}/{m.target}
-          </span>
-        )}
-      </li>
-    );
-  };
 
   return (
     <div className={`screen event-screen ev-${phase}`}>
@@ -226,8 +169,13 @@ export function EventScreen({ save, update, flash, onBack, onPlay }: { save: Sav
                     <b>{l.name}</b>
                     <small>
                       {b.name} · {l.mode} · {LEVEL_LABEL[l.bossLevel ?? l.level]}
-                      {final && <> · prêmio: kit Natal do Zap {kitOwned && <CheckCircle size={12} weight="fill" />}</>}
                     </small>
+                    {l.reward.item && (
+                      <small className="tn-prize">
+                        <Gift size={12} weight="duotone" /> Vencendo: <b>{itemById(l.reward.item)?.name}</b>
+                        {save.owned.includes(l.reward.item) && <CheckCircle size={12} weight="fill" />}
+                      </small>
+                    )}
                     <ModifierBadges mods={l.modifiers} compact />
                     <span className="tn-stars" aria-label={`${stars.filter(Boolean).length} de 3 biscoitos`}>
                       {stars.map((g, k) => (
@@ -248,16 +196,9 @@ export function EventScreen({ save, update, flash, onBack, onPlay }: { save: Sav
               );
             })}
           </ol>
-          <h3 className="ev-sub">
-            Coleção Natal no Boteco · {have}/10
-            <small>
-              <Gift size={14} weight="duotone" /> As 10 missões dão um Baú Lendário {st.chest && <CheckCircle size={12} weight="fill" />}
-            </small>
-          </h3>
-          <ul className="ev-missions">{natal.map((m) => row(m, false))}</ul>
-          <h3 className="ev-sub">Réveillon · 31/12 a 06/01</h3>
-          <ul className="ev-missions">{rev.map((m) => row(m, phase !== 'reveillon'))}</ul>
-          <p className="small muted">Peças do evento não aparecem na loja nem nos baús. O que você ganhar é seu para sempre.</p>
+          <p className="small muted">
+            <Gift size={14} weight="duotone" /> Coleção do evento: {have}/{themeItems('natal').length + 3} peças. Elas não aparecem na loja nem nos baús. O que você ganhar é seu para sempre.
+          </p>
         </>
       )}
     </div>

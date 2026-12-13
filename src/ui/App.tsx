@@ -52,7 +52,7 @@ import { activeSetBonus, equipItems } from '../state/themes';
 import { JourneyEnd, JourneyMap } from './screens/Journey';
 import { MissionsScreen } from './screens/Missions';
 import { EventBanner, EventScreen, LogoLights, Snow } from './screens/Event';
-import { applyEventMatch, applyTrail, claimableEvent, claimEventMission, EVENT_BOSS_ID, eventPhase } from '../state/event';
+import { applyEventMatch, applyTrail, claimableEvent, EVENT_BOSS_ID, eventPhase } from '../state/event';
 import { isEventLevel } from '../state/journey';
 import { applyDaily, dailyChallenge, DAILY_ID, type DailyResult } from '../state/daily';
 import { DailyCard, DailyEnd } from './screens/Daily';
@@ -318,7 +318,8 @@ export function App() {
     }
     if (isEventLevel(setup.journey)) {
       // Chefão de Natal: fora da Jornada (sem estrelas); a vitória entrega o kit do evento
-      const hadKit = saveRef.current.owned.includes('kit:natal');
+      const tlv = levelById(setup.journey!);
+      const hadKit = !!tlv?.reward.item && saveRef.current.owned.includes(tlv.reward.item);
       const isBoss = setup.journey === EVENT_BOSS_ID;
       const tl = levelById(setup.journey!)!;
       const trail = applyTrail(saveRef.current, tl, summary);
@@ -335,12 +336,11 @@ export function App() {
         next.stats = { ...next.stats, [setup.mode]: st };
         next = applyMatch(next, { mode: setup.mode, level: setup.level, stake: null, summary });
         next = applyEventMatch(next, { mode: setup.mode, level: setup.level, stake: null, summary, eventBoss: isBoss });
-        if (summary.won && isBoss) next = claimEventMission(next, 'n10').save;
         const sync = syncAchievements(next);
         for (const id of sync.unlocked) if (!unlockedRef.current.includes(id)) unlockedRef.current.push(id);
         return sync.save;
       });
-      if (summary.won && isBoss && !hadKit) unlockedRef.current.push('evento:kit:natal');
+      if (trail.item && !hadKit) unlockedRef.current.push(`evento:${trail.item}`);
       window.setTimeout(() => {
         setScreen({ id: 'end', setup, summary, coinsDelta: trail.coins, unlocked: unlockedRef.current.slice(), trailStars: trail.newStars });
       }, summary.aborted ? 0 : 1800);
@@ -608,7 +608,7 @@ export function App() {
             onProfile={(p) => update((s) => ({ ...s, humanProfile: p }))}
             onSettings={(st) => update((s) => ({ ...s, settings: st }))}
             onFinish={(summary) => finishGame(screen.setup, summary)}
-            onExit={() => setScreen(screen.setup.journey ? { id: 'journey' } : { id: 'menu' })}
+            onExit={() => setScreen({ id: 'menu' })}
           />
         );
       case 'end':
