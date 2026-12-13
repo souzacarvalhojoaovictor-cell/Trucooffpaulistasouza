@@ -2,7 +2,7 @@ import { ACHIEVEMENTS } from '../../state/achievements';
 import type { MatchSummary } from '../../state/controller';
 import type { GameSetup, NormalInfo } from '../App';
 import { LEVEL_LABEL } from '../App';
-import { Trophy } from '@phosphor-icons/react';
+import { Snowflake, Trophy } from '@phosphor-icons/react';
 import { Coins } from '../common';
 import { ChipRain } from '../design';
 import { RuneRain, ThemeRain } from '../themeArt';
@@ -23,7 +23,7 @@ export function EndScreen({ names = ['NÓS', 'ELES'], summary, setup, coinsDelta
       {summary.won && reveillon && <Fireworks />}
       {unlocked.includes('evento:kit:natal') && (
         <div className="ev-prize">
-          🎅 Você derrotou o Noel do Zap! <b>Kit Natal do Zap</b> é seu.
+          <Snowflake size={16} weight="bold" /> Você derrotou o Noel do Zap! <b>Kit Natal do Zap</b> é seu.
         </div>
       )}
       <div className="end-title">{summary.won ? 'Vitória!' : summary.aborted ? 'Partida abandonada' : 'Derrota'}</div>

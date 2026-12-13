@@ -52,6 +52,8 @@ import { MissionsScreen } from './screens/Missions';
 import { EventBanner, EventScreen, LogoLights, Snow } from './screens/Event';
 import { applyEventMatch, claimableEvent, claimEventMission, EVENT_BOSS_ID, eventPhase } from '../state/event';
 import { isEventLevel } from '../state/journey';
+import { applyDaily, dailyChallenge, DAILY_ID, type DailyResult } from '../state/daily';
+import { DailyCard, DailyEnd } from './screens/Daily';
 import { TutorialIntro } from './screens/Tutorial';
 import { Table } from './Table';
 
@@ -63,6 +65,9 @@ export type GameSetup = {
   tutorial?: boolean;
   /** Fase da Jornada. */
   journey?: number;
+  /** Desafio diário: data e semente das cartas (pedido 32.2). */
+  daily?: string;
+  seed?: number;
   key: number;
 };
 
@@ -72,6 +77,7 @@ type Screen =
   | { id: 'play' }
   | { id: 'journey'; focus?: number }
   | { id: 'journeyEnd'; setup: GameSetup; summary: MatchSummary; result: JourneyResult }
+  | { id: 'dailyEnd'; setup: GameSetup; summary: MatchSummary; result: DailyResult }
   | { id: 'mode'; apostado: boolean }
   | { id: 'difficulty'; mode: ModeKey }
   | { id: 'bet'; mode: ModeKey }
@@ -199,7 +205,7 @@ export function App() {
   // missões do período atual e conquistas de marco (vitórias, coleção…) sempre em dia
   useEffect(() => {
     const fresh = syncAchievements(refreshMissions(save)).save;
-    if (fresh !== save) update(() => fresh);
+    if (fresh !== save) update((s) => (s === save ? fresh : syncAchievements(refreshMissions(s)).save));
   }, [save, update]);
   // troca de dia com o app aberto
   useEffect(() => {
@@ -217,7 +223,7 @@ export function App() {
       update(() => placed);
     }
     unlockedRef.current = [];
-    if (!setup.tutorial && !isEventLevel(setup.journey)) {
+    if (!setup.tutorial && !isEventLevel(setup.journey) && !setup.daily) {
       const last: LastSetup = {
         kind: setup.journey ? 'jornada' : setup.stake !== null ? 'apostado' : 'normal',
         mode: setup.mode,
@@ -231,6 +237,11 @@ export function App() {
     setScreen({ id: 'game', setup: { ...setup, key: Date.now() } });
   };
 
+  const startDaily = () => {
+    const c = dailyChallenge();
+    startGame({ mode: c.level.mode, level: c.level.level, aggressive: false, stake: null, journey: DAILY_ID, daily: c.date, seed: c.seed });
+  };
+
   const startJourney = (id: number) => {
     const l = levelById(id);
     if (!l) return;
@@ -241,6 +252,28 @@ export function App() {
     if (setup.tutorial) {
       update((s) => ({ ...s, tutorialDone: true }));
       setScreen({ id: 'menu' });
+      return;
+    }
+    if (setup.daily) {
+      // desafio diário: a 1ª tentativa do dia vale; as outras são treino
+      const lvl = dailyChallenge(setup.daily).level;
+      const result = applyDaily(saveRef.current, setup.daily, lvl, summary).result;
+      update((s) => {
+        let next = applyDaily(s, setup.daily!, lvl, summary).save;
+        const st = { ...next.stats[setup.mode] };
+        st.games += 1;
+        if (summary.won) {
+          st.wins += 1;
+          st.streak += 1;
+          st.bestStreak = Math.max(st.bestStreak, st.streak);
+        } else st.streak = 0;
+        for (const k of ['trucosAsked', 'trucosAskedWon', 'trucosAccepted', 'trucosRan', 'zapWins', 'mao11Played', 'mao11Won'] as const) st[k] += summary.stats[k] ?? 0;
+        next.stats = { ...next.stats, [setup.mode]: st };
+        next = applyMatch(next, { mode: setup.mode, level: setup.level, stake: null, summary });
+        next = applyEventMatch(next, { mode: setup.mode, level: setup.level, stake: null, summary });
+        return syncAchievements(next).save;
+      });
+      window.setTimeout(() => setScreen({ id: 'dailyEnd', setup, summary, result }), summary.aborted ? 0 : 1800);
       return;
     }
     if (isEventLevel(setup.journey)) {
@@ -390,6 +423,7 @@ export function App() {
               </button>
             )}
             <div className="menu-panel">
+              <DailyCard save={save} onPlay={startDaily} compact />
               <div className="logo-wrap">
                 {evPhase !== 'fora' && <LogoLights />}
                 <Logo />
@@ -448,6 +482,7 @@ export function App() {
         return (
           <PlayChoice
             save={save}
+            dailySlot={<DailyCard save={save} onPlay={startDaily} />}
             journeyLine={`Fase ${unlockedUpTo(save)} · ${totalStars(save)} ${totalStars(save) === 1 ? 'estrela' : 'estrelas'}`}
             onBack={() => setScreen({ id: 'menu' })}
             onJourney={() => setScreen({ id: 'journey' })}
@@ -555,6 +590,19 @@ export function App() {
         const from = screen.from;
         return <Inventory save={save} update={update} onBack={() => setScreen(from === 'shop' ? { id: 'shop' } : { id: 'menu' })} onShop={(focus) => setScreen({ id: 'shop', focus })} onJourney={(focus) => setScreen({ id: 'journey', focus })} flash={flash} />;
       }
+      case 'dailyEnd':
+        return (
+          <DailyEnd
+            level={dailyChallenge(screen.setup.daily).level}
+            result={screen.result}
+            won={screen.summary.won}
+            scores={screen.summary.scores}
+            coins={save.coins}
+            names={teamNames}
+            onRetry={() => startGame({ ...screen.setup })}
+            onMenu={() => setScreen({ id: 'menu' })}
+          />
+        );
       case 'event':
         return <EventScreen save={save} update={update} flash={flash} onBack={() => setScreen({ id: 'menu' })} onBoss={() => startJourney(EVENT_BOSS_ID)} />;
       case 'missions':

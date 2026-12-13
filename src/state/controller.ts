@@ -796,7 +796,7 @@ export class MatchController {
       this.engine.revealHand(p.seat);
       revealMemory.used(p.name);
       this.lastRevealHand = v.handNo;
-      this.bubble(p.seat, bluff ? 'Era blefe! 😏' : 'Olha o que eu tinha', 'action', REVEAL_EXTRA_MS);
+      this.bubble(p.seat, bluff ? 'Era blefe!' : 'Olha o que eu tinha', 'action', REVEAL_EXTRA_MS);
       this.nextHandAt = Math.max(this.nextHandAt, Date.now() + REVEAL_EXTRA_MS);
       break; // no máximo um por mão
     }

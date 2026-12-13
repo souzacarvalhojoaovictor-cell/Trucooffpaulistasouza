@@ -16,12 +16,21 @@ describe('sincronização offline-first', () => {
     expect(m.stats['2x2'].wins).toBe(2);
     expect(m.owned).toEqual(expect.arrayContaining(['back:viking', 'frame:ouro']));
   });
-  it('sem base (aparelho novo): soma o progresso dos dois e nunca fica negativo', () => {
+  it('sem base (aparelho novo / entrou de novo): não soma — fica o maior, itens se juntam', () => {
     const local = { ...defaultSave(), profile: p, coins: 40 };
     const remote = { ...defaultSave(), profile: p, coins: 500, owned: [...defaultSave().owned, 'kit:viking'] };
     const m = mergeSaves(null, local, remote);
-    expect(m.coins).toBe(540);
+    expect(m.coins).toBe(500);
     expect(m.owned).toContain('kit:viking');
+  });
+  it('sair e entrar na mesma conta não duplica moedas, estatísticas nem baús', () => {
+    const chest = { id: 'c1', tier: 'raro' as const, from: 'x', at: '' };
+    const d = defaultSave();
+    const s = { ...d, profile: p, coins: 900, chests: [chest], stats: { ...d.stats, '2x2': { ...d.stats['2x2'], games: 30 } } };
+    const m = mergeSaves(null, s, JSON.parse(JSON.stringify(s)));
+    expect(m.coins).toBe(900);
+    expect(m.stats['2x2'].games).toBe(30);
+    expect(m.chests).toHaveLength(1);
   });
   it('senha vira hash com salt (nunca o texto)', async () => {
     const a = await hashPassword('segredo', 'sal1', 1000);

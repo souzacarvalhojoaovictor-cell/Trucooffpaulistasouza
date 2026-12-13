@@ -20,6 +20,7 @@ export const cloudConfigured = (): boolean => !!REPO && !!TOKEN;
 
 const SESSION_KEY = 'truco-offline:conta';
 const BASE_KEY = 'truco-offline:conta:base';
+const PENDING_KEY = 'truco-offline:conta:enviando';
 const ITER = 150_000;
 
 export interface Session {
@@ -59,8 +60,9 @@ export function mergeValue(base: J, local: J, remote: J): J {
   if (remote === undefined) return local;
   if (local === undefined) return remote;
   if (typeof local === 'number' && typeof remote === 'number') {
-    const b = typeof base === 'number' ? base : 0;
-    return remote + (local - b);
+    // sem base conhecida (primeira junção, depois de sair da conta…) nada se soma: fica o maior
+    if (typeof base !== 'number') return Math.max(local, remote);
+    return remote + (local - base);
   }
   if (Array.isArray(local) && Array.isArray(remote)) {
     if (local.every((x) => typeof x === 'boolean') && remote.every((x) => typeof x === 'boolean') && local.length === remote.length) return local.map((x, i) => x || (remote[i] as boolean));
@@ -97,8 +99,10 @@ export function mergeSaves(base: SaveData | null, local: SaveData, remote: SaveD
     const b = remote.missions?.[which];
     if (a && b && a.key !== b.key) m.missions = { ...m.missions, [which]: a.key > b.key ? a : b };
   }
+  // desafio diário: fica a tentativa do dia mais recente (números não se somam)
+  if (local.daily || remote.daily) m.daily = (local.daily?.date ?? '') >= (remote.daily?.date ?? '') ? local.daily : remote.daily;
   // resgate feito nos dois aparelhos antes de sincronizar: as moedas contam uma vez só
-  m.coins -= doubleCountedCoins(base, local, remote);
+  if (base) m.coins -= doubleCountedCoins(base, local, remote);
   const out = migrate({ ...m, version: Math.max(local.version, remote.version) });
   out.coins = Math.max(0, out.coins);
   out.profile = local.profile ?? remote.profile;
@@ -169,6 +173,7 @@ export function logout() {
   storeFor(false)?.removeItem(SESSION_KEY);
   try {
     localStorage.removeItem(BASE_KEY);
+    localStorage.removeItem(PENDING_KEY);
   } catch {
     /* ignore */
   }
@@ -179,6 +184,22 @@ function getBase(): SaveData | null {
     return raw ? (JSON.parse(raw) as SaveData) : null;
   } catch {
     return null;
+  }
+}
+function getPending(): SaveData | null {
+  try {
+    const raw = localStorage.getItem(PENDING_KEY);
+    return raw ? (JSON.parse(raw) as SaveData) : null;
+  } catch {
+    return null;
+  }
+}
+function setPending(s: SaveData | null) {
+  try {
+    if (s) localStorage.setItem(PENDING_KEY, JSON.stringify(s));
+    else localStorage.removeItem(PENDING_KEY);
+  } catch {
+    /* ignore */
   }
 }
 function setBase(s: SaveData) {
@@ -226,7 +247,13 @@ export async function sync(local: SaveData, tries = 3): Promise<SaveData> {
     throw new CloudError('Sessão expirada: entre de novo na conta.');
   }
   const remote = migrate(got.file.save);
-  const merged = mergeSaves(getBase(), local, remote);
+  // envio anterior que chegou na nuvem mas cuja resposta se perdeu: a base é o que foi enviado
+  // (sem isso, tudo que mudou desde a base seria somado de novo — moedas e baús duplicando)
+  const pending = getPending();
+  const base = pending && remote.syncRev && pending.syncRev === remote.syncRev ? pending : getBase();
+  if (base !== getBase() && base) setBase(base);
+  const merged = { ...mergeSaves(base, local, remote), syncRev: newSalt().slice(0, 12) };
+  setPending(merged);
   try {
     await writeUser({ ...got.file, updatedAt: new Date().toISOString(), save: merged }, got.sha);
   } catch (e) {
@@ -234,6 +261,51 @@ export async function sync(local: SaveData, tries = 3): Promise<SaveData> {
     throw e;
   }
   setBase(merged);
+  setPending(null);
   updateSession({ lastSync: new Date().toISOString() });
   return merged;
+}
+
+// ---------------------------------------------------------------- ranking do desafio diário
+export interface RankRow {
+  username: string;
+  name: string;
+  avatar: string;
+  frame?: string;
+  score: number;
+}
+const RANK_KEY = 'truco-offline:ranking-dia';
+
+/** Ranking do desafio do dia: lê o resumo de cada conta (nunca a senha). Guarda o resultado para a coroa. */
+export async function dailyRanking(date: string, max = 40): Promise<RankRow[]> {
+  if (!cloudConfigured()) return [];
+  const r = await fetch(`${api('users')}?t=${Date.now()}`, { headers: headers(), cache: 'no-store' });
+  if (!r.ok) throw new CloudError(`Erro ${r.status} ao ler o ranking.`);
+  const files = ((await r.json()) as { name: string }[]).filter((f) => f.name.endsWith('.json')).slice(0, max);
+  const rows = await Promise.all(
+    files.map(async (f) => {
+      const u = await readUser(f.name.replace(/\.json$/, '')).catch(() => null);
+      const sv = u?.file.save;
+      if (!sv?.daily || sv.daily.date !== date || !sv.profile) return null;
+      return { username: u!.file.username, name: sv.profile.name, avatar: sv.profile.avatar, frame: sv.equipped?.frame, score: sv.daily.score } as RankRow;
+    }),
+  );
+  const out = rows.filter((x): x is RankRow => !!x).sort((a, b) => b.score - a.score);
+  try {
+    localStorage.setItem(RANK_KEY, JSON.stringify({ date, top: out[0]?.username ?? null }));
+  } catch {
+    /* ignore */
+  }
+  return out;
+}
+
+/** Coroa do dia: este jogador ficou em 1º no último ranking lido de hoje. */
+export function hasDailyCrown(today: string): boolean {
+  try {
+    const j = JSON.parse(localStorage.getItem(RANK_KEY) ?? 'null') as { date: string; top: string | null } | null;
+    const me = getSession()?.username;
+    return !!j && !!me && j.date === today && j.top === me;
+  } catch {
+    return false;
+  }
 }

@@ -43,6 +43,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `34-resgates-duplicando-baus-loja.md` | Bug grave de resgates/baús duplicando (registro único de resgates, gravação imediata, união na sincronização, testes com dois aparelhos); Resgatar tudo / Abrir todos; item repetido no baú vira 50% do preço em moedas com carimbo REPETIDO; botão da loja sem saldo mostra só o preço, desabilitado. |
 | `35-bots-mostrando-a-mao-raro.md` | Bot mostrar a mão/“Era blefe” fica raro: 1 a cada 3 partidas por bot, nunca em mãos seguidas, ~10% após blefe e ~5% com carta forte, personalidade (Zoeiro/Calculista), menos no Difícil/Mestre. |
 | `36-filtros-inventario.md` | Botão Filtros no inventário com 3 abas: Raridade (quais aparecem), Ordenar (raridade, preço, nome, meus/faltando primeiro) e Grupo (coleções, Natal, Réveillon, Jornada, avulsos). |
+| `37-decide-voce-natal-jornada-duplicacao.md` | Botão "Decide você" nas decisões; evento de Natal vira mini jornada; correção definitiva da duplicação de baús/missões na sincronização; sem emojis no evento; publicar cada item. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

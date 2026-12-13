@@ -11,6 +11,7 @@ import {
   ThumbsUp,
   TrendUp,
 } from '@phosphor-icons/react';
+import { dailyChallenge, DAILY_ID } from '../state/daily';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { PHRASES } from '../bots/phrases';
 import { isManilha, isZap, manilhaRank, strength, type Card } from '../engine/cards';
@@ -121,7 +122,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const cbRef = useRef({ onAchievement, onProfile, onFinish });
   cbRef.current = { onAchievement, onProfile, onFinish };
 
-  const jLevel = setup.journey ? levelById(setup.journey) : undefined;
+  const jLevel = setup.daily ? dailyChallenge(setup.daily).level : setup.journey ? levelById(setup.journey) : undefined;
   const setBonus = activeSetBonus(save);
   const bossDef = jLevel?.boss ? BOSSES[jLevel.boss] : undefined;
   const [bossIntro, setBossIntro] = useState(!!bossDef);
@@ -146,6 +147,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       playerLook: { frame: save.equipped.frame, nameFx: save.equipped.nameFx, kit, kitMap: save.kitMaps[kit] ?? null },
       settings: { ...save.settings, hints: save.settings.hints && setup.stake === null },
       humanProfile: save.humanProfile,
+      seed: setup.seed,
       tutorial: setup.tutorial,
       presetDeck: setup.tutorial ? tutorialDeck() : undefined,
       firstDealer: setup.tutorial ? 3 : undefined,
@@ -364,7 +366,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       {/* placar */}
       {jLevel && (
         <div className="mod-strip" aria-label={`Fase ${jLevel.id}: ${jLevel.name}`}>
-          <span className="mod-level">{jLevel.boss === 'noel' ? 'Evento de Natal' : `Fase ${jLevel.id}`}</span>
+          <span className="mod-level">{jLevel.id === DAILY_ID ? 'Desafio do dia' : jLevel.boss === 'noel' ? 'Evento de Natal' : `Fase ${jLevel.id}`}</span>
           <ModifierBadges mods={jLevel.modifiers} compact />
         </div>
       )}

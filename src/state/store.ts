@@ -88,6 +88,10 @@ export interface SaveData {
   event?: import('./event').EventSave;
   /** Registro único de resgates (pedido 34): id → moedas que deu. Nunca diminui. */
   rewards: RewardLedger;
+  /** Desafio diário: última tentativa oficial e sequência (pedido 32.2). */
+  daily?: import('./daily').DailySave;
+  /** Marca de cada envio para a nuvem: confirma se o último envio chegou mesmo sem resposta. */
+  syncRev?: string;
 }
 
 export interface LastSetup {

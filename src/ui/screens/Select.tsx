@@ -213,7 +213,9 @@ export function PlayChoice({
   onApostado,
   onRepeat,
   repeatLabel,
+  dailySlot,
 }: {
+  dailySlot?: React.ReactNode;
   save: SaveData;
   journeyLine: string;
   onBack: () => void;
@@ -239,6 +241,7 @@ export function PlayChoice({
         ) : undefined
       }
     >
+      {dailySlot}
       <button className="btn big choice rich play-card journey-card" onClick={onJourney}>
         <span className="choice-art">
           <MapTrifold size={44} weight="duotone" />

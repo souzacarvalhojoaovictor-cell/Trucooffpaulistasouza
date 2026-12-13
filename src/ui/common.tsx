@@ -1,7 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { Crown } from '@phosphor-icons/react';
+import { hasDailyCrown } from '../state/cloud';
 import { ChipIcon, CountUp } from './design';
 import { avatarUrl, itemById, RARITY, type Rarity } from '../state/catalog';
-import { dailyAvailable, type SaveData } from '../state/store';
+import { dailyAvailable, localDate, type SaveData } from '../state/store';
 
 export function Avatar({ id, size = 48, frame, className = '', style, team }: { id: string; size?: number; frame?: string; className?: string; style?: CSSProperties; team?: 'us' | 'them' }) {
   const it = frame ? itemById(frame) : undefined;
@@ -47,7 +49,10 @@ export function TopBar({ save }: { save: SaveData }) {
   if (!save.profile) return null;
   return (
     <div className="topbar">
-      <Avatar id={save.profile.avatar} size={40} frame={save.equipped.frame} />
+      <span className="topbar-av">
+        <Avatar id={save.profile.avatar} size={40} frame={save.equipped.frame} />
+        {hasDailyCrown(localDate()) && <i className="daily-crown" title="1º lugar no desafio de hoje"><Crown size={16} weight="fill" /></i>}
+      </span>
       <b className="topbar-name">{save.profile.name}</b>
       <span className="spacer" />
       <Coins n={save.coins} pill />

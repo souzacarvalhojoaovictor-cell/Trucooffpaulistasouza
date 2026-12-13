@@ -3,7 +3,7 @@
  * neve, fogos e a tela com as missões do evento e o Chefão de Natal.
  */
 import { useEffect, useState } from 'react';
-import { CheckCircle, Gift, LockSimple, Snowflake } from '@phosphor-icons/react';
+import { CheckCircle, Gift, LockSimple, Snowflake, Sparkle } from '@phosphor-icons/react';
 import { itemById, themeItems, isOwned } from '../../state/catalog';
 import { claimEventMission, EVENT_BOSS_LEVEL, EVENT_MISSIONS, eventEnds, eventPhase, eventState, missionDone, type EventPhase } from '../../state/event';
 import type { SaveData } from '../../state/store';
@@ -20,9 +20,7 @@ export function Snow({ n = 26 }: { n?: number }) {
   return (
     <div className="ev-snow" aria-hidden>
       {Array.from({ length: n }, (_, i) => (
-        <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${-((i * 1.7) % 9)}s`, animationDuration: `${7 + (i % 5) * 1.3}s`, fontSize: `${8 + (i % 4) * 3}px`, opacity: 0.45 + (i % 3) * 0.18 }}>
-          ❄
-        </i>
+        <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${-((i * 1.7) % 9)}s`, animationDuration: `${7 + (i % 5) * 1.3}s`, fontSize: `${8 + (i % 4) * 3}px`, opacity: 0.45 + (i % 3) * 0.18 }} />
       ))}
     </div>
   );
@@ -71,7 +69,7 @@ export function EventBanner({ save, phase, onOpen }: { save: SaveData; phase: Ev
   const done = EVENT_MISSIONS.filter((m) => m.phase === 'natal' && st.claimed.includes(m.id)).length;
   return (
     <button className={`event-banner ev-${phase}`} onClick={onOpen}>
-      <span className="eb-icon" aria-hidden>{phase === 'reveillon' ? '🎆' : '🎅'}</span>
+      <span className="eb-icon" aria-hidden>{phase === 'reveillon' ? <Sparkle size={26} weight="fill" /> : <Snowflake size={26} weight="bold" />}</span>
       <span className="eb-text">
         <b>{phase === 'reveillon' ? 'Réveillon no Boteco' : 'Natal no Boteco'}</b>
         <small>
@@ -170,7 +168,7 @@ export function EventScreen({ save, update, flash, onBack, onBoss }: { save: Sav
               <small className="ev-kicker">Chefão de Natal</small>
               <b>{boss.name}</b>
               <ModifierBadges mods={EVENT_BOSS_LEVEL.modifiers} compact />
-              <small className="muted">2x2 · adversários no Difícil · prêmio: kit Natal do Zap {kitOwned && '✓'}</small>
+              <small className="muted">2x2 · adversários no Difícil · prêmio: kit Natal do Zap {kitOwned && <CheckCircle size={12} weight="fill" />}</small>
             </div>
             <button className="btn primary shine" onClick={onBoss}>
               Enfrentar
@@ -179,7 +177,7 @@ export function EventScreen({ save, update, flash, onBack, onBoss }: { save: Sav
           <h3 className="ev-sub">
             Coleção Natal no Boteco · {have}/10
             <small>
-              <Gift size={14} weight="duotone" /> As 10 missões dão um Baú Lendário {st.chest && '✓'}
+              <Gift size={14} weight="duotone" /> As 10 missões dão um Baú Lendário {st.chest && <CheckCircle size={12} weight="fill" />}
             </small>
           </h3>
           <ul className="ev-missions">{natal.map((m) => row(m, false))}</ul>
