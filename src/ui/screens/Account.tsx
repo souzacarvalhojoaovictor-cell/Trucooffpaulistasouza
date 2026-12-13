@@ -12,22 +12,16 @@ export function AccountPanel({ save, onSynced, syncNow, flash }: { save: SaveDat
   const [keep, setKeep] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  if (!cloudConfigured())
-    return (
-      <div className="account-panel">
-        <h3>
-          <UserCircle size={22} weight="duotone" /> Conta
-        </h3>
-        <p className="small muted">As contas ainda não foram configuradas neste site. Seu progresso continua salvo neste aparelho, com cópia de segurança.</p>
-      </div>
-    );
   if (session)
     return (
       <div className="account-panel">
         <h3>
           <UserCircle size={22} weight="duotone" /> Conta: {session.username}
         </h3>
-        <p className="small muted">{session.lastSync ? `Sincronizado em ${new Date(session.lastSync).toLocaleString('pt-BR')}` : 'Ainda não sincronizado'}</p>
+        <p className="small muted">
+          {session.lastSync ? `Sincronizado em ${new Date(session.lastSync).toLocaleString('pt-BR')}` : 'Ainda não sincronizado'}
+          {typeof navigator !== 'undefined' && !navigator.onLine ? ' · sem internet: sincroniza quando conectar' : ''}
+        </p>
         <div className="modal-actions wrap">
           <button
             className="btn secondary"
@@ -54,7 +48,9 @@ export function AccountPanel({ save, onSynced, syncNow, flash }: { save: SaveDat
         </div>
       </div>
     );
+  const off = !cloudConfigured();
   const submit = async () => {
+    if (off) return;
     setBusy(true);
     setError('');
     try {
@@ -72,19 +68,23 @@ export function AccountPanel({ save, onSynced, syncNow, flash }: { save: SaveDat
       <h3>
         <UserCircle size={22} weight="duotone" /> {mode === 'create' ? 'Criar conta' : 'Entrar na conta'}
       </h3>
-      <p className="small muted">Guarde seu progresso e jogue em outro aparelho. Funciona sem internet: sincroniza quando conectar.</p>
-      <input className="acc-input" placeholder="Usuário" value={user} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" onChange={(e) => setUser(e.target.value)} />
-      <input className="acc-input" placeholder="Senha" type="password" value={pass} autoComplete={mode === 'create' ? 'new-password' : 'current-password'} onChange={(e) => setPass(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()} />
+      {off ? (
+        <p className="acc-off">Contas em configuração. Por enquanto seu progresso fica salvo neste aparelho, com cópia de segurança.</p>
+      ) : (
+        <p className="small muted">Guarde seu progresso e jogue em outro aparelho. Funciona sem internet: sincroniza quando conectar.</p>
+      )}
+      <input className="acc-input" disabled={off} placeholder="Usuário" value={user} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" onChange={(e) => setUser(e.target.value)} />
+      <input className="acc-input" disabled={off} placeholder="Senha" type="password" value={pass} autoComplete={mode === 'create' ? 'new-password' : 'current-password'} onChange={(e) => setPass(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()} />
       <label className="acc-keep">
-        <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> Manter conectado
+        <input type="checkbox" disabled={off} checked={keep} onChange={(e) => setKeep(e.target.checked)} /> Manter conectado
       </label>
       {error && <p className="redeem-error">{error}</p>}
       <div className="modal-actions wrap">
-        <button className="btn gold" disabled={busy || !user || !pass} onClick={submit}>
+        <button className="btn gold" disabled={off || busy || !user || !pass} onClick={submit}>
           {busy ? 'Aguarde…' : mode === 'create' ? 'Criar conta' : 'Entrar'}
         </button>
-        <button className="btn link" onClick={() => setMode(mode === 'create' ? 'login' : 'create')}>
-          {mode === 'create' ? 'Já tenho conta' : 'Criar uma conta'}
+        <button className={`btn ${mode === 'create' ? 'link' : 'secondary'}`} disabled={off} onClick={() => setMode(mode === 'create' ? 'login' : 'create')}>
+          {mode === 'create' ? 'Já tenho conta' : 'Criar conta'}
         </button>
       </div>
     </div>

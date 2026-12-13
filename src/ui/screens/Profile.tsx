@@ -4,8 +4,9 @@ import type { SaveData } from '../../state/store';
 import { Header } from '../App';
 import { Avatar } from '../common';
 import { FloatingDecor } from '../design';
+import { AccountPanel } from './Account';
 
-export function ProfileScreen({ save, update, onBack }: { save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onBack: () => void }) {
+export function ProfileScreen({ save, update, onBack, syncNow, flash }: { save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onBack: () => void; syncNow: () => Promise<void>; flash: (t: string) => void }) {
   const [name, setName] = useState(save.profile?.name ?? '');
   const avatars = ownedAvatars(save.owned);
   const current = save.profile?.avatar ?? avatars[0];
@@ -18,6 +19,7 @@ export function ProfileScreen({ save, update, onBack }: { save: SaveData; update
       <div className="center">
         <Avatar id={current} size={112} frame={save.equipped.frame} />
       </div>
+      <AccountPanel save={save} onSynced={(s) => update(() => s)} syncNow={syncNow} flash={flash} />
       <label className="field">
         <span>Nome</span>
         <input

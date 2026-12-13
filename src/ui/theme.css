@@ -3259,3 +3259,28 @@ h3,
 .acc-input { width: 100%; font-size: 1rem; padding: 11px 12px; border-radius: 12px; border: 1px solid rgba(243, 217, 139, 0.4); background: rgba(0, 0, 0, 0.35); color: #fff; }
 .acc-keep { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
 .acc-keep input { width: 18px; height: 18px; accent-color: #d4a640; }
+
+/* modal de truco: fica acima da mão (a mão continua visível embaixo) */
+.modal-backdrop:has(.truco-modal) {
+  align-items: flex-start;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 64px);
+  background: rgba(0, 0, 0, 0.32);
+}
+.modal.truco-modal {
+  max-height: calc(100dvh - var(--hand-zone, 38dvh) - 70px);
+  overflow-y: auto;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+.truco-modal .truco-ask h2 { font-size: 1.2rem; margin: 2px 0; }
+.truco-modal .truco-ask .avatar { width: 44px !important; height: 44px !important; }
+.team-plate .pname { background: none !important; box-shadow: none !important; padding: 0 !important; max-width: none !important; overflow: visible !important; text-overflow: clip !important; white-space: nowrap; }
+.acc-off { margin: 0; padding: 8px 10px; border-radius: 10px; background: rgba(243, 217, 139, 0.12); border: 1px dashed rgba(243, 217, 139, 0.5); color: #f3d98b; font-size: 0.85rem; }
+.account-panel input:disabled { opacity: 0.5; }
+/* painel de voto: acima da sua área (a mão fica visível) */
+.vote-panel {
+  bottom: auto;
+  top: 61%;
+  transform: translate(-50%, -100%);
+  animation: none;
+}

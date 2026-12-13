@@ -369,8 +369,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                 {view.dealer === p.seat && <span className="dealer-chip" title="Pé (quem deu as cartas)">Pé</span>}
                 {ui.thinking === p.seat && <span className="thinking">…</span>}
               </button>
-              <span className={`team-plate ${partner ? 'us' : 'them'}`}>
-                <PlayerName name={p.name} fx={lookOf(p).nameFx} />
+              <span className={`team-plate ${partner ? 'us' : 'them'}`} style={nameStyle(p.name, box.w)}>
+                <PlayerName name={shortName(p.name, Math.floor(box.w / 7.5))} fx={lookOf(p).nameFx} />
               </span>
               <div className="mini-hand" aria-label={`${view.handSizes[p.seat]} cartas`}>
                 {ph
@@ -673,11 +673,6 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               </p>
             )}
             {ui.turn && <TimeBar start={ui.turn.start} duration={ui.turn.duration} key={ui.turn.key} />}
-            <div className="mini-hand-row">
-              {view.hand.map((c, i) => (
-                <CardView key={i} card={c} vira={view.vira} highlight={highlight} front={front} suits={suits} kit={myKit} still className="small-card" />
-              ))}
-            </div>
             {n > 2 && (
               <div className="team-votes">
                 <b className="small">Votos do seu time</b>
@@ -688,7 +683,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                     return (
                       <span key={p.seat} className="team-vote-row">
                         <Avatar id={p.avatar} size={24} />
-                        {p.name}:{' '}
+                        {shortName(p.name, 14)}:{' '}
                         {v ? (
                           <span className={`vote-chip inline ${v.vote}`}>
                             <VoteIcon v={v.vote} size={13} /> {v.vote === 'raise' ? valueName(nextValue(pending.value, LADDER) ?? 12, LADDER) : VOTE_LABEL[v.vote]}
@@ -953,3 +948,22 @@ function debugScores(): [number, number] | undefined {
 
 export type { Card };
 void teamOf;
+
+/** Nome que cabe: inteiro, ou primeiro nome + inicial ("Breno B."), ou primeiro nome. */
+export function shortName(name: string, max: number): string {
+  if (name.length <= max) return name;
+  const parts = name.split(/\s+/);
+  if (parts.length > 1) {
+    const withInitial = `${parts[0]} ${parts[1][0]}.`;
+    if (withInitial.length <= max) return withInitial;
+    return parts[0];
+  }
+  return name;
+}
+
+/** Fonte um pouco menor quando o nome é longo para o espaço (sem reticências). */
+function nameStyle(name: string, boxW: number): CSSProperties | undefined {
+  const shown = shortName(name, Math.floor(boxW / 7.5));
+  const fit = boxW / (shown.length * 7.5);
+  return fit < 1 ? { fontSize: `${Math.max(0.72, fit)}em` } : undefined;
+}

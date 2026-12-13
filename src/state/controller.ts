@@ -569,7 +569,7 @@ export class MatchController {
       const k = `${vkey}:${seat}`;
       if (this.votedKey.has(k)) continue;
       this.votedKey.add(k);
-      this.later(2000 + this.rng() * 2000, () => {
+      this.later(700 + this.rng() * 800, () => {
         const bv = this.engine.getViewFor(seat);
         if (!bv.legal.canVote || bv.truco.pending?.value !== pend.value) return;
         this.engine.vote(seat, botVote(bv));

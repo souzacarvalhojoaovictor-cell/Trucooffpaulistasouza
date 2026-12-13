@@ -35,7 +35,7 @@ import { TopBar } from './common';
 import { FloatingDecor, Logo } from './design';
 import { StyleGuide } from './screens/StyleGuide';
 import { requestPersistentStorage, saveRepository } from '../state/repository';
-import { cloudConfigured, getSession, mergeSaves, sync as cloudSync } from '../state/cloud';
+import { getSession, mergeSaves, sync as cloudSync } from '../state/cloud';
 import { AccountPanel } from './screens/Account';
 import { Credits } from './screens/Credits';
 import { EndScreen } from './screens/EndScreen';
@@ -292,7 +292,6 @@ export function App() {
         return (
           <Onboarding
             accountSlot={
-              cloudConfigured() ? (
                 <AccountPanel
                   save={save}
                   flash={flash}
@@ -302,7 +301,6 @@ export function App() {
                     if (s.profile) setScreen({ id: 'menu' });
                   }}
                 />
-              ) : undefined
             }
             onDone={(name, avatar, wantsTutorial) => {
               update((s) => claimDaily({ ...s, profile: { name, avatar, createdAt: new Date().toISOString() } }));
@@ -496,7 +494,7 @@ export function App() {
           />
         );
       case 'profile':
-        return <ProfileScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} />;
+        return <ProfileScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} syncNow={syncNow} flash={flash} />;
       case 'settings':
         return <SettingsScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} flash={flash} onReset={() => setScreen({ id: 'onboarding' })} syncNow={syncNow} />;
       case 'credits':
