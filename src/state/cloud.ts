@@ -14,6 +14,7 @@
 import { localDate, migrate, type SaveData } from './store';
 import { summarize, type PublicSummary } from './friends';
 import { duelFile, duelInvolves, type Duel, type DuelResult } from './duel';
+import { giftFile, giftIsFor, type Gift } from './presents';
 import { doubleCountedCoins } from './rewards';
 
 const REPO = (import.meta.env.VITE_SAVES_REPO as string | undefined) ?? '';
@@ -365,4 +366,20 @@ export async function saveDuelResult(duel: Duel, me: string, result: DuelResult,
     throw e;
   }
   return next;
+}
+
+// ---------------------------------------------------------------- presentes (pedido 32.9)
+export async function sendGift(g: Gift): Promise<void> {
+  if (!cloudConfigured()) throw new CloudError('Contas não configuradas neste site.');
+  await writeJson(giftFile(g), g);
+}
+/** Presentes endereçados a mim (os já resgatados são filtrados pelo registro de prêmios). */
+export async function listGifts(me: string, max = 40): Promise<Gift[]> {
+  if (!cloudConfigured() || !me) return [];
+  const r = await fetch(`${api('gifts')}?t=${Date.now()}`, { headers: headers(), cache: 'no-store' });
+  if (r.status === 404) return [];
+  if (!r.ok) throw new CloudError(`Erro ${r.status} ao ler os presentes.`);
+  const names = ((await r.json()) as { name: string }[]).map((f) => f.name).filter((n) => n.endsWith('.json') && giftIsFor(n, me)).slice(-max);
+  const got = await Promise.all(names.map((n) => readJson<Gift>(`gifts/${n}`).catch(() => null)));
+  return got.filter((x): x is { data: Gift; sha: string } => !!x && x.data.to === me).map((x) => x.data);
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { cloudConfigured, fetchSummary, getSession, listDuels, normUser } from '../../state/cloud';
+import { cloudConfigured, fetchSummary, getSession, listDuels, normUser, sendGift } from '../../state/cloud';
+import { applySent, giftAllowance, GIFT_OPTIONS, newGift, type Gift } from '../../state/presents';
 import { DUEL_COINS, duelState, headToHead, newDuel, opponentOf, settleDuels, type Duel } from '../../state/duel';
 import type { ModeKey } from '../../state/store';
 import { addFriend, friendNames, METRICS, rankBy, removeFriend, summarize, type FriendMetric, type PublicSummary } from '../../state/friends';
@@ -45,6 +46,28 @@ export function FriendsScreen({ save, update, onBack, onSettings, flash, onDuel 
   const key = names.join(',');
   const [duels, setDuels] = useState<Duel[] | null>(null);
   const [pickMode, setPickMode] = useState(false);
+  const [giftMode, setGiftMode] = useState(false);
+  const allow = giftAllowance(save);
+  const give = async (to: string, kind: Gift['kind'], amount: number) => {
+    const g = newGift(meName, to, kind, amount);
+    if (!applySent(save, g)) return flash('Acima do limite de presentes');
+    setBusy(true);
+    try {
+      if (!DEMO) await sendGift(g);
+      let ok = false;
+      update((s) => {
+        const n = applySent(s, g);
+        ok = !!n;
+        return n ?? s;
+      });
+      if (ok) flash(kind === 'coins' ? `${amount} moedas enviadas para @${to}` : `Baú Comum enviado para @${to}`);
+      setGiftMode(false);
+    } catch {
+      flash('Não deu para enviar agora');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   useEffect(() => {
     if (!online) return;
@@ -223,8 +246,28 @@ export function FriendsScreen({ save, update, onBack, onSettings, flash, onDuel 
               </p>
             );
           })()}
+          {!open.me && !giftMode && (
+            <button className="btn" onClick={() => { setGiftMode(true); setPickMode(false); }}>
+              Mandar presente
+            </button>
+          )}
+          {!open.me && giftMode && (
+            <div className="fr-gift">
+              <small>Moedas: até {allow.coins} hoje · Baú Comum: {allow.chest ? '1 nesta semana' : 'já enviado esta semana'}</small>
+              <div className="fr-modes">
+                {GIFT_OPTIONS.map((v) => (
+                  <button key={v} className="btn primary" disabled={busy || v > allow.coins} onClick={() => give(open.username, 'coins', v)}>
+                    {v}
+                  </button>
+                ))}
+              </div>
+              <button className="btn primary" disabled={busy || !allow.chest} onClick={() => give(open.username, 'chest', 1)}>
+                Mandar Baú Comum
+              </button>
+            </div>
+          )}
           {!open.me && !pickMode && (
-            <button className="btn primary" onClick={() => setPickMode(true)}>
+            <button className="btn primary" onClick={() => { setPickMode(true); setGiftMode(false); }}>
               Desafiar
             </button>
           )}
@@ -249,7 +292,7 @@ export function FriendsScreen({ save, update, onBack, onSettings, flash, onDuel 
               Remover amigo
             </button>
           )}
-          <button className="btn" onClick={() => { setOpen(null); setPickMode(false); }}>
+          <button className="btn" onClick={() => { setOpen(null); setPickMode(false); setGiftMode(false); }}>
             Fechar
           </button>
         </Modal>

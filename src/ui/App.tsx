@@ -35,7 +35,8 @@ import { TopBar } from './common';
 import { FloatingDecor, Logo } from './design';
 import { StyleGuide } from './screens/StyleGuide';
 import { requestPersistentStorage, saveRepository } from '../state/repository';
-import { getSession, mergeSaves, saveDuelResult, sync as cloudSync } from '../state/cloud';
+import { getSession, listGifts, mergeSaves, saveDuelResult, sync as cloudSync } from '../state/cloud';
+import { claimGifts, pendingGifts, type Gift as Present } from '../state/presents';
 import { AccountPanel } from './screens/Account';
 import { Credits } from './screens/Credits';
 import { EndScreen } from './screens/EndScreen';
@@ -455,6 +456,24 @@ export function App() {
     }, summary.aborted ? 0 : 1800);
   };
 
+  // presentes recebidos (pedido 32.9): lidos ao voltar para o menu
+  const [gifts, setGifts] = useState<Present[]>([]);
+  const onMenu = screen.id === 'menu';
+  useEffect(() => {
+    if (!onMenu) return;
+    const demo = import.meta.env.DEV && location.search.includes('amigosdemo');
+    const me = demo ? 'joana' : getSession()?.username;
+    if (!me) return;
+    let alive = true;
+    (demo ? Promise.resolve<Present[]>([{ id: 'g1', from: 'maria.s', to: 'joana', kind: 'coins', amount: 100, created: '' }, { id: 'g2', from: 'ze_truco', to: 'joana', kind: 'chest', amount: 1, created: '' }]) : listGifts(me))
+      .then((g) => alive && setGifts(g))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [onMenu]);
+  const giftMe = import.meta.env.DEV && location.search.includes('amigosdemo') ? 'joana' : getSession()?.username ?? '';
+  const giftsWaiting = pendingGifts(save, gifts, giftMe);
   const daily = dailyAvailable(save);
   const toClaim = claimableMissions(save) + claimableAchievements(save).length + save.chests.length;
   const evPhase = eventPhase();
@@ -501,6 +520,19 @@ export function App() {
                 <Gift size={20} weight="duotone" /> Moedas diárias disponíveis! <b>Resgatar +100</b>
               </button>
             )}
+            {giftsWaiting.length > 0 && (
+              <button
+                className="daily-banner gift-banner"
+                onClick={() => {
+                  const r = claimGifts(saveRef.current, gifts, giftMe);
+                  update((s) => claimGifts(s, gifts, giftMe).save);
+                  sound.play('coins');
+                  flash([r.coins ? `+${r.coins} moedas` : '', r.chests ? `${r.chests} Baú Comum` : ''].filter(Boolean).join(' e ') + ' de presente!');
+                }}
+              >
+                <Gift size={20} weight="duotone" /> Presente de {[...new Set(giftsWaiting.map((g) => '@' + g.from))].join(', ')}! <b>Resgatar</b>
+              </button>
+            )}
             <div className="menu-panel">
               <div className="logo-wrap">
                 {evPhase !== 'fora' && <LogoLights />}
@@ -541,6 +573,7 @@ export function App() {
                   </button>
                   <button className="btn" onClick={() => setScreen({ id: 'friends' })}>
                     <UsersThree size={24} weight="duotone" /> Amigos
+                    {giftsWaiting.length > 0 && <span className="dot-new" aria-label="Presentes para resgatar" />}
                   </button>
                 </div>
               </div>

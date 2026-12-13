@@ -4026,3 +4026,7 @@ h3,
   .btn:hover { filter: brightness(1.08); }
   .hand-slot, .btn { cursor: pointer; }
 }
+/* Presentes (pedido 32.9) */
+.fr-gift { display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 8px; border-radius: 12px; background: rgba(212, 175, 55, 0.1); }
+.fr-gift small { opacity: 0.8; }
+.gift-banner { background: linear-gradient(90deg, #6a2a8a, #2a5aa0) !important; }

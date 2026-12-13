@@ -97,6 +97,8 @@ export interface SaveData {
   friends?: import('./friends').FriendList;
   /** Duelos fechados (pedido 32.7). */
   duelStats?: import('./duel').DuelStats;
+  /** Presentes enviados hoje/nesta semana (pedido 32.9). */
+  giftLog?: import('./presents').GiftLog;
   /** Marca de cada envio para a nuvem: confirma se o último envio chegou mesmo sem resposta. */
   syncRev?: string;
 }
