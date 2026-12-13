@@ -17,7 +17,7 @@ import { isTrailLevel } from '../state/event';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { PHRASES } from '../bots/phrases';
 import { autoDecision } from '../bots/ai';
-import { isManilha, isZap, manilhaRank, strength, type Card } from '../engine/cards';
+import { isManilha, isZap, manilhaRank, manilhaRanks, strength, type Card } from '../engine/cards';
 import { sound } from '../audio/sound';
 import { DEFAULT_LADDER, nextValue, teamOf, valueName, type OpponentProfile, type Seat, type SignalType, type TrucoVote } from '../engine/types';
 import { itemById, teamName } from '../state/catalog';
@@ -431,7 +431,9 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               <div className={`mini-hand ${ph ? '' : 'fanned'}`} aria-label={`${view.handSizes[p.seat]} cartas`}>
                 {ph
                   ? ph.cards.map((c, i) => <CardView key={i} card={c} vira={view.vira} highlight={highlight} front={front} suits={suits} className="mini face" />)
-                  : Array.from({ length: view.handSizes[p.seat] }, (_, i) => (
+                  : Array.from({ length: view.handSizes[p.seat] }, (_, i) => i === 0 && view.openCards?.[p.seat] ? (
+                      <CardView key={`open-${view.handNo}`} card={view.openCards[p.seat]!} vira={view.vira} highlight={highlight} front={front} suits={suits} className="mini face open-card" label="Carta aberta" />
+                    ) : (
                       <CardBack
                         key={`${view.handNo}-${i}`}
                         back={backOf(p.seat)}
@@ -502,6 +504,16 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               style={showDealAnim ? ({ animationDelay: `${dealDelay(deal!.viraAt - deal!.start)}ms` } as CSSProperties) : undefined}
               label={`Vira: ${view.vira.rank}`}
             />}
+            {view.vira.rule?.second && (
+              <CardView
+                key={`vira2-${view.handNo}`}
+                card={{ rank: view.vira.rule.second.rank, suit: view.vira.rule.second.suit }}
+                front={front}
+                suits={suits}
+                className={`vira vira2 ${showDealAnim ? 'vira-in' : ''}`}
+                label={`Segunda vira: ${view.vira.rule.second.rank}`}
+              />
+            )}
             <div
               key={`pile-${view.handNo}`}
               className={`pile ${showDealAnim ? 'riffle' : ''}`}
@@ -672,7 +684,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             </button>
           )}
         </div>
-        <div ref={handRef} className={`hand ${myTurn ? 'active' : ''} ${cover ? 'covering' : ''}`}>
+        <div ref={handRef} className={`hand ${view.hand.length > 3 ? "four" : ""} ${myTurn ? 'active' : ''} ${cover ? 'covering' : ''}`}>
           {handOrder.map((i) => {
             const c = view.hand[i];
             const arrive = showDealAnim ? dealDelay(arrivalOf(HUMAN, i) + 380) : 0;
@@ -680,7 +692,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               <div
                 key={`${view.handNo}-${c ? c.rank + c.suit : 'x' + i}`}
                 data-key={`${view.handNo}-${c ? c.rank + c.suit : 'x' + i}`}
-                className={`hand-slot ${selected === i ? 'is-selected' : ''} ${showDealAnim ? 'deal-flip' : ''}`}
+                className={`hand-slot ${selected === i ? 'is-selected' : ''} ${showDealAnim ? 'deal-flip' : ''} ${c && view.openCards?.[HUMAN] && c.rank === view.openCards[HUMAN]!.rank && c.suit === view.openCards[HUMAN]!.suit ? 'open-card' : ''}`}
                 style={{ ['--i' as string]: handOrder.indexOf(i), ['--n' as string]: view.hand.length, ['--arrive' as string]: `${arrive}ms` } as CSSProperties}
               >
                 {ui.hint?.index === i && myTurn && <HandPointing className="hint-arrow" size={22} weight="fill" />}
@@ -1066,6 +1078,16 @@ function manilhaText(vira: Card) {
   if (r?.none) return <>Sem manilha</>;
   if (r?.allZap) return <>Manilha: <b>{manilhaRank(vira)}</b> · todas Zap</>;
   if (r?.fixed) return <>Manilha fixa: <b>{manilhaRank(vira)}</b></>;
+  if (r?.second) {
+    const ms = manilhaRanks(vira);
+    return ms.length > 1 ? (
+      <>
+        Manilhas: <b>{ms[1]}</b> &gt; <b>{ms[0]}</b>
+      </>
+    ) : (
+      <>Manilha: <b>{ms[0]}</b></>
+    );
+  }
   return <>Manilha: <b>{manilhaRank(vira)}</b></>;
 }
 

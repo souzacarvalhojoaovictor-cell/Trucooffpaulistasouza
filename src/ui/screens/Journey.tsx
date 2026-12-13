@@ -2,6 +2,7 @@
  * Jornada: mapa vertical de fases (estilo "caminho"), ficha da fase e fim de fase.
  * Visual Cassino Clássico: fases são fichas no caminho; chefões, fichas maiores.
  */
+import { Copy, Eye, Cards } from '@phosphor-icons/react';
 import {
   ArrowsOut,
   Broom,
@@ -63,6 +64,9 @@ const MOD_ICON: Record<string, ReactNode> = {
   'arrows-out': <ArrowsOut weight="bold" />,
   'eye-slash': <EyeSlash weight="duotone" />,
   hourglass: <Hourglass weight="duotone" />,
+  copy: <Copy weight="duotone" />,
+  eye: <Eye weight="duotone" />,
+  cards: <Cards weight="duotone" />,
 };
 
 /** Selos dos modificadores (ficha da fase e topo da mesa). */
@@ -99,7 +103,9 @@ export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { sav
   const scrollRef = useRef<HTMLDivElement>(null);
   const current = unlockedUpTo(save);
   const stars = totalStars(save);
-  const world = worldOf(current) ?? worldOf(1)!;
+  const [wid, setWid] = useState(() => (focus !== undefined ? worldOf(focus)?.id : undefined) ?? worldOf(current)?.id ?? 1);
+  const world = WORLDS.find((w) => w.id === wid) ?? worldOf(1)!;
+  const openWorlds = WORLDS.filter((w) => w.from <= current && LEVELS.some((l) => l.id === w.from));
   // o mapa mostra o mundo inteiro (20 fases); as que ainda não existem aparecem como "em breve"
   const slots = Array.from({ length: world.to - world.from + 1 }, (_, i) => world.from + i);
   const height = slots.length * STEP + 260;
@@ -120,6 +126,16 @@ export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { sav
     if (el && scrollRef.current) scrollRef.current.scrollTop = el.offsetTop - scrollRef.current.clientHeight / 2;
   }, []);
 
+  // trocou de mundo: mostra a fase atual daquele mundo (ou o começo dele)
+  const firstWid = useRef(wid);
+  useEffect(() => {
+    if (firstWid.current === wid) return;
+    const sc = scrollRef.current;
+    if (!sc) return;
+    const el = (sc.querySelector('.jnode.current') as HTMLElement | null) ?? null;
+    sc.scrollTop = el ? el.offsetTop - sc.clientHeight / 2 : sc.scrollHeight;
+  }, [wid]);
+
   return (
     <div className="screen journey">
       <TopBar save={save} />
@@ -133,9 +149,20 @@ export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { sav
         </span>
         <span className="muted">{LEVELS.length} de {PLANNED_LEVELS} fases</span>
       </div>
-      <div className="journey-scroll" ref={scrollRef}>
+      {openWorlds.length > 1 && (
+        <div className="world-tabs" role="tablist">
+          {openWorlds.map((w) => (
+            <button key={w.id} role="tab" aria-selected={w.id === world.id} className={`wt ${w.id === world.id ? 'on' : ''}`} onClick={() => setWid(w.id)}>
+              <small>Mundo {w.id}</small> {w.name}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="journey-scroll" ref={scrollRef} key={world.id}>
         <div className={`journey-world scene-${world.scene}`} style={{ height }}>
+          {world.scene === 'clube' && <ClubScene height={height} />}
           <BotecoScene
+            hidden={world.scene !== 'boteco'}
             height={height}
             sideAt={(y) => {
               // fases mais próximas dessa altura: decoração vai para o lado com mais espaço
@@ -243,7 +270,24 @@ export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { sav
 }
 
 /** Cenário do Mundo 1: parede de tijolos, letreiros neon, lâmpadas, prateleiras e quadros ao longo do caminho. */
-function BotecoScene({ height, sideAt }: { height: number; sideAt: (y: number) => 'l' | 'r' }) {
+/** Cenário do Mundo 2: salão de clube com lustres, feltro verde, madeira escura e quadros. */
+function ClubScene({ height }: { height: number }) {
+  const rows = Math.floor((height - 260) / 340);
+  return (
+    <div className="club-scene" aria-hidden>
+      {Array.from({ length: rows }, (_, r) => (
+        <div key={r} className="club-row" style={{ top: 200 + r * 340 }}>
+          <i className={`chandelier ${r % 2 ? 'l' : 'r'}`} />
+          <i className={`portrait ${r % 2 ? 'r' : 'l'}`} />
+          {r % 2 === 0 && <i className="felt-table l" />}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function BotecoScene({ height, sideAt, hidden }: { height: number; sideAt: (y: number) => 'l' | 'r'; hidden?: boolean }) {
+  if (hidden) return null;
   const rows = Math.floor((height - 260) / 300);
   const signs = ['Cerveja gelada', 'Truco toda noite', 'Fiado só amanhã', 'Pastel'];
   return (

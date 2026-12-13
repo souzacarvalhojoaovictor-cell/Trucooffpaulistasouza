@@ -62,6 +62,7 @@ interface FullState {
   revealed: RevealEvent[];
   /** Cartas iniciais da mão (para estatísticas/conquistas do próprio jogador). */
   initialHands: Card[][];
+  openCards?: Card[];
 }
 
 export class IllegalActionError extends Error {}
@@ -179,13 +180,20 @@ export class GameEngine {
     s.hands = Array.from({ length: n }, () => [] as Card[]);
     // distribui a partir do "mão" (à direita do pé), no sentido anti-horário
     let k = 0;
-    for (let c = 0; c < 3; c++) {
+    const per = this.config.variant?.handSize ?? 3;
+    for (let c = 0; c < per; c++) {
       for (let i = 1; i <= n; i++) {
         s.hands[(s.dealer + i) % n].push(deck[k++]);
       }
     }
     s.vira = { ...deck[k++] };
-    if (this.viraRule) s.vira.rule = this.viraRule;
+    if (this.viraRule) s.vira.rule = { ...this.viraRule };
+    if (this.config.variant?.twoViras) {
+      const v2 = deck[k++];
+      s.vira.rule = { ...(s.vira.rule ?? {}), second: { rank: v2.rank, suit: v2.suit } };
+    }
+    // carta aberta: a primeira carta recebida por cada um fica virada para cima
+    s.openCards = this.config.variant?.openCard ? s.hands.map((h) => ({ ...h[0] })) : [];
     s.initialHands = s.hands.map((h) => h.slice());
     const starter = (s.dealer + 1) % n;
     s.rounds = [{ starter, plays: [], result: null, winnerSeat: null }];
@@ -521,6 +529,7 @@ export class GameEngine {
       signals: n > 2 ? s.signals.filter((x) => teamOf(x.seat) === team).map((x) => ({ ...x })) : [],
       votes: s.votes.filter((v) => teamOf(v.seat) === team).map((v) => ({ ...v })),
       revealed: s.revealed.map((r) => ({ seat: r.seat, cards: r.cards.map((c) => ({ ...c })) })),
+      openCards: (s.openCards ?? []).map((c, i) => (c && s.hands[i].some((h) => h.rank === c.rank && h.suit === c.suit) ? { ...c } : null)),
       chat: s.chat.map((c) => ({ ...c })),
       handResult: s.handResult ? { ...s.handResult } : null,
       winnerTeam: s.winnerTeam,

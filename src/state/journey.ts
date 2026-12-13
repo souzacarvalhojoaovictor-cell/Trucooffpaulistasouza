@@ -25,7 +25,10 @@ export type ModifierId =
   | 'SEM_TRUCO'
   | 'TRUCO_DOBRADO'
   | 'MAO_DE_FERRO_SEMPRE'
-  | 'TEMPO_CURTO';
+  | 'TEMPO_CURTO'
+  | 'DUAS_VIRAS'
+  | 'CARTA_ABERTA'
+  | 'MAO_DE_4';
 
 export interface ModifierRef {
   id: ModifierId;
@@ -143,6 +146,9 @@ export const MODIFIERS: Record<ModifierId, { label: string; short: (m: ModifierR
   TRUCO_DOBRADO: { label: 'Truco dobrado', short: () => 'Truco vale 6 e seis vale 12. A mão vale no máximo 12.', icon: 'arrows-out' },
   MAO_DE_FERRO_SEMPRE: { label: 'Mão de ferro', short: () => 'Todas as mãos são jogadas às cegas.', icon: 'eye-slash' },
   TEMPO_CURTO: { label: 'Tempo curto', short: (m) => `Só ${m.seconds ?? 8} s por jogada.`, icon: 'hourglass' },
+  DUAS_VIRAS: { label: 'Duas viras', short: () => 'Duas viras: 8 manilhas. O grupo da carta mais forte fica acima; dentro do grupo vale o naipe.', icon: 'copy' },
+  CARTA_ABERTA: { label: 'Carta aberta', short: () => 'Cada jogador tem 1 carta virada para cima, visível para todos.', icon: 'eye' },
+  MAO_DE_4: { label: 'Mão de 4', short: () => 'Quatro cartas para cada um; continua melhor de 3 (sobra uma).', icon: 'cards' },
 };
 
 const has = (l: JourneyLevel, id: ModifierId) => l.modifiers.find((m) => m.id === id);
@@ -159,6 +165,9 @@ export function matchRules(l: JourneyLevel): { variant: Variant; targetScore: nu
   if (has(l, 'SEM_TRUCO')) variant.noTruco = true;
   if (has(l, 'TRUCO_DOBRADO')) variant.trucoLadder = [1, 6, 12];
   if (has(l, 'MAO_DE_FERRO_SEMPRE')) variant.ferroAlways = true;
+  if (has(l, 'DUAS_VIRAS')) variant.twoViras = true;
+  if (has(l, 'CARTA_ABERTA')) variant.openCard = true;
+  if (has(l, 'MAO_DE_4')) variant.handSize = 4;
   const curta = has(l, 'PARTIDA_CURTA');
   const perdendo = has(l, 'COMECA_PERDENDO');
   const tempo = has(l, 'TEMPO_CURTO');

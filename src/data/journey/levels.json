@@ -1,662 +1,1285 @@
 {
-  "worlds": [
-    {
-      "id": 1,
-      "name": "Boteco da Esquina",
-      "level": "facil",
-      "from": 1,
-      "to": 20,
-      "scene": "boteco",
-      "chests": {
-        "small": "comum",
-        "smallEvery": 3,
-        "five": "incomum",
-        "ten": "raro",
-        "boss": "raro"
-      }
-    },
-    {
-      "id": 2,
-      "name": "Clube do Truco",
-      "level": "medio",
-      "from": 21,
-      "to": 40,
-      "scene": "clube",
-      "chests": {
-        "small": "comum",
-        "smallEvery": 3,
-        "five": "raro",
-        "ten": "epico",
-        "boss": "epico"
-      }
-    },
-    {
-      "id": 3,
-      "name": "Cassino Clandestino",
-      "level": "dificil",
-      "from": 41,
-      "to": 60,
-      "scene": "cassino",
-      "chests": {
-        "small": "incomum",
-        "smallEvery": 3,
-        "five": "raro",
-        "ten": "epico",
-        "boss": "epico"
-      }
-    },
-    {
-      "id": 4,
-      "name": "Grande Salão",
-      "level": "mestre",
-      "from": 61,
-      "to": 80,
-      "scene": "salao",
-      "chests": {
-        "small": "incomum",
-        "smallEvery": 3,
-        "five": "epico",
-        "ten": "lendario",
-        "boss": "lendario"
-      }
-    },
-    {
-      "id": 5,
-      "name": "Mesa dos Lendários",
-      "level": "mestre",
-      "from": 81,
-      "to": 100,
-      "scene": "lendas",
-      "chests": {
-        "small": "raro",
-        "smallEvery": 3,
-        "five": "epico",
-        "ten": "lendario",
-        "boss": "lendario"
-      }
-    }
-  ],
-  "bosses": {
-    "ze-do-zap": {
-      "name": "Zé do Zap",
-      "avatar": "chefe-ze",
-      "frame": "frame:chefe-ze",
-      "nameFx": "name:ouro",
-      "gender": "m",
-      "title": "o rei do Zap",
-      "taunt": "Neste boteco todo mundo é Zap. Vamos ver se você aguenta!"
-    },
-    "valdir": {
-      "name": "Seu Valdir",
-      "title": "o Dono do Boteco",
-      "avatar": "jornada-dono-boteco",
-      "frame": "frame:chefe-valdir",
-      "nameFx": "name:dourado",
-      "gender": "m",
-      "taunt": "Aqui quem manda sou eu! Baralho limpo e truco dobrado, freguês."
-    }
+ "worlds": [
+  {
+   "id": 1,
+   "name": "Boteco da Esquina",
+   "level": "facil",
+   "from": 1,
+   "to": 20,
+   "scene": "boteco",
+   "chests": {
+    "small": "comum",
+    "smallEvery": 3,
+    "five": "incomum",
+    "ten": "raro",
+    "boss": "raro"
+   }
   },
-  "levels": [
+  {
+   "id": 2,
+   "name": "Clube do Truco",
+   "level": "medio",
+   "from": 21,
+   "to": 40,
+   "scene": "clube",
+   "chests": {
+    "small": "comum",
+    "smallEvery": 3,
+    "five": "raro",
+    "ten": "epico",
+    "boss": "epico"
+   }
+  },
+  {
+   "id": 3,
+   "name": "Cassino Clandestino",
+   "level": "dificil",
+   "from": 41,
+   "to": 60,
+   "scene": "cassino",
+   "chests": {
+    "small": "incomum",
+    "smallEvery": 3,
+    "five": "raro",
+    "ten": "epico",
+    "boss": "epico"
+   }
+  },
+  {
+   "id": 4,
+   "name": "Grande Salão",
+   "level": "mestre",
+   "from": 61,
+   "to": 80,
+   "scene": "salao",
+   "chests": {
+    "small": "incomum",
+    "smallEvery": 3,
+    "five": "epico",
+    "ten": "lendario",
+    "boss": "lendario"
+   }
+  },
+  {
+   "id": 5,
+   "name": "Mesa dos Lendários",
+   "level": "mestre",
+   "from": 81,
+   "to": 100,
+   "scene": "lendas",
+   "chests": {
+    "small": "raro",
+    "smallEvery": 3,
+    "five": "epico",
+    "ten": "lendario",
+    "boss": "lendario"
+   }
+  }
+ ],
+ "bosses": {
+  "ze-do-zap": {
+   "name": "Zé do Zap",
+   "avatar": "chefe-ze",
+   "frame": "frame:chefe-ze",
+   "nameFx": "name:ouro",
+   "gender": "m",
+   "title": "o rei do Zap",
+   "taunt": "Neste boteco todo mundo é Zap. Vamos ver se você aguenta!"
+  },
+  "valdir": {
+   "name": "Seu Valdir",
+   "title": "o Dono do Boteco",
+   "avatar": "jornada-dono-boteco",
+   "frame": "frame:chefe-valdir",
+   "nameFx": "name:dourado",
+   "gender": "m",
+   "taunt": "Aqui quem manda sou eu! Baralho limpo e truco dobrado, freguês."
+  },
+  "dona-rosa": {
+   "name": "Dona Rosa",
+   "title": "a Dama do Clube",
+   "avatar": "clube-rosa",
+   "frame": "frame:rubi",
+   "nameFx": "name:realeza",
+   "gender": "f",
+   "taunt": "Querido, no meu clube a gente joga com duas viras. Não se perca."
+  },
+  "barao": {
+   "name": "Barão Carteado",
+   "title": "presidente do Clube",
+   "avatar": "clube-barao",
+   "frame": "frame:ouro",
+   "nameFx": "name:ouro",
+   "gender": "m",
+   "taunt": "Bem-vindo ao Clube. Aqui cada um recebe quatro cartas e o truco vale seis."
+  }
+ },
+ "levels": [
+  {
+   "id": 1,
+   "name": "Primeira Mesa",
+   "mode": "1x1",
+   "level": "facil",
+   "target": 12,
+   "modifiers": [],
+   "stars": [
     {
-      "id": 1,
-      "name": "Primeira Mesa",
-      "mode": "1x1",
-      "level": "facil",
-      "target": 12,
-      "modifiers": [],
-      "stars": [
-        {
-          "goal": "win"
-        },
-        {
-          "goal": "trucadaWon",
-          "n": 1
-        },
-        {
-          "goal": "oppBelow",
-          "n": 6
-        }
-      ],
-      "reward": {
-        "coins": 10
-      }
+     "goal": "win"
     },
     {
-      "id": 2,
-      "name": "Pegando o Jeito",
-      "mode": "1x1",
-      "level": "facil",
-      "target": 12,
-      "modifiers": [],
-      "stars": [
-        {
-          "goal": "win"
-        },
-        {
-          "goal": "zapRounds",
-          "n": 1
-        },
-        {
-          "goal": "noRun"
-        }
-      ],
-      "reward": {
-        "coins": 15
-      }
+     "goal": "trucadaWon",
+     "n": 1
     },
     {
-      "id": 3,
-      "name": "Chegou o Parceiro",
-      "mode": "2x2",
-      "level": "facil",
-      "target": 12,
-      "modifiers": [],
-      "intro": "Agora você tem um parceiro! Use o botão Sinal para contar a ele, em segredo, quais cartas fortes você tem.",
-      "stars": [
-        {
-          "goal": "win"
-        },
-        {
-          "goal": "signals",
-          "n": 3
-        },
-        {
-          "goal": "oppBelow",
-          "n": 8
-        }
-      ],
-      "reward": {
-        "coins": 20
-      }
-    },
-    {
-      "id": 4,
-      "name": "Tabelinha",
-      "mode": "2x2",
-      "level": "facil",
-      "target": 12,
-      "modifiers": [],
-      "stars": [
-        {
-          "goal": "win"
-        },
-        {
-          "goal": "handsWon",
-          "n": 6
-        },
-        {
-          "goal": "noRun"
-        }
-      ],
-      "reward": {
-        "coins": 20
-      }
-    },
-    {
-      "id": 5,
-      "name": "Baralho Limpo",
-      "mode": "1x1",
-      "level": "facil",
-      "target": 12,
-      "modifiers": [
-        {
-          "id": "BARALHO_LIMPO"
-        }
-      ],
-      "stars": [
-        {
-          "goal": "win"
-        },
-        {
-          "goal": "trucadaWon",
-          "n": 1
-        },
-        {
-          "goal": "oppBelow",
-          "n": 6
-        }
-      ],
-      "reward": {
-        "coins": 40
-      }
-    },
-    {
-      "id": 6,
-      "name": "Hora do Truco",
-      "mode": "2x2",
-      "level": "facil",
-      "target": 12,
-      "modifiers": [],
-      "stars": [
-        {
-          "goal": "win"
-        },
-        {
-          "goal": "trucoAskedWon",
-          "n": 2
-        },
-        {
-          "goal": "handWorth",
-          "n": 6
-        }
-      ],
-      "reward": {
-        "coins": 25
-      }
-    },
-    {
-      "id": 7,
-      "name": "Virada",
-      "mode": "1x1",
-      "level": "facil",
-      "target": 12,
-      "modifiers": [
-        {
-          "id": "COMECA_PERDENDO",
-          "scores": [
-            0,
-            6
-          ]
-        }
-      ],
-      "stars": [
-        {
-          "goal": "win"
-        },
-        {
-          "goal": "oppBelow",
-          "n": 10
-        },
-        {
-          "goal": "noRun"
-        }
-      ],
-      "reward": {
-        "coins": 30
-      }
-    },
-    {
-      "id": 8,
-      "name": "Chegou a Turma",
-      "mode": "3x3",
-      "level": "facil",
-      "target": 12,
-      "modifiers": [],
-      "intro": "Agora são trios! Você joga com dois parceiros contra três adversários. Os sinais valem para os dois.",
-      "stars": [
-        {
-          "goal": "win"
-        },
-        {
-          "goal": "trucadaWon",
-          "n": 2
-        },
-        {
-          "goal": "oppBelow",
-          "n": 8
-        }
-      ],
-      "reward": {
-        "coins": 30
-      }
-    },
-    {
-      "id": 9,
-      "name": "Sem Fala",
-      "mode": "2x2",
-      "level": "facil",
-      "target": 12,
-      "modifiers": [
-        {
-          "id": "PARCEIRO_MUDO"
-        }
-      ],
-      "stars": [
-        {
-          "goal": "win"
-        },
-        {
-          "goal": "noRun"
-        },
-        {
-          "goal": "oppBelow",
-          "n": 6
-        }
-      ],
-      "reward": {
-        "coins": 30
-      }
-    },
-    {
-      "id": 10,
-      "name": "Zé do Zap",
-      "mode": "2x2",
-      "level": "facil",
-      "target": 12,
-      "modifiers": [
-        {
-          "id": "TODOS_SAO_ZAP"
-        }
-      ],
-      "boss": "ze-do-zap",
-      "intro": "O Zé do Zap manda neste boteco: aqui as quatro manilhas são Zap e empatam entre si.",
-      "stars": [
-        {
-          "goal": "win"
-        },
-        {
-          "goal": "zapRounds",
-          "n": 2
-        },
-        {
-          "goal": "oppBelow",
-          "n": 8
-        }
-      ],
-      "reward": {
-        "coins": 50,
-        "item": "frame:desbravador"
-      }
-    },
-    {
-      "id": 11,
-      "name": "Volta ao Boteco",
-      "mode": "2x2",
-      "level": "facil",
-      "target": 12,
-      "modifiers": [],
-      "stars": [
-        {
-          "goal": "win"
-        },
-        {
-          "goal": "trucadaWon",
-          "n": 1
-        },
-        {
-          "goal": "oppBelow",
-          "n": 8
-        }
-      ],
-      "reward": {
-        "coins": 40
-      }
-    },
-    {
-      "id": 12,
-      "name": "Sem Medo",
-      "mode": "1x1",
-      "level": "facil",
-      "target": 12,
-      "modifiers": [],
-      "stars": [
-        {
-          "goal": "win"
-        },
-        {
-          "goal": "noRun"
-        },
-        {
-          "goal": "handsWon",
-          "n": 6
-        }
-      ],
-      "reward": {
-        "coins": 45
-      }
-    },
-    {
-      "id": 13,
-      "name": "Trio Parada Dura",
-      "mode": "3x3",
-      "level": "facil",
-      "target": 12,
-      "modifiers": [],
-      "stars": [
-        {
-          "goal": "win"
-        },
-        {
-          "goal": "signals",
-          "n": 3
-        },
-        {
-          "goal": "oppBelow",
-          "n": 9
-        }
-      ],
-      "reward": {
-        "coins": 50
-      }
-    },
-    {
-      "id": 14,
-      "name": "Contra o Relógio",
-      "mode": "2x2",
-      "level": "facil",
-      "target": 12,
-      "modifiers": [
-        {
-          "id": "TEMPO_CURTO",
-          "seconds": 7
-        }
-      ],
-      "stars": [
-        {
-          "goal": "win"
-        },
-        {
-          "goal": "trucoAskedWon",
-          "n": 1
-        },
-        {
-          "goal": "oppBelow",
-          "n": 8
-        }
-      ],
-      "reward": {
-        "coins": 55
-      }
-    },
-    {
-      "id": 15,
-      "name": "Sem Manilha",
-      "mode": "1x1",
-      "level": "facil",
-      "target": 12,
-      "modifiers": [
-        {
-          "id": "SEM_MANILHA"
-        }
-      ],
-      "stars": [
-        {
-          "goal": "win"
-        },
-        {
-          "goal": "handWorth",
-          "n": 3
-        },
-        {
-          "goal": "oppBelow",
-          "n": 7
-        }
-      ],
-      "reward": {
-        "coins": 60
-      }
-    },
-    {
-      "id": 16,
-      "name": "Placar Apertado",
-      "mode": "2x2",
-      "level": "facil",
-      "target": 12,
-      "modifiers": [
-        {
-          "id": "COMECA_PERDENDO",
-          "scores": [
-            4,
-            8
-          ]
-        }
-      ],
-      "stars": [
-        {
-          "goal": "win"
-        },
-        {
-          "goal": "mao11Won",
-          "n": 1
-        },
-        {
-          "goal": "noRun"
-        }
-      ],
-      "reward": {
-        "coins": 65
-      }
-    },
-    {
-      "id": 17,
-      "name": "Relâmpago",
-      "mode": "1x1",
-      "level": "facil",
-      "target": 12,
-      "modifiers": [
-        {
-          "id": "PARTIDA_CURTA",
-          "points": 6
-        }
-      ],
-      "stars": [
-        {
-          "goal": "win"
-        },
-        {
-          "goal": "zapRounds",
-          "n": 1
-        },
-        {
-          "goal": "oppBelow",
-          "n": 3
-        }
-      ],
-      "reward": {
-        "coins": 70
-      }
-    },
-    {
-      "id": 18,
-      "name": "Bico Calado",
-      "mode": "3x3",
-      "level": "facil",
-      "target": 12,
-      "modifiers": [
-        {
-          "id": "PARCEIRO_MUDO"
-        }
-      ],
-      "stars": [
-        {
-          "goal": "win"
-        },
-        {
-          "goal": "trucadaWon",
-          "n": 2
-        },
-        {
-          "goal": "oppBelow",
-          "n": 8
-        }
-      ],
-      "reward": {
-        "coins": 75
-      }
-    },
-    {
-      "id": 19,
-      "name": "Truco em Dobro",
-      "mode": "2x2",
-      "level": "facil",
-      "target": 12,
-      "modifiers": [
-        {
-          "id": "TRUCO_DOBRADO"
-        }
-      ],
-      "stars": [
-        {
-          "goal": "win"
-        },
-        {
-          "goal": "handWorth",
-          "n": 6
-        },
-        {
-          "goal": "noRun"
-        }
-      ],
-      "reward": {
-        "coins": 80
-      }
-    },
-    {
-      "id": 20,
-      "name": "Seu Valdir, o Dono do Boteco",
-      "mode": "2x2",
-      "level": "facil",
-      "bossLevel": "medio",
-      "target": 12,
-      "modifiers": [
-        {
-          "id": "BARALHO_LIMPO"
-        },
-        {
-          "id": "TRUCO_DOBRADO"
-        }
-      ],
-      "boss": "valdir",
-      "intro": "O dono do boteco desce do balcão: baralho limpo, truco valendo 6 e ele e o parceiro jogam no nível Médio.",
-      "stars": [
-        {
-          "goal": "win"
-        },
-        {
-          "goal": "trucadaWon",
-          "n": 2
-        },
-        {
-          "goal": "oppBelow",
-          "n": 6
-        }
-      ],
-      "reward": {
-        "coins": 150
-      }
+     "goal": "oppBelow",
+     "n": 6
     }
-  ],
-  "milestones": [
+   ],
+   "reward": {
+    "coins": 10
+   }
+  },
+  {
+   "id": 2,
+   "name": "Pegando o Jeito",
+   "mode": "1x1",
+   "level": "facil",
+   "target": 12,
+   "modifiers": [],
+   "stars": [
     {
-      "stars": 15,
-      "chest": "incomum",
-      "after": 7
+     "goal": "win"
     },
     {
-      "stars": 30,
-      "chest": "raro",
-      "item": "team:estrela-boteco",
-      "after": 14
+     "goal": "zapRounds",
+     "n": 1
     },
     {
-      "stars": 45,
-      "chest": "raro",
-      "after": 27
-    },
-    {
-      "stars": 60,
-      "chest": "epico",
-      "after": 35
+     "goal": "noRun"
     }
-  ]
+   ],
+   "reward": {
+    "coins": 15
+   }
+  },
+  {
+   "id": 3,
+   "name": "Chegou o Parceiro",
+   "mode": "2x2",
+   "level": "facil",
+   "target": 12,
+   "modifiers": [],
+   "intro": "Agora você tem um parceiro! Use o botão Sinal para contar a ele, em segredo, quais cartas fortes você tem.",
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "signals",
+     "n": 3
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 20
+   }
+  },
+  {
+   "id": 4,
+   "name": "Tabelinha",
+   "mode": "2x2",
+   "level": "facil",
+   "target": 12,
+   "modifiers": [],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handsWon",
+     "n": 6
+    },
+    {
+     "goal": "noRun"
+    }
+   ],
+   "reward": {
+    "coins": 20
+   }
+  },
+  {
+   "id": 5,
+   "name": "Baralho Limpo",
+   "mode": "1x1",
+   "level": "facil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "BARALHO_LIMPO"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 1
+    },
+    {
+     "goal": "oppBelow",
+     "n": 6
+    }
+   ],
+   "reward": {
+    "coins": 40
+   }
+  },
+  {
+   "id": 6,
+   "name": "Hora do Truco",
+   "mode": "2x2",
+   "level": "facil",
+   "target": 12,
+   "modifiers": [],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucoAskedWon",
+     "n": 2
+    },
+    {
+     "goal": "handWorth",
+     "n": 6
+    }
+   ],
+   "reward": {
+    "coins": 25
+   }
+  },
+  {
+   "id": 7,
+   "name": "Virada",
+   "mode": "1x1",
+   "level": "facil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "COMECA_PERDENDO",
+     "scores": [
+      0,
+      6
+     ]
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "oppBelow",
+     "n": 10
+    },
+    {
+     "goal": "noRun"
+    }
+   ],
+   "reward": {
+    "coins": 30
+   }
+  },
+  {
+   "id": 8,
+   "name": "Chegou a Turma",
+   "mode": "3x3",
+   "level": "facil",
+   "target": 12,
+   "modifiers": [],
+   "intro": "Agora são trios! Você joga com dois parceiros contra três adversários. Os sinais valem para os dois.",
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 2
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 30
+   }
+  },
+  {
+   "id": 9,
+   "name": "Sem Fala",
+   "mode": "2x2",
+   "level": "facil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "PARCEIRO_MUDO"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "noRun"
+    },
+    {
+     "goal": "oppBelow",
+     "n": 6
+    }
+   ],
+   "reward": {
+    "coins": 30
+   }
+  },
+  {
+   "id": 10,
+   "name": "Zé do Zap",
+   "mode": "2x2",
+   "level": "facil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "TODOS_SAO_ZAP"
+    }
+   ],
+   "boss": "ze-do-zap",
+   "intro": "O Zé do Zap manda neste boteco: aqui as quatro manilhas são Zap e empatam entre si.",
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "zapRounds",
+     "n": 2
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 50,
+    "item": "frame:desbravador"
+   }
+  },
+  {
+   "id": 11,
+   "name": "Volta ao Boteco",
+   "mode": "2x2",
+   "level": "facil",
+   "target": 12,
+   "modifiers": [],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 1
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 40
+   }
+  },
+  {
+   "id": 12,
+   "name": "Sem Medo",
+   "mode": "1x1",
+   "level": "facil",
+   "target": 12,
+   "modifiers": [],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "noRun"
+    },
+    {
+     "goal": "handsWon",
+     "n": 6
+    }
+   ],
+   "reward": {
+    "coins": 45
+   }
+  },
+  {
+   "id": 13,
+   "name": "Trio Parada Dura",
+   "mode": "3x3",
+   "level": "facil",
+   "target": 12,
+   "modifiers": [],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "signals",
+     "n": 3
+    },
+    {
+     "goal": "oppBelow",
+     "n": 9
+    }
+   ],
+   "reward": {
+    "coins": 50
+   }
+  },
+  {
+   "id": 14,
+   "name": "Contra o Relógio",
+   "mode": "2x2",
+   "level": "facil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "TEMPO_CURTO",
+     "seconds": 7
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucoAskedWon",
+     "n": 1
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 55
+   }
+  },
+  {
+   "id": 15,
+   "name": "Sem Manilha",
+   "mode": "1x1",
+   "level": "facil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "SEM_MANILHA"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handWorth",
+     "n": 3
+    },
+    {
+     "goal": "oppBelow",
+     "n": 7
+    }
+   ],
+   "reward": {
+    "coins": 60
+   }
+  },
+  {
+   "id": 16,
+   "name": "Placar Apertado",
+   "mode": "2x2",
+   "level": "facil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "COMECA_PERDENDO",
+     "scores": [
+      4,
+      8
+     ]
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "mao11Won",
+     "n": 1
+    },
+    {
+     "goal": "noRun"
+    }
+   ],
+   "reward": {
+    "coins": 65
+   }
+  },
+  {
+   "id": 17,
+   "name": "Relâmpago",
+   "mode": "1x1",
+   "level": "facil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "PARTIDA_CURTA",
+     "points": 6
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "zapRounds",
+     "n": 1
+    },
+    {
+     "goal": "oppBelow",
+     "n": 3
+    }
+   ],
+   "reward": {
+    "coins": 70
+   }
+  },
+  {
+   "id": 18,
+   "name": "Bico Calado",
+   "mode": "3x3",
+   "level": "facil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "PARCEIRO_MUDO"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 2
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 75
+   }
+  },
+  {
+   "id": 19,
+   "name": "Truco em Dobro",
+   "mode": "2x2",
+   "level": "facil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "TRUCO_DOBRADO"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handWorth",
+     "n": 6
+    },
+    {
+     "goal": "noRun"
+    }
+   ],
+   "reward": {
+    "coins": 80
+   }
+  },
+  {
+   "id": 20,
+   "name": "Seu Valdir, o Dono do Boteco",
+   "mode": "2x2",
+   "level": "facil",
+   "bossLevel": "medio",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "BARALHO_LIMPO"
+    },
+    {
+     "id": "TRUCO_DOBRADO"
+    }
+   ],
+   "boss": "valdir",
+   "intro": "O dono do boteco desce do balcão: baralho limpo, truco valendo 6 e ele e o parceiro jogam no nível Médio.",
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 2
+    },
+    {
+     "goal": "oppBelow",
+     "n": 6
+    }
+   ],
+   "reward": {
+    "coins": 150
+   }
+  },
+  {
+   "id": 21,
+   "name": "Porta do Clube",
+   "mode": "2x2",
+   "level": "medio",
+   "target": 12,
+   "modifiers": [],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "signals",
+     "n": 4
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 80
+   }
+  },
+  {
+   "id": 22,
+   "name": "Mesa de Sinuca",
+   "mode": "1x1",
+   "level": "medio",
+   "target": 12,
+   "modifiers": [],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 1
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 80
+   }
+  },
+  {
+   "id": 23,
+   "name": "Salão de Festas",
+   "mode": "3x3",
+   "level": "medio",
+   "target": 12,
+   "modifiers": [],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handsWon",
+     "n": 6
+    },
+    {
+     "goal": "noRun"
+    }
+   ],
+   "reward": {
+    "coins": 80
+   }
+  },
+  {
+   "id": 24,
+   "name": "Carta na Mesa",
+   "mode": "2x2",
+   "level": "medio",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "CARTA_ABERTA"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucoAskedWon",
+     "n": 1
+    },
+    {
+     "goal": "oppBelow",
+     "n": 9
+    }
+   ],
+   "reward": {
+    "coins": 80
+   },
+   "intro": "Cada um joga com uma carta virada para cima: todo mundo vê."
+  },
+  {
+   "id": 25,
+   "name": "Duas Viras",
+   "mode": "1x1",
+   "level": "medio",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "DUAS_VIRAS"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "zapRounds",
+     "n": 1
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 80
+   },
+   "intro": "Duas viras na mesa: as manilhas dos dois valores valem. O grupo da carta mais forte fica por cima."
+  },
+  {
+   "id": 26,
+   "name": "Virada no Clube",
+   "mode": "2x2",
+   "level": "medio",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "COMECA_PERDENDO",
+     "scores": [
+      2,
+      9
+     ]
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 2
+    },
+    {
+     "goal": "noRun"
+    }
+   ],
+   "reward": {
+    "coins": 80
+   }
+  },
+  {
+   "id": 27,
+   "name": "Relógio do Salão",
+   "mode": "3x3",
+   "level": "medio",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "TEMPO_CURTO",
+     "seconds": 8
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "signals",
+     "n": 4
+    },
+    {
+     "goal": "oppBelow",
+     "n": 9
+    }
+   ],
+   "reward": {
+    "coins": 80
+   }
+  },
+  {
+   "id": 28,
+   "name": "Mão de Quatro",
+   "mode": "1x1",
+   "level": "medio",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "MAO_DE_4"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handsWon",
+     "n": 7
+    },
+    {
+     "goal": "oppBelow",
+     "n": 7
+    }
+   ],
+   "reward": {
+    "coins": 80
+   },
+   "intro": "Quatro cartas na mão (continua melhor de 3): escolha bem qual sobra."
+  },
+  {
+   "id": 29,
+   "name": "Manilha da Casa",
+   "mode": "2x2",
+   "level": "medio",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "MANILHA_FIXA",
+     "rank": "4"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "zapRounds",
+     "n": 1
+    },
+    {
+     "goal": "trucoAskedWon",
+     "n": 1
+    }
+   ],
+   "reward": {
+    "coins": 80
+   }
+  },
+  {
+   "id": 30,
+   "name": "Dona Rosa, a Dama do Clube",
+   "mode": "2x2",
+   "level": "medio",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "DUAS_VIRAS"
+    },
+    {
+     "id": "CARTA_ABERTA"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 2
+    },
+    {
+     "goal": "oppBelow",
+     "n": 6
+    }
+   ],
+   "reward": {
+    "coins": 200
+   },
+   "boss": "dona-rosa",
+   "bossLevel": "dificil",
+   "intro": "A dama do clube não perdoa: duas viras, uma carta aberta para cada um e ela e a parceira jogam no Difícil."
+  },
+  {
+   "id": 31,
+   "name": "Rodada Relâmpago",
+   "mode": "1x1",
+   "level": "medio",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "PARTIDA_CURTA",
+     "points": 6
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "noRun"
+    },
+    {
+     "goal": "oppBelow",
+     "n": 3
+    }
+   ],
+   "reward": {
+    "coins": 80
+   }
+  },
+  {
+   "id": 32,
+   "name": "Biblioteca em Silêncio",
+   "mode": "3x3",
+   "level": "medio",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "PARCEIRO_MUDO"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 1
+    },
+    {
+     "goal": "handsWon",
+     "n": 6
+    }
+   ],
+   "reward": {
+    "coins": 80
+   }
+  },
+  {
+   "id": 33,
+   "name": "Aposta Dobrada",
+   "mode": "2x2",
+   "level": "medio",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "TRUCO_DOBRADO"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handWorth",
+     "n": 6
+    },
+    {
+     "goal": "oppBelow",
+     "n": 6
+    }
+   ],
+   "reward": {
+    "coins": 80
+   }
+  },
+  {
+   "id": 34,
+   "name": "Quatro sem Manilha",
+   "mode": "1x1",
+   "level": "medio",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "SEM_MANILHA"
+    },
+    {
+     "id": "MAO_DE_4"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handsWon",
+     "n": 7
+    },
+    {
+     "goal": "noRun"
+    }
+   ],
+   "reward": {
+    "coins": 80
+   }
+  },
+  {
+   "id": 35,
+   "name": "Baralho de Sócio",
+   "mode": "2x2",
+   "level": "medio",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "BARALHO_LIMPO"
+    },
+    {
+     "id": "CARTA_ABERTA"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "signals",
+     "n": 4
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 80
+   }
+  },
+  {
+   "id": 36,
+   "name": "Jogo de Honra",
+   "mode": "3x3",
+   "level": "medio",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "COMECA_PERDENDO",
+     "scores": [
+      0,
+      6
+     ]
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 2
+    },
+    {
+     "goal": "oppBelow",
+     "n": 10
+    }
+   ],
+   "reward": {
+    "coins": 80
+   }
+  },
+  {
+   "id": 37,
+   "name": "Às Cegas",
+   "mode": "1x1",
+   "level": "medio",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "MAO_DE_FERRO_SEMPRE"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handsWon",
+     "n": 7
+    },
+    {
+     "goal": "oppBelow",
+     "n": 6
+    }
+   ],
+   "reward": {
+    "coins": 80
+   }
+  },
+  {
+   "id": 38,
+   "name": "Viras Apressadas",
+   "mode": "2x2",
+   "level": "medio",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "DUAS_VIRAS"
+    },
+    {
+     "id": "TEMPO_CURTO",
+     "seconds": 8
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "zapRounds",
+     "n": 1
+    },
+    {
+     "goal": "noRun"
+    }
+   ],
+   "reward": {
+    "coins": 80
+   }
+  },
+  {
+   "id": 39,
+   "name": "Conselho Mudo",
+   "mode": "3x3",
+   "level": "medio",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "TRUCO_DOBRADO"
+    },
+    {
+     "id": "PARCEIRO_MUDO"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handWorth",
+     "n": 6
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 80
+   }
+  },
+  {
+   "id": 40,
+   "name": "Barão Carteado, presidente do Clube",
+   "mode": "2x2",
+   "level": "dificil",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "DUAS_VIRAS"
+    },
+    {
+     "id": "MAO_DE_4"
+    },
+    {
+     "id": "TRUCO_DOBRADO"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 2
+    },
+    {
+     "goal": "oppBelow",
+     "n": 6
+    }
+   ],
+   "reward": {
+    "coins": 300
+   },
+   "boss": "barao",
+   "bossLevel": "dificil",
+   "intro": "O presidente do clube recebe você: duas viras, quatro cartas na mão e truco valendo 6. Ele e o parceiro jogam no Difícil."
+  }
+ ],
+ "milestones": [
+  {
+   "stars": 15,
+   "chest": "incomum",
+   "after": 7
+  },
+  {
+   "stars": 30,
+   "chest": "raro",
+   "item": "team:estrela-boteco",
+   "after": 14
+  },
+  {
+   "stars": 45,
+   "chest": "raro",
+   "after": 27
+  },
+  {
+   "stars": 60,
+   "chest": "epico",
+   "after": 35
+  },
+  {
+   "stars": 75,
+   "chest": "raro",
+   "after": 24
+  },
+  {
+   "stars": 90,
+   "chest": "raro",
+   "after": 29
+  },
+  {
+   "stars": 105,
+   "chest": "epico",
+   "after": 34
+  },
+  {
+   "stars": 120,
+   "chest": "epico",
+   "after": 38
+  }
+ ]
 }

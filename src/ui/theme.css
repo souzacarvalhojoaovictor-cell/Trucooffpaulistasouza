@@ -3881,3 +3881,35 @@ h3,
 .rk-end.down b { color: #ff9a9a; }
 .rk-end.promo { border: 1px solid #ffd76a; box-shadow: 0 0 18px rgba(255, 215, 106, 0.4); animation: tp-pulse 1.6s ease-in-out infinite; }
 .ranked-card .choice-art { display: grid; place-items: center; }
+
+/* Mundo 2: segunda vira e carta aberta (pedido 32.4) */
+.deck .vira.vira2 { left: 54px; top: 34px; transform: rotate(90deg); z-index: 2; box-shadow: 0 0 0 2px #ffd76a, 0 2px 6px rgba(0, 0, 0, 0.5); }
+.mini-hand .open-card { box-shadow: 0 0 0 2px #7ad8ff, 0 0 10px rgba(122, 216, 255, 0.7); z-index: 2; }
+.hand-slot.open-card::after { content: 'ABERTA'; position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 9px; font-weight: 900; letter-spacing: 0.08em; color: #0a1a24; background: #7ad8ff; padding: 1px 6px; border-radius: 6px; pointer-events: none; }
+
+/* Mundo 2 "Clube do Truco": abas de mundo e cenário */
+.world-tabs { display: flex; gap: 6px; margin: 0 0 8px; }
+.world-tabs .wt { flex: 1; padding: 6px 8px; border-radius: 12px; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.12); color: inherit; font: inherit; font-weight: 700; font-size: 13px; display: flex; flex-direction: column; align-items: center; }
+.world-tabs .wt small { font-weight: 400; opacity: 0.7; font-size: 10px; }
+.world-tabs .wt.on { border-color: #ffd76a; background: rgba(255, 215, 106, 0.14); color: #ffe6a0; }
+.journey-world.scene-clube {
+  background:
+    linear-gradient(180deg, rgba(4, 10, 6, 0.1), rgba(4, 10, 6, 0.55)),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.25) 0 2px, transparent 2px 120px),
+    linear-gradient(90deg, #2a160c 0 9%, transparent 9% 91%, #2a160c 91%),
+    radial-gradient(ellipse at 50% 30%, #1f5a3a, #0f3420 55%, #08200f);
+}
+.club-scene { position: absolute; inset: 0; pointer-events: none; }
+.club-sign { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); font-family: var(--font-display, Georgia, serif); font-size: 26px; color: #f3d98b; padding: 6px 18px; border: 2px solid #b08a2a; border-radius: 6px; background: linear-gradient(180deg, #3a200f, #2a160c); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), inset 0 0 0 3px #2a160c, inset 0 0 0 4px rgba(243, 217, 139, 0.4); white-space: nowrap; }
+.club-row { position: absolute; left: 0; right: 0; height: 300px; }
+.club-row .chandelier { position: absolute; top: 0; width: 70px; height: 70px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 230, 160, 0.95) 0 14%, rgba(255, 215, 106, 0.35) 30%, transparent 68%); }
+.club-row .chandelier::before { content: ''; position: absolute; left: 50%; top: -60px; width: 2px; height: 60px; background: #b08a2a; }
+.club-row .chandelier::after { content: ''; position: absolute; left: 14px; right: 14px; top: 30px; height: 10px; border-radius: 0 0 20px 20px; border: 3px solid #d8b450; border-top: none; }
+.club-row .chandelier.l { left: 8%; } .club-row .chandelier.r { right: 8%; }
+.club-row .portrait { position: absolute; top: 110px; width: 46px; height: 60px; border: 5px solid #b08a2a; border-radius: 4px; background: linear-gradient(160deg, #3a2a20, #1a100a); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6); }
+.club-row .portrait.l { left: 3%; } .club-row .portrait.r { right: 3%; }
+.club-row .felt-table { position: absolute; top: 210px; width: 64px; height: 36px; border-radius: 50%; background: radial-gradient(ellipse, #2a8a50, #0f4a28); border: 4px solid #4a2a14; opacity: 0.8; }
+.club-row .felt-table.l { left: 12%; }
+.hand.four { gap: 4px; }
+.hand.four .hand-slot { width: clamp(64px, 20vw, 96px); transform: rotate(calc((var(--i) - (var(--n) - 1) / 2) * 4deg)); }
+.deck .vira.vira2 { left: 96px; top: 4px; }

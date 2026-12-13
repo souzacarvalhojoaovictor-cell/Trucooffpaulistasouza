@@ -188,6 +188,8 @@ function buildKnowledge(input: BotInput, rng: Rng): Knowledge {
   for (const ph of view.partnerHands) known.set(ph.seat, ph.cards);
   for (const cs of known.values()) cs.forEach((c) => seen.add(key(c)));
   seen.add(key(view.vira));
+  const v2 = view.vira.rule?.second;
+  if (v2) seen.add(key({ rank: v2.rank, suit: v2.suit }));
   const playedBy = new Map<Seat, Card[]>();
   const coveredBy = new Map<Seat, number>();
   for (const r of view.rounds) {
@@ -205,6 +207,10 @@ function buildKnowledge(input: BotInput, rng: Rng): Knowledge {
   const pool = fullDeck(view.vira.rule?.ranks).filter((c) => !seen.has(key(c)));
 
   const constraints: { c: Constraint; prob: number }[] = [];
+  // CARTA_ABERTA: a carta virada de cada um está, com certeza, na mão dele
+  (view.openCards ?? []).forEach((c, seat) => {
+    if (c && seat !== me && !known.has(seat)) constraints.push({ c: { seat, kind: 'card', card: c }, prob: 1 });
+  });
   const partners = new Set(partnersOf(view));
   // sinais do parceiro (verdadeiros)
   if (rng() < cfg.useSignals) {

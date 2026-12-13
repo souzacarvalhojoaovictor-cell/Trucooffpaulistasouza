@@ -328,6 +328,33 @@ for (const t of TRAIL_AVATARS) {
   const i = svg.lastIndexOf('</g>');
   writeFileSync(join(outDir, `${t.id}.svg`), svg.slice(0, i) + TRAIL_GEAR[t.id.replace('natal-', '')] + svg.slice(i));
 }
+
+// Mundo 2 "Clube do Truco": chefões Dona Rosa e Barão Carteado
+const ROSA_GEAR = `<g>
+  <circle cx="330" cy="330" r="70" fill="#c8141e" stroke="#5a0a0e" stroke-width="10"/>
+  <path d="M330 290 C360 300 370 340 330 360 C300 350 295 315 330 290 Z M300 320 C330 330 345 360 330 380" fill="none" stroke="#7a0a10" stroke-width="10"/>
+  <path d="M270 380 L230 430 L300 400 Z M380 380 L420 430 L350 400 Z" fill="#1f6a3a"/>
+  <path d="M400 880 C470 930 710 930 780 880" fill="none" stroke="#f4f0e8" stroke-width="26" stroke-dasharray="2 34" stroke-linecap="round"/>
+  <path d="M200 990 C220 900 320 870 420 870 L760 870 C860 875 920 905 940 990 Z" fill="#5a0a2a" stroke="#2a0414" stroke-width="10"/>
+</g>`;
+const BARAO_GEAR = `<g>
+  <rect x="400" y="60" width="380" height="270" rx="16" fill="#14141a" stroke="#000" stroke-width="10"/>
+  <rect x="400" y="260" width="380" height="50" fill="#7a5a10"/>
+  <path d="M290 330 L890 330 L890 390 L290 390 Z" fill="#14141a" stroke="#000" stroke-width="10"/>
+  <circle cx="700" cy="520" r="62" fill="rgba(255,255,255,.12)" stroke="#d8b450" stroke-width="12"/>
+  <path d="M760 545 C800 640 790 720 770 780" fill="none" stroke="#d8b450" stroke-width="6"/>
+  <path d="M470 660 C520 620 560 625 588 640 C616 625 656 620 706 660 C740 690 760 670 770 650 C760 700 700 705 650 690 C620 685 600 676 588 670 C576 676 556 685 526 690 C476 705 416 700 406 650 C416 670 436 690 470 660 Z" fill="#2a1a10"/>
+  <path d="M200 990 C220 880 320 860 420 860 L760 860 C860 865 920 900 940 990 Z" fill="#14141a" stroke="#000" stroke-width="10"/>
+  <path d="M520 860 L588 960 L656 860 Z" fill="#f4f0e8"/><path d="M560 880 L588 905 L616 880 L588 940 Z" fill="#7a0a10"/>
+</g>`;
+for (const t of [
+  { id: 'clube-rosa', seed: 'dona-rosa', hair: 'variant37', bg: ['3a0a1a', 'c8506a'] as [string, string], gear: ROSA_GEAR },
+  { id: 'clube-barao', seed: 'barao', hair: 'variant03', bg: ['0f1a14', '7a5a10'] as [string, string], gear: BARAO_GEAR },
+]) {
+  const svg = createAvatar(lorelei as never, { seed: t.seed, radius: 50, size: 128, hair: [t.hair], beardProbability: 0, glassesProbability: 0, earringsProbability: 0, hairAccessoriesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: t.bg } as never).toString();
+  const i = svg.lastIndexOf('</g>');
+  writeFileSync(join(outDir, `${t.id}.svg`), svg.slice(0, i) + t.gear + svg.slice(i));
+}
 const count = (g: Gender) => list.filter((a) => a.gender === g).length;
 if (count('m') < 12 || count('f') < 12 || count('u') < 4) throw new Error('Avatares insuficientes de algum gênero');
 const credits = { lorelei: { title: meta.title, creator: meta.creator, source: meta.source, license: meta.license } };

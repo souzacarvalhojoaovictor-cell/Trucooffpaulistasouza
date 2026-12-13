@@ -50,6 +50,12 @@ export interface Variant {
   trucoLadder?: number[];
   /** MAO_DE_FERRO_SEMPRE */
   ferroAlways?: boolean;
+  /** DUAS_VIRAS: duas viras, 8 manilhas. */
+  twoViras?: boolean;
+  /** CARTA_ABERTA: cada jogador tem 1 carta virada para cima, visível para todos. */
+  openCard?: boolean;
+  /** MAO_DE_4: quatro cartas para cada um (continua melhor de 3). */
+  handSize?: number;
 }
 
 export const DEFAULT_LADDER = [1, 3, 6, 9, 12];
@@ -223,6 +229,8 @@ export interface PlayerView {
   votes: VoteEvent[];
   /** Mãos mostradas por alguém no fim desta mão (informação pública). */
   revealed: RevealEvent[];
+  /** CARTA_ABERTA: a carta aberta de cada cadeira enquanto ainda está na mão (null se já saiu). */
+  openCards: (Card | null)[];
   chat: ChatEvent[];
   handResult: HandResult | null;
   winnerTeam: TeamId | null;

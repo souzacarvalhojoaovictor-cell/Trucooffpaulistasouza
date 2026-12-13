@@ -27,6 +27,8 @@ export interface ViraRule {
   allZap?: boolean;
   /** MANILHA_FIXA: manilha definida pela fase. */
   fixed?: Rank;
+  /** DUAS_VIRAS: a segunda vira (as manilhas dos dois valores valem). */
+  second?: { rank: Rank; suit: Suit };
 }
 
 export const SUIT_SYMBOL: Record<Suit, string> = { o: '♦', e: '♠', c: '♥', p: '♣' };
@@ -59,18 +61,39 @@ export function manilhaRank(vira: Card): Rank {
   return order[(order.indexOf(vira.rank) + 1) % order.length];
 }
 
+/**
+ * Valores de manilha em jogo, do grupo mais fraco para o mais forte.
+ * Com DUAS_VIRAS são dois valores (8 manilhas): o grupo da carta mais forte na ordem comum fica acima.
+ */
+export function manilhaRanks(vira: Card): Rank[] {
+  if (vira.rule?.none) return [];
+  const a = manilhaRank(vira);
+  const sec = vira.rule?.second;
+  if (!sec) return [a];
+  const b = manilhaRank({ rank: sec.rank, suit: sec.suit, rule: { ...vira.rule, second: undefined } });
+  if (a === b) return [a];
+  return RANKS.indexOf(a) < RANKS.indexOf(b) ? [a, b] : [b, a];
+}
+
 export function isManilha(card: Card, vira: Card): boolean {
   if (vira.rule?.none) return false;
-  return card.rank === manilhaRank(vira);
+  return vira.rule?.second ? manilhaRanks(vira).includes(card.rank) : card.rank === manilhaRank(vira);
 }
 
 export function isZap(card: Card, vira: Card): boolean {
-  return isManilha(card, vira) && (card.suit === 'p' || !!vira.rule?.allZap);
+  if (!isManilha(card, vira)) return false;
+  if (vira.rule?.allZap) return true;
+  const ms = manilhaRanks(vira);
+  return card.suit === 'p' && card.rank === ms[ms.length - 1];
 }
 
-/** Força absoluta: comuns 0..9, manilhas 10..13. Carta coberta = -1 (use COVERED_STRENGTH). */
+/** Força absoluta: comuns 0..9, manilhas 10..13 (14..17 no grupo de cima das duas viras). Coberta = -1. */
 export function strength(card: Card, vira: Card): number {
-  if (isManilha(card, vira)) return vira.rule?.allZap ? 13 : 10 + SUITS.indexOf(card.suit);
+  if (isManilha(card, vira)) {
+    const ms = manilhaRanks(vira);
+    const g = ms.length > 1 ? ms.indexOf(card.rank) * 4 : 0;
+    return vira.rule?.allZap ? 13 + g : 10 + g + SUITS.indexOf(card.suit);
+  }
   return RANKS.indexOf(card.rank);
 }
 
