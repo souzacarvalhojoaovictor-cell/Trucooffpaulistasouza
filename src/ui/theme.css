@@ -3279,8 +3279,9 @@ h3,
 .account-panel input:disabled { opacity: 0.5; }
 /* painel de voto: acima da sua área (a mão fica visível) */
 .vote-panel {
+  position: fixed;
   bottom: auto;
-  top: 61%;
+  top: 60dvh;
   transform: translate(-50%, -100%);
   animation: none;
 }
