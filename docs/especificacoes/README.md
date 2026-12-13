@@ -33,6 +33,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `24-ajuste-conta-no-perfil.md` | Área de conta também no Perfil (Entrar / Criar conta, Manter conectado), botões desabilitados com "Contas em configuração" enquanto não configurado, criar conta envia todo o progresso, logado mostra usuário, sincronização e Sair; passo a passo pelo celular. |
 | `25-ajuste-avatar-inicial.md` | Avatares saem do Perfil (troca no Inventário); primeira abertura/conta nova escolhe só UM avatar padrão, com aviso; todos os outros (inclusive os padrão) passam a ser desbloqueáveis; quem já jogava mantém o que tinha. |
 | `26-ajuste-verso-por-jogador.md` | Verso do baralho individual: o monte da mesa tem um verso próprio fixo; ao distribuir, as cartas de cada jogador (e as cobertas) mostram o verso que ele tem equipado. |
+| `27-jornada-fases-11-20-e-recompensas.md` | Jornada: itens exclusivos (nunca na loja/sorteio/presente, selo "Exclusivo da Jornada · Fase X", botão "Ir para a fase"), tabela de prêmios dos 5 mundos (todos cadastrados), baús de estrelas (15: 200; 30: 400 + "Estrela do Boteco"), fases 11–20 com chefão Seu Valdir (Médio, entrada especial), portal "Em breve" para o Mundo 2, cena de vitória de chefão com "Equipar agora", conquistas e missões da Jornada. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.
