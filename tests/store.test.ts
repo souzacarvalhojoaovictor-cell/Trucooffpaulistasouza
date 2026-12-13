@@ -40,7 +40,7 @@ describe('moedas', () => {
 });
 
 describe('save versionado (v1 → v2)', () => {
-  it('migra configurações antigas: tira velocidade dos bots e confirmar carta, tempo vira 20 s', () => {
+  it('migra configurações antigas: tira velocidade dos bots e confirmar carta, tempo vira 12 s', () => {
     const v1 = {
       version: 1,
       coins: 250,
@@ -51,7 +51,7 @@ describe('save versionado (v1 → v2)', () => {
     expect(s.version).toBe(SCHEMA_VERSION);
     expect(s.coins).toBe(250);
     expect(s.settings.sfx).toBe(false);
-    expect(s.settings.turnTimer).toBe(20);
+    expect(s.settings.turnTimer).toBe(12);
     expect('botSpeed' in s.settings).toBe(false);
     expect('confirmCard' in s.settings).toBe(false);
     expect(s.settings.showBotKits).toBe(true);
@@ -60,9 +60,9 @@ describe('save versionado (v1 → v2)', () => {
     expect(s.humanProfile.knownCalls).toBe(0);
   });
 
-  it('mantém tempo válido (15/20/30)', () => {
-    expect(migrate({ version: 1, settings: { turnTimer: 30 } }).settings.turnTimer).toBe(30);
-    expect(migrate({ version: 1, settings: { turnTimer: 45 } }).settings.turnTimer).toBe(20);
+  it('converte tempo antigo para 3/5 (30 → 18)', () => {
+    expect(migrate({ version: 1, settings: { turnTimer: 30 } }).settings.turnTimer).toBe(18);
+    expect(migrate({ version: 1, settings: { turnTimer: 45 } }).settings.turnTimer).toBe(12);
   });
 });
 

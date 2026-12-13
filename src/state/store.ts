@@ -40,7 +40,7 @@ export interface Settings {
   hints: boolean;
   /** Ordena a mão da mais fraca para a mais forte ao receber as cartas. */
   autoSortHand: boolean;
-  turnTimer: 15 | 20 | 30;
+  turnTimer: 9 | 12 | 18;
   rules: HouseRules;
 }
 
@@ -137,7 +137,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showBotKits: true,
   hints: false,
   autoSortHand: false,
-  turnTimer: 20,
+  turnTimer: 12,
   rules: { ...DEFAULT_RULES },
 };
 
@@ -178,7 +178,12 @@ export function migrate(raw: unknown): SaveData {
     const st = { ...r.settings } as Record<string, unknown>;
     delete st.botSpeed;
     delete st.confirmCard;
-    if (![15, 20, 30].includes(st.turnTimer as number)) st.turnTimer = 20;
+    {
+      // 3/5 do tempo antigo: 15→9, 20→12, 30→18
+      const old: Record<number, 9 | 12 | 18> = { 15: 9, 20: 12, 30: 18 };
+      const t = Number(st.turnTimer);
+      st.turnTimer = old[t] ?? ([9, 12, 18].includes(t) ? (t as 9 | 12 | 18) : 12);
+    }
     r.settings = st as Partial<Settings>;
   }
   // v2 → v3: avatares Pixel Art (av33–av48) saem; vira o Lorelei equivalente (av49–av64)
@@ -211,7 +216,7 @@ export function migrate(raw: unknown): SaveData {
     settings: {
       ...base.settings,
       ...(r.settings ?? {}),
-      turnTimer: ([15, 20, 30] as number[]).includes(Number(r.settings?.turnTimer)) ? (r.settings!.turnTimer as 15 | 20 | 30) : 20,
+      turnTimer: ({ 15: 9, 20: 12, 30: 18, 9: 9, 12: 12, 18: 18 } as Record<number, 9 | 12 | 18>)[Number(r.settings?.turnTimer)] ?? 12,
       rules: { ...DEFAULT_RULES, ...(r.settings?.rules ?? {}) },
     },
     humanProfile: { ...base.humanProfile, ...(r.humanProfile ?? {}) },

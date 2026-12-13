@@ -36,9 +36,9 @@ export function SettingsPanel({ settings, onChange, inGame = false }: { settings
         label="Tempo por jogada"
         value={settings.turnTimer}
         options={[
-          { v: 15, l: '15 s' },
-          { v: 20, l: '20 s' },
-          { v: 30, l: '30 s' },
+          { v: 9, l: '9 s' },
+          { v: 12, l: '12 s' },
+          { v: 18, l: '18 s' },
         ]}
         onChange={(v) => set('turnTimer', v)}
       />

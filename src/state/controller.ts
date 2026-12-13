@@ -184,6 +184,21 @@ export const VIRA_MS = 600;
 export const LOOK_MS = 1500;
 /** pausa depois de cada carta jogada */
 const AFTER_PLAY_MS = 500;
+/** demora sarcástica: no máximo ~1 vez a cada 2–3 partidas (contador salvo no aparelho) */
+const SARC_KEY = 'truco-offline:sarcasmo';
+// guarda quantas partidas faltam para liberar de novo (2 ou 3)
+function sarcasmReady(): boolean {
+  try { return Number(localStorage.getItem(SARC_KEY) ?? '0') <= 0; } catch { return false; }
+}
+function sarcasmUse(): void {
+  try { localStorage.setItem(SARC_KEY, String(Math.random() < 0.5 ? 2 : 3)); } catch { /* sem armazenamento */ }
+}
+function sarcasmMatchStart(): void {
+  try {
+    const n = Number(localStorage.getItem(SARC_KEY) ?? '0');
+    if (n > 0) localStorage.setItem(SARC_KEY, String(n - 1));
+  } catch { /* sem armazenamento */ }
+}
 /** fim de rodada: destaque na carta vencedora antes de recolher */
 const ROUND_END_MS = 1000;
 /** fim da mão: rodada vencedora (1 s) + resultado e "Mostrar a mão" (~1,5 s) */
@@ -211,6 +226,7 @@ export class MatchController {
   private toast: { id: number; text: string } | null = null;
   private timers = new Set<number>();
   private turnTimers: number[] = [];
+  private sarcUsed = false;
   private lastSeq = 0;
   private lastSignalT = 0;
   private lastChatT = 0;
@@ -229,6 +245,7 @@ export class MatchController {
 
   constructor(cfg: MatchConfig) {
     this.cfg = cfg;
+    if (!cfg.tutorial) sarcasmMatchStart();
     this.profile = { ...cfg.humanProfile };
     const seed = cfg.seed ?? randomSeed();
     this.rng = makeRng(seed ^ 0x9e3779b9);
@@ -303,7 +320,7 @@ export class MatchController {
   }
 
   private get turnMs() {
-    return (this.cfg.turnSeconds ?? (this.cfg.settings.turnTimer || 20)) * 1000;
+    return (this.cfg.turnSeconds ?? (this.cfg.settings.turnTimer || 12)) * 1000;
   }
 
   snapshot(): UiState {
@@ -500,13 +517,17 @@ export class MatchController {
     if (
       d.action.type === 'play' &&
       (d.p ?? 0) >= 0.97 &&
-      view.truco.value >= 6 &&
+      !this.sarcUsed &&
+      (view.truco.value >= 6 || (view.scores[0] >= 9 && view.scores[1] >= 9)) &&
+      sarcasmReady() &&
       players0Opp(seat) &&
       (this.cfg.level === 'mestre' || this.cfg.level === 'dificil') &&
       this.rng() < (this.cfg.level === 'mestre' ? 0.35 : 0.2) &&
       !this.cfg.tutorial
     ) {
       sarcastic = true;
+      this.sarcUsed = true;
+      sarcasmUse();
       delay = this.turnMs - 1400;
     }
     delay = Math.min(delay, this.turnMs - 1000);
