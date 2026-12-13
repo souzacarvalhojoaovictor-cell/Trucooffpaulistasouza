@@ -78,7 +78,7 @@ function TimeRing({ start, duration, size }: { start: number; duration: number; 
 }
 
 /** Momento do impacto de cada cena do Zap (para a tremida da mesa). */
-const ZAP_IMPACT_MS: Record<string, number> = { espacial: 780, pirata: 520, mitologia: 480, viking: 320, ninja: 1150, medieval: 560, mar: 400, bichos: 900 };
+const ZAP_IMPACT_MS: Record<string, number> = { espacial: 780, pirata: 520, mitologia: 480, viking: 320, ninja: 1150, medieval: 560, mar: 400, bichos: 900, natal: 1100 };
 
 export function Table({ setup, save, onAchievement, onProfile, onSettings, onFinish, onExit }: Props) {
   const [ui, setUi] = useState<UiState | null>(null);
@@ -355,7 +355,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       {bossIntro && bossDef && (
         <div className="boss-entrance" aria-live="polite">
           <div className="be-rays" aria-hidden />
-          <small className="be-kicker">{jLevel && jLevel.id % 20 === 0 ? 'Chefão do mundo' : 'Chefão'}</small>
+          <small className="be-kicker">{jLevel?.boss === 'noel' ? 'Chefão de Natal' : jLevel && jLevel.id % 20 === 0 ? 'Chefão do mundo' : 'Chefão'}</small>
           <Avatar id={bossDef.avatar} size={120} frame={bossDef.frame} />
           <b className="be-name">{bossDef.name}</b>
           {bossDef.title && <span className="be-title">{bossDef.title}</span>}
@@ -364,7 +364,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       {/* placar */}
       {jLevel && (
         <div className="mod-strip" aria-label={`Fase ${jLevel.id}: ${jLevel.name}`}>
-          <span className="mod-level">Fase {jLevel.id}</span>
+          <span className="mod-level">{jLevel.boss === 'noel' ? 'Evento de Natal' : `Fase ${jLevel.id}`}</span>
           <ModifierBadges mods={jLevel.modifiers} compact />
         </div>
       )}

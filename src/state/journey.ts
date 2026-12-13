@@ -11,6 +11,7 @@ import type { MatchSummary } from './controller';
 import { journeyPrizesOf } from './catalog';
 import { CHEST_LABEL, grantChest, type ChestTier } from './chests';
 import type { ModeKey, SaveData } from './store';
+import { EVENT_BOSS_ID, EVENT_BOSS_LEVEL } from './event';
 
 export type ModifierId =
   | 'BARALHO_LIMPO'
@@ -98,7 +99,11 @@ export interface World {
 
 export const LEVELS = data.levels as unknown as JourneyLevel[];
 export const WORLDS = data.worlds as unknown as World[];
-export const BOSSES = data.bosses as unknown as Record<string, BossDef>;
+export const BOSSES: Record<string, BossDef> = {
+  ...(data.bosses as unknown as Record<string, BossDef>),
+  // chefão do evento de Natal (pedido 32.1)
+  noel: { name: 'Noel do Zap', title: 'o Papai Noel do boteco', avatar: 'evento-noel', frame: 'frame:natal', nameFx: 'name:natal', gender: 'm', taunt: 'Ho ho ho! Este ano todo mundo ganhou Zap de presente!' },
+};
 export const MILESTONES = (data as unknown as { milestones: MilestoneDef[] }).milestones ?? [];
 /** Total planejado (as fases chegam aos poucos). */
 export const PLANNED_LEVELS = 100;
@@ -106,7 +111,12 @@ export const PLANNED_LEVELS = 100;
 export const STAR_COINS = 10;
 
 export function levelById(id: number): JourneyLevel | undefined {
-  return LEVELS.find((l) => l.id === id);
+  return LEVELS.find((l) => l.id === id) ?? (id === EVENT_BOSS_ID ? EVENT_BOSS_LEVEL : undefined);
+}
+
+/** Fase do evento sazonal (não é da Jornada: sem estrelas, mapa ou desbloqueio). */
+export function isEventLevel(id: number | undefined): boolean {
+  return id === EVENT_BOSS_ID;
 }
 
 export function worldOf(id: number): World | undefined {

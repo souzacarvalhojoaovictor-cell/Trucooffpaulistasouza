@@ -19,7 +19,7 @@ import { FRONT_STYLES, needsCustomFace, SuitShape } from './cardArt';
 const ICONS = (iconData as { icons: Record<string, string> }).icons;
 
 export type KitTier = 'incomum' | 'raro' | 'epico' | 'lendario';
-export type KitScene = 'space' | 'olympus' | 'fjord' | 'dojo' | 'sea' | 'moon' | 'velvet';
+export type KitScene = 'space' | 'olympus' | 'fjord' | 'dojo' | 'sea' | 'moon' | 'velvet' | 'snow';
 
 export interface KitStyle {
   tier: KitTier;
@@ -56,6 +56,7 @@ export const KIT_STYLES: Record<string, KitStyle> = {
   'kit:lobisomem': { tier: 'lendario', ink: '#0b0e22', accent: '#c9d2ff', fill: ['#f4f6ff', '#6a76b0'], scene: 'moon' },
   'kit:realeza': { tier: 'lendario', ink: '#2a0610', accent: '#ffd98a', fill: ['#fff6d8', '#c0405a'], scene: 'velvet' },
   'kit:fichas': { tier: 'epico', ink: '#0b2a1c', accent: '#ffd76a', fill: ['#f2fff6', '#1f7a4a'], scene: 'velvet' },
+  'kit:natal': { tier: 'lendario', ink: '#3a0a0e', accent: '#ffd76a', fill: ['#fff6f2', '#c8141e'], scene: 'snow' },
   'kit:mitologia': { tier: 'lendario', ink: '#2a1606', accent: '#f3d98b', fill: ['#fff0b0', '#b0761a'], scene: 'olympus' },
 };
 
@@ -464,6 +465,32 @@ function Scene({ k, id }: { k: KitStyle; id: (s: string) => string }) {
           <ellipse cx="50" cy="70" rx="40" ry="8" />
           <ellipse cx="200" cy="110" rx="34" ry="7" />
         </g>
+      </g>
+    );
+  if (k.scene === 'snow')
+    return (
+      <g>
+        <defs>
+          <linearGradient id={id('sky')} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#0a1a3a" />
+            <stop offset="0.7" stopColor="#2a5a8a" />
+            <stop offset="0.7" stopColor="#eef4ff" />
+            <stop offset="1" stopColor="#c8d8f0" />
+          </linearGradient>
+        </defs>
+        <rect width="250" height="350" fill={`url(#${id('sky')})`} />
+        <path d="M0 245 Q60 225 125 240 T250 235 V350 H0 Z" fill="#f4f8ff" />
+        <g fill="#fff" className="kf-drift">
+          {Array.from({ length: 22 }, (_, i) => (
+            <circle key={i} cx={(i * 47) % 250} cy={(i * 61) % 240} r={1.5 + (i % 3)} opacity={0.5 + (i % 2) * 0.4} />
+          ))}
+        </g>
+        <g stroke="#ffd76a" strokeWidth="2" fill="none" opacity="0.7">
+          <path d="M0 30 Q62 55 125 30 T250 30" strokeDasharray="2 10" />
+        </g>
+        {[20, 55, 90, 125, 160, 195, 230].map((x, i) => (
+          <circle key={x} className="kf-twinkle" cx={x} cy={30 + Math.sin(i * 1.4) * 10 + (i % 2 ? 8 : 0)} r="4.5" fill={['#ff4a5a', '#ffd76a', '#7ad8ff', '#a6ff7a'][i % 4]} style={{ animationDelay: `${(i % 4) * 0.3}s` }} />
+        ))}
       </g>
     );
   if (k.scene === 'moon')

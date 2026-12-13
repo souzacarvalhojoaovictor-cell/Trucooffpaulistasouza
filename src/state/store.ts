@@ -83,6 +83,8 @@ export interface SaveData {
   journeyChests: number[];
   /** Baús sorteados guardados para abrir quando quiser (pedido 28). */
   chests: OwnedChest[];
+  /** Evento sazonal de Natal/Réveillon: progresso das missões do ano (pedido 32.1). */
+  event?: import('./event').EventSave;
 }
 
 export interface LastSetup {

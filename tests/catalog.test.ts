@@ -142,7 +142,7 @@ describe('coleções Ninja, Lobisomem, Pirata e Cassino Real', () => {
     const { themeItems, THEMES } = await import('../src/state/catalog');
     const { equipTheme, activeSetBonus } = await import('../src/state/themes');
     const { defaultSave } = await import('../src/state/store');
-    const shop = THEMES.filter((t) => !t.journey);
+    const shop = THEMES.filter((t) => !t.journey && !t.event);
     expect(shop.map((t) => t.id)).toEqual(['viking', 'ninja', 'lobisomem', 'pirata', 'realeza']);
     for (const t of shop) {
       const items = themeItems(t.id);

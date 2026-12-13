@@ -49,6 +49,9 @@ import { BetSelect, DifficultySelect, ModeSelect, PlayChoice } from './screens/S
 import { activeSetBonus, equipItems } from '../state/themes';
 import { JourneyEnd, JourneyMap } from './screens/Journey';
 import { MissionsScreen } from './screens/Missions';
+import { EventBanner, EventScreen, LogoLights, Snow } from './screens/Event';
+import { applyEventMatch, claimableEvent, claimEventMission, EVENT_BOSS_ID, eventPhase } from '../state/event';
+import { isEventLevel } from '../state/journey';
 import { TutorialIntro } from './screens/Tutorial';
 import { Table } from './Table';
 
@@ -75,6 +78,7 @@ type Screen =
   | { id: 'game'; setup: GameSetup }
   | { id: 'end'; setup: GameSetup; summary: MatchSummary; coinsDelta: number; unlocked: string[]; normal?: NormalInfo }
   | { id: 'missions' }
+  | { id: 'event' }
   | { id: 'shop'; focus?: string }
   | { id: 'inventory'; from: 'menu' | 'shop' }
   | { id: 'stats' }
@@ -213,7 +217,7 @@ export function App() {
       update(() => placed);
     }
     unlockedRef.current = [];
-    if (!setup.tutorial) {
+    if (!setup.tutorial && !isEventLevel(setup.journey)) {
       const last: LastSetup = {
         kind: setup.journey ? 'jornada' : setup.stake !== null ? 'apostado' : 'normal',
         mode: setup.mode,
@@ -239,6 +243,33 @@ export function App() {
       setScreen({ id: 'menu' });
       return;
     }
+    if (isEventLevel(setup.journey)) {
+      // Chefão de Natal: fora da Jornada (sem estrelas); a vitória entrega o kit do evento
+      const hadKit = saveRef.current.owned.includes('kit:natal');
+      update((s) => {
+        let next = { ...s };
+        const st = { ...next.stats[setup.mode] };
+        st.games += 1;
+        if (summary.won) {
+          st.wins += 1;
+          st.streak += 1;
+          st.bestStreak = Math.max(st.bestStreak, st.streak);
+        } else st.streak = 0;
+        for (const k of ['trucosAsked', 'trucosAskedWon', 'trucosAccepted', 'trucosRan', 'zapWins', 'mao11Played', 'mao11Won'] as const) st[k] += summary.stats[k] ?? 0;
+        next.stats = { ...next.stats, [setup.mode]: st };
+        next = applyMatch(next, { mode: setup.mode, level: setup.level, stake: null, summary });
+        next = applyEventMatch(next, { mode: setup.mode, level: setup.level, stake: null, summary, eventBoss: true });
+        if (summary.won) next = claimEventMission(next, 'n10').save;
+        const sync = syncAchievements(next);
+        for (const id of sync.unlocked) if (!unlockedRef.current.includes(id)) unlockedRef.current.push(id);
+        return sync.save;
+      });
+      if (summary.won && !hadKit) unlockedRef.current.push('evento:kit:natal');
+      window.setTimeout(() => {
+        setScreen({ id: 'end', setup, summary, coinsDelta: 0, unlocked: unlockedRef.current.slice() });
+      }, summary.aborted ? 0 : 1800);
+      return;
+    }
     const jl = setup.journey ? levelById(setup.journey) : undefined;
     if (jl) {
       // Jornada: estrelas, moedas da fase e prêmio; conta para estatísticas e missões
@@ -255,6 +286,7 @@ export function App() {
         for (const k of ['trucosAsked', 'trucosAskedWon', 'trucosAccepted', 'trucosRan', 'zapWins', 'mao11Played', 'mao11Won'] as const) st[k] += summary.stats[k] ?? 0;
         next.stats = { ...next.stats, [setup.mode]: st };
         next = applyMatch(next, { mode: setup.mode, level: setup.level, stake: null, summary, journey: { won: summary.won, newStars: result.newStars.filter(Boolean).length, boss: !!jl.boss } });
+        next = applyEventMatch(next, { mode: setup.mode, level: setup.level, stake: null, summary });
         const sync = syncAchievements(next);
         for (const id of sync.unlocked) if (!unlockedRef.current.includes(id)) unlockedRef.current.push(id);
         return sync.save;
@@ -294,6 +326,7 @@ export function App() {
       if (setup.stake !== null) st.coinsNet += coinsDelta;
       next.stats = { ...next.stats, [setup.mode]: st };
       next = applyMatch(next, { mode: setup.mode, level: setup.level, stake: setup.stake, summary });
+      next = applyEventMatch(next, { mode: setup.mode, level: setup.level, stake: setup.stake, summary });
       // conquistas de marco (vitórias, primeira em cada modo…)
       const sync = syncAchievements(next);
       for (const id of sync.unlocked) if (!unlockedRef.current.includes(id)) unlockedRef.current.push(id);
@@ -306,6 +339,7 @@ export function App() {
 
   const daily = dailyAvailable(save);
   const toClaim = claimableMissions(save) + claimableAchievements(save).length + save.chests.length;
+  const evPhase = eventPhase();
 
   const body = useMemo(() => {
     if (import.meta.env.DEV && location.pathname.includes('/dev/estilo')) return <StyleGuide save={save} />;
@@ -333,9 +367,16 @@ export function App() {
         );
       case 'menu':
         return (
-          <div className="screen menu">
+          <div className={`screen menu ${evPhase !== 'fora' ? `ev-${evPhase}` : ''}`}>
             <FloatingDecor />
+            {evPhase !== 'fora' && <Snow />}
             <TopBar save={save} />
+            {evPhase !== 'fora' && (
+              <div className="event-banner-wrap">
+                <EventBanner save={save} phase={evPhase} onOpen={() => setScreen({ id: 'event' })} />
+                {claimableEvent(save) > 0 && <span className="dot-new" aria-label="Peças do evento para resgatar" />}
+              </div>
+            )}
             {daily && (
               <button
                 className="daily-banner"
@@ -349,7 +390,10 @@ export function App() {
               </button>
             )}
             <div className="menu-panel">
-              <Logo />
+              <div className="logo-wrap">
+                {evPhase !== 'fora' && <LogoLights />}
+                <Logo />
+              </div>
               <div className="menu-buttons">
                 <button className="btn big primary shine play-main" onClick={() => setScreen({ id: 'play' })}>
                   <Cards size={34} weight="duotone" />
@@ -500,6 +544,7 @@ export function App() {
             setBonus={activeSetBonus(save)?.id ?? null}
             names={teamNames}
             onMissions={() => setScreen({ id: 'missions' })}
+            reveillon={evPhase === 'reveillon'}
             onAgain={() => startGame({ ...screen.setup })}
             onMenu={() => setScreen({ id: 'menu' })}
           />
@@ -510,6 +555,8 @@ export function App() {
         const from = screen.from;
         return <Inventory save={save} update={update} onBack={() => setScreen(from === 'shop' ? { id: 'shop' } : { id: 'menu' })} onShop={(focus) => setScreen({ id: 'shop', focus })} onJourney={(focus) => setScreen({ id: 'journey', focus })} flash={flash} />;
       }
+      case 'event':
+        return <EventScreen save={save} update={update} flash={flash} onBack={() => setScreen({ id: 'menu' })} onBoss={() => startJourney(EVENT_BOSS_ID)} />;
       case 'missions':
         return <MissionsScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} />;
       case 'stats':

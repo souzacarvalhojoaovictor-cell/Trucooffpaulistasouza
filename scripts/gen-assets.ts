@@ -261,6 +261,37 @@ for (const t of JOURNEY_AVATARS) {
   const i = svg.lastIndexOf('</g>');
   writeFileSync(join(outDir, `${t.id}.svg`), svg.slice(0, i) + t.overlay + svg.slice(i));
 }
+// evento de Natal: gorro de Noel com pompom e cachecol; o chefão ganha barba branca
+const SANTA_HAT = `
+  <path d="M300 330 C330 170 470 70 620 90 C760 110 860 200 900 330 C760 300 440 300 300 330 Z" fill="#c8141e" stroke="#5a0a0e" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M760 120 C860 120 960 190 1000 300" fill="none" stroke="#c8141e" stroke-width="80" stroke-linecap="round"/>
+  <path d="M760 120 C860 120 960 190 1000 300" fill="none" stroke="#5a0a0e" stroke-width="12" stroke-dasharray="0" opacity=".25"/>
+  <circle cx="1005" cy="320" r="62" fill="#fff" stroke="#c9c9d6" stroke-width="8"/>
+  <path d="M270 330 C420 280 760 280 930 330 L920 400 C760 360 440 360 280 400 Z" fill="#fff" stroke="#c9c9d6" stroke-width="10" stroke-linejoin="round"/>`;
+const NATAL_GEAR = `
+<g id="natal-gear">${SANTA_HAT}
+  <path d="M200 990 C220 880 320 840 420 840 L760 840 C860 845 920 900 940 990 Z" fill="#1f6a3a" stroke="#0c2a16" stroke-width="10"/>
+  <path d="M380 850 C480 900 700 900 800 850 L800 920 C700 960 480 960 380 920 Z" fill="#fff" stroke="#b3141e" stroke-width="10"/>
+  <path d="M420 870 L420 940 M500 890 L500 955 M580 895 L580 960 M660 890 L660 955 M740 870 L740 940" stroke="#c8141e" stroke-width="22"/>
+  <circle cx="430" cy="610" r="34" fill="#ff7a8a" opacity=".45"/><circle cx="750" cy="610" r="34" fill="#ff7a8a" opacity=".45"/>
+</g>`;
+const NOEL_GEAR = `
+<g id="noel-gear">
+  <path d="M330 560 C340 800 470 930 588 940 C706 930 840 800 850 560 C800 640 700 680 588 680 C476 680 380 640 330 560 Z" fill="#fbfbff" stroke="#c9c9d6" stroke-width="10"/>
+  <path d="M470 650 C520 610 560 615 588 630 C616 615 656 610 706 650 C670 680 620 676 588 662 C556 676 506 680 470 650 Z" fill="#fff" stroke="#c9c9d6" stroke-width="8"/>
+  <path d="M200 990 C220 880 320 860 420 860 L760 860 C860 865 920 900 940 990 Z" fill="#c8141e" stroke="#5a0a0e" stroke-width="10"/>
+  <rect x="200" y="950" width="740" height="40" fill="#1a1a1a"/><rect x="540" y="940" width="100" height="56" rx="8" fill="none" stroke="#ffd27a" stroke-width="14"/>
+  ${SANTA_HAT}
+</g>`;
+const EVENT_AVATARS: { id: string; seed: string; opts: Record<string, unknown>; overlay: string }[] = [
+  { id: 'natal-gorro', seed: 'natal', opts: { hair: ['variant21'], beardProbability: 0, glassesProbability: 0, earringsProbability: 0, hairAccessoriesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: ['0f3420', '3a8a50'] }, overlay: NATAL_GEAR },
+  { id: 'evento-noel', seed: 'noel', opts: { hair: ['variant04'], beardProbability: 0, mouth: ['happy03'], glassesProbability: 0, earringsProbability: 0, hairAccessoriesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: ['5a0a0e', 'e0424a'] }, overlay: NOEL_GEAR },
+];
+for (const t of EVENT_AVATARS) {
+  const svg = createAvatar(lorelei as never, { seed: t.seed, radius: 50, size: 128, ...t.opts } as never).toString();
+  const i = svg.lastIndexOf('</g>');
+  writeFileSync(join(outDir, `${t.id}.svg`), svg.slice(0, i) + t.overlay + svg.slice(i));
+}
 const count = (g: Gender) => list.filter((a) => a.gender === g).length;
 if (count('m') < 12 || count('f') < 12 || count('u') < 4) throw new Error('Avatares insuficientes de algum gênero');
 const credits = { lorelei: { title: meta.title, creator: meta.creator, source: meta.source, license: meta.license } };
@@ -281,7 +312,8 @@ viking-shield raven crossed-axes viking-head round-shield
 ninja-mask running-ninja ninja-heroic-stance bamboo werewolf wolf-howl direwolf moon-claws claw-slashes moon-bats paw
 pirate-captain pirate-hook galleon two-coins compass imperial-crown cut-diamond queen-crown crowned-heart gem-necklace jewel-crown
 laurel-crown star-formation star-medal locked-chest open-chest wooden-door portal top-hat bow-tie
-lion rooster frog bee penguin monkey eagle-head shark-jaws bull-horns horse-head scorpion gorilla ghost wizard-face vampire-dracula cyborg-face unicorn dinosaur-rex volcano`
+lion rooster frog bee penguin monkey eagle-head shark-jaws bull-horns horse-head scorpion gorilla ghost wizard-face vampire-dracula cyborg-face unicorn dinosaur-rex volcano
+santa-hat present snowman gingerbread-man candy-canes deer-head snowflake-1 elf-helmet pine-tree ringing-bell firework-rocket champagne-cork party-popper polar-star`
   .split(/\s+/)
   .filter(Boolean);
 const require = createRequire(import.meta.url);

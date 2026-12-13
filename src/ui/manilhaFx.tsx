@@ -29,7 +29,8 @@ export type ZapSceneId =
   | 'mitologia'
   | 'lobisomem'
   | 'realeza'
-  | 'fichas';
+  | 'fichas'
+  | 'natal';
 
 interface KitFx {
   kind: FxKind;
@@ -55,6 +56,7 @@ export const KIT_FX: Record<string, KitFx> = {
   'kit:mitologia': { kind: 'bolt', icon: 'laurel-crown', color: '#ffe9a0', scene: 'mitologia', zapText: 'ZEUS!', zapSound: 'zeus', shake: 2 },
   'kit:lobisomem': { kind: 'moon', icon: 'wolf-howl', color: '#c9d2ff', scene: 'lobisomem', zapText: 'AUUUU!', zapSound: 'howl', shake: 1 },
   'kit:realeza': { kind: 'gems', icon: 'imperial-crown', color: '#ffd98a', scene: 'realeza', zapText: 'REAL!', zapSound: 'royal', shake: 1 },
+  'kit:natal': { kind: 'gems', icon: 'santa-hat', color: '#ff5a64', scene: 'natal', zapText: 'HO HO HO!', zapSound: 'sleigh', shake: 1 },
   'kit:fichas': { kind: 'chips', icon: 'poker-hand', color: '#7dffb0', scene: 'fichas', zapText: 'ALL-IN!', zapSound: 'allin', shake: 1 },
 };
 
@@ -277,6 +279,39 @@ export function ZapScene({ fx, x, y, reduced, card }: { fx: ManilhaFxDef; x: num
           <i className="zs-shock" />
           {many(16, (i) => <i key={i} className="zs-coin" style={{ ['--a' as string]: `${-160 + i * 9}deg`, animationDelay: `${0.6 + (i % 4) * 0.05}s` } as CSSProperties} />)}
           {icon('pirate-flag', 'zs-flag')}
+        </>
+      );
+      break;
+    case 'natal':
+      back = (
+        <>
+          <i className="zs-night" />
+          {many(26, (i) => <i key={i} className="zs-flake" style={{ left: pct(i, 37), animationDelay: `${(i % 7) * 0.12}s`, ['--d' as string]: `${1.6 + (i % 5) * 0.3}s` } as CSSProperties} />)}
+        </>
+      );
+      front = (
+        <>
+          <svg className="zs-sleigh" viewBox="0 0 300 80" aria-hidden>
+            {[0, 1, 2].map((k) => (
+              <g key={k} transform={`translate(${k * 52} ${k % 2 ? 4 : 0})`}>
+                <path d="M10 44 Q20 30 40 34 L44 24 L48 34 Q54 36 52 44 L46 46 L44 58 M18 46 L16 58" stroke="#7a4a1c" strokeWidth="4" fill="#9a5a24" strokeLinecap="round" />
+                <path d="M42 24 L38 14 M44 24 L50 12" stroke="#5a3010" strokeWidth="2.5" />
+                {k === 0 && <circle cx="52" cy="38" r="3.5" fill="#ff2a2a" className="zs-rudolph" />}
+              </g>
+            ))}
+            <path d="M150 40 C170 40 175 44 180 44" stroke="#ffd76a" strokeWidth="1.5" fill="none" />
+            <path d="M178 30 H250 Q262 30 262 44 Q262 60 244 60 H186 Q176 60 178 48 Z" fill="#c8141e" stroke="#ffd76a" strokeWidth="2.5" />
+            <path d="M172 66 H262 Q272 66 274 58" stroke="#ffd76a" strokeWidth="3" fill="none" strokeLinecap="round" />
+            <rect x="200" y="14" width="18" height="18" fill="#2a7ad8" stroke="#fff" strokeWidth="1.5" />
+            <rect x="222" y="18" width="16" height="14" fill="#1f8a3a" stroke="#ffd76a" strokeWidth="1.5" />
+            <circle cx="248" cy="22" r="7" fill="#ffd8c0" />
+            <path d="M240 20 Q248 6 258 18 Z" fill="#c8141e" />
+            <circle cx="259" cy="18" r="2.5" fill="#fff" />
+            <path d="M242 26 Q248 36 254 26 Z" fill="#fff" />
+          </svg>
+          {many(6, (i) => icon(i % 2 ? 'present' : 'candy-canes', `zs-gift g${i}`, { left: pct(i, 17, 18), animationDelay: `${0.7 + i * 0.12}s` } as CSSProperties, i))}
+          <i className="zs-flash" />
+          {icon('santa-hat', 'zs-hat')}
         </>
       );
       break;

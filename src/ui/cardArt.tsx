@@ -29,6 +29,7 @@ export const SUIT_STYLES: Record<string, SuitStyle> = {
   'suits:lobisomem': { red: '#9a0f22', dark: '#1b2246', mode: 'classic', glow: true },
   'suits:pirata': { red: '#a8241a', dark: '#3a2412', mode: 'classic', gold: true },
   'suits:realeza': { red: '#b0102a', dark: '#0d0d14', mode: 'geo', gold: true },
+  'suits:natal': { red: '#d0141e', dark: '#145a30', mode: 'classic', gold: true },
 };
 
 export function suitColor(suit: Suit, set = 'suits:classicos'): string {
@@ -129,6 +130,7 @@ export const FRONT_STYLES: Record<string, FrontStyle> = {
   'front:ninja': { paper: '#f4efe6', border: '#1a1a1a', double: true, theme: 'ninja', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['ninja-head', 'SHOGUN'], Q: ['ninja-mask', 'KUNOICHI'], J: ['running-ninja', 'SHINOBI'] } },
   'front:lobisomem': { paper: '#e8e8f0', border: '#2b2d4a', double: true, theme: 'lobisomem', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['werewolf', 'ALFA'], Q: ['wolf-howl', 'LUA'], J: ['claw-slashes', 'CAÇADOR'] } },
   'front:pirata': { paper: '#f1e3c2', border: '#5a3a1a', double: true, theme: 'pirata', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['pirate-captain', 'CAPITÃO'], Q: ['parrot-head', 'IMEDIATA'], J: ['pirate-hook', 'GRUMETE'] } },
+  'front:natal': { paper: '#fffaf2', border: '#c8141e', double: true, theme: 'natal', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['santa-hat', 'NOEL'], Q: ['present', 'MAMÃE NOEL'], J: ['elf-helmet', 'DUENDE'] } },
   'front:realeza': { paper: '#fffaf0', border: '#c9a04a', double: true, theme: 'realeza', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['imperial-crown', 'REI'], Q: ['queen-crown', 'RAINHA'], J: ['cut-diamond', 'VALETE'] } },
 };
 
@@ -217,6 +219,7 @@ export function CustomFace({ card, front = 'front:classica', suits = 'suits:clas
       {f.border && <rect x="9" y="9" width="232" height="332" rx="11" fill="none" stroke={f.border} strokeWidth={f.double ? 3 : 2} />}
       {f.double && <rect x="15" y="15" width="220" height="320" rx="8" fill="none" stroke={f.border} strokeWidth="1.2" />}
       {f.theme === 'viking' && <VikingBorder />}
+      {f.theme === 'natal' && <rect x="9" y="9" width="232" height="332" rx="11" fill="none" stroke="#c8141e" strokeWidth="5" strokeDasharray="10 8" />}
       {f.deco && (
         <g fill="none" stroke={f.border} strokeWidth="3">
           <path d="M18 60 L18 18 L60 18" />

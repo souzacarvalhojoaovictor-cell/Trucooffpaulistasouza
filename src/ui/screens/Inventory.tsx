@@ -1,3 +1,4 @@
+import { eventPhase } from '../../state/event';
 import { CheckCircle, Clock, LockSimple, Sparkle, Star, Storefront } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { shopAvailability, collectionProgress, isOwned, itemsOf, RARITY_ORDER, THEMES, type ItemKind, type ShopItem } from '../../state/catalog';
@@ -169,7 +170,9 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
                 wish={save.wishlist.includes(it.id)}
                 onOpen={() => setOpen(it)}
                 footer={
-                  it.journey ? (
+                  it.event ? (
+                    <span className="small jx-foot ev-foot">{eventLabel()}</span>
+                  ) : it.journey ? (
                     <span className="small jx-foot">{it.journey.level ? `Jornada · Fase ${it.journey.level}` : `Jornada · ${it.journey.stars}★`}</span>
                   ) : (
                   <span className="small muted">
@@ -191,7 +194,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
             <RarityTag rarity={open.rarity} />
           </div>
           <PreviewTable it={open} save={save} />
-          {!has(open) && open.journey ? <JourneyLocked it={open} onGo={() => onJourney(open.journey!.level)} /> : !has(open) && <LockedInfo it={open} save={save} onShop={() => onShop(open.id)} onWish={() => {
+          {!has(open) && open.event ? <EventLocked it={open} /> : !has(open) && open.journey ? <JourneyLocked it={open} onGo={() => onJourney(open.journey!.level)} /> : !has(open) && <LockedInfo it={open} save={save} onShop={() => onShop(open.id)} onWish={() => {
             const on = save.wishlist.includes(open.id);
             update((s) => ({ ...s, wishlist: on ? s.wishlist.filter((x) => x !== open.id) : [...s.wishlist, open.id] }));
             flash(on ? 'Saiu da lista de desejos' : 'Na lista de desejos: avisaremos na loja');
@@ -247,6 +250,23 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
 }
 
 /** Item exclusivo da Jornada: selo com a fase e atalho para o mapa. */
+/** Rótulo das peças de evento que o jogador não tem: no evento, onde ganhar; depois, "Evento passado". */
+function eventLabel(): string {
+  return eventPhase() === 'fora' ? 'Evento passado · pode voltar no próximo ano' : 'Missão do Evento de Natal';
+}
+
+function EventLocked({ it }: { it: ShopItem }) {
+  const on = eventPhase() !== 'fora';
+  return (
+    <div className="locked-info journey-locked">
+      <p className="jx-seal">
+        <LockSimple size={14} weight="bold" /> {on ? it.exclusive : 'Evento passado · pode voltar no próximo ano'}
+      </p>
+      <p className="small muted">{on ? 'Peça do evento: ganhe nas missões do banner de Natal no menu. Não sai na loja nem em baús.' : 'Peças de evento não ficam na loja nem nos baús fora da temporada.'}</p>
+    </div>
+  );
+}
+
 function JourneyLocked({ it, onGo }: { it: ShopItem; onGo: () => void }) {
   return (
     <div className="locked-info journey-locked">

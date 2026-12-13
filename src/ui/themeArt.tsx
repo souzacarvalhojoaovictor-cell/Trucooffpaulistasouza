@@ -278,12 +278,86 @@ export function RoyalBack() {
   );
 }
 
+/** Verso do evento de Natal: pinheiro iluminado, presentes e neve caindo. */
+export function NatalBack() {
+  return (
+    <svg className="vk-back th-back" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden>
+      <defs>
+        <linearGradient id="ntb-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#0a1a3a" />
+          <stop offset="1" stopColor="#1e4a7a" />
+        </linearGradient>
+      </defs>
+      <rect width="100" height="140" fill="url(#ntb-sky)" />
+      <path d="M0 118 Q25 108 50 116 T100 112 V140 H0 Z" fill="#eef4ff" />
+      <path d="M50 24 L74 62 H62 L80 90 H66 L86 116 H14 L34 90 H20 L38 62 H26 Z" fill="#1f6a3a" stroke="#0c2a16" strokeWidth="1" />
+      <rect x="45" y="116" width="10" height="10" fill="#5a3a1a" />
+      <path className="ntb-star" d="M50 14 L53 21 L60 21 L54.5 25.5 L56.5 33 L50 28.5 L43.5 33 L45.5 25.5 L40 21 L47 21 Z" fill="#ffd76a" />
+      {[
+        [44, 52, '#ff4a5a'], [58, 58, '#ffd76a'], [40, 76, '#7ad8ff'], [56, 80, '#ff4a5a'], [66, 86, '#a6ff7a'], [32, 98, '#ffd76a'], [48, 102, '#7ad8ff'], [64, 106, '#ff4a5a'], [74, 110, '#ffd76a'], [26, 110, '#a6ff7a'],
+      ].map(([x, y, c], i) => (
+        <circle key={i} className="ntb-bulb" cx={x as number} cy={y as number} r="2.2" fill={c as string} style={{ animationDelay: `${(i % 4) * 0.4}s` }} />
+      ))}
+      <rect x="16" y="112" width="14" height="12" fill="#c8141e" stroke="#ffd76a" strokeWidth="0.8" />
+      <path d="M23 112 V124 M16 118 H30" stroke="#ffd76a" strokeWidth="1.2" />
+      <rect x="70" y="114" width="12" height="10" fill="#2a7ad8" stroke="#fff" strokeWidth="0.8" />
+      <path d="M76 114 V124 M70 119 H82" stroke="#fff" strokeWidth="1.2" />
+      <g className="ntb-snow" fill="#fff">
+        {Array.from({ length: 18 }, (_, i) => (
+          <circle key={i} cx={(i * 23) % 100} cy={(i * 41) % 140} r={0.6 + (i % 3) * 0.4} opacity={0.6 + (i % 2) * 0.3} />
+        ))}
+      </g>
+      {frame('#e0424a')}
+    </svg>
+  );
+}
+
+/** Verso do Réveillon "Virada": relógio no 12, taças brindando e fogos no céu. */
+export function ViradaBack() {
+  return (
+    <svg className="vk-back th-back" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden>
+      <defs>
+        <linearGradient id="vrb-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#05051a" />
+          <stop offset="1" stopColor="#1a1446" />
+        </linearGradient>
+      </defs>
+      <rect width="100" height="140" fill="url(#vrb-sky)" />
+      {[
+        [28, 30, '#ffd76a'], [72, 26, '#ff6b8a'], [52, 46, '#7ad8ff'],
+      ].map(([x, y, c], i) => (
+        <g key={i} className="vrb-burst" style={{ transformOrigin: `${x}px ${y}px`, animationDelay: `${i * 0.7}s` }} stroke={c as string} strokeWidth="1.2" strokeLinecap="round">
+          {Array.from({ length: 12 }, (_, k) => {
+            const a = (k / 12) * Math.PI * 2;
+            return <path key={k} d={`M${(x as number) + Math.cos(a) * 4} ${(y as number) + Math.sin(a) * 4} L${(x as number) + Math.cos(a) * 12} ${(y as number) + Math.sin(a) * 12}`} />;
+          })}
+        </g>
+      ))}
+      <circle cx="50" cy="86" r="17" fill="#fff8e0" stroke="#d4a640" strokeWidth="2.5" />
+      {Array.from({ length: 12 }, (_, k) => (
+        <path key={k} d="M50 71 V74" stroke="#5a3a1a" strokeWidth="1" transform={`rotate(${k * 30} 50 86)`} />
+      ))}
+      <path d="M50 86 V73 M50 86 V75" stroke="#1a1a1a" strokeWidth="1.8" strokeLinecap="round" />
+      <text x="50" y="116" textAnchor="middle" fontFamily="Playfair Display, Georgia, serif" fontWeight="900" fontSize="13" fill="#ffd76a">
+        2027
+      </text>
+      <g stroke="#ffd76a" strokeWidth="1" fill="rgba(255,215,106,.35)">
+        <path d="M22 100 L30 100 L27 112 L25 112 Z M26 112 V122 M22 122 H30" />
+        <path d="M70 100 L78 100 L75 112 L73 112 Z M74 112 V122 M70 122 H78" />
+      </g>
+      {frame('#ffd76a')}
+    </svg>
+  );
+}
+
 export const THEME_BACKS: Record<string, () => React.ReactElement> = {
   'bk-viking': VikingBack,
   'bk-ninja': NinjaBack,
   'bk-lobisomem': WolfBack,
   'bk-pirata': PirateBack,
   'bk-realeza': RoyalBack,
+  'bk-natal': NatalBack,
+  'bk-virada': ViradaBack,
 };
 
 /** Camada animada sobre o feltro das mesas lendárias das coleções. */
@@ -294,6 +368,14 @@ export function TableFx({ fx }: { fx?: string }) {
       <div className="tbfx petals" aria-hidden>
         {Array.from({ length: 12 }, (_, i) => (
           <i key={i} style={{ left: `${(i * 31) % 100}%`, animationDelay: `${-(i * 1.7) % 9}s`, animationDuration: `${8 + (i % 4)}s` }} />
+        ))}
+      </div>
+    );
+  if (fx === 'tb-natal')
+    return (
+      <div className="tbfx snowfx" aria-hidden>
+        {Array.from({ length: 16 }, (_, i) => (
+          <i key={i} style={{ left: `${(i * 31) % 100}%`, animationDelay: `${-(i * 1.3) % 9}s`, animationDuration: `${7 + (i % 4)}s` }} />
         ))}
       </div>
     );

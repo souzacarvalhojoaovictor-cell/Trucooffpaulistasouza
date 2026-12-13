@@ -8,7 +8,7 @@ export interface Phrase {
   /** Pertence ao pacote extra da loja. */
   /** Só bots usam (respostas do chat em tempo real); não aparece no seu menu. */
   bot?: boolean;
-  pack?: 'extra' | 'boteco' | 'provocacao' | 'viking' | 'ninja' | 'lobisomem' | 'pirata' | 'realeza';
+  pack?: 'extra' | 'boteco' | 'provocacao' | 'viking' | 'ninja' | 'lobisomem' | 'pirata' | 'realeza' | 'natal';
 }
 
 export const PHRASES: Phrase[] = [
@@ -94,6 +94,12 @@ export const PHRASES: Phrase[] = [
   { id: 'rCorte', text: 'Pela corte!', kind: 'jogo', team: true, pack: 'realeza' },
   { id: 'rBanca', text: 'A casa sempre ganha', kind: 'zoeira', pack: 'realeza' },
   { id: 'rJoia', text: 'Mão de diamante', kind: 'zoeira', pack: 'realeza' },
+  // evento de Natal (pedido 32.1)
+  { id: 'nHoho', text: 'Ho ho ho!', kind: 'zoeira', pack: 'natal' },
+  { id: 'nPresente', text: 'Presente pra mim?', kind: 'zoeira', pack: 'natal' },
+  { id: 'nCarvao', text: 'Esse aí vai ganhar carvão!', kind: 'zoeira', pack: 'natal' },
+  { id: 'nRenas', text: 'Segura as renas!', kind: 'jogo', pack: 'natal' },
+  { id: 'nFeliz', text: 'Feliz Natal, mesa!', kind: 'zoeira', pack: 'natal' },
 ];
 
 // respostas dos bots no chat em tempo real

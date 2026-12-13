@@ -7,8 +7,9 @@ import { Coins } from '../common';
 import { ChipRain } from '../design';
 import { RuneRain, ThemeRain } from '../themeArt';
 import { THEMES } from '../../state/catalog';
+import { Fireworks } from './Event';
 
-export function EndScreen({ names = ['NÓS', 'ELES'], summary, setup, coinsDelta, unlocked, normal, coins, setBonus, onAgain, onMenu, onMissions }: { names?: [string, string]; setBonus?: string | null; summary: MatchSummary; setup: GameSetup; coinsDelta: number; unlocked: string[]; normal?: NormalInfo; coins: number; onAgain: () => void; onMenu: () => void; onMissions: () => void }) {
+export function EndScreen({ names = ['NÓS', 'ELES'], summary, setup, coinsDelta, unlocked, normal, coins, setBonus, reveillon, onAgain, onMenu, onMissions }: { reveillon?: boolean; names?: [string, string]; setBonus?: string | null; summary: MatchSummary; setup: GameSetup; coinsDelta: number; unlocked: string[]; normal?: NormalInfo; coins: number; onAgain: () => void; onMenu: () => void; onMissions: () => void }) {
   const bonusTheme = setBonus ? THEMES.find((t) => t.id === setBonus) : undefined;
   const canAgain = setup.stake === null || coins >= setup.stake;
   return (
@@ -17,6 +18,12 @@ export function EndScreen({ names = ['NÓS', 'ELES'], summary, setup, coinsDelta
       {summary.won && bonusTheme && (
         <div className={`set-win-banner ${bonusTheme.id}`} style={{ color: bonusTheme.glow, textShadow: `0 0 8px ${bonusTheme.glow}` }}>
           {bonusTheme.win}
+        </div>
+      )}
+      {summary.won && reveillon && <Fireworks />}
+      {unlocked.includes('evento:kit:natal') && (
+        <div className="ev-prize">
+          🎅 Você derrotou o Noel do Zap! <b>Kit Natal do Zap</b> é seu.
         </div>
       )}
       <div className="end-title">{summary.won ? 'Vitória!' : summary.aborted ? 'Partida abandonada' : 'Derrota'}</div>
@@ -61,9 +68,9 @@ export function EndScreen({ names = ['NÓS', 'ELES'], summary, setup, coinsDelta
           ))}
         </ul>
       )}
-      {unlocked.length > 0 && (
+      {unlocked.some((id) => !id.startsWith('evento:')) && (
         <ul className="highlights">
-          {unlocked.map((id) => {
+          {unlocked.filter((id) => !id.startsWith('evento:')).map((id) => {
             const a = ACHIEVEMENTS.find((x) => x.id === id)!;
             return (
               <li key={id}>

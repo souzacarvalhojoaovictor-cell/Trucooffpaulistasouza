@@ -34,7 +34,8 @@ export type Sfx =
   | 'zeus'
   | 'allin'
   | 'royal'
-  | 'flourish';
+  | 'flourish'
+  | 'sleigh';
 
 class SoundEngine {
   private ctx: AudioContext | null = null;
@@ -265,6 +266,14 @@ class SoundEngine {
       case 'royal': // chuva de fichas e diamantes + coroa
         for (let i = 0; i < 12; i++) this.tone(2200 + ((i * 431) % 1600), 0.08, 'sine', 0.08, i * 0.09);
         [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.5, 'triangle', 0.16, 1.1 + i * 0.1));
+        break;
+      case 'sleigh': // guizos do trenó + "ho ho ho"
+        for (let i = 0; i < 14; i++) {
+          this.tone(2637 + ((i * 311) % 700), 0.06, 'triangle', 0.08, i * 0.07);
+          this.tone(3520, 0.04, 'sine', 0.05, i * 0.07 + 0.03);
+        }
+        [0, 0.28, 0.56].forEach((t) => this.tone(150, 0.22, 'sawtooth', 0.14, 1.1 + t, 120));
+        [523, 659, 784].forEach((f, i) => this.tone(f, 0.6, 'triangle', 0.1, 1.9 + i * 0.08));
         break;
       case 'flourish': // naipes girando
         [659, 784, 988, 1318].forEach((f, i) => this.tone(f, 0.25, 'triangle', 0.14, i * 0.12));

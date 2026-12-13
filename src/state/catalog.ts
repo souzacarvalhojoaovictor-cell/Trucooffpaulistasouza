@@ -55,6 +55,8 @@ export interface ShopItem {
   journey?: { level?: number; stars?: number };
   /** Coleção temática a que pertence (ex.: 'viking'). */
   set?: string;
+  /** Peça de evento sazonal (só se ganha nas missões do evento). */
+  event?: 'natal' | 'reveillon';
 }
 
 // ------------------------------------------------------------- avatares
@@ -129,7 +131,7 @@ AVATAR_GENDER['tema-lobisomem'] = 'm';
 AVATAR_GENDER['tema-pirata'] = 'f';
 AVATAR_GENDER['tema-realeza'] = 'm';
 export const SHOP_AVATARS = avatarItems.map((a) => a.avatar!);
-const JOURNEY_AVATARS = ['jornada-dono-boteco', 'jornada-banqueiro', 'jornada-lenda'];
+const JOURNEY_AVATARS = ['jornada-dono-boteco', 'jornada-banqueiro', 'jornada-lenda', 'natal-gorro'];
 
 export function avatarUrl(id: string): string {
   return `${import.meta.env.BASE_URL}avatars/${id}.svg`;
@@ -349,6 +351,30 @@ AVATAR_GENDER['jornada-dono-boteco'] = 'm';
 AVATAR_GENDER['jornada-banqueiro'] = 'm';
 AVATAR_GENDER['jornada-lenda'] = 'u';
 
+// ------------------------------------------------------------- evento de Natal e Réveillon (pedido 32.1)
+const EV_NATAL = 'Evento de Natal · missão do evento';
+const EV_REV = 'Evento de Réveillon · missão do evento';
+/** Coleção "Natal no Boteco" (10 peças) e peças do Réveillon: nunca na loja nem nos baús. */
+export const EVENT_ITEMS: ShopItem[] = [
+  { id: 'avatar:natal-gorro', kind: 'avatar', name: 'Gorro de Noel', rarity: 'epico', price: 0, avatar: 'natal-gorro', set: 'natal', event: 'natal', exclusive: EV_NATAL, desc: 'Gorro vermelho de pompom, cachecol listrado e bochecha corada.' },
+  { id: 'frame:natal', kind: 'frame', name: 'Pisca-Pisca', rarity: 'epico', price: 0, fx: 'fr-natal', animated: true, set: 'natal', event: 'natal', exclusive: EV_NATAL, desc: 'Fio de luzinhas coloridas que acendem em sequência.' },
+  { id: 'name:natal', kind: 'name', name: 'Nome Nevado', rarity: 'epico', price: 0, fx: 'nfx-natal', animated: true, set: 'natal', event: 'natal', exclusive: EV_NATAL, desc: 'Letras vermelho-natal com neve acumulada em cima.' },
+  { id: 'back:natal', kind: 'back', name: 'Noite Feliz', rarity: 'lendario', price: 0, fx: 'bk-natal', animated: true, set: 'natal', event: 'natal', exclusive: EV_NATAL, desc: 'Pinheiro iluminado, presentes e neve caindo sem parar.' },
+  { id: 'front:natal', kind: 'front', name: 'Cartão de Natal', rarity: 'raro', price: 0, set: 'natal', event: 'natal', exclusive: EV_NATAL, desc: 'Papel de cartão com faixa de bastão doce: Rei Noel, Dama Mamãe Noel e Valete Duende.' },
+  { id: 'suits:natal', kind: 'suits', name: 'Naipes de Bala', rarity: 'incomum', price: 0, set: 'natal', event: 'natal', exclusive: EV_NATAL, desc: 'Vermelho-bala e verde-pinheiro com filete dourado.' },
+  { id: 'table:natal', kind: 'table', name: 'Mesa de Natal', rarity: 'lendario', price: 0, fx: 'tb-natal', animated: true, set: 'natal', event: 'natal', exclusive: EV_NATAL, css: 'radial-gradient(ellipse at 50% 45%,rgba(255,220,140,.2),transparent 60%),repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 2px,transparent 2px 26px),repeating-linear-gradient(-45deg,rgba(200,30,40,.18) 0 10px,transparent 10px 52px),linear-gradient(160deg,#1f5a34,#0f3420)', desc: 'Toalha xadrez verde e vermelha, luz de vela e neve caindo sobre a mesa.' },
+  { id: 'team:duendes', kind: 'team', name: 'Duendes', rarity: 'raro', price: 0, icon: 'elf-helmet', set: 'natal', event: 'natal', exclusive: EV_NATAL },
+  { id: 'phrases:natal', kind: 'phrases', name: 'Feliz Natal', rarity: 'comum', price: 0, set: 'natal', event: 'natal', exclusive: EV_NATAL, desc: '"Ho ho ho!", "Presente pra mim?"…' },
+  { id: 'kit:natal', kind: 'kit', name: 'Natal do Zap', rarity: 'lendario', price: 0, animated: true, set: 'natal', event: 'natal', exclusive: 'Prêmio do Chefão de Natal: Noel do Zap', designs: ['santa-hat', 'present', 'snowman', 'gingerbread-man', 'candy-canes', 'deer-head'], theme: { bg: 'linear-gradient(160deg,#fff6f2,#f2d0c8)', ring: '#b3141e' }, desc: 'Zap do Papai Noel: o trenó cruza a mesa puxado pelas renas.' },
+  // Réveillon (31/12 a 06/01)
+  { id: 'frame:fogos', kind: 'frame', name: 'Fogos da Virada', rarity: 'epico', price: 0, fx: 'fr-fogos', animated: true, event: 'reveillon', exclusive: EV_REV, desc: 'Fogos de artifício estourando em volta do avatar.' },
+  { id: 'back:virada', kind: 'back', name: 'Virada', rarity: 'lendario', price: 0, fx: 'bk-virada', animated: true, event: 'reveillon', exclusive: EV_REV, desc: 'Meia-noite na praia: relógio no 12, taças e fogos no céu.' },
+  { id: 'name:reveillon', kind: 'name', name: 'Dourado da Virada', rarity: 'epico', price: 0, fx: 'nfx-reveillon', animated: true, event: 'reveillon', exclusive: EV_REV, desc: 'Ouro brilhante com faíscas de fogos.' },
+];
+ALL_ITEMS.push(...EVENT_ITEMS);
+AVATAR_GENDER['natal-gorro'] = 'u';
+AVATAR_GENDER['evento-noel'] = 'm';
+
 /**
  * Tabela de prêmios da Jornada (pedido 27). Itens que já existiam viram exclusivos:
  * saem da loja, do sorteio dos bots e do código de presente; quem já tinha continua com eles.
@@ -411,6 +437,8 @@ export interface ThemeDef {
   glow: string;
   /** Conjunto que só se ganha na Jornada (nunca vira pacote da loja). */
   journey?: boolean;
+  /** Coleção de evento sazonal (nunca vira pacote da loja). */
+  event?: boolean;
 }
 export const THEMES: ThemeDef[] = [
   { id: 'viking', name: 'Viking', color: '#8fb3cf', icon: 'viking-helmet', achv: 'Filho de Odin', win: 'Vitória em Valhalla!', rain: [], glow: '#8cd2ff', bonus: 'Vitória em Valhalla: chuva de runas ao vencer e brilho gelado no seu avatar.' },
@@ -419,6 +447,7 @@ export const THEMES: ThemeDef[] = [
   { id: 'pirata', name: 'Pirata', color: '#e0b45a', icon: 'pirate-flag', achv: 'Rei dos Sete Mares', win: 'Tesouro conquistado!', rain: ['two-coins', 'pirate-skull'], glow: '#ffd27a', bonus: 'Tesouro Conquistado: chuva de dobrões ao vencer e reflexo dourado no seu avatar.' },
   { id: 'realeza', name: 'Cassino Real', color: '#f08aa0', icon: 'imperial-crown', achv: 'Sangue Real', win: 'Vitória da Realeza!', rain: ['cut-diamond', 'imperial-crown'], glow: '#ffd98a', bonus: 'Vitória da Realeza: diamantes e coroas caindo ao vencer e aura de ouro e rubi no seu avatar.' },
   { id: 'lenda', name: 'Lenda do Truco', color: '#ffd76a', icon: 'laurel-crown', achv: 'Lenda do Truco', win: 'Lenda da Mesa!', rain: ['laurel-crown', 'star-formation'], glow: '#ffe08a', bonus: 'Coroa da Lenda: louros e estrelas caindo ao vencer e brilho dourado no seu avatar.', journey: true },
+  { id: 'natal', name: 'Natal no Boteco', color: '#e0424a', icon: 'santa-hat', achv: 'Espírito de Natal', win: 'Feliz Natal, campeão!', rain: ['present', 'snowflake-1'], glow: '#ffd0d0', bonus: 'Noite Feliz: presentes e flocos de neve caindo ao vencer e brilho de pisca-pisca no seu avatar.', event: true },
 ];
 
 export function themeItems(theme: string): ShopItem[] {
@@ -546,7 +575,7 @@ export function rotatingShop(kind: ShopRotation, now = new Date()): ShopItem[] {
  */
 export function weeklyThemeOffer(now = new Date()): { theme: ThemeDef; kind: 'pacote' | 'destaque'; items: ShopItem[] } | null {
   const rng = makeRng(seedOf(`tema:${ymd(rotationStart('semana', now))}`));
-  const shopThemes = THEMES.filter((t) => !t.journey);
+  const shopThemes = THEMES.filter((t) => !t.journey && !t.event);
   if (!shopThemes.length || rng() < 0.25) return null; // ~3 de cada 4 semanas têm oferta temática
   const theme = shopThemes[Math.floor(rng() * shopThemes.length)];
   const all = themeItems(theme.id);
