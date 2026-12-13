@@ -51,6 +51,8 @@ export interface ShopItem {
   desc?: string;
   /** Prêmio exclusivo (não sai na loja): diz como conseguir. */
   exclusive?: string;
+  /** Prêmio exclusivo da Jornada: fase (ou marco de estrelas) onde se ganha. */
+  journey?: { level?: number; stars?: number };
   /** Coleção temática a que pertence (ex.: 'viking'). */
   set?: string;
 }
@@ -127,6 +129,7 @@ AVATAR_GENDER['tema-lobisomem'] = 'm';
 AVATAR_GENDER['tema-pirata'] = 'f';
 AVATAR_GENDER['tema-realeza'] = 'm';
 export const SHOP_AVATARS = avatarItems.map((a) => a.avatar!);
+const JOURNEY_AVATARS = ['jornada-dono-boteco', 'jornada-banqueiro', 'jornada-lenda'];
 
 export function avatarUrl(id: string): string {
   return `${import.meta.env.BASE_URL}avatars/${id}.svg`;
@@ -330,6 +333,66 @@ export const ALL_ITEMS: ShopItem[] = [
   ...PHRASE_PACKS,
   ...KITS,
 ];
+
+// ------------------------------------------------------------- prêmios exclusivos da Jornada
+/** Itens novos que só existem como prêmio da Jornada. */
+const JOURNEY_NEW: ShopItem[] = [
+  { id: 'avatar:jornada-dono-boteco', kind: 'avatar', name: 'Dono do Boteco', rarity: 'raro', price: 0, avatar: 'jornada-dono-boteco', desc: 'O bigode do Seu Valdir e o pano de prato no ombro.' },
+  { id: 'avatar:jornada-banqueiro', kind: 'avatar', name: 'Banqueiro', rarity: 'epico', price: 0, avatar: 'jornada-banqueiro', desc: 'Cartola, gravata-borboleta e cofre cheio.' },
+  { id: 'avatar:jornada-lenda', kind: 'avatar', name: 'Lenda do Truco', rarity: 'lendario', price: 0, avatar: 'jornada-lenda', desc: 'Coroa de louros dourada de quem venceu a Mesa dos Lendários.' },
+  { id: 'team:estrela-boteco', kind: 'team', name: 'Estrela do Boteco', rarity: 'raro', price: 0, icon: 'star-medal' },
+  { id: 'team:lendas', kind: 'team', name: 'Lendas', rarity: 'lendario', price: 0, icon: 'laurel-crown' },
+  { id: 'kit:fichas', kind: 'kit', name: 'Fichas Marcadas', rarity: 'epico', price: 0, animated: true, designs: ['poker-hand', 'rolling-dices', 'money-stack', 'ace', 'two-coins', 'pocket-watch'], theme: { bg: 'linear-gradient(160deg,#eafff2,#a8d8b8)', ring: '#0f4a30' } },
+];
+ALL_ITEMS.push(...JOURNEY_NEW);
+AVATAR_GENDER['jornada-dono-boteco'] = 'm';
+AVATAR_GENDER['jornada-banqueiro'] = 'm';
+AVATAR_GENDER['jornada-lenda'] = 'u';
+
+/**
+ * Tabela de prêmios da Jornada (pedido 27). Itens que já existiam viram exclusivos:
+ * saem da loja, do sorteio dos bots e do código de presente; quem já tinha continua com eles.
+ */
+export const JOURNEY_PRIZES: { id: string; level?: number; stars?: number; name?: string; rarity?: Rarity; set?: string }[] = [
+  { id: 'frame:desbravador', level: 10, rarity: 'incomum' },
+  { id: 'phrases:boteco', level: 15, name: 'Boteco Raiz', rarity: 'incomum' },
+  { id: 'avatar:jornada-dono-boteco', level: 20 },
+  { id: 'team:boemios', level: 20, name: 'Turma do Boteco' },
+  { id: 'back:verde', level: 30, name: 'Feltro do Clube', rarity: 'raro' },
+  { id: 'frame:fumaca', level: 40, name: 'Sócio do Clube' },
+  { id: 'name:ouro', level: 40, name: 'Ouro do Clube' },
+  { id: 'table:veludo', level: 50, name: 'Porão Secreto', rarity: 'epico' },
+  { id: 'kit:fichas', level: 60 },
+  { id: 'avatar:jornada-banqueiro', level: 70 },
+  { id: 'back:ouro', level: 80, name: 'Cofre de Ouro' },
+  { id: 'frame:diamantes', level: 90, name: 'Coroa da Mesa' },
+  // conjunto lendário "Lenda do Truco" (fase 100)
+  { id: 'avatar:jornada-lenda', level: 100, set: 'lenda' },
+  { id: 'frame:cartas', level: 100, name: 'Aura da Lenda', set: 'lenda' },
+  { id: 'name:fogo', level: 100, name: 'Chama da Lenda', set: 'lenda' },
+  { id: 'back:naipes', level: 100, name: 'Chuva de Naipes da Lenda', set: 'lenda' },
+  { id: 'front:holo', level: 100, name: 'Corte Lendária', set: 'lenda' },
+  { id: 'table:estrelas', level: 100, name: 'Mesa dos Lendários', set: 'lenda' },
+  { id: 'team:lendas', level: 100, set: 'lenda' },
+  { id: 'kit:mitologia', level: 100, name: 'Panteão da Lenda', set: 'lenda' },
+  // marcos de estrelas
+  { id: 'team:estrela-boteco', stars: 30 },
+];
+for (const p of JOURNEY_PRIZES) {
+  const it = ALL_ITEMS.find((i) => i.id === p.id);
+  if (!it) throw new Error(`Prêmio da Jornada inexistente: ${p.id}`);
+  it.price = 0;
+  it.journey = { level: p.level, stars: p.stars };
+  it.exclusive = p.level ? `Exclusivo da Jornada · Fase ${p.level}` : `Exclusivo da Jornada · ${p.stars} estrelas`;
+  if (p.name) it.name = p.name;
+  if (p.rarity) it.rarity = p.rarity;
+  if (p.set) it.set = p.set;
+}
+
+/** Prêmios de uma fase (para a tela de vitória e o mapa). */
+export function journeyPrizesOf(level: number): ShopItem[] {
+  return ALL_ITEMS.filter((i) => i.journey?.level === level);
+}
 // ------------------------------------------------------------- coleções temáticas
 export interface ThemeDef {
   id: string;
@@ -346,6 +409,8 @@ export interface ThemeDef {
   rain: string[];
   /** Cores do brilho da chuva/banner. */
   glow: string;
+  /** Conjunto que só se ganha na Jornada (nunca vira pacote da loja). */
+  journey?: boolean;
 }
 export const THEMES: ThemeDef[] = [
   { id: 'viking', name: 'Viking', color: '#8fb3cf', icon: 'viking-helmet', achv: 'Filho de Odin', win: 'Vitória em Valhalla!', rain: [], glow: '#8cd2ff', bonus: 'Vitória em Valhalla: chuva de runas ao vencer e brilho gelado no seu avatar.' },
@@ -353,6 +418,7 @@ export const THEMES: ThemeDef[] = [
   { id: 'lobisomem', name: 'Lobisomem', color: '#a9b4e8', icon: 'wolf-howl', achv: 'Líder da Alcateia', win: 'A alcateia uivou!', rain: ['moon-claws', 'paw'], glow: '#c9d2ff', bonus: 'Uivo da Vitória: garras e luas caindo ao vencer e brilho de lua cheia no seu avatar.' },
   { id: 'pirata', name: 'Pirata', color: '#e0b45a', icon: 'pirate-flag', achv: 'Rei dos Sete Mares', win: 'Tesouro conquistado!', rain: ['two-coins', 'pirate-skull'], glow: '#ffd27a', bonus: 'Tesouro Conquistado: chuva de dobrões ao vencer e reflexo dourado no seu avatar.' },
   { id: 'realeza', name: 'Cassino Real', color: '#f08aa0', icon: 'imperial-crown', achv: 'Sangue Real', win: 'Vitória da Realeza!', rain: ['cut-diamond', 'imperial-crown'], glow: '#ffd98a', bonus: 'Vitória da Realeza: diamantes e coroas caindo ao vencer e aura de ouro e rubi no seu avatar.' },
+  { id: 'lenda', name: 'Lenda do Truco', color: '#ffd76a', icon: 'laurel-crown', achv: 'Lenda do Truco', win: 'Lenda da Mesa!', rain: ['laurel-crown', 'star-formation'], glow: '#ffe08a', bonus: 'Coroa da Lenda: louros e estrelas caindo ao vencer e brilho dourado no seu avatar.', journey: true },
 ];
 
 export function themeItems(theme: string): ShopItem[] {
@@ -370,6 +436,7 @@ export function packPrice(theme: string, owned: string[]): { full: number; price
 /** Visual dos chefões da Jornada: nunca aparecem na loja, no inventário ou na coleção. */
 export const BOSS_ITEMS: ShopItem[] = [
   { id: 'frame:chefe-ze', kind: 'frame', name: 'Moldura do Zé do Zap', rarity: 'lendario', price: 0, fx: 'fr-chefe-ze', animated: true },
+  { id: 'frame:chefe-valdir', kind: 'frame', name: 'Moldura do Seu Valdir', rarity: 'lendario', price: 0, fx: 'fr-chefe-valdir', animated: true },
 ];
 const BY_ID = new Map([...ALL_ITEMS, ...BOSS_ITEMS].map((i) => [i.id, i]));
 
@@ -389,7 +456,7 @@ export function isOwned(owned: string[], id: string): boolean {
 }
 
 export function ownedAvatars(owned: string[]): string[] {
-  return SHOP_AVATARS.filter((a) => owned.includes(`avatar:${a}`));
+  return [...SHOP_AVATARS, ...JOURNEY_AVATARS].filter((a) => owned.includes(`avatar:${a}`));
 }
 
 /** Progresso da coleção: por categoria e total (todos os itens do jogo). */
@@ -479,8 +546,9 @@ export function rotatingShop(kind: ShopRotation, now = new Date()): ShopItem[] {
  */
 export function weeklyThemeOffer(now = new Date()): { theme: ThemeDef; kind: 'pacote' | 'destaque'; items: ShopItem[] } | null {
   const rng = makeRng(seedOf(`tema:${ymd(rotationStart('semana', now))}`));
-  if (!THEMES.length || rng() < 0.25) return null; // ~3 de cada 4 semanas têm oferta temática
-  const theme = THEMES[Math.floor(rng() * THEMES.length)];
+  const shopThemes = THEMES.filter((t) => !t.journey);
+  if (!shopThemes.length || rng() < 0.25) return null; // ~3 de cada 4 semanas têm oferta temática
+  const theme = shopThemes[Math.floor(rng() * shopThemes.length)];
   const all = themeItems(theme.id);
   if (rng() < 0.5) return { theme, kind: 'pacote', items: all };
   const pool = all.slice();

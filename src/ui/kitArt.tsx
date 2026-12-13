@@ -55,6 +55,7 @@ export const KIT_STYLES: Record<string, KitStyle> = {
   'kit:pirata': { tier: 'epico', ink: '#2a1a0a', accent: '#ffd27a', fill: ['#fff3d8', '#b07a2a'], scene: 'sea' },
   'kit:lobisomem': { tier: 'lendario', ink: '#0b0e22', accent: '#c9d2ff', fill: ['#f4f6ff', '#6a76b0'], scene: 'moon' },
   'kit:realeza': { tier: 'lendario', ink: '#2a0610', accent: '#ffd98a', fill: ['#fff6d8', '#c0405a'], scene: 'velvet' },
+  'kit:fichas': { tier: 'epico', ink: '#0b2a1c', accent: '#ffd76a', fill: ['#f2fff6', '#1f7a4a'], scene: 'velvet' },
   'kit:mitologia': { tier: 'lendario', ink: '#2a1606', accent: '#f3d98b', fill: ['#fff0b0', '#b0761a'], scene: 'olympus' },
 };
 

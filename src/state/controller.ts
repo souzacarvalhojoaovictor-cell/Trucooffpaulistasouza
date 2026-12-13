@@ -152,7 +152,9 @@ export interface MatchConfig {
   targetScore?: number;
   variant?: Variant;
   turnSeconds?: number;
-  boss?: { name: string; avatar: string; frame: string; nameFx: string; gender: Gender };
+  boss?: { name: string; avatar: string; frame: string; nameFx: string; gender: Gender; taunt?: string };
+  /** Nível do time adversário quando há chefão (um degrau acima do mundo). */
+  bossLevel?: Level;
   onAchievement?: (id: string) => void;
   onProfile?: (p: OpponentProfile) => void;
   onFinish?: (s: MatchSummary) => void;
@@ -184,6 +186,8 @@ export const VIRA_MS = 600;
 export const LOOK_MS = 1500;
 /** pausa depois de cada carta jogada */
 const AFTER_PLAY_MS = 500;
+/** Duração da apresentação do chefão. */
+export const BOSS_INTRO_MS = 2800;
 /** demora sarcástica: no máximo ~1 vez a cada 2–3 partidas (contador salvo no aparelho) */
 const SARC_KEY = 'truco-offline:sarcasmo';
 // guarda quantas partidas faltam para liberar de novo (2 ou 3)
@@ -291,6 +295,12 @@ export class MatchController {
   }
 
   start() {
+    // entrada do chefão: apresentação na tela e provocação no chat antes da primeira jogada
+    if (this.cfg.boss && !this.cfg.tutorial) {
+      this.holdUntil = Date.now() + BOSS_INTRO_MS;
+      const taunt = this.cfg.boss.taunt;
+      if (taunt) this.later(BOSS_INTRO_MS - 300, () => { this.engine.chat(1, taunt); this.processSocial(); this.emit(); });
+    }
     this.onHandStart();
     this.processLog();
     this.pump();
@@ -498,7 +508,7 @@ export class MatchController {
     try {
       d = await botClient.decide({
         view,
-        params: { level: this.cfg.level, aggressive: this.cfg.aggressive },
+        params: { level: this.cfg.bossLevel && teamOf(seat) === 1 ? this.cfg.bossLevel : this.cfg.level, aggressive: this.cfg.aggressive },
         seed: Math.floor(this.rng() * 2 ** 31),
         profile: this.profile,
         humanSeat: HUMAN,

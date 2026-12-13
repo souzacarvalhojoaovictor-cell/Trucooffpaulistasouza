@@ -18,11 +18,11 @@ describe('catálogo da loja', () => {
     expect(new Set(names).size).toBe(names.length);
   });
   it('itens animados são épicos ou lendários', () => {
-    for (const it of ALL_ITEMS.filter((i) => i.animated)) expect(['epico', 'lendario']).toContain(it.rarity);
+    for (const it of ALL_ITEMS.filter((i) => i.animated && !i.journey)) expect(['epico', 'lendario']).toContain(it.rarity);
   });
   it('12+ molduras e os kits avulsos e de coleção pedidos', () => {
     expect(ALL_ITEMS.filter((i) => i.kind === 'frame' && i.price > 0).length).toBeGreaterThanOrEqual(12);
-    expect(KITS.map((k) => k.name)).toEqual(['Clássico', 'Bichos', 'Viking', 'Fundo do Mar', 'Medieval', 'Espacial', 'Ninja', 'Pirata', 'Mitologia', 'Lobisomem', 'Cassino Real']);
+    expect(KITS.map((k) => k.name)).toEqual(['Clássico', 'Bichos', 'Viking', 'Fundo do Mar', 'Medieval', 'Espacial', 'Ninja', 'Pirata', 'Panteão da Lenda', 'Lobisomem', 'Cassino Real']);
     const r = (id: string) => KITS.find((k) => k.id === id)!.rarity;
     expect([r('kit:bichos'), r('kit:mar'), r('kit:medieval'), r('kit:espacial'), r('kit:mitologia')]).toEqual(['incomum', 'raro', 'raro', 'epico', 'lendario']);
     expect([r('kit:viking'), r('kit:ninja'), r('kit:pirata'), r('kit:lobisomem'), r('kit:realeza')]).toEqual(['raro', 'epico', 'epico', 'lendario', 'lendario']);
@@ -142,8 +142,9 @@ describe('coleções Ninja, Lobisomem, Pirata e Cassino Real', () => {
     const { themeItems, THEMES } = await import('../src/state/catalog');
     const { equipTheme, activeSetBonus } = await import('../src/state/themes');
     const { defaultSave } = await import('../src/state/store');
-    expect(THEMES.map((t) => t.id)).toEqual(['viking', 'ninja', 'lobisomem', 'pirata', 'realeza']);
-    for (const t of THEMES) {
+    const shop = THEMES.filter((t) => !t.journey);
+    expect(shop.map((t) => t.id)).toEqual(['viking', 'ninja', 'lobisomem', 'pirata', 'realeza']);
+    for (const t of shop) {
       const items = themeItems(t.id);
       expect(items, t.id).toHaveLength(10);
       expect(new Set(items.map((i) => i.kind)).size).toBe(CATEGORIES.length);
@@ -186,5 +187,28 @@ describe('código de presente', () => {
     expect(used.redeemed).toContain(hash);
     expect(typeof (await hashGiftCode(' truco-abc '))).toBe('string');
     expect(await hashGiftCode(' truco-abc ')).toBe(await hashGiftCode('TRUCO-ABC'));
+  });
+});
+
+describe('prêmios exclusivos da Jornada (pedido 27)', () => {
+  it('nunca na loja, nos bots nem no presente; todos cadastrados com fase', async () => {
+    const { JOURNEY_PRIZES, itemById, rotatingShop, weeklyThemeOffer, isOwned } = await import('../src/state/catalog');
+    const { rollCategoryGift } = await import('../src/state/gifts');
+    const ids = new Set(JOURNEY_PRIZES.map((p) => p.id));
+    for (const p of JOURNEY_PRIZES) {
+      const it = itemById(p.id)!;
+      expect(it.price).toBe(0);
+      expect(it.exclusive).toMatch(/^Exclusivo da Jornada/);
+      expect(isOwned([], it.id)).toBe(false);
+    }
+    for (let d = 0; d < 40; d++) {
+      const now = new Date(2026, 0, 1 + d * 3);
+      for (const k of ['dia', 'semana'] as const) for (const it of rotatingShop(k, now)) expect(ids.has(it.id)).toBe(false);
+      const w = weeklyThemeOffer(now);
+      if (w) for (const it of w.items) expect(ids.has(it.id)).toBe(false);
+    }
+    for (let i = 0; i < 30; i++) for (const it of rollCategoryGift([])) expect(ids.has(it.id)).toBe(false);
+    const lenda = JOURNEY_PRIZES.filter((p) => p.set === 'lenda').map((p) => itemById(p.id)!.kind).sort();
+    expect(lenda).toEqual(['avatar', 'back', 'frame', 'front', 'kit', 'name', 'table', 'team']);
   });
 });

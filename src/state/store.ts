@@ -78,6 +78,8 @@ export interface SaveData {
   missions: { daily: MissionSet; weekly: MissionSet };
   /** Jornada: estrelas de cada fase (a 1ª = fase vencida). */
   journey: Record<number, [boolean, boolean, boolean]>;
+  /** Baús de estrelas da Jornada já abertos (pelo total de estrelas do baú). */
+  journeyChests: number[];
 }
 
 export interface LastSetup {
@@ -166,6 +168,7 @@ export function defaultSave(): SaveData {
     lastStake: null,
     lastSetup: null,
     journey: {},
+    journeyChests: [],
     achievementsClaimed: {},
     normalEarned: { date: '', amount: 0 },
     missions: { daily: { key: '', ids: [], progress: [], claimed: [] }, weekly: { key: '', ids: [], progress: [], claimed: [] } },
@@ -235,6 +238,7 @@ export function migrate(raw: unknown): SaveData {
     achievementsClaimed: { ...((r.version ?? 1) < 4 ? (r.achievements ?? {}) : (r.achievementsClaimed ?? {})) },
     normalEarned: { ...base.normalEarned, ...(r.normalEarned ?? {}) },
     journey: { ...(r.journey ?? {}) },
+    journeyChests: Array.isArray(r.journeyChests) ? r.journeyChests.filter((x) => typeof x === 'number') : [],
     missions: {
       daily: { ...base.missions.daily, ...(r.missions?.daily ?? {}) },
       weekly: { ...base.missions.weekly, ...(r.missions?.weekly ?? {}) },

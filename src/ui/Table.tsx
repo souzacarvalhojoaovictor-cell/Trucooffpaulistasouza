@@ -17,7 +17,7 @@ import { isManilha, isZap, manilhaRank, strength, type Card } from '../engine/ca
 import { sound } from '../audio/sound';
 import { DEFAULT_LADDER, nextValue, teamOf, valueName, type OpponentProfile, type Seat, type SignalType, type TrucoVote } from '../engine/types';
 import { itemById, teamName } from '../state/catalog';
-import { HUMAN, MatchController, SIGNAL_LABEL, signalHandText, type MatchSummary, type PlayerInfo, type UiState } from '../state/controller';
+import { BOSS_INTRO_MS, HUMAN, MatchController, SIGNAL_LABEL, signalHandText, type MatchSummary, type PlayerInfo, type UiState } from '../state/controller';
 import type { SaveData, Settings } from '../state/store';
 import type { GameSetup } from './App';
 import { LEVEL_LABEL } from './App';
@@ -120,6 +120,14 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
 
   const jLevel = setup.journey ? levelById(setup.journey) : undefined;
   const setBonus = activeSetBonus(save);
+  const bossDef = jLevel?.boss ? BOSSES[jLevel.boss] : undefined;
+  const [bossIntro, setBossIntro] = useState(!!bossDef);
+  useEffect(() => {
+    if (!bossIntro) return;
+    const t = window.setTimeout(() => setBossIntro(false), BOSS_INTRO_MS);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     const kit = save.equipped.kit;
@@ -143,6 +151,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       variant: rules?.variant,
       turnSeconds: rules?.turnSeconds,
       boss,
+      bossLevel: jLevel?.bossLevel,
       fastDeal: new URLSearchParams(location.search).has('fastdeal'),
       onAchievement: (id) => cbRef.current.onAchievement(id),
       onProfile: (p) => cbRef.current.onProfile(p),
@@ -322,6 +331,15 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
         if (!(e.target as HTMLElement).closest('.hand-slot')) setSelected(null);
       }}
     >
+      {bossIntro && bossDef && (
+        <div className="boss-entrance" aria-live="polite">
+          <div className="be-rays" aria-hidden />
+          <small className="be-kicker">{jLevel && jLevel.id % 20 === 0 ? 'Chefão do mundo' : 'Chefão'}</small>
+          <Avatar id={bossDef.avatar} size={120} frame={bossDef.frame} />
+          <b className="be-name">{bossDef.name}</b>
+          {bossDef.title && <span className="be-title">{bossDef.title}</span>}
+        </div>
+      )}
       {/* placar */}
       {jLevel && (
         <div className="mod-strip" aria-label={`Fase ${jLevel.id}: ${jLevel.name}`}>

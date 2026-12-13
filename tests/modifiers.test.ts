@@ -121,8 +121,9 @@ describe('modificadores da Jornada', () => {
 });
 
 describe('Jornada: dados das fases', () => {
-  it('10 fases em ordem, chefão na 10', () => {
-    expect(LEVELS.map((l) => l.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  it('20 fases em ordem, chefões na 10 e na 20', () => {
+    expect(LEVELS.map((l) => l.id)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
+    expect(levelById(20)!.boss).toBe('valdir');
     expect(levelById(10)!.boss).toBe('ze-do-zap');
     expect(levelById(10)!.reward.item).toBe('frame:desbravador');
   });

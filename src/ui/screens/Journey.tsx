@@ -20,9 +20,15 @@ import {
   TrendDown,
 } from '@phosphor-icons/react';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { itemById } from '../../state/catalog';
+import { itemById, RARITY } from '../../state/catalog';
+import { ItemThumb } from './ItemPreview';
+import { KitIcon } from '../cardArt';
 import {
   BOSSES,
+  CHESTS,
+  WORLDS,
+  chestState,
+  claimChest,
   LEVELS,
   MODIFIERS,
   PLANNED_LEVELS,
@@ -85,7 +91,7 @@ function StarsRow({ got, size = 16, animate }: { got: boolean[]; size?: number; 
 const STEP = 112;
 const xOf = (i: number) => 50 + Math.sin(i * 1.05) * 27;
 
-export function JourneyMap({ save, onBack, onPlay }: { save: SaveData; onBack: () => void; onPlay: (id: number) => void }) {
+export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onBack: () => void; onPlay: (id: number) => void; focus?: number; flash: (t: string) => void }) {
   const [open, setOpen] = useState<JourneyLevel | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const current = unlockedUpTo(save);
@@ -101,9 +107,13 @@ export function JourneyMap({ save, onBack, onPlay }: { save: SaveData; onBack: (
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [height]);
 
+  const nextWorld = WORLDS.find((w) => w.id === world.id + 1);
+  const focusOut = focus !== undefined && focus > world.to;
   useEffect(() => {
-    // centraliza a fase atual na tela
-    const el = scrollRef.current?.querySelector('.jnode.current') as HTMLElement | null;
+    // centraliza a fase atual (ou a fase pedida pelo inventário) na tela
+    const sel = focus !== undefined ? (focusOut ? '.jportal' : `.jnode[data-id="${focus}"]`) : '.jnode.current';
+    const el = (scrollRef.current?.querySelector(sel) ?? scrollRef.current?.querySelector('.jnode.current')) as HTMLElement | null;
+    if (focusOut && nextWorld) flash(`A fase ${focus} fica em um mundo que ainda vai chegar`);
     if (el && scrollRef.current) scrollRef.current.scrollTop = el.offsetTop - scrollRef.current.clientHeight / 2;
   }, []);
 
@@ -148,7 +158,8 @@ export function JourneyMap({ save, onBack, onPlay }: { save: SaveData; onBack: (
             return (
               <button
                 key={id}
-                className={cls}
+                data-id={id}
+                className={`${cls} ${focus === id ? 'focus-pulse' : ''}`}
                 style={{ left: `${xOf(i)}%`, top: yOf(i) }}
                 disabled={!l}
                 onClick={() => l && setOpen(l)}
@@ -174,6 +185,41 @@ export function JourneyMap({ save, onBack, onPlay }: { save: SaveData; onBack: (
               </button>
             );
           })}
+          {CHESTS.filter((c) => c.after >= world.from && c.after < world.to).map((c) => {
+            const i = c.after - world.from;
+            const st = chestState(save, c);
+            const prize = c.item ? itemById(c.item) : undefined;
+            return (
+              <button
+                key={c.stars}
+                className={`jchest ${st}`}
+                style={{ left: `${(xOf(i) + xOf(i + 1)) / 2 + (xOf(i) > 50 ? -18 : 18)}%`, top: (yOf(i) + yOf(i + 1)) / 2 }}
+                onClick={() => {
+                  if (st === 'ready') {
+                    update((s) => claimChest(s, c));
+                    flash(`Baú aberto: +${c.coins} moedas${prize ? ` e ${prize.name}` : ''}!`);
+                  } else if (st === 'locked') flash(`Junte ${c.stars} estrelas para abrir (você tem ${stars})`);
+                  else flash('Baú já aberto');
+                }}
+                aria-label={`Baú de ${c.stars} estrelas`}
+              >
+                <KitIcon name={st === 'open' ? 'open-chest' : 'locked-chest'} size={34} color={st === 'locked' ? '#9a8a70' : '#ffd76a'} />
+                <small>
+                  <Star size={11} weight="fill" /> {c.stars}
+                </small>
+              </button>
+            );
+          })}
+          {nextWorld && (
+            <div className={`jportal ${focusOut ? 'focus-pulse' : ''}`} style={{ top: 40 }}>
+              <KitIcon name="wooden-door" size={40} color="#f3d98b" />
+              <span>
+                <small>Mundo {nextWorld.id}</small>
+                <b>{nextWorld.name}</b>
+                <em>{LEVELS.some((l) => l.id >= nextWorld.from) ? 'Aberto' : 'Em breve'}</em>
+              </span>
+            </div>
+          )}
         </div>
       </div>
       {open && (
@@ -310,13 +356,23 @@ export function LevelSheet({ level: l, save, locked, onClose, onPlay }: { level:
   );
 }
 
-/** Fim de fase: estrelas aparecendo uma a uma, moedas, prêmio e próxima fase. */
-export function JourneyEnd({ level: l, result, won, scores, coins, avatar, names = ['NÓS', 'ELES'], onNext, onRetry, onMap }: { names?: [string, string]; level: JourneyLevel; result: JourneyResult; won: boolean; scores: [number, number]; coins: number; avatar: string; onNext: () => void; onRetry: () => void; onMap: () => void }) {
-  const item = result.item ? itemById(result.item) : undefined;
+/** Fim de fase: estrelas aparecendo uma a uma, moedas, prêmios exclusivos e próxima fase. */
+export function JourneyEnd({ level: l, result, won, scores, coins, save, names = ['NÓS', 'ELES'], onNext, onRetry, onMap, onEquip }: { names?: [string, string]; level: JourneyLevel; result: JourneyResult; won: boolean; scores: [number, number]; coins: number; save: SaveData; onNext: () => void; onRetry: () => void; onMap: () => void; onEquip: (ids: string[]) => void }) {
+  const items = result.items.map((id) => itemById(id)).filter((i): i is NonNullable<typeof i> => !!i);
+  const [equipped, setEquipped] = useState(false);
+  const boss = l.boss ? BOSSES[l.boss] : undefined;
   return (
-    <div className={`screen end journey-end ${won ? 'won' : 'lost'}`}>
+    <div className={`screen end journey-end ${won ? 'won' : 'lost'} ${result.worldBoss ? 'world-boss' : ''}`}>
       <FloatingDecor />
-      {won && <ChipRain count={18} />}
+      {won && <ChipRain count={result.worldBoss ? 44 : 18} />}
+      {result.worldBoss && boss && (
+        <div className="wb-scene">
+          <div className="wb-rays" aria-hidden />
+          <Avatar id={boss.avatar} size={74} className="wb-boss" />
+          <b className="wb-title">Chefão do mundo derrotado!</b>
+          <small>{boss.name}{boss.title ? `, ${boss.title}` : ''}, caiu. {worldOf(l.id)?.name} é seu!</small>
+        </div>
+      )}
       <small className="je-fase">
         Fase {l.id} · {l.name}
       </small>
@@ -348,13 +404,23 @@ export function JourneyEnd({ level: l, result, won, scores, coins, avatar, names
       ) : (
         won && <p className="small muted">Sem estrelas novas desta vez: só estrelas novas dão moedas.</p>
       )}
-      {item && (
-        <div className="je-item">
-          <Avatar id={avatar} size={44} frame={item.id} />
-          <span>
-            Prêmio exclusivo: <b>{item.name}</b>
-            <small className="block muted">Já está no seu inventário</small>
-          </span>
+      {items.length > 0 && (
+        <div className={`je-prizes ${result.worldBoss ? 'big' : ''}`}>
+          <small className="je-prize-label">{items.length > 1 ? 'Prêmios exclusivos da Jornada' : 'Prêmio exclusivo da Jornada'}</small>
+          <div className="je-prize-row">
+            {items.map((it, k) => (
+              <div key={it.id} className={`je-prize r-${it.rarity}`} style={{ '--k': k } as CSSProperties}>
+                <ItemThumb it={it} save={save} />
+                <b>{it.name}</b>
+                <small className="muted">{RARITY[it.rarity].label}</small>
+              </div>
+            ))}
+          </div>
+          {items.some((i) => i.kind !== 'phrases') && (
+            <button className="btn gold" disabled={equipped} onClick={() => { onEquip(items.map((i) => i.id)); setEquipped(true); }}>
+              {equipped ? 'Equipado!' : 'Equipar agora'}
+            </button>
+          )}
         </div>
       )}
       <div className="end-actions">

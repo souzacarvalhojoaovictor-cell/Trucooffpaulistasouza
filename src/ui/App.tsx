@@ -46,7 +46,7 @@ import { Inventory } from './screens/Inventory';
 import { Shop } from './screens/Shop';
 import { StatsScreen } from './screens/Stats';
 import { BetSelect, DifficultySelect, ModeSelect, PlayChoice } from './screens/Select';
-import { activeSetBonus } from '../state/themes';
+import { activeSetBonus, equipItems } from '../state/themes';
 import { JourneyEnd, JourneyMap } from './screens/Journey';
 import { MissionsScreen } from './screens/Missions';
 import { TutorialIntro } from './screens/Tutorial';
@@ -67,7 +67,7 @@ type Screen =
   | { id: 'onboarding' }
   | { id: 'menu' }
   | { id: 'play' }
-  | { id: 'journey' }
+  | { id: 'journey'; focus?: number }
   | { id: 'journeyEnd'; setup: GameSetup; summary: MatchSummary; result: JourneyResult }
   | { id: 'mode'; apostado: boolean }
   | { id: 'difficulty'; mode: ModeKey }
@@ -418,7 +418,7 @@ export function App() {
         );
       }
       case 'journey':
-        return <JourneyMap save={save} onBack={() => setScreen({ id: 'play' })} onPlay={startJourney} />;
+        return <JourneyMap save={save} update={update} flash={flash} focus={screen.focus} onBack={() => setScreen({ id: 'play' })} onPlay={startJourney} />;
       case 'journeyEnd': {
         const l = levelById(screen.setup.journey!)!;
         return (
@@ -428,7 +428,8 @@ export function App() {
             won={screen.summary.won}
             scores={screen.summary.scores}
             coins={save.coins}
-            avatar={save.profile?.avatar ?? 'av01'}
+            save={save}
+            onEquip={(ids) => update((s) => equipItems(s, ids))}
             names={teamNames}
             onNext={() => startJourney(screen.result.next!)}
             onRetry={() => startJourney(l.id)}
@@ -502,7 +503,7 @@ export function App() {
         return <Shop save={save} update={update} onBack={() => setScreen({ id: 'menu' })} onInventory={() => setScreen({ id: 'inventory', from: 'shop' })} focus={screen.focus} flash={flash} />;
       case 'inventory': {
         const from = screen.from;
-        return <Inventory save={save} update={update} onBack={() => setScreen(from === 'shop' ? { id: 'shop' } : { id: 'menu' })} onShop={(focus) => setScreen({ id: 'shop', focus })} flash={flash} />;
+        return <Inventory save={save} update={update} onBack={() => setScreen(from === 'shop' ? { id: 'shop' } : { id: 'menu' })} onShop={(focus) => setScreen({ id: 'shop', focus })} onJourney={(focus) => setScreen({ id: 'journey', focus })} flash={flash} />;
       }
       case 'missions':
         return <MissionsScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} />;

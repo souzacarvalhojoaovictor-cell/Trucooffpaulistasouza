@@ -76,7 +76,7 @@ import { ALL_ITEMS, SHOP_AVATAR_NAMES } from '../src/state/catalog';
 describe('nomes dos avatares da loja', () => {
   it('combinam com o gênero do desenho e não se repetem', () => {
     // avatares das coleções temáticas têm nome próprio do tema (ex.: Jarl Ragnar)
-    const av = ALL_ITEMS.filter((i) => i.kind === 'avatar' && !i.set);
+    const av = ALL_ITEMS.filter((i) => i.kind === 'avatar' && !i.set && !i.exclusive);
     const names = new Set<string>();
     for (const it of av) {
       const g = AVATAR_GENDER[it.avatar!];

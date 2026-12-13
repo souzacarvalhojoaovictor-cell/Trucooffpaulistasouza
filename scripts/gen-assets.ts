@@ -217,6 +217,50 @@ for (const t of THEME_AVATARS) {
   const i = svg.lastIndexOf('</g>');
   writeFileSync(join(outDir, `${t.id}.svg`), svg.slice(0, i) + t.overlay + svg.slice(i));
 }
+// prêmios exclusivos da Jornada (Lorelei + acessório desenhado por cima)
+const BOTECO_GEAR = `
+<g id="boteco-gear">
+  <path d="M180 990 C210 880 320 840 420 838 L760 838 C860 845 920 900 940 990 Z" fill="#f4efe2" stroke="#3a2a12" stroke-width="10"/>
+  <path d="M640 838 C700 900 720 960 712 990 L800 990 C800 930 770 870 720 842 Z" fill="#fff" stroke="#3a2a12" stroke-width="10"/>
+  <path d="M655 868 L760 856 M668 905 L785 893 M682 942 L798 932" stroke="#b3202a" stroke-width="14" stroke-linecap="round"/>
+  <path d="M480 610 C520 585 560 600 588 612 C616 600 656 585 696 610 C672 640 630 642 588 628 C546 642 504 640 480 610 Z" fill="#3a2414" stroke="#1a0f08" stroke-width="8"/>
+  <path d="M392 318 C420 210 520 168 590 168 C680 168 770 215 790 318 C700 290 480 290 392 318 Z" fill="#5a3d22" stroke="#1a0f08" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M380 318 C480 292 700 292 802 318 L790 350 C690 328 490 328 392 350 Z" fill="#3a2414" stroke="#1a0f08" stroke-width="10"/>
+</g>`;
+const BANKER_GEAR = `
+<g id="banker-gear">
+  <path d="M190 990 C210 880 320 840 420 838 L588 920 L760 838 C860 845 920 900 940 990 Z" fill="#14161c" stroke="#050507" stroke-width="10"/>
+  <path d="M420 838 L588 920 L760 838 L700 830 L588 880 L480 830 Z" fill="#f4f1ea"/>
+  <path d="M540 880 L588 905 L636 880 L636 940 L588 915 L540 940 Z" fill="#8a1a2a" stroke="#3a0a10" stroke-width="8" stroke-linejoin="round"/>
+  <rect x="440" y="40" width="300" height="250" rx="18" fill="#16171c" stroke="#050507" stroke-width="12"/>
+  <rect x="440" y="230" width="300" height="40" fill="#c9a04a" stroke="#5a4210" stroke-width="8"/>
+  <path d="M340 300 C420 270 760 270 840 300 L840 335 C760 312 420 312 340 335 Z" fill="#16171c" stroke="#050507" stroke-width="12" stroke-linejoin="round"/>
+  <circle cx="680" cy="470" r="52" fill="rgba(220,240,255,.25)" stroke="#c9a04a" stroke-width="12"/>
+  <path d="M730 490 C760 560 750 640 720 700" fill="none" stroke="#c9a04a" stroke-width="6"/>
+</g>`;
+const LEGEND_GEAR = `
+<g id="legend-gear">
+  <defs><linearGradient id="lg-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#e0b040"/><stop offset="1" stop-color="#8a6a25"/></linearGradient></defs>
+  <path d="M190 990 C210 880 320 840 420 838 L760 838 C860 845 920 900 940 990 Z" fill="#5a1220" stroke="#2a060c" stroke-width="10"/>
+  <path d="M420 838 C500 880 680 880 760 838" fill="none" stroke="url(#lg-gold)" stroke-width="26"/>
+  ${Array.from({ length: 9 }, (_, i) => {
+    const a = Math.PI * (1.08 + i * 0.105);
+    const x = 588 + Math.cos(a) * 250, y = 360 + Math.sin(a) * 210;
+    const r = (a * 180) / Math.PI + 90;
+    return `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="26" ry="58" transform="rotate(${r.toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})" fill="url(#lg-gold)" stroke="#5a4210" stroke-width="7"/>`;
+  }).join('')}
+  <circle cx="588" cy="150" r="30" fill="#ff5a6a" stroke="#5a4210" stroke-width="8"/>
+</g>`;
+const JOURNEY_AVATARS: { id: string; seed: string; opts: Record<string, unknown>; overlay: string }[] = [
+  { id: 'jornada-dono-boteco', seed: 'valdir', opts: { hair: ['variant04'], beardProbability: 0, glassesProbability: 0, earringsProbability: 0, hairAccessoriesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: ['7a4a1c', 'e8c070'] }, overlay: BOTECO_GEAR },
+  { id: 'jornada-banqueiro', seed: 'banqueiro', opts: { hair: ['variant10'], beardProbability: 0, glassesProbability: 0, earringsProbability: 0, hairAccessoriesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: ['0f3d2e', 'c9a04a'] }, overlay: BANKER_GEAR },
+  { id: 'jornada-lenda', seed: 'lenda', opts: { hair: ['variant21'], beardProbability: 0, glassesProbability: 0, earringsProbability: 0, hairAccessoriesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: ['3a0a14', 'ffd76a'] }, overlay: LEGEND_GEAR },
+];
+for (const t of JOURNEY_AVATARS) {
+  const svg = createAvatar(lorelei as never, { seed: t.seed, radius: 50, size: 128, ...t.opts } as never).toString();
+  const i = svg.lastIndexOf('</g>');
+  writeFileSync(join(outDir, `${t.id}.svg`), svg.slice(0, i) + t.overlay + svg.slice(i));
+}
 const count = (g: Gender) => list.filter((a) => a.gender === g).length;
 if (count('m') < 12 || count('f') < 12 || count('u') < 4) throw new Error('Avatares insuficientes de algum gênero');
 const credits = { lorelei: { title: meta.title, creator: meta.creator, source: meta.source, license: meta.license } };
@@ -236,6 +280,7 @@ sitting-dog cat person robot-antennas pirate-flag ninja-head cowboy-boot beer-st
 viking-shield raven crossed-axes viking-head round-shield
 ninja-mask running-ninja ninja-heroic-stance bamboo werewolf wolf-howl direwolf moon-claws claw-slashes moon-bats paw
 pirate-captain pirate-hook galleon two-coins compass imperial-crown cut-diamond queen-crown crowned-heart gem-necklace jewel-crown
+laurel-crown star-formation star-medal locked-chest open-chest wooden-door portal top-hat bow-tie
 lion rooster frog bee penguin monkey eagle-head shark-jaws bull-horns horse-head scorpion gorilla ghost wizard-face vampire-dracula cyborg-face unicorn dinosaur-rex volcano`
   .split(/\s+/)
   .filter(Boolean);

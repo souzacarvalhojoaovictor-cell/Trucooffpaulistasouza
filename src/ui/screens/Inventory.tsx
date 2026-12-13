@@ -14,10 +14,11 @@ interface Props {
   update: (fn: (s: SaveData) => SaveData) => void;
   onBack: () => void;
   onShop: (focus: string) => void;
+  onJourney: (level?: number) => void;
   flash: (t: string) => void;
 }
 
-export function Inventory({ save, update, onBack, onShop, flash }: Props) {
+export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Props) {
   const [tab, setTab] = useState<ItemKind | 'colecoes'>('avatar');
   const [open, setOpen] = useState<ShopItem | null>(null);
   const [builder, setBuilder] = useState<string | null>(null);
@@ -168,9 +169,13 @@ export function Inventory({ save, update, onBack, onShop, flash }: Props) {
                 wish={save.wishlist.includes(it.id)}
                 onOpen={() => setOpen(it)}
                 footer={
+                  it.journey ? (
+                    <span className="small jx-foot">{it.journey.level ? `Jornada · Fase ${it.journey.level}` : `Jornada · ${it.journey.stars}★`}</span>
+                  ) : (
                   <span className="small muted">
                     <LockSimple size={12} weight="bold" /> Não tem
                   </span>
+                  )
                 }
               />
             );
@@ -186,7 +191,7 @@ export function Inventory({ save, update, onBack, onShop, flash }: Props) {
             <RarityTag rarity={open.rarity} />
           </div>
           <PreviewTable it={open} save={save} />
-          {!has(open) && <LockedInfo it={open} save={save} onShop={() => onShop(open.id)} onWish={() => {
+          {!has(open) && open.journey ? <JourneyLocked it={open} onGo={() => onJourney(open.journey!.level)} /> : !has(open) && <LockedInfo it={open} save={save} onShop={() => onShop(open.id)} onWish={() => {
             const on = save.wishlist.includes(open.id);
             update((s) => ({ ...s, wishlist: on ? s.wishlist.filter((x) => x !== open.id) : [...s.wishlist, open.id] }));
             flash(on ? 'Saiu da lista de desejos' : 'Na lista de desejos: avisaremos na loja');
@@ -237,6 +242,23 @@ export function Inventory({ save, update, onBack, onShop, flash }: Props) {
           }}
         />
       )}
+    </div>
+  );
+}
+
+/** Item exclusivo da Jornada: selo com a fase e atalho para o mapa. */
+function JourneyLocked({ it, onGo }: { it: ShopItem; onGo: () => void }) {
+  return (
+    <div className="locked-info journey-locked">
+      <p className="jx-seal">
+        <LockSimple size={14} weight="bold" /> {it.exclusive}
+      </p>
+      <p className="small muted">Não sai na loja nem em sorteios: só vencendo na Jornada.</p>
+      <div className="modal-actions wrap">
+        <button className="btn gold" onClick={onGo}>
+          {it.journey?.level ? 'Ir para a fase' : 'Ver baús no mapa'}
+        </button>
+      </div>
     </div>
   );
 }
