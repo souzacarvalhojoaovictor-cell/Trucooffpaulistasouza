@@ -4,6 +4,7 @@
  * a leitura do jogador e as estatísticas.
  * Bots e UI só recebem PlayerView (engine.getViewFor).
  */
+import { personaOf, revealChance, RevealMemory } from '../bots/reveal';
 import { basicPlay, bestSignals, botVote, openingSignals, quickStrength, readPlays, type BotDecision, type Level } from '../bots/ai';
 import { botClient } from '../bots/client';
 import { PHRASE_BY_ID, phraseText } from '../bots/phrases';
@@ -208,6 +209,7 @@ const ROUND_END_MS = 1000;
 /** fim da mão: rodada vencedora (1 s) + resultado e "Mostrar a mão" (~1,5 s) */
 const HAND_END_MS = ROUND_END_MS + 1600;
 const REVEAL_EXTRA_MS = 2300;
+const revealMemory = new RevealMemory();
 
 export class MatchController {
   readonly engine: GameEngine;
@@ -247,9 +249,15 @@ export class MatchController {
   private handFlags = { humanAsked: false, humanInitial: [] as Card[], ferro: false, mao11Played: false, finalized: false };
   private profile: OpponentProfile;
 
+  /** Última mão em que um bot mostrou as cartas (nunca em duas seguidas). */
+  private lastRevealHand = -99;
+
   constructor(cfg: MatchConfig) {
     this.cfg = cfg;
-    if (!cfg.tutorial) sarcasmMatchStart();
+    if (!cfg.tutorial) {
+      sarcasmMatchStart();
+      revealMemory.matchStart();
+    }
     this.profile = { ...cfg.humanProfile };
     const seed = cfg.seed ?? randomSeed();
     this.rng = makeRng(seed ^ 0x9e3779b9);
@@ -777,12 +785,17 @@ export class MatchController {
       if (p.human || res.winnerTeam !== p.team) continue;
       const v = this.engine.getViewFor(p.seat);
       if (!v.legal.canReveal) continue;
+      // pedido 35: raro — 1 a cada 3 partidas por bot, nunca em mãos seguidas, chance baixa
+      if (!revealMemory.canReveal(p.name) || this.lastRevealHand === v.handNo - 1) continue;
       const left = v.hand.filter((c): c is Card => !!c);
       const strong = left.some((c) => isManilha(c, v.vira) || c.rank === '3');
       const bluff = res.reason === 'run' && !strong;
-      const chance = bluff ? 0.45 : strong ? 0.12 : 0;
-      if (!chance || this.rng() >= chance) continue;
+      if (!bluff && !strong) continue;
+      const lvl = this.cfg.bossLevel && p.team === 1 ? this.cfg.bossLevel : this.cfg.level;
+      if (this.rng() >= revealChance(bluff ? 'bluff' : 'strong', personaOf(p.name), lvl)) continue;
       this.engine.revealHand(p.seat);
+      revealMemory.used(p.name);
+      this.lastRevealHand = v.handNo;
       this.bubble(p.seat, bluff ? 'Era blefe! 😏' : 'Olha o que eu tinha', 'action', REVEAL_EXTRA_MS);
       this.nextHandAt = Math.max(this.nextHandAt, Date.now() + REVEAL_EXTRA_MS);
       break; // no máximo um por mão
