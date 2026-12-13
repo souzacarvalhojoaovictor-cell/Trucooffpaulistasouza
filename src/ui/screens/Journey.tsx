@@ -200,7 +200,7 @@ export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { sav
                 onClick={() => {
                   if (st === 'ready') {
                     update((s) => claimMilestone(s, m));
-                    flash(`Marco de ${m.stars} estrelas: ${CHEST_LABEL[m.chest]}${prize ? ` e ${prize.name}` : ''}! Abra em Missões › Meus baús`);
+                    flash(`Marco de ${m.stars} estrelas: ${CHEST_LABEL[m.chest]}${prize ? ` e ${prize.name}` : ''}! Abra em Missões › Baús`);
                   } else if (st === 'locked') flash(`Marco de ${m.stars} estrelas: ${CHEST_LABEL[m.chest]}${prize ? ` + ${prize.name}` : ''} (você tem ${stars})`);
                   else flash('Marco já resgatado');
                 }}
@@ -215,7 +215,7 @@ export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { sav
             );
           })}
           {nextWorld && (
-            <div className={`jportal ${focusOut ? 'focus-pulse' : ''}`} style={{ top: 40 }}>
+            <div className={`jportal ${focusOut ? 'focus-pulse' : ''}`} style={{ top: 96 }}>
               <KitIcon name="wooden-door" size={40} color="#f3d98b" />
               <span>
                 <small>Mundo {nextWorld.id}</small>
@@ -302,6 +302,7 @@ export function LevelSheet({ level: l, save, locked, onClose, onPlay }: { level:
         <div className="ls-facts">
           <span>
             <b>{l.mode}</b> · bots {LEVEL_LABEL[l.level]}
+            {l.bossLevel && <> · chefão no {LEVEL_LABEL[l.bossLevel]}</>}
           </span>
           <span>
             Até <b>{l.modifiers.find((m) => m.id === 'PARTIDA_CURTA')?.points ?? l.target}</b> pontos
@@ -413,7 +414,7 @@ export function JourneyEnd({ level: l, result, won, scores, coins, save, names =
           <ChestArt tier={result.chests[0]} size={54} />
           <span>
             <b>{CHEST_LABEL[result.chests[0]]}</b> ganho!
-            <small className="block muted">Abra quando quiser em Missões › Meus baús</small>
+            <small className="block muted">Abra quando quiser em Missões › Baús</small>
           </span>
         </div>
       )}
