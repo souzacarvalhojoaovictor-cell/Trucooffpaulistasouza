@@ -573,12 +573,37 @@ function winProb(input: BotInput, k: Knowledge, rng: Rng): number {
   return monteCarlo(input.view, k, cfg.sims, rng, null);
 }
 
+/**
+ * Conta do placar para pedir/aumentar (truco, seis, nove, doze).
+ * `atStake` é o valor que fica em jogo se NÃO aumentarmos.
+ * - 'hold': se vencermos a mão com esse valor, já fechamos a partida → não aumenta;
+ * - 'all-in': o adversário fecha a partida se vencer com esse valor → aumenta ("risca tudo");
+ * - null: decide pela força da mão.
+ */
+export function scoreRule(view: Pick<PlayerView, 'scores' | 'team' | 'targetScore'>, atStake: number): 'hold' | 'all-in' | null {
+  const my = view.scores[view.team];
+  const opp = view.scores[1 - view.team];
+  if (my + atStake >= view.targetScore) return 'hold';
+  if (opp + atStake >= view.targetScore) return 'all-in';
+  return null;
+}
+
+/** Fácil e Médio às vezes esquecem a conta; Difícil e Mestre seguem sempre. */
+function followsRule(level: Level, rng: Rng): boolean {
+  return level === 'dificil' || level === 'mestre' ? true : rng() < (level === 'medio' ? 0.9 : 0.65);
+}
+
 function wantsTruco(input: BotInput, p: number, rng: Rng): { yes: boolean; bluff: boolean; reason: string } {
   const { view, params } = input;
   const cfg = LEVEL_CFG[params.level];
   if (!view.legal.canTruco) return { yes: false, bluff: false, reason: '' };
   if (partnerSaid(view, ['naoPede', 'pedeTruco']) === 'naoPede') return { yes: false, bluff: false, reason: 'Parceiro pediu para não trucar' };
   const nv = view.legal.trucoValue!;
+  const rule = scoreRule(view, view.truco.value);
+  if (rule && followsRule(params.level, rng)) {
+    if (rule === 'hold') return { yes: false, bluff: false, reason: 'Vencendo esta mão já fecha a partida: não aumenta' };
+    return { yes: true, bluff: false, reason: 'Adversário fecha se ganhar: risca tudo' };
+  }
   let thr = cfg.trucoThr + (nv > 3 ? 0.04 * (nv / 3) : 0);
   if (params.aggressive) thr -= 0.05;
   if (partnerSaid(view, ['nada'])) thr += 0.08;
@@ -606,7 +631,6 @@ function respondTruco(input: BotInput, p: number, rng: Rng): { action: Action; r
   const pend = view.truco.pending!;
   const cur = view.truco.value;
   const nv = pend.value;
-  const my = view.scores[view.team];
   const opp = view.scores[1 - view.team];
   let pp = p;
   const said = partnerSaid(view, ['aceita', 'corre']);
@@ -615,18 +639,24 @@ function respondTruco(input: BotInput, p: number, rng: Rng): { action: Action; r
   // voto do humano parceiro: Fácil segue quase sempre; Médio segue se não for absurdo.
   // Difícil e Mestre já usaram o voto como pista da mão dele (na simulação) e decidem pela conta.
   const hv = view.votes.find((v) => input.humanSeat !== undefined && v.seat === input.humanSeat && teamOf(v.seat) === view.team);
+  // conta do placar antes de tudo (vale também contra o voto do parceiro humano)
+  const rule = scoreRule(view, nv);
+  const strict = followsRule(params.level, rng);
+  const canRaise = view.legal.canRaise && !(rule === 'hold' && strict);
+  if (rule === 'all-in' && strict && view.legal.canRaise) return { action: { type: 'raise' }, reason: 'Adversário fecha se ganhar: risca tudo' };
+  if (hv) pp += hv.vote === 'run' ? -0.15 : hv.vote === 'raise' ? 0.12 : 0.05;
   if (hv && (params.level === 'facil' || params.level === 'medio')) {
     const follow =
       params.level === 'facil'
         ? rng() < 0.9
         : !((hv.vote === 'run' && pp > 0.75) || (hv.vote === 'raise' && pp < 0.35) || (hv.vote === 'accept' && pp < 0.18));
     if (follow) {
-      const t = hv.vote === 'raise' && !view.legal.canRaise ? 'accept' : hv.vote;
+      const t = hv.vote === 'raise' && !canRaise ? 'accept' : hv.vote;
       return { action: { type: t }, reason: 'Seguiu o voto do parceiro' };
     }
   }
   if (params.level === 'facil') {
-    if (view.legal.canRaise && pp > 0.88) return { action: { type: 'raise' }, reason: 'Mão muito forte' };
+    if (canRaise && pp > 0.88) return { action: { type: 'raise' }, reason: 'Mão muito forte' };
     const ok = pp > 0.5 || rng() < 0.2;
     return { action: { type: ok ? 'accept' : 'run' }, reason: ok ? 'Aceitou' : 'Ficou com medo' };
   }
@@ -635,10 +665,10 @@ function respondTruco(input: BotInput, p: number, rng: Rng): { action: Action; r
   // correr daria a partida ao adversário → aceita
   const runLosesGame = opp + cur >= view.targetScore;
   let raiseThr = cfg.raiseThr - (params.aggressive ? 0.05 : 0);
-  if (my + nv >= view.targetScore) raiseThr += 0.1; // já ganha a partida aceitando
-  if (view.legal.canRaise && pp >= raiseThr) return { action: { type: 'raise' }, reason: `Chance ~${Math.round(p * 100)}%: aumenta!` };
+  if (canRaise && pp >= raiseThr) return { action: { type: 'raise' }, reason: `Chance ~${Math.round(p * 100)}%: aumenta!` };
   if (
-    view.legal.canRaise &&
+    canRaise &&
+    rule === null &&
     params.level === 'mestre' &&
     pp > 0.45 &&
     rng() < (params.aggressive ? 0.12 : 0.06)
@@ -651,7 +681,10 @@ function respondTruco(input: BotInput, p: number, rng: Rng): { action: Action; r
 /** Voto honesto de um bot no truco pendente, pela própria mão. */
 export function botVote(view: PlayerView): 'run' | 'accept' | 'raise' {
   const sc = handScore(view.hand.filter((c): c is Card => !!c), view.vira);
-  const canRaise = view.truco.pending ? view.truco.pending.value < 12 : false;
+  const pend = view.truco.pending;
+  const rule = pend ? scoreRule(view, pend.value) : null;
+  const canRaise = pend ? pend.value < 12 && rule !== 'hold' : false;
+  if (rule === 'all-in' && canRaise) return 'raise';
   if (sc >= 0.8 && canRaise) return 'raise';
   if (sc < 0.4) return 'run';
   return 'accept';
