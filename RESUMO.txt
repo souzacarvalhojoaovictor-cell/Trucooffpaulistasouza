@@ -1,85 +1,158 @@
-TRUCO PAULISTA OFFLINE — RESUMO DA VERSÃO 1.0
-=============================================
+TRUCO PAULISTA OFFLINE · RESUMO COMPLETO DA VERSÃO 1.13
+=======================================================
+Dezembro de 2026
 
 Endereço: https://souzacarvalhojoaovictor-cell.github.io/Trucooffpaulistasouza/
 Instalar no iPhone: abrir no Safari > Compartilhar > "Adicionar à Tela de Início".
-Funciona sem internet depois da primeira abertura.
+Funciona sem internet depois da primeira abertura. Conta, amigos, duelos, presentes
+e ranking do dia precisam de internet; o resto funciona offline.
+Prints de todas as telas: docs/prints/ (lista no fim deste arquivo).
 
-O QUE O JOGO TEM
-----------------
+O JOGO HOJE (v1.13)
+===================
+
 Jogo
 - Truco Paulista completo: 1x1, 2x2 e 3x3 contra bots; vira e manilhas,
   truco/seis/nove/doze, mão de 11, mão de ferro (opcional), "Pé", cobrir carta.
 - Bots honestos (só veem o que um jogador veria) em 4 níveis: Fácil, Médio,
-  Difícil e Mestre. Eles levam o placar em conta (seguram ou vão com tudo),
-  blefam, fazem sinais ao parceiro (inclusive "carta fraca" combinado) e votam
-  no truco em 2x2/3x3.
-- Chat em tempo real: os bots respondem às suas frases e aos seus pedidos de
-  truco em 0,5–2 s (ex.: "Eu faço" → "Desce então!").
-- Tempo por jogada: 9, 12 (padrão) ou 18 s. Demora sarcástica dos bots rara.
-- Tutorial guiado (≈3 min).
+  Difícil e Mestre. Seguem regras de bom senso obrigatórias (não correm com mão
+  garantida, levam o placar em conta, confiam no parceiro com sinal forte), leem
+  o descarte, blefam, fazem sinais e votam no truco no 2x2/3x3.
+- "Decide você": no pedido de truco, na votação do time e na mão de 11, um
+  botão deixa o jogo decidir por você com a mesma lógica dos bots.
+- Chat em tempo real com os bots; balões de fala sempre por cima da mesa e
+  dentro da tela (até 2 linhas).
+- Kits de manilha animados, cena própria do Zap em cada kit, mão do bot virando
+  na mesa (raro: no máximo 1 vez a cada 3 partidas por bot).
+- Tutorial guiado (cerca de 3 min).
 
-Modos
-- Botão único JOGAR > Jornada / Normal / Apostado, com "Repetir última partida".
-- Jornada: 20 fases (Mundo 1 · Boteco da Esquina) com regras especiais,
-  estrelas, chefões (Zé do Zap e Seu Valdir, o Dono do Boteco) e prêmios
-  exclusivos que só saem lá (tabela dos 5 mundos já cadastrada).
-- Baús sorteados (Comum a Lendário): ganhos em fases, chefões, Marcos de
-  estrelas e missões semanais; abertos em Missões › Baús com animação.
-- Normal: vitória dá moedas (limite diário).
-- Apostado: apostas de 5 a 1000 moedas (acima do saldo ficam com cadeado).
+Modos (botão JOGAR)
+- Tela Jogar: banner do evento, Desafio do dia, Jornada, Normal, Apostado e
+  Ranqueado, com "Repetir última partida". Pontinho no JOGAR quando há algo
+  esperando (desafio não jogado ou prêmio do evento).
+- Jornada: 40 fases em 2 mundos.
+  · Mundo 1 "Boteco da Esquina" (1–20): chefões Zé do Zap (10) e Seu Valdir (20).
+  · Mundo 2 "Clube do Truco" (21–40): regras novas Duas viras (8 manilhas),
+    Carta aberta e Mão de 4; chefões Dona Rosa (30) e Barão Carteado (40).
+  · Até 3 estrelas por fase, marcos de estrelas com baús (até 120 estrelas),
+    prêmios exclusivos da Jornada. Mundo 3 aparece como "Em breve".
+- Normal: sem aposta; vitória dá moedas (até 100 por dia).
+- Apostado: apostas de 5 a 1000 moedas.
+- Ranqueado: divisões Bronze, Prata, Ouro, Platina, Diamante (III, II, I) e
+  Lenda; vitória +20 PR (bônus de sequência), derrota −15; 3 partidas de proteção
+  ao subir; bots mais fortes por divisão; temporada mensal com moldura exclusiva
+  e baú pela maior divisão; selo da divisão no perfil e na mesa.
+- Desafio do dia: mesmas cartas e regras para todo mundo no dia; 1 tentativa
+  oficial; pontuação (vitória 500, 25 por ponto de margem, 40 por mão trucada
+  ganha, 150 por regra cumprida); faixas de prêmio; 7 dias seguidos = baú Épico;
+  ranking do dia com coroa para o 1º.
+- Rivais fixos: 10 bots que voltam sempre no Normal, Apostado e Ranqueado
+  (Dito Blefe, Zezinho Treme, Brasa Rodrigues, Dra. Lúcia Conta, Tia Fafá,
+  Trevo Silva, Profª Helena, Kiko Zoeira, Vó Cida, Gui Iniciante), cada um com
+  personalidade no estilo de jogo e falas próprias. Placar contra cada um e
+  ficha do rival em Estatísticas > Rivais.
+
+Evento de Natal e Réveillon (até 06/01/2027)
+- Neve e luzinhas, banner com contagem regressiva (na tela Jogar).
+- Trilha de Natal: 7 fases especiais + chefão Noel do Zap. Cada fase dá uma
+  peça do evento na 1ª vitória; até 3 biscoitos de gengibre por fase; prêmios
+  por biscoitos (3 a 24). O melhor (Noite Feliz + Baú Lendário) pede 24 =
+  3 biscoitos em todas as fases. Sem missões.
+- Kit Natal do Zap (trenó cruzando a mesa), peças do Réveillon e fogos na vitória.
+
+Amigos (precisa de conta)
+- Botão Amigos no menu: adicionar pelo nome de usuário da conta.
+- Ranking entre amigos: vitórias, % de vitória, estrelas, coleção, Ranqueado,
+  desafio do dia e maior sequência.
+- Perfil do amigo: avatar, moldura, nome, divisão e estatísticas (resumo
+  público do save; senha nunca).
+- Duelo da mesma mão: Desafiar (1x1, 2x2 ou 3x3, Difícil); os dois jogam as
+  mesmas cartas e os mesmos bots; vence quem fizer mais pontos (mesma conta do
+  desafio do dia, sem as regras especiais). Lista de duelos, placar geral contra
+  cada amigo, +80 moedas por duelo vencido.
+- Presentes: moedas (até 200 por dia, nunca mais que o saldo) ou 1 Baú Comum
+  por semana. Quem recebe vê o aviso no menu (e pontinho em Amigos) e resgata
+  uma vez só.
 
 Progresso e recompensas
-- 100 moedas por dia, Missões (diárias e semanais) e Conquistas.
-- Loja do dia e da semana (sorteio por raridade, carimbo COMPRADO).
-- Inventário com todos os itens (bloqueados em P&B), prévia de cada categoria,
-  "Ver na loja" e lista de desejos (avisa quando o item chega na loja).
+- 100 moedas por dia, missões diárias e semanais, 48 conquistas (inclui rivais
+  e duelos). "Resgatar tudo" em Missões e Conquistas.
+- Baús sorteados (Comum a Lendário), "Abrir todos" com resumo; item repetido
+  vira 50% do preço em moedas.
+- Registro único de resgates: nada duplica, nem entre dois aparelhos.
+- Loja do dia e da semana; inventário com 239 itens, prévia, lista de desejos e
+  Filtros (raridade, ordem, grupo).
 - Categorias: avatar, moldura, efeito de nome, verso, frente, naipes, mesa,
-  time (35 opções), frases e kits de manilha.
-- 5 coleções temáticas completas: Viking, Ninja, Lobisomem, Pirata e Cassino Real.
-- Kits de manilha com animação ao jogar a manilha (e especial para o Zap),
-  mais forte conforme a raridade.
-- Avatar inicial: você escolhe UM padrão; os outros se desbloqueiam.
-- Verso do baralho individual: o monte da mesa tem verso fixo da casa; as
-  cartas de cada jogador mostram o verso que ele tem equipado.
-- Resgatar código (Configurações): presente com 1 item de cada categoria.
+  time, frases e kits de manilha. Coleções temáticas completas.
+- Efeitos de nome legíveis sobre as plaquinhas azul e vermelha.
+- Resgatar código (Ajustes).
+
+Telas grandes e computador
+- Tablet deitado e computador: mesa maior com painel lateral (placar, chat e
+  atalhos), cartas maiores; menus numa coluna um pouco mais larga.
+- Mouse: cartas sobem ao passar o cursor.
+- Atalhos: 1–4 escolhem a carta, Enter joga, T truco, S sinal, C chat, Esc fecha.
 
 Conta e saves
-- Save versionado com migração automática, cópia de segurança antes de migrar
-  e proteção contra save vazio (testado automaticamente).
-- Conta com usuário e senha (Perfil ou Configurações), "Manter conectado".
-  Os saves ficam no repositório privado truco-saves do GitHub. Sincroniza
-  sozinha: ao abrir, após mudanças, ao sair do app e quando a internet volta.
-  Progresso de dois aparelhos é somado.
+- Save versionado com migração automática e cópia de segurança.
+- Conta com usuário e senha (Ajustes > Conta), "Manter conectado"; os saves
+  ficam no repositório privado de saves no GitHub e sincronizam sozinhos.
 
-Áudio e iPhone
-- Sons e música gerados no próprio jogo; desbloqueio no primeiro toque,
-  retomada ao voltar do segundo plano e opção "Tocar no modo silencioso".
+O QUE MUDOU DESDE A v1.2
+========================
+v1.3   IA com bom senso obrigatório e leitura pelo descarte; cena do Zap por kit;
+       correções de baús, mão de ferro, voto no truco e jogada automática.
+v1.4   Evento de Natal e Réveillon (coleção, chefão Noel do Zap, fogos).
+v1.4.1 Resgates não duplicam (registro único); Resgatar tudo; Abrir todos os baús.
+v1.4.2 Bots mostrando a mão ficaram raros.
+v1.4.3 Filtros no inventário.
+v1.5   Desafio do dia; correção definitiva da duplicação na sincronização;
+       evento sem emojis.
+v1.5.1 Botão "Decide você".
+v1.6   Trilha de Natal (mini jornada do evento).
+v1.6.1 Biscoitos de Natal no lugar das estrelas.
+v1.7   Ranqueado com divisões e temporadas.
+v1.7.1 Natal sem missões; "Sair da partida" volta para a Home.
+v1.8   Jornada Mundo 2 "Clube do Truco" (fases 21–40, regras novas, 2 chefões).
+v1.8.1 Desafio do dia e evento na tela Jogar.
+v1.9   Rivais fixos (10 bots com personalidade, falas, placar e ficha).
+v1.9.1 Tela Jogar sem cortes; balões por cima e dentro da tela; nomes legíveis.
+v1.10  Amigos com ranking e perfil (Créditos foi para Ajustes).
+v1.11  Duelo da mesma mão.
+v1.12  Layout para tablet e computador, mouse e atalhos.
+v1.13  Presentes entre amigos.
 
 LIMITES NO IPHONE
------------------
+=================
 - Vibração: o Safari do iPhone não tem vibração; a opção some.
 - "Tocar no modo silencioso" depende do iOS 16.4 ou mais novo.
-- O iOS pode apagar dados de sites não usados por muitas semanas. Com conta
-  criada, o progresso volta ao entrar de novo. Sem conta, instale na Tela de
-  Início (o app instalado é tratado como permanente).
-- Voz do "TRUCO!" depende de uma voz pt-BR instalada no aparelho.
+- O iOS pode apagar dados de sites não usados por semanas. Com conta, o
+  progresso volta ao entrar de novo; sem conta, instale na Tela de Início.
 - Notificações e jogo em segundo plano não existem (limite do iOS para PWA).
 
 COMO VOLTAR PARA UMA VERSÃO ANTERIOR
-------------------------------------
-Cada entrega tem uma etiqueta (tag): v1.0, v1.1… Para voltar:
-1. No GitHub do jogo, abra "Actions" > "Publicar no GitHub Pages" >
-   "Run workflow" e, em "Use workflow from", escolha a tag desejada (ex.: v1.0).
-2. Toque em "Run workflow". Em 1–2 minutos o site volta àquela versão.
-3. Para retornar à mais nova, rode de novo escolhendo "main".
-O save do jogador não é apagado ao voltar de versão (versões antigas leem o
-save novo; se não entenderem algo, usam a cópia de segurança).
-Ou peça ao assistente: "volte o site para a v1.0".
+====================================
+Cada entrega tem um ramo com o nome da versão (v1.9, v1.10…).
+Actions > "Publicar no GitHub Pages" > Run workflow > em "Use workflow from"
+escolha a versão > Run workflow. Para voltar à mais nova, rode com "main".
+O save do jogador não é apagado.
+
+PRINTS (docs/prints/)
+=====================
+01 boas-vindas · 02 menu · 03 jogar (e rolada) · 03b/03c Normal · 04 Jornada
+Mundo 1 · 04h Mundo 2 · 05 apostas · 06 missões/semanais/conquistas/baús ·
+07 loja · 08 inventário · 10 estatísticas · 10b rivais · 10c ficha do rival ·
+11 perfil · 12 ajustes · 13 créditos · 14 tutorial · 15/16/17 partidas 1x1,
+2x2 e 3x3 · 18 pedido de truco · 19 sinais · 20 chat · 21 fim de partida ·
+22 desafio do dia · 23 ranqueado · 24 evento de Natal e trilha · 25 amigos ·
+26 perfil do amigo · 27 duelos · 28 presente no menu · 29 mandar presente ·
+30 iPad deitado · 31 computador.
+Amigos, duelos e presentes usam dados de exemplo nos prints.
+Prints de cada versão ficam nas subpastas (natal, desafio, ranqueado, mundo2,
+rivais, layout41, amigos, duelo, telas-largas, presentes…).
 
 ONDE ESTÁ CADA COISA
---------------------
+====================
 - Pedidos na íntegra: docs/especificacoes/ (README.md é o índice).
-- Prints de todas as telas: docs/prints/.
 - Guia de contas e token: docs/conta-e-saves-no-github.md.
-- Testes: npx vitest run  |  Build: npm run build
+- Testes: npx vitest run (257 testes) | Build: npm run build

@@ -760,7 +760,7 @@ export function App() {
         return <Credits onBack={() => setScreen({ id: 'menu' })} />;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [screen, save, daily, toClaim]);
+  }, [screen, save, daily, toClaim, gifts, giftMe]);
 
   return (
     <div className={`app ${save.settings.reducedEffects ? 'reduced-fx' : ''}`}>
