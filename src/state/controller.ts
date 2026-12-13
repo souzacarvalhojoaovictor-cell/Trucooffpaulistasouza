@@ -6,7 +6,7 @@
  */
 import { bestSignals, botVote, openingSignals, quickStrength, type BotDecision, type Level } from '../bots/ai';
 import { botClient } from '../bots/client';
-import { phraseText } from '../bots/phrases';
+import { PHRASE_BY_ID, phraseText } from '../bots/phrases';
 import { sound } from '../audio/sound';
 import { isManilha, isZap, strength, SUIT_SYMBOL, type Card } from '../engine/cards';
 import { GameEngine } from '../engine/engine';
@@ -789,14 +789,76 @@ export class MatchController {
         });
       }
     }
-    // provocações recebem resposta dos adversários
-    if (['medo', 'desceAi', 'vemPau', 'trucoEtruco', 'ladrao'].includes(id)) {
-      const opp = this.players.filter((p) => p.team === 1);
-      const who = pick(opp, this.rng);
-      const strong = quickStrength(this.engine.getViewFor(who.seat)) > 0.5;
-      const reply = strong ? pick(['desce', 'podePedir', 'vemPau'], this.rng) : pick(['correNao', 'sorte', 'trucoEtruco'], this.rng);
-      this.later(900, () => this.botChat(who.seat, reply, false, 0.8));
+    this.reactToHuman(id);
+  }
+
+  /** Chat em tempo real: no máximo uma resposta de bot por mensagem, em 0,5–2 s. */
+  private reactToHuman(id: string) {
+    if (this.cfg.tutorial) return;
+    const hand = this.engine.handNo;
+    const partners = this.players.filter((p) => !p.human && p.team === 0);
+    const opp = this.players.filter((p) => p.team === 1);
+    const strongOf = (seat: Seat) => quickStrength(this.engine.getViewFor(seat)) > 0.5;
+    let who: Seat | undefined;
+    let reply: string | undefined;
+    const partner = partners.length ? pick(partners, this.rng).seat : undefined;
+    const enemy = pick(opp, this.rng).seat;
+    const provoca = ['medo', 'desceAi', 'vemPau', 'trucoEtruco', 'ladrao', 'correNao'];
+    const ph = PHRASE_BY_ID[id];
+    switch (id) {
+      case 'eufaco':
+      case 'deixa':
+        if (partner !== undefined && this.rng() < 0.5) { who = partner; reply = 'rVai'; }
+        else { who = enemy; reply = strongOf(enemy) ? 'rDesceEntao' : 'rVeremos'; }
+        break;
+      case 'faz':
+      case 'pedeTruco':
+        if (partner !== undefined) { who = partner; reply = strongOf(partner) ? (id === 'faz' ? 'eufaco' : 'rFechou') : 'naoDa'; }
+        break;
+      case 'naoPede': case 'maior': case 'baixo': case 'aceita': case 'corre':
+        if (partner !== undefined) { who = partner; reply = 'rFechou'; }
+        break;
+      case 'nada':
+        if (partner !== undefined) { who = partner; reply = strongOf(partner) ? 'rConfio' : 'foiMal'; }
+        else { who = enemy; reply = 'rHaha'; }
+        break;
+      case 'foiMal':
+        if (partner !== undefined) { who = partner; reply = 'rTranquilo'; }
+        break;
+      case 'boa':
+        who = partner ?? enemy; reply = 'rValeu';
+        break;
+      case 'gg':
+        who = enemy; reply = 'gg';
+        break;
+      case 'sorte':
+        who = enemy; reply = 'rSorteNao';
+        break;
+      case 'tem':
+        break; // o parceiro responde com sinais
+      default:
+        if (provoca.includes(id) || ph?.kind === 'zoeira') {
+          who = enemy;
+          reply = strongOf(enemy) ? pick(['desce', 'podePedir', 'vemPau', 'rDesceEntao'], this.rng) : pick(['correNao', 'sorte', 'trucoEtruco', 'rCalma', 'rHaha'], this.rng);
+        }
     }
+    if (who === undefined || !reply) return;
+    const seat = who;
+    const text = reply;
+    this.later(500 + this.rng() * 1500, () => {
+      if (this.engine.handNo !== hand && !['gg', 'rValeu'].includes(text)) return;
+      this.botChat(seat, text, true);
+    });
+  }
+
+  /** Reação de um adversário quando você pede truco/seis/nove/doze. */
+  private reactToHumanTruco(value: number) {
+    if (this.cfg.tutorial || this.rng() > 0.65) return;
+    const opp = this.players.filter((p) => p.team === 1);
+    const seat = pick(opp, this.rng).seat;
+    const strong = quickStrength(this.engine.getViewFor(seat)) > 0.55;
+    const reply = strong ? pick(value >= 9 ? ['vemPau', 'rDesceEntao'] : ['vemPau', 'podePedir', 'rTremeu'], this.rng) : pick(['rBlefe', 'rCalma', 'rPensa'], this.rng);
+    this.later(500 + this.rng() * 1500, () => this.botChat(seat, reply, true));
   }
 
   /** Abandonar a partida (no Apostado conta como derrota). */
@@ -875,6 +937,7 @@ export class MatchController {
         const vib = ev.value >= 12 ? [0, 1350, 80, 60, 80, 60, 300] : ev.value >= 9 ? [200, 80, 300] : ev.value >= 6 ? [120, 60, 120] : [0, 340, 70];
         sound.vibrate(vib);
         if (ev.seat === HUMAN) {
+          this.reactToHumanTruco(ev.value);
           s.trucosAsked++;
           this.handFlags.humanAsked = true;
           this.profile.trucoCalls++;

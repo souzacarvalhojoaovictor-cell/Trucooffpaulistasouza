@@ -206,7 +206,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const dealing = ui.dealing;
   const myTurn = view.legal.canPlay && !dealing && !ui.paused;
   const mySignals = view.signals.filter((s) => s.seat === HUMAN && s.handNo === view.handNo).map((s) => s.type);
-  const ownPhrases = PHRASES.filter((p) => (n > 2 || !p.team) && (!p.pack || save.owned.includes(`phrases:${p.pack}`)));
+  const ownPhrases = PHRASES.filter((p) => !p.bot && (n > 2 || !p.team) && (!p.pack || save.owned.includes(`phrases:${p.pack}`)));
   const bubblesFor = (seat: Seat) => ui.bubbles.filter((b) => b.seat === seat);
   const lookOf = (p: PlayerInfo) => p.look;
   const kitFor = (seat: Seat) => {

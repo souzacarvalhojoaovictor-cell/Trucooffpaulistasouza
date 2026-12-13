@@ -6,6 +6,8 @@ export interface Phrase {
   /** Só aparece em partidas com parceiro (2x2 / 3x3). */
   team?: boolean;
   /** Pertence ao pacote extra da loja. */
+  /** Só bots usam (respostas do chat em tempo real); não aparece no seu menu. */
+  bot?: boolean;
   pack?: 'extra' | 'boteco' | 'provocacao' | 'viking' | 'ninja' | 'lobisomem' | 'pirata' | 'realeza';
 }
 
@@ -93,6 +95,25 @@ export const PHRASES: Phrase[] = [
   { id: 'rBanca', text: 'A casa sempre ganha', kind: 'zoeira', pack: 'realeza' },
   { id: 'rJoia', text: 'Mão de diamante', kind: 'zoeira', pack: 'realeza' },
 ];
+
+// respostas dos bots no chat em tempo real
+PHRASES.push(
+  ...([
+    ['rDesceEntao', 'Desce então!'],
+    ['rVai', 'Vai, parceiro!'],
+    ['rConfio', 'Tranquilo, eu seguro'],
+    ['rFechou', 'Fechou!'],
+    ['rTranquilo', 'Tranquilo, acontece'],
+    ['rValeu', 'Valeu!'],
+    ['rBlefe', 'Isso aí é blefe!'],
+    ['rCalma', 'Calma, calma…'],
+    ['rPensa', 'Deixa eu pensar…'],
+    ['rVeremos', 'Veremos…'],
+    ['rSorteNao', 'Sorte nada, é talento'],
+    ['rHaha', 'Hahaha'],
+    ['rTremeu', 'Tremeu, né?'],
+  ] as const).map(([id, text]) => ({ id, text, kind: 'jogo' as const, bot: true })),
+);
 
 export const PHRASE_BY_ID: Record<string, Phrase> = Object.fromEntries(PHRASES.map((p) => [p.id, p]));
 
