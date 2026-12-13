@@ -155,7 +155,7 @@ export function Inventory({ save, update, onBack, onShop, flash }: Props) {
           <i style={{ width: pct(cur.have, cur.total) }} />
         </div>
       </div>}
-      {tab === 'avatar' && <p className="small muted center">Os 12 avatares iniciais ficam em Perfil.</p>}
+      {tab === 'avatar' && <p className="small muted center">Toque num avatar liberado para usar. Os bloqueados se desbloqueiam na loja.</p>}
       <div className="shelf grid">
         {items.map((it) => {
           if (!has(it))

@@ -1,0 +1,79 @@
+TRUCO PAULISTA OFFLINE — RESUMO DA VERSÃO 1.0
+=============================================
+
+Endereço: https://souzacarvalhojoaovictor-cell.github.io/Trucooffpaulistasouza/
+Instalar no iPhone: abrir no Safari > Compartilhar > "Adicionar à Tela de Início".
+Funciona sem internet depois da primeira abertura.
+
+O QUE O JOGO TEM
+----------------
+Jogo
+- Truco Paulista completo: 1x1, 2x2 e 3x3 contra bots; vira e manilhas,
+  truco/seis/nove/doze, mão de 11, mão de ferro (opcional), "Pé", cobrir carta.
+- Bots honestos (só veem o que um jogador veria) em 4 níveis: Fácil, Médio,
+  Difícil e Mestre. Eles levam o placar em conta (seguram ou vão com tudo),
+  blefam, fazem sinais ao parceiro (inclusive "carta fraca" combinado) e votam
+  no truco em 2x2/3x3.
+- Chat em tempo real: os bots respondem às suas frases e aos seus pedidos de
+  truco em 0,5–2 s (ex.: "Eu faço" → "Desce então!").
+- Tempo por jogada: 9, 12 (padrão) ou 18 s. Demora sarcástica dos bots rara.
+- Tutorial guiado (≈3 min).
+
+Modos
+- Botão único JOGAR > Jornada / Normal / Apostado, com "Repetir última partida".
+- Jornada: 10 fases com regras especiais, estrelas e chefões.
+- Normal: vitória dá moedas (limite diário).
+- Apostado: apostas de 5 a 1000 moedas (acima do saldo ficam com cadeado).
+
+Progresso e recompensas
+- 100 moedas por dia, Missões (diárias e semanais) e Conquistas.
+- Loja do dia e da semana (sorteio por raridade, carimbo COMPRADO).
+- Inventário com todos os itens (bloqueados em P&B), prévia de cada categoria,
+  "Ver na loja" e lista de desejos (avisa quando o item chega na loja).
+- Categorias: avatar, moldura, efeito de nome, verso, frente, naipes, mesa,
+  time (35 opções), frases e kits de manilha.
+- 5 coleções temáticas completas: Viking, Ninja, Lobisomem, Pirata e Cassino Real.
+- Kits de manilha com animação ao jogar a manilha (e especial para o Zap),
+  mais forte conforme a raridade.
+- Avatar inicial: você escolhe UM padrão; os outros se desbloqueiam.
+- Resgatar código (Configurações): presente com 1 item de cada categoria.
+
+Conta e saves
+- Save versionado com migração automática, cópia de segurança antes de migrar
+  e proteção contra save vazio (testado automaticamente).
+- Conta com usuário e senha (Perfil ou Configurações), "Manter conectado".
+  Os saves ficam no repositório privado truco-saves do GitHub. Sincroniza
+  sozinha: ao abrir, após mudanças, ao sair do app e quando a internet volta.
+  Progresso de dois aparelhos é somado.
+
+Áudio e iPhone
+- Sons e música gerados no próprio jogo; desbloqueio no primeiro toque,
+  retomada ao voltar do segundo plano e opção "Tocar no modo silencioso".
+
+LIMITES NO IPHONE
+-----------------
+- Vibração: o Safari do iPhone não tem vibração; a opção some.
+- "Tocar no modo silencioso" depende do iOS 16.4 ou mais novo.
+- O iOS pode apagar dados de sites não usados por muitas semanas. Com conta
+  criada, o progresso volta ao entrar de novo. Sem conta, instale na Tela de
+  Início (o app instalado é tratado como permanente).
+- Voz do "TRUCO!" depende de uma voz pt-BR instalada no aparelho.
+- Notificações e jogo em segundo plano não existem (limite do iOS para PWA).
+
+COMO VOLTAR PARA UMA VERSÃO ANTERIOR
+------------------------------------
+Cada entrega tem uma etiqueta (tag): v1.0, v1.1… Para voltar:
+1. No GitHub do jogo, abra "Actions" > "Publicar no GitHub Pages" >
+   "Run workflow" e, em "Use workflow from", escolha a tag desejada (ex.: v1.0).
+2. Toque em "Run workflow". Em 1–2 minutos o site volta àquela versão.
+3. Para retornar à mais nova, rode de novo escolhendo "main".
+O save do jogador não é apagado ao voltar de versão (versões antigas leem o
+save novo; se não entenderem algo, usam a cópia de segurança).
+Ou peça ao assistente: "volte o site para a v1.0".
+
+ONDE ESTÁ CADA COISA
+--------------------
+- Pedidos na íntegra: docs/especificacoes/ (README.md é o índice).
+- Prints de todas as telas: docs/prints/.
+- Guia de contas e token: docs/conta-e-saves-no-github.md.
+- Testes: npx vitest run  |  Build: npm run build

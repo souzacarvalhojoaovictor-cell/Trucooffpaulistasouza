@@ -122,9 +122,22 @@ Os mesmos créditos aparecem na tela **Créditos** do app.
 | Funciona em modo avião | service worker com precache de todos os assets |
 | Nenhuma chamada de rede depois de instalado | não existe nenhum `fetch` no código; os avatares e as cartas vêm empacotados |
 
+## Versões
+
+| Versão | O que entrou |
+|---|---|
+| v1.0 | Parte 1 completa: Truco Paulista 1x1/2x2/3x3 com bots honestos em 4 níveis, Jornada (10 fases), Normal e Apostado (até 1000), loja diária/semanal, inventário com lista de desejos, 5 coleções temáticas, kits de manilha animados, missões e conquistas, resgatar código, conta com usuário e senha (saves no GitHub), chat em tempo real com os bots, avatar inicial único. Resumo em `RESUMO.txt`, prints em `docs/prints/`. |
+
+### Voltar para uma versão anterior
+
+Actions → "Publicar no GitHub Pages" → Run workflow → em "Use workflow from" escolha a tag (ex.: `v1.0`) → Run workflow.
+Para voltar à mais nova, rode de novo com `main`. O save do jogador é mantido.
+
 ## Limitações conhecidas
 
 - **Vibração:** o Safari do iPhone não implementa a API de vibração, então a opção some quando não é suportada.
+- **Modo silencioso no iPhone:** "Tocar no modo silencioso" usa a Audio Session API (iOS 16.4+); em versões antigas o som segue a chave do silencioso.
+- **Armazenamento no iPhone:** o iOS pode limpar dados de sites pouco usados; instalado na Tela de Início ou com conta, o progresso fica protegido.
 - **Voz do "TRUCO!":** depende de o aparelho ter uma voz pt-BR offline. Sem ela, toca só o efeito sonoro.
 - **Moedas diárias:** usam a data local do aparelho. Mudar o relógio burla o sistema, o que é aceitável num jogo single-player sem valor real.
 - **Depuração:** `?debug&scores=11,7` na URL começa a partida com o placar indicado (útil para testar a mão de 11 e a mão de ferro).
