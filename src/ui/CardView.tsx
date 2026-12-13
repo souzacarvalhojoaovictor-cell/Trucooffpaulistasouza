@@ -76,7 +76,45 @@ function ClassicBack({ color, dark }: { color: string; dark: string }) {
   );
 }
 
+/** Verso fixo da casa: só o monte da mesa usa (não é item da loja). */
+function HouseBack() {
+  return (
+    <svg viewBox="0 0 60 84" width="100%" height="100%" preserveAspectRatio="none" aria-hidden>
+      <defs>
+        <radialGradient id="hb-felt" cx="50%" cy="45%" r="70%">
+          <stop offset="0" stopColor="#1d6b4a" />
+          <stop offset="1" stopColor="#0b3324" />
+        </radialGradient>
+        <pattern id="hb-grid" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <path d="M0 3h6" stroke="#d9b45a" strokeOpacity=".14" strokeWidth=".8" />
+        </pattern>
+      </defs>
+      <rect x="0" y="0" width="60" height="84" rx="5" fill="url(#hb-felt)" />
+      <rect x="0" y="0" width="60" height="84" rx="5" fill="url(#hb-grid)" />
+      <rect x="3" y="3" width="54" height="78" rx="3.5" fill="none" stroke="#d9b45a" strokeWidth="1.2" />
+      <rect x="5.5" y="5.5" width="49" height="73" rx="2.5" fill="none" stroke="#d9b45a" strokeOpacity=".5" strokeWidth=".6" />
+      <circle cx="30" cy="42" r="13" fill="#7a1a24" stroke="#e8c66a" strokeWidth="1.4" />
+      <circle cx="30" cy="42" r="8.5" fill="#0f3d2e" stroke="#e8c66a" strokeWidth=".7" />
+      {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+        <rect key={a} x="29" y="29.6" width="2" height="3.2" fill="#f5e6c4" transform={`rotate(${a} 30 42)`} />
+      ))}
+      <g fill="#e8c66a">
+        <circle cx="30" cy="39.3" r="2.4" />
+        <circle cx="27.4" cy="43" r="2.4" />
+        <circle cx="32.6" cy="43" r="2.4" />
+        <path d="M29.3 43.5h1.4l1 3.6h-3.4z" />
+      </g>
+    </svg>
+  );
+}
+
 export function CardBack({ back = 'back:classico', style, className = '', light }: { back?: string; style?: CSSProperties; className?: string; light?: boolean }) {
+  if (back === 'mesa')
+    return (
+      <div className={`card house-back ${className}`} style={style}>
+        <HouseBack />
+      </div>
+    );
   const item = itemById(back);
   if (back === 'back:azul')
     return (

@@ -32,6 +32,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `23-ordem-de-trabalho-novos-e-pendentes.md` | Ordem: 9 itens novos em sequência (animações das manilhas, resgatar código, identificação do time, conta usuário/senha com saves no GitHub e save à prova de perda, bots com o placar, 👎 combinado, modal de truco e nomes, tempo 9/12/18 s, chat em tempo real), depois conferir os pendentes; fechamento da v1.0 só no fim. |
 | `24-ajuste-conta-no-perfil.md` | Área de conta também no Perfil (Entrar / Criar conta, Manter conectado), botões desabilitados com "Contas em configuração" enquanto não configurado, criar conta envia todo o progresso, logado mostra usuário, sincronização e Sair; passo a passo pelo celular. |
 | `25-ajuste-avatar-inicial.md` | Avatares saem do Perfil (troca no Inventário); primeira abertura/conta nova escolhe só UM avatar padrão, com aviso; todos os outros (inclusive os padrão) passam a ser desbloqueáveis; quem já jogava mantém o que tinha. |
+| `26-ajuste-verso-por-jogador.md` | Verso do baralho individual: o monte da mesa tem um verso próprio fixo; ao distribuir, as cartas de cada jogador (e as cobertas) mostram o verso que ele tem equipado. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

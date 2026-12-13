@@ -209,6 +209,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const ownPhrases = PHRASES.filter((p) => !p.bot && (n > 2 || !p.team) && (!p.pack || save.owned.includes(`phrases:${p.pack}`)));
   const bubblesFor = (seat: Seat) => ui.bubbles.filter((b) => b.seat === seat);
   const lookOf = (p: PlayerInfo) => p.look;
+  /** Cada jogador tem o seu verso; o monte da mesa usa o verso fixo da casa. */
+  const backOf = (seat: Seat) => (seat === HUMAN ? back : players[seat]?.look?.back ?? 'back:classico');
   const kitFor = (seat: Seat) => {
     const p = players[seat];
     if (!p.human && !save.settings.showBotKits) return undefined;
@@ -378,7 +380,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                   : Array.from({ length: view.handSizes[p.seat] }, (_, i) => (
                       <CardBack
                         key={`${view.handNo}-${i}`}
-                        back={back}
+                        back={backOf(p.seat)}
                         light
                         className={`mini ${showDealAnim ? 'deal-arrive' : ''}`}
                         style={showDealAnim ? ({ animationDelay: `${dealDelay(arrivalOf(p.seat, i) + 380)}ms` } as CSSProperties) : undefined}
@@ -451,8 +453,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               className={`pile ${showDealAnim ? 'riffle' : ''}`}
               style={showDealAnim ? ({ ['--d' as string]: `${dealDelay(0)}ms` } as CSSProperties) : undefined}
             >
-              <CardBack back={back} className="pile-a" />
-              <CardBack back={back} className="pile-b" />
+              <CardBack back="mesa" className="pile-a" />
+              <CardBack back="mesa" className="pile-b" />
             </div>
           </div>
           <div
@@ -480,7 +482,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                   } as CSSProperties
                 }
               >
-                <CardBack back={back} light />
+                <CardBack back="mesa" light />
               </div>
             );
           })}
@@ -515,7 +517,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                 ['--from-y' as string]: `${(pp.y / 100) * feltSize.h - y}px`,
               }}
             >
-              {pl.covered ? <CardBack back={back} /> : <CardView card={pl.card} vira={view.vira} highlight={highlight} front={front} suits={suits} kit={kitFor(pl.seat)} />}
+              {pl.covered ? <CardBack back={backOf(pl.seat)} /> : <CardView card={pl.card} vira={view.vira} highlight={highlight} front={front} suits={suits} kit={kitFor(pl.seat)} />}
               {mfx && <ManilhaFx fx={mfx} reduced={reduced} />}
             </div>
           );

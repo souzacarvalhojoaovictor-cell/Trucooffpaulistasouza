@@ -1,4 +1,4 @@
-import type { Rng } from '../engine/rng';
+import { makeRng, type Rng } from '../engine/rng';
 import { avatarFits, type Gender } from './names';
 import { AVATAR_GENDER, AVATARS, itemsOf, RARITY_ORDER, type Rarity, type ShopItem } from './catalog';
 
@@ -10,6 +10,8 @@ export interface BotLook {
   kit: string;
   /** Desenho do kit em cada manilha (ouros, espadas, copas, paus). */
   kitMap: [number, number, number, number] | null;
+  /** Verso do baralho deste bot (cada jogador tem o seu). */
+  back?: string;
 }
 
 /** Raridades sorteadas para os bots em cada lobby (com peso). */
@@ -65,5 +67,11 @@ export function botCosmetics(stake: number | null, rng: Rng, used: Set<string>, 
   const nameFx = plain || rng() < 0.3 ? 'name:padrao' : (pickOf('name', drawRarity(stake, rng), rng)?.id ?? 'name:padrao');
   const kitRar = drawRarity(stake, rng);
   const kit = (stake === null || stake === 5) && rng() < 0.5 ? 'kit:classico' : (pickOf('kit', kitRar, rng)?.id ?? 'kit:classico');
-  return { avatar, frame, nameFx, kit, kitMap: kit === 'kit:classico' ? null : shuffled4(rng) };
+  const kitMap = kit === 'kit:classico' ? null : shuffled4(rng);
+  // verso sorteado num gerador próprio (não muda o resto do sorteio da partida)
+  let h = 2166136261;
+  for (const ch of avatar + kit + frame) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const r2 = makeRng(h >>> 0);
+  const back = (stake === null || stake === 5) && r2() < 0.4 ? 'back:classico' : (pickOf('back', drawRarity(stake, r2), r2)?.id ?? 'back:classico');
+  return { avatar, frame, nameFx, kit, kitMap, back };
 }
