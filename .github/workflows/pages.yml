@@ -28,8 +28,8 @@ jobs:
       - run: npm run build
         env:
           # conta de usuário: repositório de dados separado e token só de conteúdo dele
-          VITE_SAVES_REPO: ${{ vars.SAVES_REPO }}
-          VITE_SAVES_TOKEN: ${{ secrets.SAVES_TOKEN }}
+          VITE_SAVES_REPO: ${{ vars.SAVES_REPO || vars.SAVESREPO || secrets.SAVESREPO || secrets.SAVES_REPO }}
+          VITE_SAVES_TOKEN: ${{ secrets.SAVES_TOKEN || secrets.SAVESTOKEN }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
