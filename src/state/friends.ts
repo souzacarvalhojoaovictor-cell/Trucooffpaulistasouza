@@ -1,0 +1,88 @@
+/**
+ * Amigos (pedido 32.6): lista de amigos no save (sincroniza com a conta) e o resumo
+ * público mostrado no ranking e no perfil. O resumo sai do save do amigo; senha, hash
+ * e salt nunca entram nele.
+ */
+import { ACHIEVEMENTS } from './achievements';
+import { collectionProgress } from './catalog';
+import { totalStars } from './journey';
+import { rankedState, rankLabel, divisionOf } from './ranked';
+import type { SaveData } from './store';
+
+/** 'on' = amigo; 'off' = removido (texto, para a junção da nuvem não ressuscitar). */
+export type FriendList = Record<string, 'on' | 'off'>;
+
+export interface PublicSummary {
+  username: string;
+  name: string;
+  avatar: string;
+  frame: string;
+  nameFx: string;
+  title?: string;
+  games: number;
+  wins: number;
+  pct: number;
+  stars: number;
+  collection: number;
+  rankPoints: number;
+  rankLabel: string;
+  rankColor: string;
+  /** Pontos do desafio de hoje (null = não jogou hoje). */
+  daily: number | null;
+  dailyBest: number;
+  bestStreak: number;
+  achievements: number;
+  me?: boolean;
+}
+
+export const friendNames = (s: SaveData) => Object.entries(s.friends ?? {}).filter(([, v]) => v === 'on').map(([k]) => k);
+
+export function addFriend(s: SaveData, username: string): SaveData {
+  return { ...s, friends: { ...(s.friends ?? {}), [username]: 'on' } };
+}
+export function removeFriend(s: SaveData, username: string): SaveData {
+  return { ...s, friends: { ...(s.friends ?? {}), [username]: 'off' } };
+}
+
+export function summarize(username: string, sv: SaveData, today: string): PublicSummary {
+  const all = Object.values(sv.stats ?? {});
+  const games = all.reduce((a, m) => a + (m.games ?? 0), 0);
+  const wins = all.reduce((a, m) => a + (m.wins ?? 0), 0);
+  const c = collectionProgress(sv.owned ?? []);
+  const rk = rankedState(sv);
+  return {
+    username,
+    name: sv.profile?.name ?? username,
+    avatar: sv.profile?.avatar ?? 'av01',
+    frame: sv.equipped?.frame ?? 'frame:nenhuma',
+    nameFx: sv.equipped?.nameFx ?? 'name:padrao',
+    games,
+    wins,
+    pct: games ? Math.round((wins / games) * 100) : 0,
+    stars: totalStars(sv),
+    collection: c.total ? Math.round((c.have / c.total) * 100) : 0,
+    rankPoints: rk.points,
+    rankLabel: rankLabel(rk.points),
+    rankColor: divisionOf(rk.points).color,
+    daily: sv.daily && sv.daily.date === today ? sv.daily.score : null,
+    dailyBest: sv.daily?.best ?? 0,
+    bestStreak: Math.max(0, ...all.map((m) => m.bestStreak ?? 0)),
+    achievements: Object.keys(sv.achievements ?? {}).filter((id) => ACHIEVEMENTS.some((a) => a.id === id)).length,
+  };
+}
+
+export type FriendMetric = 'wins' | 'pct' | 'stars' | 'collection' | 'rank' | 'daily' | 'streak';
+export const METRICS: { id: FriendMetric; label: string; value: (p: PublicSummary) => number; show: (p: PublicSummary) => string }[] = [
+  { id: 'wins', label: 'Vitórias', value: (p) => p.wins, show: (p) => String(p.wins) },
+  { id: 'pct', label: '% vitória', value: (p) => (p.games >= 5 ? p.pct : -1), show: (p) => (p.games ? `${p.pct}%` : '-') },
+  { id: 'stars', label: 'Estrelas', value: (p) => p.stars, show: (p) => String(p.stars) },
+  { id: 'collection', label: 'Coleção', value: (p) => p.collection, show: (p) => `${p.collection}%` },
+  { id: 'rank', label: 'Ranqueado', value: (p) => p.rankPoints, show: (p) => p.rankLabel },
+  { id: 'daily', label: 'Desafio', value: (p) => p.daily ?? -1, show: (p) => (p.daily === null ? '-' : String(p.daily)) },
+  { id: 'streak', label: 'Sequência', value: (p) => p.bestStreak, show: (p) => String(p.bestStreak) },
+];
+
+export function rankBy(list: PublicSummary[], metric: FriendMetric): PublicSummary[] {
+  const m = METRICS.find((x) => x.id === metric)!;
+  return [...list].sort((a, b) => m.value(b) - m.value(a) || a.name.localeCompare(b.name));
+}

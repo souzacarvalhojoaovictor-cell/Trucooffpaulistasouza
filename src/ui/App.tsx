@@ -22,8 +22,8 @@ import {
   ArrowLeft,
   Backpack,
   Cards,
-  Info,
   ChartBar,
+  UsersThree,
   GearSix,
   Gift,
   GraduationCap,
@@ -46,6 +46,7 @@ import { Inventory } from './screens/Inventory';
 import { Shop } from './screens/Shop';
 import { StatsScreen } from './screens/Stats';
 import { RivalsScreen } from './screens/Rivals';
+import { FriendsScreen } from './screens/Friends';
 import { BetSelect, DifficultySelect, ModeSelect, PlayChoice } from './screens/Select';
 import { RankedScreen } from './screens/Ranked';
 import { applyRival, pickRival, rivalById, rivalRecord } from '../state/rivals';
@@ -99,6 +100,7 @@ type Screen =
   | { id: 'inventory'; from: 'menu' | 'shop' }
   | { id: 'stats' }
   | { id: 'rivals' }
+  | { id: 'friends' }
   | { id: 'tutorial' }
   | { id: 'profile' }
   | { id: 'settings' }
@@ -505,8 +507,8 @@ export function App() {
                   <button className="btn" onClick={() => setScreen({ id: 'settings' })} aria-label="Configurações">
                     <GearSix size={24} weight="duotone" /> Ajustes
                   </button>
-                  <button className="btn" onClick={() => setScreen({ id: 'credits' })}>
-                    <Info size={24} weight="duotone" /> Créditos
+                  <button className="btn" onClick={() => setScreen({ id: 'friends' })}>
+                    <UsersThree size={24} weight="duotone" /> Amigos
                   </button>
                 </div>
               </div>
@@ -671,6 +673,8 @@ export function App() {
         return <EventScreen save={save} update={update} flash={flash} onBack={() => setScreen({ id: 'menu' })} onPlay={(id) => startJourney(id)} />;
       case 'missions':
         return <MissionsScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} />;
+      case 'friends':
+        return <FriendsScreen save={save} update={update} flash={flash} onBack={() => setScreen({ id: 'menu' })} onSettings={() => setScreen({ id: 'settings' })} />;
       case 'rivals':
         return <RivalsScreen save={save} onBack={() => setScreen({ id: 'stats' })} />;
       case 'stats':
@@ -685,7 +689,7 @@ export function App() {
       case 'profile':
         return <ProfileScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} syncNow={syncNow} flash={flash} />;
       case 'settings':
-        return <SettingsScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} flash={flash} onReset={() => setScreen({ id: 'onboarding' })} syncNow={syncNow} />;
+        return <SettingsScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} flash={flash} onReset={() => setScreen({ id: 'onboarding' })} syncNow={syncNow} onCredits={() => setScreen({ id: 'credits' })} />;
       case 'credits':
         return <Credits onBack={() => setScreen({ id: 'menu' })} />;
     }

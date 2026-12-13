@@ -3938,7 +3938,7 @@ h3,
 .rival-end span { font-weight: 700; font-size: 16px; }
 .rivals-link { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px auto 10px; width: calc(100% - 28px); max-width: 420px; }
 .rivals-link small { opacity: 0.7; font-size: 12px; }
-.screen.decor.rivals-screen > .modal-backdrop:not(.floating-decor) { position: fixed; inset: 0; z-index: 300; }
+.screen.decor > .modal-backdrop:not(.floating-decor) { position: fixed; inset: 0; z-index: 300; }
 /* falas longas (rivais): quebram em até 3 linhas e não saem da tela */
 /* pedido 41.2/41.3: balões sempre por cima e dentro da tela, até 2 linhas */
 .bubble { width: max-content; max-width: min(54vw, 220px); white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
@@ -3955,3 +3955,27 @@ h3,
 /* pedido 41.4: legibilidade dos efeitos de nome sobre a plaquinha azul/vermelha (contorno escuro fino) */
 .team-plate .pname-text[class*='nfx-']:not(.nfx-natal) { filter: drop-shadow(0 0 0.6px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 1.4px rgba(0, 0, 0, 0.9)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6)); }
 .team-plate .pname-text.nfx-vermelho { color: #ff6b6b; }
+
+/* Amigos (pedido 32.6) */
+.fr-empty { margin: 40px 20px; text-align: center; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.fr-add { display: flex; gap: 8px; padding: 0 14px; margin-bottom: 4px; }
+.fr-add .acc-input { flex: 1; min-width: 0; margin: 0; }
+.fr-add .btn { flex: 0 0 auto; margin: 0; }
+.fr-metrics { display: flex; gap: 6px; overflow-x: auto; padding: 4px 14px 8px; scrollbar-width: none; }
+.fr-metrics button { flex: 0 0 auto; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(212, 175, 55, 0.35); background: rgba(0, 0, 0, 0.3); color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+.fr-metrics button.on { background: linear-gradient(180deg, #e0b04a, #9a7124); color: #1d1205; font-weight: 700; }
+.fr-list { list-style: none; margin: 0; padding: 0 14px 24px; display: flex; flex-direction: column; gap: 8px; }
+.fr-row { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; border: 1px solid rgba(212, 175, 55, 0.25); background: rgba(10, 30, 20, 0.6); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.fr-row.me { border-color: rgba(122, 216, 255, 0.55); background: rgba(20, 50, 70, 0.55); }
+.fr-pos { width: 26px; text-align: center; font-weight: 800; font-size: 18px; opacity: 0.8; }
+.fr-pos.p1 { color: #f3d98b; } .fr-pos.p2 { color: #d8dde6; } .fr-pos.p3 { color: #d08a4a; }
+.fr-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.fr-name small { opacity: 0.65; font-size: 12px; }
+.fr-val { font-weight: 800; font-size: 17px; color: #f3d98b; white-space: nowrap; }
+.modal.fr-profile { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; max-width: 360px; }
+.fr-profile h3 { margin: 6px 0 0; }
+.fr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; margin: 6px 0; }
+.fr-grid div { display: flex; flex-direction: column; padding: 8px 4px; border-radius: 12px; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(212, 175, 55, 0.2); }
+.fr-grid b { font-size: 18px; color: #f3d98b; }
+.fr-grid small { font-size: 11px; opacity: 0.75; }
+.fr-profile .btn { width: 100%; margin: 2px 0; }

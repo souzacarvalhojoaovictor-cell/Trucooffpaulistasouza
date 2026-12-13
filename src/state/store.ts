@@ -93,6 +93,8 @@ export interface SaveData {
   ranked?: import('./ranked').RankedSave;
   /** Confronto contra cada rival fixo (pedido 32.5). */
   rivals?: Record<string, import('./rivals').RivalRecord>;
+  /** Amigos por nome de usuário (pedido 32.6). */
+  friends?: import('./friends').FriendList;
   /** Marca de cada envio para a nuvem: confirma se o último envio chegou mesmo sem resposta. */
   syncRev?: string;
 }

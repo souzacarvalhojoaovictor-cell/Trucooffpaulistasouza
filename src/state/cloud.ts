@@ -11,7 +11,8 @@
  *   números (moedas, estatísticas) somam o que mudou de cada lado desde a última sincronização;
  *   listas de itens (inventário, conquistas…) viram a união; o resto fica com o lado que mudou.
  */
-import { migrate, type SaveData } from './store';
+import { localDate, migrate, type SaveData } from './store';
+import { summarize, type PublicSummary } from './friends';
 import { doubleCountedCoins } from './rewards';
 
 const REPO = (import.meta.env.VITE_SAVES_REPO as string | undefined) ?? '';
@@ -310,4 +311,14 @@ export function hasDailyCrown(today: string): boolean {
   } catch {
     return false;
   }
+}
+
+// ---------------------------------------------------------------- amigos (pedido 32.6)
+/** Resumo público de uma conta (nunca senha, hash ou salt). null = conta não existe. */
+export async function fetchSummary(username: string): Promise<PublicSummary | null> {
+  if (!cloudConfigured()) throw new CloudError('Contas não configuradas neste site.');
+  if (!validUser(username)) return null;
+  const u = await readUser(username);
+  if (!u) return null;
+  return summarize(u.file.username, migrate(u.file.save), localDate());
 }
