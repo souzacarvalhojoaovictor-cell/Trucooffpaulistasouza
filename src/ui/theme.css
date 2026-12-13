@@ -3695,7 +3695,7 @@ h3,
 .reduced-fx .fr-natal::after, .reduced-fx .fr-fogos::before, .reduced-fx .fr-fogos::after { animation: none; }
 
 /* nomes */
-.nfx-natal { color: #ff3a4a; font-weight: 900; text-shadow: 0 -2px 0 #fff, 0 -3px 2px rgba(255, 255, 255, 0.8), 0 1px 0 #5a0a0e, 0 0 6px rgba(255, 60, 70, 0.6); position: relative; }
+.nfx-natal { color: #d4101f; font-weight: 900; text-shadow: 1.5px 0 0 #fff, -1.5px 0 0 #fff, 0 1.5px 0 #fff, 0 -1.5px 0 #fff, 1px 1px 0 #fff, -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 0 2px 3px rgba(0, 0, 0, 0.55); position: relative; }
 .nfx-natal::after { content: ''; width: 0.6em; height: 0.6em; vertical-align: 0.15em; margin-left: 3px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24' stroke='%23eaf6ff' stroke-width='2' stroke-linecap='round' fill='none'%3E%3Cg id='a'%3E%3Cpath d='M0-10V10M0-6l-3-3M0-6l3-3M0 6l-3 3M0 6l3 3'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(60)'/%3E%3Cuse href='%23a' transform='rotate(120)'/%3E%3C/svg%3E") center / contain no-repeat; filter: drop-shadow(0 0 3px #9fd3ff); animation: nfx-flake 3s ease-in-out infinite; display: inline-block; }
 @keyframes nfx-flake { 50% { transform: rotate(180deg) scale(1.2); } }
 .nfx-reveillon { background-image: linear-gradient(100deg, #8a6a25 0%, #ffd76a 30%, #fffbe0 45%, #ffd76a 60%, #8a6a25 100%); background-size: 200% 100%; background-clip: text; -webkit-background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
@@ -3940,5 +3940,18 @@ h3,
 .rivals-link small { opacity: 0.7; font-size: 12px; }
 .screen.decor.rivals-screen > .modal-backdrop:not(.floating-decor) { position: fixed; inset: 0; z-index: 300; }
 /* falas longas (rivais): quebram em até 3 linhas e não saem da tela */
-.bubble { width: max-content; white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
-.seat.side-top .bubble-stack .bubble { max-width: min(42vw, calc(50vw - 52px)); }
+/* pedido 41.2/41.3: balões sempre por cima e dentro da tela, até 2 linhas */
+.bubble { width: max-content; max-width: min(54vw, 220px); white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.seat:has(.bubble-stack .bubble) { z-index: 58; }
+.bubble-stack { z-index: 58; }
+
+/* pedido 41.1: tela Jogar — cartões com altura automática (nada corta); se não couber, a tela rola */
+.choice-list.fill:has(.play-card) { flex: 1 0 auto; justify-content: flex-start; }
+.choice-list.fill:has(.play-card) > .btn.choice { flex: 1 0 auto; min-height: 78px; max-height: none; padding-top: 12px; padding-bottom: 12px; }
+@media (min-height: 760px) { .choice-list.fill:has(.play-card) > .btn.choice { max-height: 170px; } }
+.choice-list.fill:has(.play-card) > .event-banner-wrap { margin: 0; flex: 0 0 auto; }
+.choice-list.fill:has(.play-card) > .daily-card { flex: 0 0 auto; margin: 0; }
+.choice-list.fill:has(.play-card) .event-banner { min-height: 58px; }
+/* pedido 41.4: legibilidade dos efeitos de nome sobre a plaquinha azul/vermelha (contorno escuro fino) */
+.team-plate .pname-text[class*='nfx-']:not(.nfx-natal) { filter: drop-shadow(0 0 0.6px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 1.4px rgba(0, 0, 0, 0.9)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6)); }
+.team-plate .pname-text.nfx-vermelho { color: #ff6b6b; }

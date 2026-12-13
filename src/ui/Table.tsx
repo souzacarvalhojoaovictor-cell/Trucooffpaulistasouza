@@ -108,6 +108,17 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     ro.observe(el);
     return () => ro.disconnect();
   });
+  // pedido 41.3: balão de fala nunca passa da borda da tela; desloca para dentro
+  useLayoutEffect(() => {
+    const W = window.innerWidth;
+    document.querySelectorAll<HTMLElement>('.table-screen .bubble-stack, .bubble-stack').forEach((el) => {
+      el.style.translate = '';
+      if (!el.firstElementChild) return;
+      const r = el.getBoundingClientRect();
+      const dx = r.left < 6 ? 6 - r.left : r.right > W - 6 ? W - 6 - r.right : 0;
+      if (dx) el.style.translate = `${Math.round(dx)}px 0`;
+    });
+  });
   const flipRef = useRef<Map<string, number> | null>(null);
   // animação curta das cartas trocando de lugar (FLIP)
   useLayoutEffect(() => {

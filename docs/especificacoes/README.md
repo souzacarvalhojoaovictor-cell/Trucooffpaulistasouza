@@ -47,6 +47,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `38-biscoitos-trilha-natal.md` | Na Trilha de Natal as estrelas viram biscoitos de Natal (imagem PNG gratuita do game-icons). |
 | `39-natal-sem-missoes-menu.md` | Evento de Natal sem missões: peças por vitória nas fases e por biscoitos (melhor prêmio com 24); "Sair da partida" volta para a Home; explicação do desafio diário. |
 | `40-desafio-e-evento-na-aba-jogar.md` | Desafio do dia e evento ficam na tela Jogar (saem da Home); pontinho no JOGAR quando há algo esperando. |
+| `41-layout-e-legibilidade.md` | Cartões da tela Jogar sem corte (altura automática, tela rola), banner do Natal alinhado; balões sempre por cima e dentro da tela (até 2 linhas); nome de Natal legível. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.
