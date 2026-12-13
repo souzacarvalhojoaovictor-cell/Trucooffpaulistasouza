@@ -4,7 +4,7 @@ import { sound } from '../audio/sound';
 import type { Level } from '../bots/ai';
 import { ACHIEVEMENTS, claimableAchievements, syncAchievements } from '../state/achievements';
 import { applyMatch, claimableMissions, refreshMissions } from '../state/missions';
-import { applyJourney, worldOf, isSeries, levelById, seriesStep, totalStars, unlockedUpTo, type JourneyResult, type SeriesState } from '../state/journey';
+import { applyJourney, PLANNED_LEVELS, drawKingMods, hasKingDraw, worldOf, isSeries, levelById, seriesStep, totalStars, unlockedUpTo, type JourneyResult, type SeriesState } from '../state/journey';
 import type { MatchSummary } from '../state/controller';
 import {
   awardNormalWin,
@@ -54,7 +54,7 @@ import { DUEL_COINS, duelResult, opponentOf, type Duel } from '../state/duel';
 import { applyRival, pickRival, rivalById, rivalRecord } from '../state/rivals';
 import { applyRanked, rankedLevel, rankedState, settleSeason, type RankedResult } from '../state/ranked';
 import { activeSetBonus, equipItems } from '../state/themes';
-import { JourneyEnd, JourneyMap } from './screens/Journey';
+import { JourneyCredits, JourneyEnd, JourneyMap, ModifierBadges } from './screens/Journey';
 import { MissionsScreen } from './screens/Missions';
 import { EventBanner, EventScreen, LogoLights, Snow } from './screens/Event';
 import { applyEventMatch, applyTrail, claimableEvent, EVENT_BOSS_ID, eventPhase } from '../state/event';
@@ -95,6 +95,7 @@ type Screen =
   | { id: 'journey'; focus?: number }
   | { id: 'journeyEnd'; setup: GameSetup; summary: MatchSummary; result: JourneyResult }
   | { id: 'seriesNext'; setup: GameSetup; summary: MatchSummary }
+  | { id: 'journeyCredits'; setup: GameSetup; summary: MatchSummary; result: JourneyResult }
   | { id: 'dailyEnd'; setup: GameSetup; summary: MatchSummary; result: DailyResult }
   | { id: 'mode'; apostado: boolean }
   | { id: 'difficulty'; mode: ModeKey }
@@ -117,7 +118,7 @@ type Screen =
 /** Moedas do modo Normal nesta partida e quanto ainda dá para ganhar hoje. */
 export type NormalInfo = { gained: number; remaining: number; capped: boolean };
 
-export const LEVEL_LABEL: Record<Level, string> = { facil: 'Fácil', medio: 'Médio', dificil: 'Difícil', mestre: 'Mestre' };
+export const LEVEL_LABEL: Record<Level, string> = { facil: 'Fácil', medio: 'Médio', dificil: 'Difícil', mestre: 'Mestre', lenda: 'LENDA' };
 
 export function App() {
   const [save, setSave] = useState<SaveData>(() => saveRepository.load());
@@ -279,7 +280,8 @@ export function App() {
   const startJourney = (id: number) => {
     const l = levelById(id);
     if (!l) return;
-    startGame({ mode: l.mode, level: l.level, aggressive: false, stake: null, journey: id });
+    // fase 100: o Rei sorteia 2 regras do Mundo 5 para cada partida da série
+    startGame({ mode: l.mode, level: l.level, aggressive: false, stake: null, journey: id, series: hasKingDraw(l) ? { wins: [0, 0], mods: drawKingMods() } : undefined });
   };
 
   const finishGame = (setup: GameSetup, summary: MatchSummary) => {
@@ -413,7 +415,8 @@ export function App() {
           for (const id of sync.unlocked) if (!unlockedRef.current.includes(id)) unlockedRef.current.push(id);
           return sync.save;
         });
-        window.setTimeout(() => setScreen({ id: 'seriesNext', setup: { ...setup, series: step.state }, summary }), 1800);
+        const nextMods = hasKingDraw(jl) ? drawKingMods() : undefined;
+        window.setTimeout(() => setScreen({ id: 'seriesNext', setup: { ...setup, series: { ...step.state, mods: nextMods } }, summary }), 1800);
         return;
       }
       const jsum = step ? step.summary : summary;
@@ -436,7 +439,9 @@ export function App() {
         for (const id of sync.unlocked) if (!unlockedRef.current.includes(id)) unlockedRef.current.push(id);
         return sync.save;
       });
-      window.setTimeout(() => setScreen({ id: 'journeyEnd', setup, summary: jsum, result }), summary.aborted ? 0 : 1800);
+      // venceu a fase 100 pela primeira vez: cena final com créditos antes do resultado
+      const finale = result.firstWin && jl.id === PLANNED_LEVELS;
+      window.setTimeout(() => setScreen({ id: finale ? 'journeyCredits' : 'journeyEnd', setup, summary: jsum, result }), summary.aborted ? 0 : 1800);
       return;
     }
     let coinsDelta = setup.stake !== null ? (summary.won ? setup.stake : -setup.stake) : 0;
@@ -462,7 +467,7 @@ export function App() {
         st.wins += 1;
         st.streak += 1;
         st.bestStreak = Math.max(st.bestStreak, st.streak);
-        if (setup.level === 'mestre') st.mestreWins += 1;
+        if (setup.level === 'mestre' || setup.level === 'lenda') st.mestreWins += 1;
         if (setup.stake !== null) st.apostadoWins += 1;
       } else st.streak = 0;
       for (const k of ['trucosAsked', 'trucosAskedWon', 'trucosAccepted', 'trucosRan', 'zapWins', 'mao11Played', 'mao11Won'] as const) {
@@ -664,6 +669,14 @@ export function App() {
                 {w[0]} x {w[1]}
               </div>
               <p className="muted">Série · partida {w[0] + w[1] + 1} de 3. Vence a fase quem ganhar 2 partidas.</p>
+              {screen.setup.series?.mods && (
+                <div className="king-draw">
+                  <small>O Rei sorteou para a próxima partida:</small>
+                  <div className="mod-badges">
+                    <ModifierBadges mods={screen.setup.series.mods} />
+                  </div>
+                </div>
+              )}
               <button className="btn big primary" onClick={() => setScreen({ id: 'game', setup: { ...screen.setup, key: Date.now() } })}>
                 Próxima partida
               </button>
@@ -677,6 +690,8 @@ export function App() {
           </div>
         );
       }
+      case 'journeyCredits':
+        return <JourneyCredits save={save} onContinue={() => setScreen({ id: 'journeyEnd', setup: screen.setup, summary: screen.summary, result: screen.result })} />;
       case 'journeyEnd': {
         const l = levelById(screen.setup.journey!)!;
         return (

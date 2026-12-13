@@ -5,7 +5,7 @@
  */
 import { ACHIEVEMENTS } from './achievements';
 import { collectionProgress } from './catalog';
-import { totalStars } from './journey';
+import { isLegend, totalStars } from './journey';
 import { rankedState, rankLabel, divisionOf } from './ranked';
 import type { SaveData } from './store';
 
@@ -32,6 +32,8 @@ export interface PublicSummary {
   dailyBest: number;
   bestStreak: number;
   achievements: number;
+  /** Título "Lenda do Truco" (venceu a fase 100 da Jornada). */
+  legend?: boolean;
   me?: boolean;
 }
 
@@ -68,6 +70,7 @@ export function summarize(username: string, sv: SaveData, today: string): Public
     dailyBest: sv.daily?.best ?? 0,
     bestStreak: Math.max(0, ...all.map((m) => m.bestStreak ?? 0)),
     achievements: Object.keys(sv.achievements ?? {}).filter((id) => ACHIEVEMENTS.some((a) => a.id === id)).length,
+    legend: isLegend(sv),
   };
 }
 

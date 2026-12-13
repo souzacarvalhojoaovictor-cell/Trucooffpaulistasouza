@@ -40,6 +40,8 @@ export const ACHIEVEMENTS: Achievement[] = [
       { id: `jornada-mundo${w.id}`, name: `Mundo ${w.id} com todas as estrelas`, desc: `Pegue as 3 estrelas de todas as fases do ${w.name}`, reward: 500 + (w.id - 1) * 150, goal: (s: SaveData): [number, number] => [worldStars(s, w.id), (w.to - w.from + 1) * 3] },
     ];
   }),
+  { id: 'jornada-concluida', name: 'Jornada concluída', desc: 'Vença O Rei do Truco, a fase 100 da Jornada', reward: 1500, goal: (s: SaveData): [number, number] => [s.journey?.[100]?.[0] ? 1 : 0, 1] },
+  { id: 'estrelas-300', name: '300 estrelas', desc: 'Pegue as 3 estrelas de todas as 100 fases da Jornada', reward: 2000, goal: (s: SaveData): [number, number] => [Math.min(300, totalStars(s)), 300] },
   {
     id: 'serie-2x0',
     name: 'Varrida',

@@ -14,7 +14,7 @@ export type RevealKind = 'bluff' | 'strong';
 
 export const REVEAL_BASE: Record<RevealKind, number> = { bluff: 0.1, strong: 0.05 };
 export const PERSONA_MULT: Record<Persona, number> = { zoeiro: 1.5, normal: 1, calculista: 0.15 };
-export const LEVEL_MULT: Record<Level, number> = { facil: 1, medio: 1, dificil: 0.5, mestre: 0.3 };
+export const LEVEL_MULT: Record<Level, number> = { facil: 1, medio: 1, dificil: 0.5, mestre: 0.3, lenda: 0.2 };
 /** Partidas entre duas revelações do mesmo bot. */
 export const MATCHES_BETWEEN = 3;
 

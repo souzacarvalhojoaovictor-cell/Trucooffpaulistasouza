@@ -413,6 +413,32 @@ for (const t of [
   const i = svg.lastIndexOf('</g>');
   writeFileSync(join(outDir, `${t.id}.svg`), svg.slice(0, i) + t.gear + svg.slice(i));
 }
+// Mundo 5 "Mesa dos Lendários": O Mestre Sem Nome e O Rei do Truco
+const SEM_NOME_GEAR = `<g>
+  <path d="M250 520 C220 260 380 90 588 90 C796 90 956 260 926 520 C900 380 800 260 588 250 C376 260 276 380 250 520 Z" fill="#2a2a34" stroke="#0a0a10" stroke-width="10"/>
+  <path d="M250 520 C240 700 300 880 380 990 L200 990 C190 840 200 660 250 520 Z" fill="#2a2a34" stroke="#0a0a10" stroke-width="10"/>
+  <path d="M926 520 C936 700 876 880 796 990 L976 990 C986 840 976 660 926 520 Z" fill="#2a2a34" stroke="#0a0a10" stroke-width="10"/>
+  <path d="M380 470 C470 430 706 430 796 470 L790 560 C700 530 476 530 386 560 Z" fill="#0c0c12" opacity=".9"/>
+  <path d="M200 990 C220 880 320 860 420 860 L760 860 C860 865 920 900 940 990 Z" fill="#1a1a22" stroke="#000" stroke-width="10"/>
+</g>`;
+const REI_GEAR = `<g>
+  <path d="M300 330 L340 120 L450 250 L588 60 L726 250 L836 120 L876 330 Z" fill="#f3d98b" stroke="#8a6420" stroke-width="12"/>
+  <path d="M300 330 L876 330 L870 390 L306 390 Z" fill="#c9a24a" stroke="#8a6420" stroke-width="10"/>
+  <circle cx="588" cy="180" r="30" fill="#c8141e" stroke="#5a0a0e" stroke-width="6"/>
+  <circle cx="450" cy="290" r="20" fill="#2a6ad8" stroke="#0f2a5a" stroke-width="5"/><circle cx="726" cy="290" r="20" fill="#1f8a3a" stroke="#0c3a16" stroke-width="5"/>
+  <circle cx="340" cy="120" r="16" fill="#fff3cf"/><circle cx="836" cy="120" r="16" fill="#fff3cf"/><circle cx="588" cy="60" r="18" fill="#fff3cf"/>
+  <path d="M200 990 C220 870 320 850 420 850 L760 850 C860 855 920 890 940 990 Z" fill="#7a0a14" stroke="#2a0206" stroke-width="10"/>
+  <path d="M260 880 C300 860 340 860 380 880 M800 880 C840 860 880 860 920 880" stroke="#fff" stroke-width="40" stroke-linecap="round" stroke-dasharray="1 30"/>
+  <path d="M520 850 L588 960 L656 850" fill="none" stroke="#f3d98b" stroke-width="18"/>
+</g>`;
+for (const t of [
+  { id: 'lendas-sem-nome', seed: 'mestre-sem-nome', hair: 'variant10', bg: ['0a0a10', '4a4a5a'] as [string, string], gear: SEM_NOME_GEAR },
+  { id: 'lendas-rei', seed: 'rei-do-truco', hair: 'variant06', bg: ['3a2808', 'f3d98b'] as [string, string], gear: REI_GEAR },
+]) {
+  const svg = createAvatar(lorelei as never, { seed: t.seed, radius: 50, size: 128, hair: [t.hair], beardProbability: 0, glassesProbability: 0, earringsProbability: 0, hairAccessoriesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: t.bg } as never).toString();
+  const i = svg.lastIndexOf('</g>');
+  writeFileSync(join(outDir, `${t.id}.svg`), svg.slice(0, i) + t.gear + svg.slice(i));
+}
 const count = (g: Gender) => list.filter((a) => a.gender === g).length;
 if (count('m') < 12 || count('f') < 12 || count('u') < 4) throw new Error('Avatares insuficientes de algum gênero');
 const credits = { lorelei: { title: meta.title, creator: meta.creator, source: meta.source, license: meta.license } };

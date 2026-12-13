@@ -350,6 +350,7 @@ const JOURNEY_NEW: ShopItem[] = [
   { id: 'avatar:jornada-banqueiro', kind: 'avatar', name: 'Banqueiro', rarity: 'epico', price: 0, avatar: 'jornada-banqueiro', desc: 'Cartola, gravata-borboleta e cofre cheio.' },
   { id: 'avatar:jornada-lenda', kind: 'avatar', name: 'Lenda do Truco', rarity: 'lendario', price: 0, avatar: 'jornada-lenda', desc: 'Coroa de louros dourada de quem venceu a Mesa dos Lendários.' },
   { id: 'team:estrela-boteco', kind: 'team', name: 'Estrela do Boteco', rarity: 'raro', price: 0, icon: 'star-medal' },
+  { id: 'frame:estrela-suprema', kind: 'frame', name: 'Estrela Suprema', rarity: 'lendario', price: 0, fx: 'fr-suprema', animated: true, desc: 'Estrelas douradas girando em volta do avatar. Só para quem juntou as 300 estrelas da Jornada.' },
   { id: 'team:lendas', kind: 'team', name: 'Lendas', rarity: 'lendario', price: 0, icon: 'laurel-crown' },
   { id: 'kit:fichas', kind: 'kit', name: 'Fichas Marcadas', rarity: 'epico', price: 0, animated: true, designs: ['poker-hand', 'rolling-dices', 'money-stack', 'ace', 'two-coins', 'pocket-watch'], theme: { bg: 'linear-gradient(160deg,#eafff2,#a8d8b8)', ring: '#0f4a30' } },
 ];
@@ -410,6 +411,7 @@ export const JOURNEY_PRIZES: { id: string; level?: number; stars?: number; name?
   { id: 'kit:mitologia', level: 100, name: 'Panteão da Lenda', set: 'lenda' },
   // marcos de estrelas
   { id: 'team:estrela-boteco', stars: 30 },
+  { id: 'frame:estrela-suprema', stars: 300 },
 ];
 for (const p of JOURNEY_PRIZES) {
   const it = ALL_ITEMS.find((i) => i.id === p.id);

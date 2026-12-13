@@ -37,7 +37,9 @@ export type ModifierId =
   | 'VIRA_GIRATORIA'
   | 'TRUCO_UNICO'
   | 'MUNDO_INVERTIDO'
-  | 'TEMPO_RELAMPAGO';
+  | 'TEMPO_RELAMPAGO'
+  /** Fase 100: antes de cada partida da série saem 2 modificadores do Mundo 5. */
+  | 'SORTEIO_DO_REI';
 
 export interface ModifierRef {
   id: ModifierId;
@@ -90,6 +92,8 @@ export interface BossDef {
   title?: string;
   /** Provocação no chat ao entrar na mesa. */
   taunt?: string;
+  /** Entrada épica (chefão final). */
+  epic?: boolean;
 }
 
 /** Marco de estrelas no mapa: ao somar as estrelas pedidas, entrega um baú (e às vezes um item exclusivo). */
@@ -168,6 +172,7 @@ export const MODIFIERS: Record<ModifierId, { label: string; short: (m: ModifierR
   TRUCO_UNICO: { label: 'Truco único', short: () => 'Só um pedido por mão: truco (vale 3). Não tem seis, nove nem doze.', icon: 'number-one' },
   MUNDO_INVERTIDO: { label: 'Mundo invertido', short: () => 'Comuns ao contrário: 3 < 2 < A < K < J < Q < 7 < 6 < 5 < 4. A manilha segue a vira na ordem normal e fica acima de tudo.', icon: 'swap' },
   TEMPO_RELAMPAGO: { label: 'Tempo relâmpago', short: (m) => `Só ${m.seconds ?? 5} s por jogada.`, icon: 'lightning-a' },
+  SORTEIO_DO_REI: { label: 'Sorteio do Rei', short: () => 'Antes de cada partida o Rei sorteia 2 regras do Mundo 5 (mostradas antes de começar).', icon: 'crown' },
   MELHOR_DE_3: { label: 'Melhor de 3', short: () => 'Série de partidas de 6 pontos: vence a fase quem ganhar 2 partidas.', icon: 'trophy' },
 };
 
@@ -220,6 +225,63 @@ export function isSeries(l: JourneyLevel | undefined): boolean {
 export interface SeriesState {
   wins: [number, number];
   acc?: MatchSummary;
+  /** SORTEIO_DO_REI: regras sorteadas para a partida atual. */
+  mods?: ModifierRef[];
+}
+
+/** Regras do Mundo 5 que o Rei pode sortear (2 por partida, sem combinações que se anulam). */
+export const KING_POOL: ModifierRef[] = [
+  { id: 'VIRA_GIRATORIA' },
+  { id: 'SEM_CORRER' },
+  { id: 'MUNDO_INVERTIDO' },
+  { id: 'DUAS_VIRAS' },
+  { id: 'MAO_DE_4' },
+  { id: 'VIRA_ESCONDIDA' },
+  { id: 'PRIMEIRA_SURPRESA' },
+  { id: 'TRUCO_DOBRADO' },
+  { id: 'TRUCO_UNICO' },
+  { id: 'CARTA_ABERTA' },
+  { id: 'PARCEIRO_MUDO' },
+  { id: 'TEMPO_CURTO', seconds: 8 },
+  { id: 'TEMPO_RELAMPAGO', seconds: 5 },
+  { id: 'SEM_MANILHA' },
+  { id: 'MINHA_CARTA_ABERTA' },
+  { id: 'TODOS_SAO_ZAP' },
+  { id: 'MAO_DE_FERRO_SEMPRE' },
+];
+const KING_CLASH: [ModifierId, ModifierId][] = [
+  ['TRUCO_DOBRADO', 'TRUCO_UNICO'],
+  ['TEMPO_CURTO', 'TEMPO_RELAMPAGO'],
+  ['CARTA_ABERTA', 'MINHA_CARTA_ABERTA'],
+  ['SEM_MANILHA', 'TODOS_SAO_ZAP'],
+  ['SEM_MANILHA', 'DUAS_VIRAS'],
+  ['SEM_MANILHA', 'VIRA_ESCONDIDA'],
+  ['SEM_MANILHA', 'VIRA_GIRATORIA'],
+  ['MAO_DE_FERRO_SEMPRE', 'PRIMEIRA_SURPRESA'],
+  ['MAO_DE_FERRO_SEMPRE', 'CARTA_ABERTA'],
+  ['MAO_DE_FERRO_SEMPRE', 'MINHA_CARTA_ABERTA'],
+  ['MAO_DE_FERRO_SEMPRE', 'SEM_CORRER'],
+];
+
+export function kingClash(a: ModifierId, b: ModifierId): boolean {
+  return KING_CLASH.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+}
+
+/** Sorteio do Rei: 2 regras diferentes e compatíveis do Mundo 5. */
+export function drawKingMods(rng: () => number = Math.random): ModifierRef[] {
+  const a = KING_POOL[Math.floor(rng() * KING_POOL.length)];
+  const rest = KING_POOL.filter((m) => m.id !== a.id && !kingClash(a.id, m.id));
+  const b = rest[Math.floor(rng() * rest.length)];
+  return [{ ...a }, { ...b }];
+}
+
+/** A fase com as regras sorteadas desta partida (fase 100). */
+export function withDrawn(l: JourneyLevel, mods?: ModifierRef[]): JourneyLevel {
+  return mods?.length ? { ...l, modifiers: [...l.modifiers, ...mods] } : l;
+}
+
+export function hasKingDraw(l: JourneyLevel | undefined): boolean {
+  return !!l && !!has(l, 'SORTEIO_DO_REI');
 }
 
 function mergeSummary(a: MatchSummary | undefined, b: MatchSummary): MatchSummary {
@@ -323,6 +385,18 @@ export function unlockedUpTo(save: SaveData): number {
   let n = 1;
   while (isCleared(save, n) && levelById(n + 1)) n++;
   return n;
+}
+
+/** Venceu a fase 100: título "Lenda do Truco" no perfil (visível para os amigos). */
+export function isLegend(save: SaveData): boolean {
+  return isCleared(save, PLANNED_LEVELS);
+}
+
+/** Números da Jornada para os créditos finais. */
+export function journeyStats(save: SaveData) {
+  const cleared = LEVELS.filter((l) => isCleared(save, l.id)).length;
+  const bosses = LEVELS.filter((l) => l.boss && isCleared(save, l.id)).map((l) => ({ id: l.boss!, level: l.id, ...BOSSES[l.boss!] }));
+  return { cleared, stars: totalStars(save), maxStars: LEVELS.length * 3, bosses };
 }
 
 export function totalStars(save: SaveData): number {

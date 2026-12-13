@@ -113,6 +113,7 @@ const LEVEL_DESC: Record<Level, string> = {
   medio: 'Jogo razoável, blefe raro',
   dificil: 'Simulam a mão e desconfiam de blefe',
   mestre: 'Calculam tudo e leem seu estilo',
+  lenda: 'Mestre sem nenhum erro (Mundo 5 da Jornada)',
 };
 
 export function DifficultySelect({ save, mode, onBack, onPick }: { save: SaveData; mode: ModeKey; onBack: () => void; onPick: (l: Level) => void }) {

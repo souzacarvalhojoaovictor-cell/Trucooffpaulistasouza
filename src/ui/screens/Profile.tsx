@@ -6,6 +6,8 @@ import { Avatar, RankBadge } from '../common';
 import { rankedState, rankLabel } from '../../state/ranked';
 import { FloatingDecor } from '../design';
 import { AccountPanel } from './Account';
+import { LegendBadge } from './Journey';
+import { isLegend } from '../../state/journey';
 
 export function ProfileScreen({ save, update, onBack, syncNow, flash }: { save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onBack: () => void; syncNow: () => Promise<void>; flash: (t: string) => void }) {
   const [name, setName] = useState(save.profile?.name ?? '');
@@ -20,6 +22,11 @@ export function ProfileScreen({ save, update, onBack, syncNow, flash }: { save: 
       <div className="center">
         <Avatar id={current} size={112} frame={save.equipped.frame} />
       </div>
+      {isLegend(save) && (
+        <div className="center">
+          <LegendBadge />
+        </div>
+      )}
       {save.ranked && (
         <div className="center prof-rank">
           <RankBadge points={rankedState(save).points} size={26} showLabel /> <span className="muted small">· {rankedState(save).points} PR · melhor da temporada: {rankLabel(rankedState(save).best)}</span>

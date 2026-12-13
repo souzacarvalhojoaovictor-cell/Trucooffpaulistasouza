@@ -47,6 +47,7 @@ import {
   isSeries,
   PLANNED_LEVELS,
   STAR_COINS,
+  journeyStats,
   levelStars,
   starText,
   totalStars,
@@ -81,11 +82,88 @@ const MOD_ICON: Record<string, ReactNode> = {
   gift: <Gift weight="duotone" />,
   lock: <LockKey weight="duotone" />,
   trophy: <Trophy weight="duotone" />,
+  crown: <Crown weight="fill" />,
   'arrows-clockwise': <ArrowsClockwise weight="bold" />,
   'number-one': <NumberCircleOne weight="duotone" />,
   swap: <Swap weight="bold" />,
   'lightning-a': <LightningA weight="fill" />,
 };
+
+/** Selo "Lenda do Truco" (venceu a fase 100): no perfil e no perfil visto pelos amigos. */
+export function LegendBadge() {
+  return (
+    <span className="legend-badge" title="Venceu O Rei do Truco, a fase 100 da Jornada">
+      <Crown size={16} weight="fill" /> Lenda do Truco
+    </span>
+  );
+}
+
+/** Cena final da Jornada (venceu a fase 100): créditos com os chefões derrotados e os números da Jornada. */
+export function JourneyCredits({ save, onContinue }: { save: SaveData; onContinue: () => void }) {
+  const st = journeyStats(save);
+  const name = save.profile?.name ?? 'Você';
+  return (
+    <div className="screen journey-credits">
+      <ChipRain />
+      <div className="jc-scroll">
+        <div className="jc-roll">
+          <Crown size={64} weight="fill" className="jc-crown" />
+          <h1>Fim da Jornada</h1>
+          <p className="jc-lead">
+            {name} derrubou o Rei do Truco e agora é <b>Lenda do Truco</b>.
+          </p>
+          <LegendBadge />
+          <h2>Chefões derrotados</h2>
+          <ul className="jc-bosses">
+            {st.bosses.map((b) => (
+              <li key={b.id}>
+                <Avatar id={b.avatar} size={44} frame={b.frame} />
+                <span>
+                  <b>{b.name}</b>
+                  <small>
+                    Fase {b.level}
+                    {b.title ? ` · ${b.title}` : ''}
+                  </small>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <h2>A sua Jornada</h2>
+          <div className="jc-stats">
+            <div>
+              <b>{st.cleared}</b>
+              <small>fases vencidas</small>
+            </div>
+            <div>
+              <b>
+                {st.stars}/{st.maxStars}
+              </b>
+              <small>estrelas</small>
+            </div>
+            <div>
+              <b>{st.bosses.length}</b>
+              <small>chefões</small>
+            </div>
+          </div>
+          <h2>Mundos</h2>
+          <ul className="jc-worlds">
+            {WORLDS.map((w) => (
+              <li key={w.id}>
+                Mundo {w.id} · {w.name}
+              </li>
+            ))}
+          </ul>
+          <p className="jc-thanks">Obrigado por jogar Truco Paulista.</p>
+        </div>
+      </div>
+      <div className="jc-actions">
+        <button className="btn big primary" onClick={onContinue}>
+          Continuar
+        </button>
+      </div>
+    </div>
+  );
+}
 
 /** Selos dos modificadores (ficha da fase e topo da mesa). */
 export function ModifierBadges({ mods, compact }: { mods: ModifierRef[]; compact?: boolean }) {
@@ -181,6 +259,7 @@ export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { sav
           {world.scene === 'clube' && <ClubScene height={height} />}
           {world.scene === 'cassino' && <CasinoScene height={height} />}
           {world.scene === 'salao' && <SalaoScene height={height} />}
+          {world.scene === 'lendas' && <LendasScene height={height} />}
           <BotecoScene
             hidden={world.scene !== 'boteco'}
             height={height}
@@ -341,6 +420,24 @@ function SalaoScene({ height }: { height: number }) {
       ))}
       <div className="salao-sign" style={{ top: height - 70 }}>
         Grande Salão
+      </div>
+    </div>
+  );
+}
+
+/** Cenário do Mundo 5: mesas flutuando num salão dourado, com estátuas de lendas do truco. */
+function LendasScene({ height }: { height: number }) {
+  const rows = Math.floor((height - 260) / 330);
+  return (
+    <div className="lendas-scene" aria-hidden>
+      {Array.from({ length: rows }, (_, r) => (
+        <div key={r} className="lendas-row" style={{ top: 200 + r * 330 }}>
+          <i className={`statue ${r % 2 ? 'l' : 'r'}`} />
+          <i className={`float-table ${r % 2 ? 'r' : 'l'}`} />
+        </div>
+      ))}
+      <div className="lendas-sign" style={{ top: height - 70 }}>
+        Mesa dos Lendários
       </div>
     </div>
   );

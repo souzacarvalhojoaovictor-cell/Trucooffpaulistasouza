@@ -1,5 +1,6 @@
 import {
   ChatCircleText,
+  Crown,
   Eye,
   EyeSlash,
   Flag,
@@ -22,7 +23,7 @@ import { isManilha, isZap, manilhaRank, manilhaRanks, strength, type Card } from
 import { sound } from '../audio/sound';
 import { DEFAULT_LADDER, nextValue, teamOf, valueName, type OpponentProfile, type Seat, type SignalType, type TrucoVote } from '../engine/types';
 import { itemById, teamName } from '../state/catalog';
-import { BOSS_INTRO_MS, HUMAN, MatchController, SIGNAL_LABEL, signalHandText, type MatchSummary, type PlayerInfo, type UiState } from '../state/controller';
+import { BOSS_INTRO_MS, EPIC_INTRO_MS, HUMAN, MatchController, SIGNAL_LABEL, signalHandText, type MatchSummary, type PlayerInfo, type UiState } from '../state/controller';
 import type { SaveData, Settings } from '../state/store';
 import type { GameSetup } from './App';
 import { LEVEL_LABEL } from './App';
@@ -40,7 +41,7 @@ import { TableFx } from './themeArt';
 import { KitIcon } from './cardArt';
 import { ManilhaFx, manilhaFxFor, ZapScene, type ManilhaFxDef, type ManilhaSuit } from './manilhaFx';
 import { activeSetBonus } from '../state/themes';
-import { BOSSES, isSeries, levelById, matchRules } from '../state/journey';
+import { BOSSES, isSeries, levelById, matchRules, withDrawn } from '../state/journey';
 
 interface Props {
   setup: GameSetup;
@@ -140,15 +141,17 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const cbRef = useRef({ onAchievement, onProfile, onFinish });
   cbRef.current = { onAchievement, onProfile, onFinish };
 
-  const jLevel = setup.daily ? dailyChallenge(setup.daily).level : setup.journey ? levelById(setup.journey) : undefined;
+  const jBase = setup.daily ? dailyChallenge(setup.daily).level : setup.journey ? levelById(setup.journey) : undefined;
+  // fase 100: regras sorteadas pelo Rei para esta partida
+  const jLevel = jBase ? withDrawn(jBase, setup.series?.mods) : undefined;
   const setBonus = activeSetBonus(save);
   const bossDef = jLevel?.boss ? BOSSES[jLevel.boss] : undefined;
   // série MELHOR_DE_3: a apresentação do chefão só na 1ª partida
   const seriesWins = setup.series?.wins;
-  const [bossIntro, setBossIntro] = useState(!!bossDef && !seriesWins);
+  const [bossIntro, setBossIntro] = useState(!!bossDef && (!seriesWins || !!bossDef.epic));
   useEffect(() => {
     if (!bossIntro) return;
-    const t = window.setTimeout(() => setBossIntro(false), BOSS_INTRO_MS);
+    const t = window.setTimeout(() => setBossIntro(false), bossDef?.epic ? EPIC_INTRO_MS : BOSS_INTRO_MS);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -426,7 +429,36 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
         if (!(e.target as HTMLElement).closest('.hand-slot')) setSelected(null);
       }}
     >
-      {bossIntro && bossDef && (
+      {bossIntro && bossDef?.epic && (
+        <div className="boss-entrance epic" aria-live="polite">
+          <div className="be-rays" aria-hidden />
+          <i className="be-spot l" aria-hidden />
+          <i className="be-spot r" aria-hidden />
+          <div className="be-sparks" aria-hidden>
+            {Array.from({ length: 18 }, (_, i) => (
+              <i key={i} style={{ ['--i' as string]: i } as CSSProperties} />
+            ))}
+          </div>
+          <small className="be-kicker">Chefão final · Fase 100</small>
+          <span className="be-crown" aria-hidden>
+            <Crown size={54} weight="fill" />
+          </span>
+          <Avatar id={bossDef.avatar} size={132} frame={bossDef.frame} />
+          <b className="be-name">{bossDef.name}</b>
+          {bossDef.title && <span className="be-title">{bossDef.title}</span>}
+          {setup.series?.mods && (
+            <div className="be-draw">
+              <small>
+                Partida {(seriesWins?.[0] ?? 0) + (seriesWins?.[1] ?? 0) + 1} de 3 · o Rei sorteou:
+              </small>
+              <div className="mod-badges">
+                <ModifierBadges mods={setup.series.mods} />
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+      {bossIntro && bossDef && !bossDef.epic && (
         <div className="boss-entrance" aria-live="polite">
           <div className="be-rays" aria-hidden />
           <small className="be-kicker">{jLevel?.boss === 'noel' ? 'Chefão de Natal' : jLevel && isTrailLevel(jLevel.id) ? `Trilha de Natal · ${jLevel.name}` : jLevel && jLevel.id % 20 === 0 ? 'Chefão do mundo' : 'Chefão'}</small>

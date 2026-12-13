@@ -63,7 +63,7 @@
   {
    "id": 5,
    "name": "Mesa dos Lendários",
-   "level": "mestre",
+   "level": "lenda",
    "from": 81,
    "to": 100,
    "scene": "lendas",
@@ -148,6 +148,25 @@
    "nameFx": "name:ouro",
    "gender": "f",
    "taunt": "No meu cofre tudo vira do avesso. Vamos ver quem sai com as fichas."
+  },
+  "sem-nome": {
+   "name": "O Mestre Sem Nome",
+   "title": "a lenda sem rosto",
+   "avatar": "lendas-sem-nome",
+   "frame": "frame:fumaca",
+   "nameFx": "name:gelo",
+   "gender": "m",
+   "taunt": "Nome? Eu não preciso de nome. Só de duas viras."
+  },
+  "rei": {
+   "name": "O Rei do Truco",
+   "title": "o maior de todos",
+   "avatar": "lendas-rei",
+   "frame": "frame:cartas",
+   "nameFx": "name:fogo",
+   "gender": "m",
+   "taunt": "Cem mesas até aqui. Agora ajoelha, que o baralho é meu.",
+   "epic": true
   }
  },
  "levels": [
@@ -2481,6 +2500,666 @@
    "boss": "banqueira",
    "bossLevel": "mestre",
    "intro": "A dona do cofre do salão. Melhor de 3 partidas de 6 pontos, mundo invertido e vira escondida. Ela e o parceiro jogam no Mestre."
+  },
+  {
+   "id": 81,
+   "name": "Portal dos Lendários",
+   "mode": "2x2",
+   "level": "lenda",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "VIRA_GIRATORIA"
+    },
+    {
+     "id": "SEM_CORRER"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 2
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 180
+   },
+   "intro": "Bem-vindo à mesa dos lendários: aqui os bots não erram nunca. Vira nova a cada rodada e ninguém corre de truco."
+  },
+  {
+   "id": 82,
+   "name": "Relâmpago ao contrário",
+   "mode": "1x1",
+   "level": "lenda",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "MUNDO_INVERTIDO"
+    },
+    {
+     "id": "TEMPO_RELAMPAGO",
+     "seconds": 5
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handsWon",
+     "n": 7
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 180
+   }
+  },
+  {
+   "id": 83,
+   "name": "Oito manilhas, quatro cartas",
+   "mode": "3x3",
+   "level": "lenda",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "DUAS_VIRAS"
+    },
+    {
+     "id": "MAO_DE_4"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "zapRounds",
+     "n": 1
+    },
+    {
+     "goal": "oppBelow",
+     "n": 9
+    }
+   ],
+   "reward": {
+    "coins": 180
+   }
+  },
+  {
+   "id": 84,
+   "name": "Duplo mistério",
+   "mode": "2x2",
+   "level": "lenda",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "VIRA_ESCONDIDA"
+    },
+    {
+     "id": "PRIMEIRA_SURPRESA"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucoAskedWon",
+     "n": 1
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 180
+   }
+  },
+  {
+   "id": 85,
+   "name": "Ferro dobrado",
+   "mode": "1x1",
+   "level": "lenda",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "MAO_DE_FERRO_SEMPRE"
+    },
+    {
+     "id": "TRUCO_DOBRADO"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handWorth",
+     "n": 6
+    },
+    {
+     "goal": "oppBelow",
+     "n": 7
+    }
+   ],
+   "reward": {
+    "coins": 180
+   }
+  },
+  {
+   "id": 86,
+   "name": "Mesa transparente",
+   "mode": "3x3",
+   "level": "lenda",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "CARTA_ABERTA"
+    },
+    {
+     "id": "PARCEIRO_MUDO"
+    },
+    {
+     "id": "TEMPO_CURTO",
+     "seconds": 8
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handsWon",
+     "n": 6
+    },
+    {
+     "goal": "oppBelow",
+     "n": 9
+    }
+   ],
+   "reward": {
+    "coins": 180
+   }
+  },
+  {
+   "id": 87,
+   "name": "Última chance",
+   "mode": "2x2",
+   "level": "lenda",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "COMECA_PERDENDO",
+     "scores": [
+      0,
+      9
+     ]
+    },
+    {
+     "id": "TRUCO_UNICO"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 2
+    },
+    {
+     "goal": "trucoAskedWon",
+     "n": 2
+    }
+   ],
+   "reward": {
+    "coins": 180
+   },
+   "intro": "A partida começa 0 x 9 para eles e o truco só vale 3, uma vez por mão."
+  },
+  {
+   "id": 88,
+   "name": "Peito aberto",
+   "mode": "1x1",
+   "level": "lenda",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "SEM_MANILHA"
+    },
+    {
+     "id": "MINHA_CARTA_ABERTA"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handsWon",
+     "n": 7
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 180
+   }
+  },
+  {
+   "id": 89,
+   "name": "Carrossel invertido",
+   "mode": "3x3",
+   "level": "lenda",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "MUNDO_INVERTIDO"
+    },
+    {
+     "id": "VIRA_GIRATORIA"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 1
+    },
+    {
+     "goal": "oppBelow",
+     "n": 9
+    }
+   ],
+   "reward": {
+    "coins": 180
+   }
+  },
+  {
+   "id": 90,
+   "name": "O Mestre Sem Nome",
+   "mode": "2x2",
+   "level": "lenda",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "MELHOR_DE_3"
+    },
+    {
+     "id": "DUAS_VIRAS"
+    },
+    {
+     "id": "VIRA_ESCONDIDA"
+    },
+    {
+     "id": "SEM_CORRER"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "seriesSweep"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 3
+    }
+   ],
+   "reward": {
+    "coins": 500
+   },
+   "boss": "sem-nome",
+   "bossLevel": "lenda",
+   "intro": "Ninguém sabe o nome dele, só a fama. Melhor de 3 com duas viras, vira escondida e ninguém corre de truco."
+  },
+  {
+   "id": 91,
+   "name": "Zap a jato",
+   "mode": "1x1",
+   "level": "lenda",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "BARALHO_LIMPO"
+    },
+    {
+     "id": "TODOS_SAO_ZAP"
+    },
+    {
+     "id": "TEMPO_RELAMPAGO",
+     "seconds": 5
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "zapRounds",
+     "n": 2
+    },
+    {
+     "goal": "oppBelow",
+     "n": 7
+    }
+   ],
+   "reward": {
+    "coins": 180
+   }
+  },
+  {
+   "id": 92,
+   "name": "Quatro do avesso",
+   "mode": "2x2",
+   "level": "lenda",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "MAO_DE_4"
+    },
+    {
+     "id": "MUNDO_INVERTIDO"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handsWon",
+     "n": 7
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 180
+   }
+  },
+  {
+   "id": 93,
+   "name": "Virada sem fuga",
+   "mode": "3x3",
+   "level": "lenda",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "COMECA_PERDENDO",
+     "scores": [
+      4,
+      10
+     ]
+    },
+    {
+     "id": "SEM_CORRER"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 2
+    },
+    {
+     "goal": "handWorth",
+     "n": 3
+    }
+   ],
+   "reward": {
+    "coins": 180
+   },
+   "intro": "Começa 4 x 10 para eles e ninguém pode correr."
+  },
+  {
+   "id": 94,
+   "name": "Surpresa giratória",
+   "mode": "1x1",
+   "level": "lenda",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "VIRA_GIRATORIA"
+    },
+    {
+     "id": "PRIMEIRA_SURPRESA"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handsWon",
+     "n": 7
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 180
+   }
+  },
+  {
+   "id": 95,
+   "name": "Ferro em dobro",
+   "mode": "2x2",
+   "level": "lenda",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "MAO_DE_FERRO_SEMPRE"
+    },
+    {
+     "id": "DUAS_VIRAS"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handsWon",
+     "n": 7
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 180
+   }
+  },
+  {
+   "id": 96,
+   "name": "Um truco, uma carta",
+   "mode": "3x3",
+   "level": "lenda",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "TRUCO_UNICO"
+    },
+    {
+     "id": "MINHA_CARTA_ABERTA"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucoAskedWon",
+     "n": 1
+    },
+    {
+     "goal": "oppBelow",
+     "n": 9
+    }
+   ],
+   "reward": {
+    "coins": 180
+   }
+  },
+  {
+   "id": 97,
+   "name": "Espelho escondido",
+   "mode": "1x1",
+   "level": "lenda",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "VIRA_ESCONDIDA"
+    },
+    {
+     "id": "MUNDO_INVERTIDO"
+    },
+    {
+     "id": "TRUCO_DOBRADO"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handWorth",
+     "n": 6
+    },
+    {
+     "goal": "oppBelow",
+     "n": 7
+    }
+   ],
+   "reward": {
+    "coins": 180
+   }
+  },
+  {
+   "id": 98,
+   "name": "Silêncio que gira",
+   "mode": "2x2",
+   "level": "lenda",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "PARCEIRO_MUDO"
+    },
+    {
+     "id": "VIRA_GIRATORIA"
+    },
+    {
+     "id": "TEMPO_CURTO",
+     "seconds": 8
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 2
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 180
+   }
+  },
+  {
+   "id": 99,
+   "name": "Antessala do Rei",
+   "mode": "3x3",
+   "level": "lenda",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "SEM_MANILHA"
+    },
+    {
+     "id": "MAO_DE_4"
+    },
+    {
+     "id": "SEM_CORRER"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handsWon",
+     "n": 6
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 2
+    }
+   ],
+   "reward": {
+    "coins": 180
+   }
+  },
+  {
+   "id": 100,
+   "name": "O Rei do Truco",
+   "mode": "2x2",
+   "level": "lenda",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "MELHOR_DE_3"
+    },
+    {
+     "id": "SORTEIO_DO_REI"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "seriesSweep"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 3
+    }
+   ],
+   "reward": {
+    "coins": 1000
+   },
+   "boss": "rei",
+   "bossLevel": "lenda",
+   "intro": "O chefão final. Melhor de 3 partidas de 6 pontos; antes de cada partida o Rei sorteia 2 regras do Mundo 5. Ele e o parceiro jogam no nível LENDA."
   }
  ],
  "milestones": [
@@ -2554,6 +3233,37 @@
    "stars": 210,
    "chest": "lendario",
    "after": 77
+  },
+  {
+   "stars": 225,
+   "chest": "epico",
+   "after": 83
+  },
+  {
+   "stars": 240,
+   "chest": "lendario",
+   "after": 86
+  },
+  {
+   "stars": 255,
+   "chest": "epico",
+   "after": 91
+  },
+  {
+   "stars": 270,
+   "chest": "lendario",
+   "after": 94
+  },
+  {
+   "stars": 285,
+   "chest": "epico",
+   "after": 97
+  },
+  {
+   "stars": 300,
+   "chest": "lendario",
+   "item": "frame:estrela-suprema",
+   "after": 99
   }
  ]
 }

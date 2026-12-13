@@ -14,7 +14,9 @@ import {
 import { makeRng, type Rng } from '../engine/rng';
 import type { Action, OpponentProfile, PlayerView, RoundResult, Seat, SignalType, TeamId } from '../engine/types';
 
-export type Level = 'facil' | 'medio' | 'dificil' | 'mestre';
+export type Level = 'facil' | 'medio' | 'dificil' | 'mestre' | 'lenda';
+/** Mestre ou LENDA (o LENDA é o Mestre sem erro proposital e com a leitura de jogo no máximo). */
+export const isTop = (l: Level | undefined): boolean => l === 'mestre' || l === 'lenda';
 
 export interface BotParams {
   level: Level;
@@ -65,6 +67,8 @@ export const LEVEL_CFG: Record<Level, LevelCfg> = {
   medio: { sims: 50, forget: 0, err: 0.1, bluff: 0.05, credibility: 0.6, infer: 0.4, useSignals: 1, trucoThr: 0.7, acceptMargin: 0.08, raiseThr: 0.82 },
   dificil: { sims: 300, forget: 0, err: 0.03, bluff: 0.1, credibility: 0.3, infer: 0.7, useSignals: 1, trucoThr: 0.66, acceptMargin: 0.04, raiseThr: 0.78 },
   mestre: { sims: 1000, forget: 0, err: 0.005, bluff: 0.13, credibility: 0.3, infer: 0.85, useSignals: 1, trucoThr: 0.63, acceptMargin: 0.02, raiseThr: 0.75 },
+  // LENDA (Mundo 5): nenhum erro proposital, leitura de jogo no máximo, mais simulações
+  lenda: { sims: 1600, forget: 0, err: 0, bluff: 0.13, credibility: 0.25, infer: 1, useSignals: 1, trucoThr: 0.62, acceptMargin: 0.015, raiseThr: 0.74 },
 };
 
 const teamOf = (s: Seat) => (s % 2) as TeamId;
@@ -158,7 +162,7 @@ export function humanBluffBelief(level: Level, profile: OpponentProfile | undefi
   // Difícil e Mestre: taxa de blefe observada (com suavização)
   let br = (profile.weakTrucoCalls + 1) / (profile.knownCalls + 4);
   if (trucoRate > 0.4) br += 0.05;
-  if (level === 'mestre' && view && humanSeat !== undefined) {
+  if (isTop(level) && view && humanSeat !== undefined) {
     // contexto: placar, frases ditas nesta mão
     const ht = teamOf(humanSeat);
     const behind = view.scores[1 - ht] - view.scores[ht];
@@ -175,7 +179,7 @@ export function humanBluffBelief(level: Level, profile: OpponentProfile | undefi
 function humanChatCredibility(level: Level, base: number, profile?: OpponentProfile): number {
   if (!profile || level === 'facil' || level === 'medio') return base;
   const lieRate = (profile.chatLies + 0.5) / (profile.chatClaims + 2);
-  const c = 1 - lieRate * (level === 'mestre' ? 1.4 : 1.1);
+  const c = 1 - lieRate * (isTop(level) ? 1.4 : 1.1);
   return Math.max(0.05, Math.min(0.9, c));
 }
 
@@ -248,7 +252,7 @@ function buildKnowledge(input: BotInput, rng: Rng): Knowledge {
   // votos do time no truco pendente: bots votam com honestidade; voto humano é pista
   for (const v of view.votes) {
     if (v.seat === me) continue;
-    const w = isHuman(v.seat) ? (params.level === 'dificil' || params.level === 'mestre' ? 0.7 : 0) : 1;
+    const w = isHuman(v.seat) ? (params.level === 'dificil' || isTop(params.level) ? 0.7 : 0) : 1;
     if (!w) continue;
     if (v.vote === 'run') constraints.push({ c: { seat: v.seat, kind: 'noStrong' }, prob: w });
     if (v.vote === 'raise') constraints.push({ c: { seat: v.seat, kind: 'strong' }, prob: w });
@@ -270,13 +274,13 @@ function buildKnowledge(input: BotInput, rng: Rng): Knowledge {
   // dedução pelo descarte (cartas jogadas abertas na mesa; vale para humano e bots)
   const dw = DEDUCE_WEIGHT[params.level];
   if (dw > 0) {
-    const burnTrust = params.level === 'mestre' ? 1 - burnBluffRate(input.profile) : 1;
+    const burnTrust = isTop(params.level) ? 1 - burnBluffRate(input.profile) : 1;
     for (const d of readPlays(view)) {
       if (d.seat === me || known.has(d.seat) || d.contradicted) continue;
       if (d.kind === 'above') {
         const w = dw * (isHuman(d.seat) ? burnTrust : 1);
         constraints.push({ c: { seat: d.seat, kind: 'above', s: d.s }, prob: w });
-      } else if (params.level === 'dificil' || params.level === 'mestre') {
+      } else if (params.level === 'dificil' || isTop(params.level)) {
         constraints.push({ c: { seat: d.seat, kind: 'noBetween', lo: d.lo, hi: d.hi }, prob: dw * 0.6 });
       }
     }
@@ -535,7 +539,7 @@ export function handScore(cards: Card[], vira: Card): number {
 // ------------------------------------------------------------------ leitura pelo descarte
 
 /** Peso da dedução pelo descarte por nível (Fácil não deduz). */
-const DEDUCE_WEIGHT: Record<Level, number> = { facil: 0, medio: 0.6, dificil: 0.85, mestre: 0.9 };
+const DEDUCE_WEIGHT: Record<Level, number> = { facil: 0, medio: 0.6, dificil: 0.85, mestre: 0.9, lenda: 1 };
 
 /** Com que frequência o humano "queima alto para blefar" (histórico público). */
 export function burnBluffRate(profile?: OpponentProfile): number {
@@ -860,7 +864,7 @@ function chooseCard(input: BotInput, k: Knowledge, rng: Rng): { index: number; c
   let covered = false;
   if (
     view.legal.canCover &&
-    (params.level === 'dificil' || params.level === 'mestre') &&
+    (params.level === 'dificil' || isTop(params.level)) &&
     ss[index] < opp &&
     rng() < 0.5
   ) {
@@ -894,7 +898,7 @@ export function scoreRule(view: Pick<PlayerView, 'scores' | 'team' | 'targetScor
 
 /** Fácil e Médio às vezes esquecem a conta; Difícil e Mestre seguem sempre. */
 function followsRule(level: Level, rng: Rng): boolean {
-  return level === 'dificil' || level === 'mestre' ? true : rng() < (level === 'medio' ? 0.9 : 0.65);
+  return level === 'dificil' || isTop(level) ? true : rng() < (level === 'medio' ? 0.9 : 0.65);
 }
 
 function wantsTruco(input: BotInput, p: number, rng: Rng): { yes: boolean; bluff: boolean; reason: string } {
@@ -920,7 +924,7 @@ function wantsTruco(input: BotInput, p: number, rng: Rng): { yes: boolean; bluff
     return { yes: true, bluff: false, reason: 'Parceiro pediu truco' };
   if (p >= thr) return { yes: true, bluff: false, reason: `Chance de ganhar ~${Math.round(p * 100)}%: peça ${nv === 3 ? 'truco' : 'aumento'}` };
   let bluff = cfg.bluff * (params.aggressive ? 1.6 : 1) * (params.style?.bluff ?? 1);
-  if (params.level === 'mestre' && input.profile && input.profile.trucoFaced > 3) {
+  if (isTop(params.level) && input.profile && input.profile.trucoFaced > 3) {
     const runRate = input.profile.runs / input.profile.trucoFaced;
     bluff *= 0.5 + runRate * 1.5;
   }
@@ -987,7 +991,7 @@ function respondTruco(input: BotInput, p: number, rng: Rng): { action: Action; r
   if (
     canRaise &&
     rule === null &&
-    params.level === 'mestre' &&
+    isTop(params.level) &&
     pp > 0.45 &&
     rng() < (params.aggressive ? 0.12 : 0.06)
   )

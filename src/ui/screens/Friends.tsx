@@ -8,6 +8,7 @@ import { localDate, type SaveData } from '../../state/store';
 import { Header } from '../App';
 import { Avatar, Modal, PlayerName, RankBadge } from '../common';
 import { FloatingDecor } from '../design';
+import { LegendBadge } from './Journey';
 
 /** Resumos de exemplo só para conferir a tela no ambiente de desenvolvimento. */
 function demoSummaries(): PublicSummary[] {
@@ -223,6 +224,7 @@ export function FriendsScreen({ save, update, onBack, onSettings, flash, onDuel 
             <PlayerName name={open.name} fx={open.nameFx} />
           </h3>
           <small className="muted">{open.me ? 'você' : `@${open.username}`}</small>
+          {open.legend && <LegendBadge />}
           <div className="fr-rank">
             <RankBadge points={open.rankPoints} size={30} showLabel />
           </div>

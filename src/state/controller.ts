@@ -5,7 +5,7 @@
  * Bots e UI só recebem PlayerView (engine.getViewFor).
  */
 import { personaOf, revealChance, RevealMemory } from '../bots/reveal';
-import { basicPlay, blindView, bestSignals, botVote, openingSignals, quickStrength, readPlays, type BotDecision, type Level } from '../bots/ai';
+import { basicPlay, blindView, isTop, bestSignals, botVote, openingSignals, quickStrength, readPlays, type BotDecision, type Level } from '../bots/ai';
 import { botClient } from '../bots/client';
 import { PHRASE_BY_ID, phraseText } from '../bots/phrases';
 import { sound } from '../audio/sound';
@@ -158,7 +158,7 @@ export interface MatchConfig {
   targetScore?: number;
   variant?: Variant;
   turnSeconds?: number;
-  boss?: { name: string; avatar: string; frame: string; nameFx: string; gender: Gender; taunt?: string };
+  boss?: { name: string; avatar: string; frame: string; nameFx: string; gender: Gender; taunt?: string; epic?: boolean };
   /** Rival fixo na cadeira 1 (pedido 32.5). */
   rival?: Rival;
   /** Nível do time adversário quando há chefão (um degrau acima do mundo). */
@@ -196,6 +196,8 @@ export const LOOK_MS = 1500;
 const AFTER_PLAY_MS = 500;
 /** Duração da apresentação do chefão. */
 export const BOSS_INTRO_MS = 2800;
+/** Entrada do chefão final (fase 100): a mais longa e caprichada. */
+export const EPIC_INTRO_MS = 5200;
 /** demora sarcástica: no máximo ~1 vez a cada 2–3 partidas (contador salvo no aparelho) */
 const SARC_KEY = 'truco-offline:sarcasmo';
 // guarda quantas partidas faltam para liberar de novo (2 ou 3)
@@ -318,9 +320,10 @@ export class MatchController {
   start() {
     // entrada do chefão: apresentação na tela e provocação no chat antes da primeira jogada
     if (this.cfg.boss && !this.cfg.tutorial) {
-      this.holdUntil = Date.now() + BOSS_INTRO_MS;
+      const ms = this.cfg.boss.epic ? EPIC_INTRO_MS : BOSS_INTRO_MS;
+      this.holdUntil = Date.now() + ms;
       const taunt = this.cfg.boss.taunt;
-      if (taunt) this.later(BOSS_INTRO_MS - 300, () => { this.engine.chat(1, taunt); this.processSocial(); this.emit(); });
+      if (taunt) this.later(ms - 300, () => { this.engine.chat(1, taunt); this.processSocial(); this.emit(); });
     }
     // rival: cumprimento com a fala dele
     if (this.cfg.rival && !this.cfg.boss && !this.cfg.tutorial) this.rivalSay('hello', 900);
@@ -567,8 +570,8 @@ export class MatchController {
       (view.truco.value >= 6 || (view.scores[0] >= 9 && view.scores[1] >= 9)) &&
       sarcasmReady() &&
       players0Opp(seat) &&
-      (this.cfg.level === 'mestre' || this.cfg.level === 'dificil') &&
-      this.rng() < (this.cfg.level === 'mestre' ? 0.35 : 0.2) &&
+      (isTop(this.cfg.level) || this.cfg.level === 'dificil') &&
+      this.rng() < (isTop(this.cfg.level) ? 0.35 : 0.2) &&
       !this.cfg.tutorial
     ) {
       sarcastic = true;
@@ -955,7 +958,7 @@ export class MatchController {
     if (zoeira && !force) {
       const last = this.lastZoeira.get(seat) ?? 0;
       if (now - last < 20000) return;
-      const lvlBoost = this.cfg.level === 'mestre' ? 1 : this.cfg.level === 'dificil' ? 0.8 : 0.6;
+      const lvlBoost = isTop(this.cfg.level) ? 1 : this.cfg.level === 'dificil' ? 0.8 : 0.6;
       if (this.rng() > prob * lvlBoost) return;
     }
     if (zoeira) this.lastZoeira.set(seat, now);
