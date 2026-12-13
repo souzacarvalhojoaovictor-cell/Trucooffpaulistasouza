@@ -55,7 +55,7 @@ describe('Jornada: progresso e recompensas', () => {
 });
 
 describe('fases 11–20 e baús (pedido 27)', async () => {
-  const { levelById, applyJourney, CHESTS, claimChest, chestState, LEVELS } = await import('../src/state/journey');
+  const { levelById, applyJourney, MILESTONES, claimMilestone, milestoneState, chestFor, LEVELS } = await import('../src/state/journey');
   const { defaultSave } = await import('../src/state/store');
   const { itemById } = await import('../src/state/catalog');
   it('20 fases, a 20 é chefão Médio com baralho limpo + truco dobrado', () => {
@@ -73,15 +73,18 @@ describe('fases 11–20 e baús (pedido 27)', async () => {
     expect(r.result.worldBoss).toBe(true);
     expect(itemById('team:boemios')!.name).toBe('Turma do Boteco');
   });
-  it('baús: 15 estrelas = 200 moedas; 30 = 400 + Estrela do Boteco, uma vez só', () => {
+  it('marcos de estrelas: 15 = baú Incomum; 30 = baú Raro + Estrela do Boteco, uma vez só', () => {
     const s = { ...defaultSave(), journey: Object.fromEntries(Array.from({ length: 10 }, (_, i) => [i + 1, [true, true, true]])) } as ReturnType<typeof defaultSave>;
-    const [c15, c30] = CHESTS;
-    expect(chestState(s, c15)).toBe('ready');
-    expect(chestState(s, c30)).toBe('ready');
-    const a = claimChest(claimChest(s, c30), c30);
-    expect(a.coins - s.coins).toBe(400);
+    const [m15, m30] = MILESTONES;
+    expect(milestoneState(s, m15)).toBe('ready');
+    const a = claimMilestone(claimMilestone(s, m30), m30);
+    expect(a.chests.map((c) => c.tier)).toEqual(['raro']);
     expect(a.owned).toContain('team:estrela-boteco');
-    expect(chestState(a, c30)).toBe('open');
-    expect(chestState(defaultSave(), c15)).toBe('locked');
+    expect(milestoneState(a, m30)).toBe('open');
+    expect(milestoneState(defaultSave(), m15)).toBe('locked');
+    expect(claimMilestone(a, m15).chests.map((c) => c.tier)).toEqual(['raro', 'incomum']);
+  });
+  it('baús por fase no Mundo 1: comum a cada 3, fase 5 incomum, chefão 10 raro, chefão 20 raro', () => {
+    expect([1, 2, 3, 5, 6, 9, 10, 12, 15, 18, 20].map((i) => chestFor(i) ?? '-')).toEqual(['-', '-', 'comum', 'incomum', 'comum', 'comum', 'raro', 'comum', 'incomum', 'comum', 'raro']);
   });
 });

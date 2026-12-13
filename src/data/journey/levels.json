@@ -6,7 +6,14 @@
       "level": "facil",
       "from": 1,
       "to": 20,
-      "scene": "boteco"
+      "scene": "boteco",
+      "chests": {
+        "small": "comum",
+        "smallEvery": 3,
+        "five": "incomum",
+        "ten": "raro",
+        "boss": "raro"
+      }
     },
     {
       "id": 2,
@@ -14,7 +21,14 @@
       "level": "medio",
       "from": 21,
       "to": 40,
-      "scene": "clube"
+      "scene": "clube",
+      "chests": {
+        "small": "comum",
+        "smallEvery": 3,
+        "five": "raro",
+        "ten": "epico",
+        "boss": "epico"
+      }
     },
     {
       "id": 3,
@@ -22,7 +36,14 @@
       "level": "dificil",
       "from": 41,
       "to": 60,
-      "scene": "cassino"
+      "scene": "cassino",
+      "chests": {
+        "small": "incomum",
+        "smallEvery": 3,
+        "five": "raro",
+        "ten": "epico",
+        "boss": "epico"
+      }
     },
     {
       "id": 4,
@@ -30,7 +51,14 @@
       "level": "mestre",
       "from": 61,
       "to": 80,
-      "scene": "salao"
+      "scene": "salao",
+      "chests": {
+        "small": "incomum",
+        "smallEvery": 3,
+        "five": "epico",
+        "ten": "lendario",
+        "boss": "lendario"
+      }
     },
     {
       "id": 5,
@@ -38,7 +66,14 @@
       "level": "mestre",
       "from": 81,
       "to": 100,
-      "scene": "lendas"
+      "scene": "lendas",
+      "chests": {
+        "small": "raro",
+        "smallEvery": 3,
+        "five": "epico",
+        "ten": "lendario",
+        "boss": "lendario"
+      }
     }
   ],
   "bosses": {
@@ -601,17 +636,27 @@
       }
     }
   ],
-  "chests": [
+  "milestones": [
     {
       "stars": 15,
-      "coins": 200,
+      "chest": "incomum",
       "after": 7
     },
     {
       "stars": 30,
-      "coins": 400,
+      "chest": "raro",
       "item": "team:estrela-boteco",
       "after": 14
+    },
+    {
+      "stars": 45,
+      "chest": "raro",
+      "after": 27
+    },
+    {
+      "stars": 60,
+      "chest": "epico",
+      "after": 35
     }
   ]
 }

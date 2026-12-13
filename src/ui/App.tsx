@@ -305,7 +305,7 @@ export function App() {
   };
 
   const daily = dailyAvailable(save);
-  const toClaim = claimableMissions(save) + claimableAchievements(save).length;
+  const toClaim = claimableMissions(save) + claimableAchievements(save).length + save.chests.length;
 
   const body = useMemo(() => {
     if (import.meta.env.DEV && location.pathname.includes('/dev/estilo')) return <StyleGuide save={save} />;
@@ -358,7 +358,11 @@ export function App() {
                 <div className="menu-grid g4">
                   <button className="btn" onClick={() => setScreen({ id: 'missions' })}>
                     <Trophy size={24} weight="duotone" /> Missões
-                    {toClaim > 0 && <span className="dot-new" aria-label={`${toClaim} recompensas para resgatar`} />}
+                    {save.chests.length > 0 ? (
+                      <span className="chest-count" aria-label={`${save.chests.length} baús para abrir`}>{save.chests.length}</span>
+                    ) : (
+                      toClaim > 0 && <span className="dot-new" aria-label={`${toClaim} recompensas para resgatar`} />
+                    )}
                   </button>
                   <button className="btn" onClick={() => setScreen({ id: 'shop' })}>
                     <ShoppingBagOpen size={24} weight="duotone" /> Loja

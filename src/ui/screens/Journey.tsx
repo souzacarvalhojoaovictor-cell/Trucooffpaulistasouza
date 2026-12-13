@@ -22,13 +22,16 @@ import {
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { itemById, RARITY } from '../../state/catalog';
 import { ItemThumb } from './ItemPreview';
+import { CHEST_COLOR } from '../../state/chests';
+import { ChestArt } from '../chestArt';
 import { KitIcon } from '../cardArt';
 import {
   BOSSES,
-  CHESTS,
+  CHEST_LABEL,
+  MILESTONES,
   WORLDS,
-  chestState,
-  claimChest,
+  milestoneState,
+  claimMilestone,
   LEVELS,
   MODIFIERS,
   PLANNED_LEVELS,
@@ -185,28 +188,29 @@ export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { sav
               </button>
             );
           })}
-          {CHESTS.filter((c) => c.after >= world.from && c.after < world.to).map((c) => {
-            const i = c.after - world.from;
-            const st = chestState(save, c);
-            const prize = c.item ? itemById(c.item) : undefined;
+          {MILESTONES.filter((m) => m.after >= world.from && m.after < world.to).map((m) => {
+            const i = m.after - world.from;
+            const st = milestoneState(save, m);
+            const prize = m.item ? itemById(m.item) : undefined;
             return (
               <button
-                key={c.stars}
-                className={`jchest ${st}`}
-                style={{ left: `${(xOf(i) + xOf(i + 1)) / 2 + (xOf(i) > 50 ? -18 : 18)}%`, top: (yOf(i) + yOf(i + 1)) / 2 }}
+                key={m.stars}
+                className={`jmilestone ${st}`}
+                style={{ left: `${(xOf(i) + xOf(i + 1)) / 2 + (xOf(i) > 50 ? -18 : 18)}%`, top: (yOf(i) + yOf(i + 1)) / 2, ['--tier' as string]: CHEST_COLOR[m.chest] }}
                 onClick={() => {
                   if (st === 'ready') {
-                    update((s) => claimChest(s, c));
-                    flash(`Baú aberto: +${c.coins} moedas${prize ? ` e ${prize.name}` : ''}!`);
-                  } else if (st === 'locked') flash(`Junte ${c.stars} estrelas para abrir (você tem ${stars})`);
-                  else flash('Baú já aberto');
+                    update((s) => claimMilestone(s, m));
+                    flash(`Marco de ${m.stars} estrelas: ${CHEST_LABEL[m.chest]}${prize ? ` e ${prize.name}` : ''}! Abra em Missões › Meus baús`);
+                  } else if (st === 'locked') flash(`Marco de ${m.stars} estrelas: ${CHEST_LABEL[m.chest]}${prize ? ` + ${prize.name}` : ''} (você tem ${stars})`);
+                  else flash('Marco já resgatado');
                 }}
-                aria-label={`Baú de ${c.stars} estrelas`}
+                aria-label={`Marco de ${m.stars} estrelas`}
               >
-                <KitIcon name={st === 'open' ? 'open-chest' : 'locked-chest'} size={34} color={st === 'locked' ? '#9a8a70' : '#ffd76a'} />
-                <small>
-                  <Star size={11} weight="fill" /> {c.stars}
-                </small>
+                <span className="jm-medal">
+                  <Star size={22} weight="fill" />
+                  <b>{m.stars}</b>
+                </span>
+                <small>{st === 'open' ? 'Resgatado' : 'Marco de estrelas'}</small>
               </button>
             );
           })}
@@ -403,6 +407,15 @@ export function JourneyEnd({ level: l, result, won, scores, coins, save, names =
         </p>
       ) : (
         won && <p className="small muted">Sem estrelas novas desta vez: só estrelas novas dão moedas.</p>
+      )}
+      {result.chests.length > 0 && (
+        <div className="je-chest">
+          <ChestArt tier={result.chests[0]} size={54} />
+          <span>
+            <b>{CHEST_LABEL[result.chests[0]]}</b> ganho!
+            <small className="block muted">Abra quando quiser em Missões › Meus baús</small>
+          </span>
+        </div>
       )}
       {items.length > 0 && (
         <div className={`je-prizes ${result.worldBoss ? 'big' : ''}`}>

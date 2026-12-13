@@ -4,6 +4,7 @@
  */
 import type { Level } from '../bots/ai';
 import { FREE_AVATARS } from './catalog';
+import type { OwnedChest } from './chests';
 import { DEFAULT_RULES, EMPTY_PROFILE, type HouseRules, type OpponentProfile } from '../engine/types';
 
 export const SCHEMA_VERSION = 5;
@@ -80,6 +81,8 @@ export interface SaveData {
   journey: Record<number, [boolean, boolean, boolean]>;
   /** Baús de estrelas da Jornada já abertos (pelo total de estrelas do baú). */
   journeyChests: number[];
+  /** Baús sorteados guardados para abrir quando quiser (pedido 28). */
+  chests: OwnedChest[];
 }
 
 export interface LastSetup {
@@ -169,6 +172,7 @@ export function defaultSave(): SaveData {
     lastSetup: null,
     journey: {},
     journeyChests: [],
+    chests: [],
     achievementsClaimed: {},
     normalEarned: { date: '', amount: 0 },
     missions: { daily: { key: '', ids: [], progress: [], claimed: [] }, weekly: { key: '', ids: [], progress: [], claimed: [] } },
@@ -238,6 +242,7 @@ export function migrate(raw: unknown): SaveData {
     achievementsClaimed: { ...((r.version ?? 1) < 4 ? (r.achievements ?? {}) : (r.achievementsClaimed ?? {})) },
     normalEarned: { ...base.normalEarned, ...(r.normalEarned ?? {}) },
     journey: { ...(r.journey ?? {}) },
+    chests: Array.isArray(r.chests) ? r.chests.filter((c) => c && typeof c.id === 'string' && typeof c.tier === 'string') : [],
     journeyChests: Array.isArray(r.journeyChests) ? r.journeyChests.filter((x) => typeof x === 'number') : [],
     missions: {
       daily: { ...base.missions.daily, ...(r.missions?.daily ?? {}) },

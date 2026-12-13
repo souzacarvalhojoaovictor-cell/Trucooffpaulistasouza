@@ -3352,3 +3352,49 @@ h3,
   animation: spin 4s linear infinite;
   box-shadow: 0 0 12px rgba(232, 192, 112, 0.6), 0 0 3px #fff3b0;
 }
+
+/* ===== Baús sorteados (pedido 28) ===== */
+.chest-count { position: absolute; top: 4px; right: 4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: linear-gradient(180deg, #ffd76a, #c9a04a); color: #2a1406; font-weight: 900; font-size: 0.75rem; display: grid; place-items: center; box-shadow: 0 0 0 2px #1a0c05, 0 0 10px rgba(255, 215, 106, 0.7); animation: chestBounce2 1.6s ease-in-out infinite; }
+@keyframes chestBounce2 { 50% { transform: translateY(-2px) scale(1.08); } }
+.chest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+.chest-slot { display: grid; justify-items: center; gap: 2px; padding: 10px 6px; border-radius: 14px; background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--tier) 25%, transparent), rgba(0, 0, 0, 0.35) 70%); border: 1px solid color-mix(in srgb, var(--tier) 60%, transparent); color: inherit; }
+.chest-slot b { font-size: 0.82rem; }
+.chest-slot small { font-size: 0.7rem; }
+.chest-slot.t-lendario .chest-art, .chest-slot.t-epico .chest-art { filter: drop-shadow(0 0 8px var(--tier)); }
+.chest-art .chest-lid { transform-origin: 50% 44%; transition: transform 0.5s cubic-bezier(.2, 1.5, .4, 1); }
+.chest-art.is-open .chest-lid { transform: translateY(-10px) rotate(-14deg); }
+.chest-art .chest-light { animation: chestLight 1.6s ease-in-out infinite; }
+@keyframes chestLight { 50% { opacity: 0.6; } }
+.chest-modal { text-align: center; display: grid; justify-items: center; gap: 6px; min-width: min(92vw, 340px); overflow: hidden; }
+.chest-modal h2 { margin: 2px 0 0; }
+.odds { width: 100%; max-width: 260px; border-collapse: collapse; margin: 6px 0; font-size: 0.9rem; }
+.odds td { padding: 4px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); text-align: left; }
+.odds td:last-child { text-align: right; font-weight: 800; }
+.odds tr.zero { opacity: 0.4; }
+.odds i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.chest-stage, .chest-reveal { position: relative; display: grid; justify-items: center; gap: 6px; padding: 12px 0; }
+.chest-aura { position: absolute; left: 50%; top: 40%; width: 220px; height: 220px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, var(--glow), transparent 65%); opacity: 0.35; animation: auraGrow 1.5s ease-in forwards; z-index: 0; }
+.chest-aura.big { width: 320px; height: 320px; opacity: 0.5; animation: auraPulse 1.8s ease-in-out infinite; }
+.chest-stage .chest-art, .chest-reveal > :not(.chest-aura):not(.chest-burst) { position: relative; z-index: 1; }
+.chest-reveal .chest-aura.big { top: 30%; }
+@keyframes auraGrow { to { opacity: 0.85; transform: translate(-50%, -50%) scale(1.35); } }
+@keyframes auraPulse { 50% { opacity: 0.75; transform: translate(-50%, -50%) scale(1.1); } }
+.chest-art.shaking { animation: chestShake 0.35s ease-in-out infinite; filter: drop-shadow(0 0 10px var(--glow)); }
+.r3 .chest-art.shaking, .r4 .chest-art.shaking { animation-duration: 0.22s; filter: drop-shadow(0 0 22px var(--glow)) brightness(1.15); }
+@keyframes chestShake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg) translateX(-3px); } 75% { transform: rotate(5deg) translateX(3px); } }
+.chest-burst { position: absolute; left: 50%; top: 30%; width: 10px; height: 10px; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 0 rgba(255, 215, 106, 0.9); animation: burst 1.1s ease-out forwards; z-index: 2; pointer-events: none; }
+@keyframes burst { to { box-shadow: 0 0 0 220px rgba(255, 215, 106, 0); } }
+.chest-modal.r4 { box-shadow: 0 0 40px rgba(255, 201, 74, 0.6); }
+.cr-item { display: grid; justify-items: center; gap: 2px; animation: prizeIn 0.6s cubic-bezier(.2, 1.4, .4, 1) both; }
+.cr-item b { font-size: 1.1rem; }
+.cr-item.repeated { opacity: 0.85; }
+.cr-item.repeated small { color: #ffd76a; font-weight: 800; }
+.chest-modal.reduced .chest-aura, .chest-modal.reduced .chest-art.shaking { animation-duration: 0.2s; }
+.je-chest { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 215, 106, 0.4); text-align: left; }
+.jmilestone { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 2px; background: none; border: 0; z-index: 3; cursor: pointer; }
+.jm-medal { position: relative; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff3b0, #c9a04a 55%, #7a5a1a); border: 3px solid var(--tier); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5); color: #7a1f2b; }
+.jm-medal b { position: absolute; font-size: 0.8rem; color: #fff; text-shadow: 0 1px 2px #000; font-weight: 900; }
+.jmilestone small { padding: 1px 7px; border-radius: 999px; background: rgba(0, 0, 0, 0.6); color: #ffd76a; font-weight: 800; font-size: 0.66rem; white-space: nowrap; }
+.jmilestone.locked { filter: grayscale(0.7); opacity: 0.85; }
+.jmilestone.ready .jm-medal { animation: focusPulse 1.2s ease-in-out infinite; }
+.jmilestone.open { opacity: 0.6; }

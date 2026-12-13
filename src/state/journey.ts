@@ -9,6 +9,7 @@ import type { Variant } from '../engine/types';
 import data from '../data/journey/levels.json';
 import type { MatchSummary } from './controller';
 import { journeyPrizesOf } from './catalog';
+import { CHEST_LABEL, grantChest, type ChestTier } from './chests';
 import type { ModeKey, SaveData } from './store';
 
 export type ModifierId =
@@ -75,10 +76,10 @@ export interface BossDef {
   taunt?: string;
 }
 
-/** Baú no mapa: abre ao somar as estrelas pedidas. */
-export interface ChestDef {
+/** Marco de estrelas no mapa: ao somar as estrelas pedidas, entrega um baú (e às vezes um item exclusivo). */
+export interface MilestoneDef {
   stars: number;
-  coins: number;
+  chest: ChestTier;
   item?: string;
   /** Fica no caminho logo depois desta fase. */
   after: number;
@@ -91,12 +92,14 @@ export interface World {
   from: number;
   to: number;
   scene: string;
+  /** Baús da Jornada neste mundo (pedido 28). */
+  chests?: { small: ChestTier; smallEvery: number; five: ChestTier; ten: ChestTier; boss: ChestTier };
 }
 
 export const LEVELS = data.levels as unknown as JourneyLevel[];
 export const WORLDS = data.worlds as unknown as World[];
 export const BOSSES = data.bosses as unknown as Record<string, BossDef>;
-export const CHESTS = (data as unknown as { chests: ChestDef[] }).chests ?? [];
+export const MILESTONES = (data as unknown as { milestones: MilestoneDef[] }).milestones ?? [];
 /** Total planejado (as fases chegam aos poucos). */
 export const PLANNED_LEVELS = 100;
 /** Moedas por estrela nova (2ª e 3ª), na primeira vitória ou depois. */
@@ -232,6 +235,8 @@ export interface JourneyResult {
   coins: number;
   /** Prêmios exclusivos ganhos agora. */
   items: string[];
+  /** Baús ganhos agora (vão para "Meus baús"). */
+  chests: ChestTier[];
   /** Venceu um chefão de mundo pela primeira vez. */
   worldBoss: boolean;
   /** Próxima fase (se existir). */
@@ -250,27 +255,44 @@ export function applyJourney(save: SaveData, l: JourneyLevel, summary: MatchSumm
   const prizes = firstWin ? [...(l.reward.item ? [l.reward.item] : []), ...journeyPrizesOf(l.id).map((i) => i.id)] : [];
   const items = Array.from(new Set(prizes)).filter((id) => !save.owned.includes(id));
   const worldBoss = firstWin && !!l.boss && WORLDS.some((w) => w.to === l.id);
+  const tier = firstWin ? chestFor(l.id) : undefined;
   const merged = before.map((b, i) => b || got[i]) as [boolean, boolean, boolean];
   const next = levelById(l.id + 1) ? l.id + 1 : undefined;
+  const base = tier ? grantChest(save, tier, `Fase ${l.id}`) : save;
   return {
     save: {
-      ...save,
+      ...base,
       coins: save.coins + coins,
       owned: items.length ? [...save.owned, ...items] : save.owned,
       journey: { ...save.journey, [l.id]: merged },
     },
-    result: { stars: got, newStars, firstWin, coins, items, worldBoss, next },
+    result: { stars: got, newStars, firstWin, coins, items, chests: tier ? [tier] : [], worldBoss, next },
   };
 }
 
-/** Baús de estrelas: disponível (estrelas suficientes e ainda fechado), aberto ou trancado. */
-export function chestState(save: SaveData, c: ChestDef): 'open' | 'ready' | 'locked' {
-  if (save.journeyChests.includes(c.stars)) return 'open';
-  return totalStars(save) >= c.stars ? 'ready' : 'locked';
+/** Baú que a fase dá na primeira vitória: chefão de mundo, chefão da fase 10, fase 5 ou fase comum a cada 3. */
+export function chestFor(id: number): ChestTier | undefined {
+  const w = worldOf(id);
+  const c = w?.chests;
+  if (!w || !c) return undefined;
+  if (id === w.to) return c.boss;
+  if (id % 10 === 0) return c.ten;
+  if (id % 10 === 5) return c.five;
+  return (id - w.from + 1) % c.smallEvery === 0 ? c.small : undefined;
 }
 
-export function claimChest(save: SaveData, c: ChestDef): SaveData {
-  if (chestState(save, c) !== 'ready') return save;
-  const item = c.item && !save.owned.includes(c.item) ? [c.item] : [];
-  return { ...save, coins: save.coins + c.coins, owned: [...save.owned, ...item], journeyChests: [...save.journeyChests, c.stars] };
+/** Marco de estrelas: já resgatado, pronto (estrelas suficientes) ou trancado. */
+export function milestoneState(save: SaveData, m: MilestoneDef): 'open' | 'ready' | 'locked' {
+  if (save.journeyChests.includes(m.stars)) return 'open';
+  return totalStars(save) >= m.stars ? 'ready' : 'locked';
 }
+
+/** Resgata o marco: o baú vai para "Meus baús" e o item exclusivo (se houver) para o inventário. */
+export function claimMilestone(save: SaveData, m: MilestoneDef): SaveData {
+  if (milestoneState(save, m) !== 'ready') return save;
+  const item = m.item && !save.owned.includes(m.item) ? [m.item] : [];
+  const s = grantChest(save, m.chest, `Marco de ${m.stars} estrelas`);
+  return { ...s, owned: [...s.owned, ...item], journeyChests: [...s.journeyChests, m.stars] };
+}
+
+export { CHEST_LABEL };
