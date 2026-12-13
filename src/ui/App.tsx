@@ -56,6 +56,7 @@ import { applyEventMatch, applyTrail, claimableEvent, EVENT_BOSS_ID, eventPhase 
 import { isEventLevel } from '../state/journey';
 import { applyDaily, dailyChallenge, DAILY_ID, type DailyResult } from '../state/daily';
 import { DailyCard, DailyEnd } from './screens/Daily';
+import { dailyDone } from '../state/daily';
 import { TutorialIntro } from './screens/Tutorial';
 import { Table } from './Table';
 
@@ -447,12 +448,6 @@ export function App() {
             <FloatingDecor />
             {evPhase !== 'fora' && <Snow />}
             <TopBar save={save} />
-            {evPhase !== 'fora' && (
-              <div className="event-banner-wrap">
-                <EventBanner save={save} phase={evPhase} onOpen={() => setScreen({ id: 'event' })} />
-                {claimableEvent(save) > 0 && <span className="dot-new" aria-label="Peças do evento para resgatar" />}
-              </div>
-            )}
             {daily && (
               <button
                 className="daily-banner"
@@ -466,7 +461,6 @@ export function App() {
               </button>
             )}
             <div className="menu-panel">
-              <DailyCard save={save} onPlay={startDaily} compact />
               <div className="logo-wrap">
                 {evPhase !== 'fora' && <LogoLights />}
                 <Logo />
@@ -475,6 +469,7 @@ export function App() {
                 <button className="btn big primary shine play-main" onClick={() => setScreen({ id: 'play' })}>
                   <Cards size={34} weight="duotone" />
                   JOGAR
+                  {(!dailyDone(save) || claimableEvent(save) > 0) && <span className="dot-new" aria-label="Desafio do dia ou prêmio do evento esperando" />}
                 </button>
                 <div className="menu-grid g4">
                   <button className="btn" onClick={() => setScreen({ id: 'missions' })}>
@@ -525,7 +520,17 @@ export function App() {
         return (
           <PlayChoice
             save={save}
-            dailySlot={<DailyCard save={save} onPlay={startDaily} />}
+            dailySlot={
+              <>
+                {evPhase !== 'fora' && (
+                  <div className="event-banner-wrap">
+                    <EventBanner save={save} phase={evPhase} onOpen={() => setScreen({ id: 'event' })} />
+                    {claimableEvent(save) > 0 && <span className="dot-new" aria-label="Prêmios do evento para resgatar" />}
+                  </div>
+                )}
+                <DailyCard save={save} onPlay={startDaily} />
+              </>
+            }
             journeyLine={`Fase ${unlockedUpTo(save)} · ${totalStars(save)} ${totalStars(save) === 1 ? 'estrela' : 'estrelas'}`}
             onBack={() => setScreen({ id: 'menu' })}
             onJourney={() => setScreen({ id: 'journey' })}

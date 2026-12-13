@@ -3913,3 +3913,6 @@ h3,
 .hand.four { gap: 4px; }
 .hand.four .hand-slot { width: clamp(64px, 20vw, 96px); transform: rotate(calc((var(--i) - (var(--n) - 1) / 2) * 4deg)); }
 .deck .vira.vira2 { left: 96px; top: 4px; }
+
+.play-main { position: relative; }
+.play-main .dot-new { position: absolute; top: 8px; right: 10px; }
