@@ -7,6 +7,7 @@ import {
   Lightbulb,
   SortAscending,
   Pause,
+  MagicWand,
   ThumbsDown,
   ThumbsUp,
   TrendUp,
@@ -14,6 +15,7 @@ import {
 import { dailyChallenge, DAILY_ID } from '../state/daily';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { PHRASES } from '../bots/phrases';
+import { autoDecision } from '../bots/ai';
 import { isManilha, isZap, manilhaRank, strength, type Card } from '../engine/cards';
 import { sound } from '../audio/sound';
 import { DEFAULT_LADDER, nextValue, teamOf, valueName, type OpponentProfile, type Seat, type SignalType, type TrucoVote } from '../engine/types';
@@ -328,6 +330,12 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
 
   const seatName = (s: Seat) => players[s].name;
   const myVote = view.votes.find((v) => v.seat === HUMAN);
+  /** "Decide você": a decisão vai para a cabeça do bot (mesmas regras de bom senso). */
+  const decideForMe = () => {
+    const a = autoDecision(view);
+    if (a.type === 'vote') ctrl.humanVote(a.vote);
+    else ctrl.humanAct(a);
+  };
   const pending = view.truco.pending;
   const weAreTrucoed = !!pending && pending.byTeam !== view.team;
   const voteChip = (seat: Seat) => {
@@ -744,6 +752,10 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                 </button>
               ),
             )}
+            <button className="btn vote auto" onClick={decideForMe}>
+              <MagicWand size={18} weight="duotone" />
+              Decide você
+            </button>
           </div>
         </div>
       )}
@@ -804,6 +816,9 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               </button>
             )}
           </div>
+          <button className="btn decide-auto" onClick={decideForMe}>
+            <MagicWand size={18} weight="duotone" /> Decide você
+          </button>
         </Modal>
       )}
 
@@ -847,6 +862,11 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             </button>
             <button className="btn big primary" onClick={() => ctrl.humanAct({ type: 'mao11', play: true })}>
               Jogar
+            </button>
+          </div>
+          <div className="modal-actions">
+            <button className="btn decide-auto" onClick={decideForMe}>
+              <MagicWand size={18} weight="duotone" /> Decide você
             </button>
           </div>
         </Modal>

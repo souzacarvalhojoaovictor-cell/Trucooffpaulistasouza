@@ -1105,3 +1105,19 @@ export function suggestResponse(view: PlayerView): 'aceita' | 'corre' {
 export function quickStrength(view: PlayerView): number {
   return handScore(view.hand.filter((c): c is Card => !!c), view.vira);
 }
+
+/**
+ * "Decide você": o jogador entrega a decisão (truco, voto ou mão de 11) para a cabeça do bot.
+ * Usa as mesmas regras de bom senso dos bots (placar, mão garantida, força da mão).
+ */
+export function autoDecision(view: PlayerView): Action | { type: 'vote'; vote: 'run' | 'accept' | 'raise' } {
+  if (view.legal.mao11Decision) {
+    const sc = (cs: (Card | null)[]) => handScore(cs.filter((c): c is Card => !!c), view.vira);
+    const best = view.partnerHands.reduce((m, p) => Math.max(m, sc(p.cards)), sc(view.hand));
+    return { type: 'mao11', play: best >= 0.42 };
+  }
+  const v = botVote(view);
+  if (view.legal.canVote && !view.legal.mustRespond) return { type: 'vote', vote: v };
+  if (v === 'raise' && !view.legal.canRaise) return { type: 'accept' };
+  return { type: v };
+}
