@@ -143,12 +143,34 @@ export function App() {
 
   useEffect(() => {
     sound.configure(save.settings);
+    sound.setPlayInSilent(save.settings.playInSilent);
   }, [save.settings]);
 
   useEffect(() => {
-    const unlock = () => sound.unlock();
-    window.addEventListener('pointerdown', unlock, { once: true });
-    return () => window.removeEventListener('pointerdown', unlock);
+    // desbloqueia no primeiro toque e segue tentando até o contexto estar rodando
+    const unlock = () => {
+      if (sound.unlock()) {
+        window.removeEventListener('pointerdown', unlock);
+        window.removeEventListener('touchend', unlock);
+      }
+    };
+    const back = () => {
+      if (document.visibilityState === 'visible') {
+        sound.resume();
+        window.addEventListener('pointerdown', unlock);
+        window.addEventListener('touchend', unlock);
+      }
+    };
+    window.addEventListener('pointerdown', unlock);
+    window.addEventListener('touchend', unlock);
+    document.addEventListener('visibilitychange', back);
+    window.addEventListener('pageshow', back);
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('touchend', unlock);
+      document.removeEventListener('visibilitychange', back);
+      window.removeEventListener('pageshow', back);
+    };
   }, []);
 
   const flash = (t: string) => {

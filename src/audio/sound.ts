@@ -50,9 +50,34 @@ class SoundEngine {
   }
 
   /** Deve ser chamado num gesto do usuário (toque) para liberar o áudio no iOS. */
-  unlock() {
-    this.ensure();
-    if (this.musicOn) this.startMusic();
+  unlock(): boolean {
+    const ctx = this.ensure();
+    if (!ctx) return false;
+    // iOS: tocar um buffer mudo dentro do gesto libera o contexto de vez
+    try {
+      const b = ctx.createBuffer(1, 1, 22050);
+      const src = ctx.createBufferSource();
+      src.buffer = b;
+      src.connect(ctx.destination);
+      src.start(0);
+    } catch { /* ignora */ }
+    if (this.musicOn && !this.musicTimer) this.startMusic();
+    return ctx.state === 'running';
+  }
+
+  /** Ao voltar do segundo plano o iOS suspende/interrompe o áudio: retomar. */
+  resume() {
+    if (!this.ctx) return;
+    const st = this.ctx.state as string;
+    if (st === 'suspended' || st === 'interrupted') void this.ctx.resume().catch(() => undefined);
+  }
+
+  /** iPhone: tocar mesmo com a chave do silencioso ligada (Safari 16.4+). */
+  setPlayInSilent(on: boolean) {
+    const nav = navigator as unknown as { audioSession?: { type: string } };
+    if (nav.audioSession) {
+      try { nav.audioSession.type = on ? 'playback' : 'ambient'; } catch { /* ignora */ }
+    }
   }
 
   configure(o: { sfx: boolean; sfxVolume: number; music: boolean; musicVolume: number; vibration: boolean }) {

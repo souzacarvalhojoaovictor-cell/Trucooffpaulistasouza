@@ -41,6 +41,8 @@ export interface Settings {
   /** Ordena a mão da mais fraca para a mais forte ao receber as cartas. */
   autoSortHand: boolean;
   turnTimer: 9 | 12 | 18;
+  /** iPhone: tocar sons mesmo no modo silencioso */
+  playInSilent: boolean;
   rules: HouseRules;
 }
 
@@ -138,6 +140,7 @@ export const DEFAULT_SETTINGS: Settings = {
   hints: false,
   autoSortHand: false,
   turnTimer: 12,
+  playInSilent: true,
   rules: { ...DEFAULT_RULES },
 };
 
