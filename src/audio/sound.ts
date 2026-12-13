@@ -2,7 +2,7 @@
  * Efeitos sonoros e música sintetizados com Web Audio (nenhum arquivo de áudio,
  * nenhuma licença de terceiros, funciona 100% offline).
  */
-type Sfx =
+export type Sfx =
   | 'shuffle'
   | 'deal'
   | 'card'
@@ -21,7 +21,20 @@ type Sfx =
   | 'slap'
   | 'chips'
   | 'thunder'
-  | 'count';
+  | 'count'
+  // Zap de cada kit
+  | 'zapGold'
+  | 'katana'
+  | 'meteor'
+  | 'howl'
+  | 'cannon'
+  | 'wave'
+  | 'clash'
+  | 'roar'
+  | 'zeus'
+  | 'allin'
+  | 'royal'
+  | 'flourish';
 
 class SoundEngine {
   private ctx: AudioContext | null = null;
@@ -193,6 +206,69 @@ class SoundEngine {
         this.noise(0.12, 0.5, 0, 5000);
         this.noise(1.4, 0.6, 0.05, 260, 'lowpass');
         this.tone(55, 1.2, 'sawtooth', 0.12, 0.05, 35);
+        break;
+      case 'zapGold': // brilho dourado + impacto na mesa
+        this.tone(80, 0.35, 'sine', 0.5, 0, 45);
+        this.noise(0.15, 0.5, 0, 700, 'lowpass');
+        [784, 988, 1175, 1568, 1976].forEach((f, i) => this.tone(f, 0.6, 'sine', 0.09, 0.15 + i * 0.06));
+        break;
+      case 'katana': // fumaça, shurikens e corte
+        this.noise(0.5, 0.25, 0, 500, 'lowpass');
+        for (let i = 0; i < 4; i++) this.noise(0.12, 0.18, 0.55 + i * 0.12, 5000);
+        this.noise(0.18, 0.4, 1.15, 6000);
+        this.tone(3200, 0.7, 'sine', 0.08, 1.18, 2400);
+        break;
+      case 'meteor': // assobio caindo + explosão
+        this.tone(1800, 0.75, 'sine', 0.12, 0, 200);
+        this.noise(0.75, 0.2, 0, 2000);
+        this.tone(60, 1.0, 'sine', 0.6, 0.75, 30);
+        this.noise(1.1, 0.6, 0.75, 400, 'lowpass');
+        break;
+      case 'howl': // uivo de lobo
+        this.tone(330, 0.5, 'sine', 0.22, 0.1, 620);
+        this.tone(620, 1.3, 'sine', 0.22, 0.6, 470);
+        this.tone(660, 1.3, 'triangle', 0.06, 0.6, 500);
+        this.noise(0.5, 0.12, 1.4, 1500);
+        break;
+      case 'cannon': // tiro de canhão + moedas
+        this.noise(0.6, 0.7, 0, 300, 'lowpass');
+        this.tone(70, 0.6, 'sine', 0.6, 0, 35);
+        [1318, 1568, 2093, 1760, 2349].forEach((f, i) => this.tone(f, 0.12, 'sine', 0.12, 0.5 + i * 0.08));
+        break;
+      case 'wave': // onda gigante
+        this.noise(1.6, 0.45, 0, 600, 'lowpass');
+        this.noise(1.0, 0.2, 0.5, 3000);
+        this.tone(110, 1.4, 'sine', 0.2, 0, 70);
+        break;
+      case 'clash': // espadas cruzando
+        this.noise(0.25, 0.2, 0, 4000);
+        [2637, 3136, 3951].forEach((f, i) => this.tone(f, 0.9, 'triangle', 0.09, 0.3 + i * 0.01));
+        this.noise(0.08, 0.5, 0.3, 6000);
+        break;
+      case 'roar': // rugido
+        this.tone(140, 0.9, 'sawtooth', 0.18, 0, 70);
+        this.noise(0.9, 0.35, 0, 500, 'lowpass');
+        this.tone(95, 0.9, 'square', 0.08, 0.05, 60);
+        break;
+      case 'zeus': // três raios + coro
+        for (let i = 0; i < 3; i++) this.noise(0.12, 0.45, i * 0.22, 5000);
+        this.noise(1.6, 0.55, 0.1, 240, 'lowpass');
+        [262, 330, 392, 523].forEach((f) => this.tone(f, 1.6, 'triangle', 0.07, 0.7));
+        break;
+      case 'allin': // torre de fichas explodindo
+        for (let i = 0; i < 16; i++) {
+          this.tone(2000 + ((i * 523) % 1400), 0.05, 'triangle', 0.09, i * 0.04);
+          this.noise(0.03, 0.08, i * 0.04, 4000);
+        }
+        this.tone(90, 0.4, 'sine', 0.4, 0, 50);
+        break;
+      case 'royal': // chuva de fichas e diamantes + coroa
+        for (let i = 0; i < 12; i++) this.tone(2200 + ((i * 431) % 1600), 0.08, 'sine', 0.08, i * 0.09);
+        [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.5, 'triangle', 0.16, 1.1 + i * 0.1));
+        break;
+      case 'flourish': // naipes girando
+        [659, 784, 988, 1318].forEach((f, i) => this.tone(f, 0.25, 'triangle', 0.14, i * 0.12));
+        this.tone(1568, 0.8, 'sine', 0.1, 0.6);
         break;
       case 'count':
         this.tone(440, 0.12, 'square', 0.12);

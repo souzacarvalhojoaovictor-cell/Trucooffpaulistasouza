@@ -11,7 +11,7 @@ import {
   ThumbsUp,
   TrendUp,
 } from '@phosphor-icons/react';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { PHRASES } from '../bots/phrases';
 import { isManilha, isZap, manilhaRank, strength, type Card } from '../engine/cards';
 import { sound } from '../audio/sound';
@@ -32,7 +32,7 @@ import { tutorialDeck } from './screens/Tutorial';
 import { ModifierBadges } from './screens/Journey';
 import { TableFx } from './themeArt';
 import { KitIcon } from './cardArt';
-import { ManilhaFx, manilhaFxFor } from './manilhaFx';
+import { ManilhaFx, manilhaFxFor, ZapScene, type ManilhaFxDef, type ManilhaSuit } from './manilhaFx';
 import { activeSetBonus } from '../state/themes';
 import { BOSSES, levelById, matchRules } from '../state/journey';
 
@@ -76,6 +76,9 @@ function TimeRing({ start, duration, size }: { start: number; duration: number; 
     </svg>
   );
 }
+
+/** Momento do impacto de cada cena do Zap (para a tremida da mesa). */
+const ZAP_IMPACT_MS: Record<string, number> = { espacial: 780, pirata: 520, mitologia: 480, viking: 320, ninja: 1150, medieval: 560, mar: 400, bichos: 900 };
 
 export function Table({ setup, save, onAchievement, onProfile, onSettings, onFinish, onExit }: Props) {
   const [ui, setUi] = useState<UiState | null>(null);
@@ -193,6 +196,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
 
   const fxSeen = useRef(new Set<string>());
   const [feltShake, setFeltShake] = useState(0);
+  const [zapFx, setZapFx] = useState<{ key: string; fx: ManilhaFxDef; x: number; y: number; card: ReactNode } | null>(null);
   if (!ui) return <div className="screen" />;
   const ctrl = ctrlRef.current!;
   const { view, players } = ui;
@@ -511,13 +515,26 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           const { x, y } = lay.played[pl.seat];
           const winner = shownRound.winnerSeat === pl.seat;
           const fxKey = `${view.handNo}-${shownRoundIdx}-${pl.seat}`;
-          const mfx = !pl.covered && view.vira && pl.card && isManilha(pl.card, view.vira) ? manilhaFxFor(kitFor(pl.seat)?.kit, isZap(pl.card, view.vira)) : null;
+          const mfx =
+            !pl.covered && view.vira && pl.card && isManilha(pl.card, view.vira)
+              ? manilhaFxFor(kitFor(pl.seat)?.kit, isZap(pl.card, view.vira), (pl.card.suit === 'p' ? 'o' : pl.card.suit) as ManilhaSuit)
+              : null;
+          const cardNode = pl.covered ? <CardBack back={backOf(pl.seat)} /> : <CardView card={pl.card} vira={view.vira} highlight={highlight} front={front} suits={suits} kit={kitFor(pl.seat)} />;
           if (mfx && !fxSeen.current.has(fxKey)) {
             fxSeen.current.add(fxKey);
             queueMicrotask(() => {
               sound.play(mfx.sound);
-              if (!reduced && mfx.tier >= 3) {
-                setFeltShake(mfx.tier >= 5 ? 2 : 1);
+              if (mfx.scene) {
+                // Zap: cena exclusiva na mesa inteira
+                setZapFx({ key: fxKey, fx: mfx, x, y, card: cardNode });
+                window.setTimeout(() => setZapFx((z) => (z?.key === fxKey ? null : z)), (reduced ? 0.9 : mfx.dur) * 1000 + 150);
+                if (!reduced && mfx.shake) {
+                  const at = ZAP_IMPACT_MS[mfx.scene] ?? 150;
+                  window.setTimeout(() => setFeltShake(mfx.shake + 1), at);
+                  window.setTimeout(() => setFeltShake(0), at + 900);
+                }
+              } else if (!reduced && mfx.shake) {
+                setFeltShake(1);
                 window.setTimeout(() => setFeltShake(0), 600);
               }
             });
@@ -525,7 +542,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           return (
             <div
               key={`${view.handNo}-${shownRoundIdx}-${pl.seat}`}
-              className={`played ${mfx ? 'mfx-hit' : ''} ${winner ? 'winner' : ''} ${shownRound.result !== null && !winner ? 'faded' : ''}`}
+              className={`played ${mfx ? (mfx.scene ? `zap-hit zap-${mfx.scene}` : 'mfx-hit') : ''} ${winner ? 'winner' : ''} ${shownRound.result !== null && !winner ? 'faded' : ''}`}
               style={{
                 left: x,
                 top: y,
@@ -535,11 +552,13 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                 ['--from-y' as string]: `${(pp.y / 100) * feltSize.h - y}px`,
               }}
             >
-              {pl.covered ? <CardBack back={backOf(pl.seat)} /> : <CardView card={pl.card} vira={view.vira} highlight={highlight} front={front} suits={suits} kit={kitFor(pl.seat)} />}
-              {mfx && <ManilhaFx fx={mfx} reduced={reduced} />}
+              {cardNode}
+              {mfx && !mfx.scene && <ManilhaFx fx={mfx} reduced={reduced} />}
             </div>
           );
         })}
+
+        {zapFx && <ZapScene key={zapFx.key} fx={zapFx.fx} x={zapFx.x} y={zapFx.y} reduced={reduced} card={zapFx.card} />}
 
         {/* mão mostrada pelo jogador */}
 
