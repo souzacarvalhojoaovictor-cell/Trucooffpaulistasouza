@@ -3,7 +3,7 @@
  * neve, fogos e a tela com as missões do evento e o Chefão de Natal.
  */
 import { useEffect, useState } from 'react';
-import { CheckCircle, Coins, Crown, Gift, LockSimple, Snowflake, Sparkle, Star } from '@phosphor-icons/react';
+import { CheckCircle, Coins, Crown, Gift, LockSimple, Snowflake, Sparkle } from '@phosphor-icons/react';
 import { ChestArt } from '../chestArt';
 import { LEVEL_LABEL } from '../App';
 import { itemById, themeItems, isOwned } from '../../state/catalog';
@@ -16,6 +16,11 @@ import { countdown } from './Shop';
 import { ItemThumb } from './ItemPreview';
 import { ModifierBadges } from './Journey';
 import { sound } from '../../audio/sound';
+
+/** Biscoito de Natal: a "estrela" da Trilha de Natal (desenho game-icons, CC BY 3.0). */
+export function Biscoito({ size = 16, on = true, className = '' }: { size?: number; on?: boolean; className?: string }) {
+  return <img src={`${import.meta.env.BASE_URL}event/biscoito.png`} width={size} height={size} alt="" className={`biscoito ${on ? 'on' : 'off'} ${className}`} draggable={false} />;
+}
 
 /** Neve leve caindo (menu e tela do evento). */
 export function Snow({ n = 26 }: { n?: number }) {
@@ -95,7 +100,7 @@ export function EventScreen({ save, update, flash, onBack, onPlay }: { save: Sav
     if (!r.prize) return;
     update((s) => claimTrailPrize(s, n).save);
     sound.play('coins');
-    flash(`Prêmio de ${n} estrelas: ${r.prize.item && r.coins >= 300 ? `${r.prize.label} (já tinha: +${r.coins} moedas)` : r.prize.label}`);
+    flash(`Prêmio de ${n} biscoitos: ${r.prize.item && r.coins >= 300 ? `${r.prize.label} (já tinha: +${r.coins} moedas)` : r.prize.label}`);
   };
   const natal = EVENT_MISSIONS.filter((m) => m.phase === 'natal');
   const rev = EVENT_MISSIONS.filter((m) => m.phase === 'reveillon');
@@ -181,10 +186,10 @@ export function EventScreen({ save, update, flash, onBack, onPlay }: { save: Sav
             <span className="trail-title">
               Trilha de Natal
               <span className="trail-count">
-                <Star size={14} weight="fill" /> {total}/{TRAIL_LEVELS.length * 3}
+                <Biscoito size={18} /> {total}/{TRAIL_LEVELS.length * 3}
               </span>
             </span>
-            <small>Vença as fases, junte estrelas e troque por prêmios: quanto melhor o prêmio, mais estrelas.</small>
+            <small>Vença as fases, junte biscoitos e troque por prêmios: quanto melhor o prêmio, mais biscoitos.</small>
           </h3>
           <div className="trail-prizes" role="list">
             <span className="tp-bar" aria-hidden>
@@ -201,7 +206,7 @@ export function EventScreen({ save, update, flash, onBack, onPlay }: { save: Sav
                   </span>
                   <small className="tp-label">{p.label}</small>
                   <b className="tp-stars">
-                    {got ? <CheckCircle size={13} weight="fill" /> : <Star size={11} weight="fill" />} {p.stars}
+                    {got ? <CheckCircle size={13} weight="fill" /> : <Biscoito size={13} />} {p.stars}
                   </b>
                 </button>
               );
@@ -224,9 +229,9 @@ export function EventScreen({ save, update, flash, onBack, onPlay }: { save: Sav
                       {final && <> · prêmio: kit Natal do Zap {kitOwned && <CheckCircle size={12} weight="fill" />}</>}
                     </small>
                     <ModifierBadges mods={l.modifiers} compact />
-                    <span className="tn-stars" aria-label={`${stars.filter(Boolean).length} de 3 estrelas`}>
+                    <span className="tn-stars" aria-label={`${stars.filter(Boolean).length} de 3 biscoitos`}>
                       {stars.map((g, k) => (
-                        <Star key={k} size={14} weight={g ? 'fill' : 'regular'} className={g ? 'on' : ''} />
+                        <Biscoito key={k} size={17} on={g} />
                       ))}
                     </span>
                   </span>

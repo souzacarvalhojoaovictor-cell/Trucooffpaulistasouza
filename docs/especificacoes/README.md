@@ -44,6 +44,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `35-bots-mostrando-a-mao-raro.md` | Bot mostrar a mão/“Era blefe” fica raro: 1 a cada 3 partidas por bot, nunca em mãos seguidas, ~10% após blefe e ~5% com carta forte, personalidade (Zoeiro/Calculista), menos no Difícil/Mestre. |
 | `36-filtros-inventario.md` | Botão Filtros no inventário com 3 abas: Raridade (quais aparecem), Ordenar (raridade, preço, nome, meus/faltando primeiro) e Grupo (coleções, Natal, Réveillon, Jornada, avulsos). |
 | `37-decide-voce-natal-jornada-duplicacao.md` | Botão "Decide você" nas decisões; evento de Natal vira mini jornada; correção definitiva da duplicação de baús/missões na sincronização; sem emojis no evento; publicar cada item. |
+| `38-biscoitos-trilha-natal.md` | Na Trilha de Natal as estrelas viram biscoitos de Natal (imagem PNG gratuita do game-icons). |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

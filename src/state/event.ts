@@ -145,9 +145,9 @@ export const EVENT_BOSS_LEVEL: JourneyLevel = {
 // ---------------------------------------------------------------- Trilha de Natal (pedido 37)
 /**
  * Mini jornada do evento: 7 fases com regras especiais e um adversário diferente em cada,
- * terminando no Noel do Zap. Cada fase vale até 3 estrelas; os prêmios saem pelo total de
- * estrelas da trilha — quanto melhor o prêmio, mais estrelas ele pede.
- * As estrelas ficam no registro de resgates (evento:<ano>:f<fase>-<estrela>): nunca se perdem
+ * terminando no Noel do Zap. Cada fase vale até 3 biscoitos de Natal (as "estrelas" do evento);
+ * os prêmios saem pelo total — quanto melhor o prêmio, mais biscoitos ele pede.
+ * Os biscoitos ficam no registro de resgates (evento:<ano>:f<fase>-<estrela>): nunca se perdem
  * nem duplicam na sincronização.
  */
 const T = (l: Omit<JourneyLevel, 'target' | 'reward'> & { target?: number; coins?: number }): JourneyLevel => ({ target: 12, reward: { coins: l.coins ?? 60 }, ...l });
@@ -199,7 +199,7 @@ export interface TrailPrize {
   item?: string;
   label: string;
 }
-/** Prêmios por estrelas (24 no total): quanto melhor, mais estrelas. */
+/** Prêmios por biscoitos (24 no total): quanto melhor, mais biscoitos. */
 export const TRAIL_PRIZES: TrailPrize[] = [
   { stars: 3, coins: 100, label: '100 moedas' },
   { stars: 6, chest: 'incomum', label: 'Baú Incomum' },
@@ -238,7 +238,7 @@ export function claimTrailPrize(s: SaveData, n: number, now = new Date()): { sav
     if (next.owned.includes(p.item)) coins += 300;
     else next = { ...next, owned: [...next.owned, p.item] };
   }
-  if (p.chest) next = grantChest(next, p.chest, `Trilha de Natal: ${n} estrelas`);
+  if (p.chest) next = grantChest(next, p.chest, `Trilha de Natal: ${n} biscoitos`);
   next = record({ ...next, coins: next.coins + coins }, rid.event(st.year, prizeKey(n)), coins);
   return { save: next, prize: p, coins };
 }
