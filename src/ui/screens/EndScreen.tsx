@@ -9,8 +9,10 @@ import { ChipRain } from '../design';
 import { RuneRain, ThemeRain } from '../themeArt';
 import { THEMES } from '../../state/catalog';
 import { Biscoito, Fireworks } from './Event';
+import { RankedEndBanner } from './Ranked';
+import type { RankedResult } from '../../state/ranked';
 
-export function EndScreen({ names = ['NÓS', 'ELES'], summary, setup, coinsDelta, unlocked, normal, trailStars, coins, setBonus, reveillon, onAgain, onMenu, onMissions }: { reveillon?: boolean; trailStars?: [boolean, boolean, boolean]; names?: [string, string]; setBonus?: string | null; summary: MatchSummary; setup: GameSetup; coinsDelta: number; unlocked: string[]; normal?: NormalInfo; coins: number; onAgain: () => void; onMenu: () => void; onMissions: () => void }) {
+export function EndScreen({ names = ['NÓS', 'ELES'], summary, setup, coinsDelta, unlocked, normal, trailStars, ranked, coins, setBonus, reveillon, onAgain, onMenu, onMissions }: { reveillon?: boolean; ranked?: RankedResult; trailStars?: [boolean, boolean, boolean]; names?: [string, string]; setBonus?: string | null; summary: MatchSummary; setup: GameSetup; coinsDelta: number; unlocked: string[]; normal?: NormalInfo; coins: number; onAgain: () => void; onMenu: () => void; onMissions: () => void }) {
   const bonusTheme = setBonus ? THEMES.find((t) => t.id === setBonus) : undefined;
   const canAgain = setup.stake === null || coins >= setup.stake;
   return (
@@ -51,6 +53,7 @@ export function EndScreen({ names = ['NÓS', 'ELES'], summary, setup, coinsDelta
           </div>
         );
       })()}
+      {ranked && <RankedEndBanner result={ranked} />}
       <div className="end-title">{summary.won ? 'Vitória!' : summary.aborted ? 'Partida abandonada' : 'Derrota'}</div>
       <div className="end-score">
         <div>

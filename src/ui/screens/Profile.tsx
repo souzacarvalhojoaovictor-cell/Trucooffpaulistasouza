@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { ownedAvatars } from '../../state/catalog';
 import type { SaveData } from '../../state/store';
 import { Header } from '../App';
-import { Avatar } from '../common';
+import { Avatar, RankBadge } from '../common';
+import { rankedState, rankLabel } from '../../state/ranked';
 import { FloatingDecor } from '../design';
 import { AccountPanel } from './Account';
 
@@ -19,6 +20,11 @@ export function ProfileScreen({ save, update, onBack, syncNow, flash }: { save: 
       <div className="center">
         <Avatar id={current} size={112} frame={save.equipped.frame} />
       </div>
+      {save.ranked && (
+        <div className="center prof-rank">
+          <RankBadge points={rankedState(save).points} size={26} showLabel /> <span className="muted small">· {rankedState(save).points} PR · melhor da temporada: {rankLabel(rankedState(save).best)}</span>
+        </div>
+      )}
       <AccountPanel save={save} onSynced={(s) => update(() => s)} syncNow={syncNow} flash={flash} />
       <label className="field">
         <span>Nome</span>

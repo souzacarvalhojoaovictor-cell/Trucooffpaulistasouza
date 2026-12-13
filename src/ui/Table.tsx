@@ -30,7 +30,8 @@ import { DozeEdges, TrucoBanner } from './TrucoBanner';
 import { SignalChip, SignalIcon } from './SignalIcon';
 import { tableLayout } from './tableLayout';
 import { ChipIcon } from './design';
-import { Avatar, Modal, PlayerName } from './common';
+import { Avatar, Modal, PlayerName, RankBadge } from './common';
+import { rankedState } from '../state/ranked';
 import { SettingsPanel } from './screens/Settings';
 import { tutorialDeck } from './screens/Tutorial';
 import { ModifierBadges } from './screens/Journey';
@@ -330,6 +331,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   });
 
   const seatName = (s: Seat) => players[s].name;
+  /** Ranqueado: selo da divisão ao lado do nome (bots com pontuação parecida). */
+  const rankPts = setup.ranked ? rankedState(save).points : null;
   const myVote = view.votes.find((v) => v.seat === HUMAN);
   /** "Decide você": a decisão vai para a cabeça do bot (mesmas regras de bom senso). */
   const decideForMe = () => {
@@ -423,6 +426,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               </button>
               <span className={`team-plate ${partner ? 'us' : 'them'}`} style={nameStyle(p.name, box.w)}>
                 <PlayerName name={shortName(p.name, Math.floor(box.w / 7.5))} fx={lookOf(p).nameFx} />
+                {rankPts !== null && <RankBadge points={Math.max(0, rankPts + ((p.seat * 37) % 90) - 45)} size={14} />}
               </span>
               <div className={`mini-hand ${ph ? '' : 'fanned'}`} aria-label={`${view.handSizes[p.seat]} cartas`}>
                 {ph
@@ -625,6 +629,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             </span>
             <span className="team-plate us">
               <PlayerName name={players[HUMAN].name} fx={save.equipped.nameFx} />
+              {rankPts !== null && <RankBadge points={rankPts} size={16} />}
             </span>
             {view.dealer === HUMAN && <span className="dealer-chip static">Pé</span>}
             {voteChip(HUMAN)}

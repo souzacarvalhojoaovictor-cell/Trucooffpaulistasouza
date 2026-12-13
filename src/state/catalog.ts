@@ -141,6 +141,13 @@ export function avatarUrl(id: string): string {
 const FRAMES: ShopItem[] = [
   { id: 'frame:nenhuma', kind: 'frame', name: 'Sem moldura', rarity: 'comum', price: 0 },
   { id: 'frame:madeira', kind: 'frame', name: 'Lasca de Ipê', rarity: 'comum', price: 60, css: 'repeating-linear-gradient(45deg,#6b3d1c 0 3px,#8b5a2b 3px 7px,#5a3215 7px 9px)' },
+  // molduras de temporada do Ranqueado (pedido 32.3): só pela maior divisão da temporada
+  { id: 'frame:rank-bronze', kind: 'frame', name: 'Temporada Bronze', rarity: 'comum', price: 0, exclusive: 'Ranqueado · chegar ao Bronze numa temporada', css: 'conic-gradient(#d08a4a,#5a3215,#f0b070,#5a3215,#d08a4a)' },
+  { id: 'frame:rank-prata', kind: 'frame', name: 'Temporada Prata', rarity: 'incomum', price: 0, exclusive: 'Ranqueado · chegar à Prata numa temporada', css: 'conic-gradient(#f4f6fa,#6a7280,#d8dde6,#4a5260,#f4f6fa)' },
+  { id: 'frame:rank-ouro', kind: 'frame', name: 'Temporada Ouro', rarity: 'raro', price: 0, exclusive: 'Ranqueado · chegar ao Ouro numa temporada', css: 'conic-gradient(#fff2b0,#b08a2a,#ffd76a,#7a5a10,#fff2b0)' },
+  { id: 'frame:rank-platina', kind: 'frame', name: 'Temporada Platina', rarity: 'raro', price: 0, exclusive: 'Ranqueado · chegar à Platina numa temporada', css: 'conic-gradient(#d0fff6,#12524a,#7ae0d0,#1a8a7a,#d0fff6)' },
+  { id: 'frame:rank-diamante', kind: 'frame', name: 'Temporada Diamante', rarity: 'epico', price: 0, exclusive: 'Ranqueado · chegar ao Diamante numa temporada', css: 'conic-gradient(#e0ecff,#1a2f7a,#8ab8ff,#3a5ad8,#e0ecff,#1a2f7a)' },
+  { id: 'frame:rank-lenda', kind: 'frame', name: 'Temporada Lenda', rarity: 'lendario', price: 0, exclusive: 'Ranqueado · chegar à Lenda numa temporada', css: 'conic-gradient(#ffd76a,#ff7a9a,#5a0a2a,#ffd76a,#ff7a9a,#5a0a2a,#ffd76a)' },
   { id: 'frame:bronze', kind: 'frame', name: 'Bronze de Boteco', rarity: 'comum', price: 110, css: 'conic-gradient(#cd7f32,#7a4a1c,#e9a96b,#7a4a1c,#cd7f32)' },
   { id: 'frame:cobre', kind: 'frame', name: 'Cobre Velho', rarity: 'comum', price: 140, css: 'conic-gradient(#b87333,#5e3a1a,#d9905a,#5e3a1a,#b87333)' },
   { id: 'frame:prata', kind: 'frame', name: 'Prata da Casa', rarity: 'incomum', price: 220, css: 'conic-gradient(#eee,#9aa,#fff,#889,#eee)' },

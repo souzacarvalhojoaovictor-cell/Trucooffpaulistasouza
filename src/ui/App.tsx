@@ -46,6 +46,8 @@ import { Inventory } from './screens/Inventory';
 import { Shop } from './screens/Shop';
 import { StatsScreen } from './screens/Stats';
 import { BetSelect, DifficultySelect, ModeSelect, PlayChoice } from './screens/Select';
+import { RankedScreen } from './screens/Ranked';
+import { applyRanked, rankedLevel, rankedState, settleSeason, type RankedResult } from '../state/ranked';
 import { activeSetBonus, equipItems } from '../state/themes';
 import { JourneyEnd, JourneyMap } from './screens/Journey';
 import { MissionsScreen } from './screens/Missions';
@@ -68,6 +70,8 @@ export type GameSetup = {
   /** Desafio diário: data e semente das cartas (pedido 32.2). */
   daily?: string;
   seed?: number;
+  /** Partida ranqueada (pedido 32.3). */
+  ranked?: boolean;
   key: number;
 };
 
@@ -82,7 +86,8 @@ type Screen =
   | { id: 'difficulty'; mode: ModeKey }
   | { id: 'bet'; mode: ModeKey }
   | { id: 'game'; setup: GameSetup }
-  | { id: 'end'; setup: GameSetup; summary: MatchSummary; coinsDelta: number; unlocked: string[]; normal?: NormalInfo; trailStars?: [boolean, boolean, boolean] }
+  | { id: 'end'; setup: GameSetup; summary: MatchSummary; coinsDelta: number; unlocked: string[]; normal?: NormalInfo; trailStars?: [boolean, boolean, boolean]; ranked?: RankedResult }
+  | { id: 'ranked' }
   | { id: 'missions' }
   | { id: 'event' }
   | { id: 'shop'; focus?: string }
@@ -207,6 +212,13 @@ export function App() {
     const fresh = syncAchievements(refreshMissions(save)).save;
     if (fresh !== save) update((s) => (s === save ? fresh : syncAchievements(refreshMissions(s)).save));
   }, [save, update]);
+  // ranqueado: fim de temporada entrega o prêmio da maior divisão (uma vez só)
+  useEffect(() => {
+    const r = settleSeason(save);
+    if (r.save === save) return;
+    update((s) => settleSeason(s).save);
+    if (r.prize) flash(`Temporada encerrada: ${r.prize.division.name}! Moldura e baú no seu inventário.`);
+  }, [save, update]);
   // troca de dia com o app aberto
   useEffect(() => {
     const id = window.setInterval(() => update((s) => refreshMissions(s)), 60_000);
@@ -223,7 +235,7 @@ export function App() {
       update(() => placed);
     }
     unlockedRef.current = [];
-    if (!setup.tutorial && !isEventLevel(setup.journey) && !setup.daily) {
+    if (!setup.tutorial && !isEventLevel(setup.journey) && !setup.daily && !setup.ranked) {
       const last: LastSetup = {
         kind: setup.journey ? 'jornada' : setup.stake !== null ? 'apostado' : 'normal',
         mode: setup.mode,
@@ -242,6 +254,11 @@ export function App() {
     startGame({ mode: c.level.mode, level: c.level.level, aggressive: false, stake: null, journey: DAILY_ID, daily: c.date, seed: c.seed });
   };
 
+  const startRanked = (mode: ModeKey) => {
+    const r = rankedState(saveRef.current);
+    startGame({ mode, level: rankedLevel(r.points), aggressive: false, stake: null, ranked: true });
+  };
+
   const startJourney = (id: number) => {
     const l = levelById(id);
     if (!l) return;
@@ -252,6 +269,29 @@ export function App() {
     if (setup.tutorial) {
       update((s) => ({ ...s, tutorialDone: true }));
       setScreen({ id: 'menu' });
+      return;
+    }
+    if (setup.ranked) {
+      // ranqueado: pontos de ranque, sem moedas; conta para estatísticas e missões
+      const result = applyRanked(saveRef.current, summary).result;
+      update((s) => {
+        let next = applyRanked(s, summary).save;
+        const st = { ...next.stats[setup.mode] };
+        st.games += 1;
+        if (summary.won) {
+          st.wins += 1;
+          st.streak += 1;
+          st.bestStreak = Math.max(st.bestStreak, st.streak);
+        } else st.streak = 0;
+        for (const k of ['trucosAsked', 'trucosAskedWon', 'trucosAccepted', 'trucosRan', 'zapWins', 'mao11Played', 'mao11Won'] as const) st[k] += summary.stats[k] ?? 0;
+        next.stats = { ...next.stats, [setup.mode]: st };
+        next = applyMatch(next, { mode: setup.mode, level: setup.level, stake: null, summary });
+        next = applyEventMatch(next, { mode: setup.mode, level: setup.level, stake: null, summary });
+        const sync = syncAchievements(next);
+        for (const id of sync.unlocked) if (!unlockedRef.current.includes(id)) unlockedRef.current.push(id);
+        return sync.save;
+      });
+      window.setTimeout(() => setScreen({ id: 'end', setup, summary, coinsDelta: 0, unlocked: unlockedRef.current.slice(), ranked: result }), summary.aborted ? 0 : 1800);
       return;
     }
     if (setup.daily) {
@@ -491,6 +531,7 @@ export function App() {
             onJourney={() => setScreen({ id: 'journey' })}
             onNormal={() => setScreen({ id: 'mode', apostado: false })}
             onApostado={() => setScreen({ id: 'mode', apostado: true })}
+            onRanked={() => setScreen({ id: 'ranked' })}
             repeatLabel={repeatLabel}
             onRepeat={
               canRepeat
@@ -579,12 +620,13 @@ export function App() {
             unlocked={screen.unlocked}
             normal={screen.normal}
             trailStars={screen.trailStars}
+            ranked={screen.ranked}
             coins={save.coins}
             setBonus={activeSetBonus(save)?.id ?? null}
             names={teamNames}
             onMissions={() => setScreen({ id: 'missions' })}
             reveillon={evPhase === 'reveillon'}
-            onAgain={() => startGame({ ...screen.setup })}
+            onAgain={() => (screen.setup.ranked ? startRanked(screen.setup.mode) : startGame({ ...screen.setup }))}
             onMenu={() => setScreen({ id: 'menu' })}
           />
         );
@@ -594,6 +636,8 @@ export function App() {
         const from = screen.from;
         return <Inventory save={save} update={update} onBack={() => setScreen(from === 'shop' ? { id: 'shop' } : { id: 'menu' })} onShop={(focus) => setScreen({ id: 'shop', focus })} onJourney={(focus) => setScreen({ id: 'journey', focus })} flash={flash} />;
       }
+      case 'ranked':
+        return <RankedScreen save={save} onBack={() => setScreen({ id: 'play' })} onPlay={startRanked} />;
       case 'dailyEnd':
         return (
           <DailyEnd

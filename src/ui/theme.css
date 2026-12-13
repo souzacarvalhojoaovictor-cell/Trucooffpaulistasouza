@@ -3848,3 +3848,36 @@ h3,
 .biscoito { display: inline-block; vertical-align: middle; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
 .biscoito.off { filter: grayscale(1) brightness(0.55); opacity: 0.45; }
 .trail-end .te-star.new .biscoito { filter: drop-shadow(0 0 8px #ffd76a); }
+
+/* Ranqueado (pedido 32.3) */
+.rank-badge { display: inline-flex; align-items: center; gap: 5px; vertical-align: middle; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
+.rank-badge .rb-label { font-size: 15px; }
+.team-plate .rank-badge { margin-left: 3px; }
+.prof-rank { display: flex; align-items: center; justify-content: center; gap: 4px; margin: -4px 0 10px; }
+.rk-hero { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 18px; background: radial-gradient(circle at 20% 30%, color-mix(in srgb, var(--rk) 28%, transparent), rgba(0, 0, 0, 0.35) 70%); border: 1px solid color-mix(in srgb, var(--rk) 55%, transparent); margin-bottom: 10px; }
+.rk-hero .rank-badge { animation: rk-float 3s ease-in-out infinite; }
+@keyframes rk-float { 50% { transform: translateY(-4px); } }
+.rk-info { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.rk-name { font-family: var(--font-display, Georgia, serif); font-size: 26px; color: var(--rk); }
+.rk-pr { font-weight: 800; }
+.rk-bar { height: 8px; border-radius: 6px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.rk-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--rk), #fff); }
+.rk-shield { color: #7ad8ff; display: inline-flex; align-items: center; gap: 4px; }
+.rk-rules { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; opacity: 0.85; margin: 0 0 10px; }
+.rk-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.rk-mode { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; }
+.rk-mode .mini-table, .rk-mode svg { max-width: 76px; max-height: 76px; }
+.rk-prizes { list-style: none; padding: 0; margin: 0 0 16px; display: flex; flex-direction: column; gap: 6px; }
+.rk-prizes li { display: grid; grid-template-columns: 30px 74px 44px 1fr 18px; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 12px; background: rgba(0, 0, 0, 0.3); opacity: 0.6; }
+.rk-prizes li.reached { opacity: 1; }
+.rk-prizes li.cur { border: 1px solid rgba(255, 215, 106, 0.6); }
+.rk-prizes .rk-prize-thumb { width: 40px; height: 40px; overflow: hidden; display: grid; place-items: center; }
+.rk-prizes .rk-prize-thumb > * { max-width: 40px; max-height: 40px; }
+.rk-prizes small { font-size: 11px; opacity: 0.85; }
+.rk-end { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 14px; background: rgba(0, 0, 0, 0.35); margin: 4px auto 8px; }
+.rk-end > div { display: flex; flex-direction: column; }
+.rk-end b { font-size: 22px; }
+.rk-end.up b { color: #9ff0b0; }
+.rk-end.down b { color: #ff9a9a; }
+.rk-end.promo { border: 1px solid #ffd76a; box-shadow: 0 0 18px rgba(255, 215, 106, 0.4); animation: tp-pulse 1.6s ease-in-out infinite; }
+.ranked-card .choice-art { display: grid; place-items: center; }

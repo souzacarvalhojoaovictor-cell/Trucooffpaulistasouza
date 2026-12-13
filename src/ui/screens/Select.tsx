@@ -2,6 +2,8 @@
  * Telas de escolha antes da partida: modo, dificuldade e aposta.
  * Os cartões ocupam a altura disponível; fundo animado igual ao do menu.
  */
+import { rankedState, rankLabel } from '../../state/ranked';
+import { RankBadge } from '../common';
 import { ArrowClockwise, Club, Diamond, Heart, LockSimple, MapTrifold, Spade } from '@phosphor-icons/react';
 import type { CSSProperties, ReactNode } from 'react';
 import type { Level } from '../../bots/ai';
@@ -211,6 +213,7 @@ export function PlayChoice({
   onJourney,
   onNormal,
   onApostado,
+  onRanked,
   onRepeat,
   repeatLabel,
   dailySlot,
@@ -222,6 +225,7 @@ export function PlayChoice({
   onJourney: () => void;
   onNormal: () => void;
   onApostado: () => void;
+  onRanked: () => void;
   onRepeat: (() => void) | null;
   repeatLabel: string;
 }) {
@@ -266,6 +270,16 @@ export function PlayChoice({
         <span className="desc">Aposte moedas contra bots mais fortes</span>
         <span className="choice-stat">
           Saldo <Coins n={save.coins} animate={false} />
+        </span>
+      </button>
+      <button className="btn big choice rich play-card ranked-card" onClick={onRanked}>
+        <span className="choice-art">
+          <RankBadge points={rankedState(save).points} size={50} />
+        </span>
+        <b>RANQUEADO</b>
+        <span className="desc">Suba de Bronze até Lenda · sem apostas</span>
+        <span className="choice-stat">
+          {rankLabel(rankedState(save).points)} · {rankedState(save).points} PR
         </span>
       </button>
     </SelectShell>

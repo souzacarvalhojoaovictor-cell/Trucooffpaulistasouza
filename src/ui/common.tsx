@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Crown } from '@phosphor-icons/react';
 import { hasDailyCrown } from '../state/cloud';
+import { divisionOf, rankLabel, ROMAN, tierOf } from '../state/ranked';
 import { ChipIcon, CountUp } from './design';
 import { avatarUrl, itemById, RARITY, type Rarity } from '../state/catalog';
 import { dailyAvailable, localDate, type SaveData } from '../state/store';
@@ -107,6 +108,35 @@ export function PlayerName({ name, fx }: { name: string; fx?: string }) {
   return (
     <span className="pname" title={name}>
       <span className={`pname-text ${key}`}>{name}</span>
+    </span>
+  );
+}
+
+/** Selo da divisão do Ranqueado (escudo com a cor da divisão e o degrau). */
+export function RankBadge({ points, size = 22, showLabel = false }: { points: number; size?: number; showLabel?: boolean }) {
+  const d = divisionOf(points);
+  const t = tierOf(points);
+  const gid = `rb-${d.id}`;
+  return (
+    <span className={`rank-badge rb-${d.id}`} title={rankLabel(points)}>
+      <svg width={size} height={size * 1.15} viewBox="0 0 40 46" aria-hidden>
+        <defs>
+          <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={d.color} />
+            <stop offset="1" stopColor={d.dark} />
+          </linearGradient>
+        </defs>
+        <path d="M20 2 L37 8 L35 28 C33 36 26 41 20 44 C14 41 7 36 5 28 L3 8 Z" fill={`url(#${gid})`} stroke="#120a04" strokeWidth="2.5" />
+        <path d="M20 6 L33 11 L31.5 27 C30 33 25 37 20 39.5" fill="none" stroke="rgba(255,255,255,.45)" strokeWidth="2" />
+        {d.id === 'lenda' ? (
+          <path d="M20 13 L23 21 L31 21 L24.5 26 L27 34 L20 29 L13 34 L15.5 26 L9 21 L17 21 Z" fill="#fff6d0" stroke="#5a0a2a" strokeWidth="1.5" />
+        ) : (
+          <text x="20" y="29" textAnchor="middle" fontSize="15" fontWeight="900" fontFamily="Georgia, serif" fill="#fff" stroke="#120a04" strokeWidth="0.8" paintOrder="stroke">
+            {t ? ROMAN[t] : ''}
+          </text>
+        )}
+      </svg>
+      {showLabel && <b className="rb-label">{rankLabel(points)}</b>}
     </span>
   );
 }

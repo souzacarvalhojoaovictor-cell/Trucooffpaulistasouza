@@ -90,6 +90,7 @@ export interface SaveData {
   rewards: RewardLedger;
   /** Desafio diário: última tentativa oficial e sequência (pedido 32.2). */
   daily?: import('./daily').DailySave;
+  ranked?: import('./ranked').RankedSave;
   /** Marca de cada envio para a nuvem: confirma se o último envio chegou mesmo sem resposta. */
   syncRev?: string;
 }

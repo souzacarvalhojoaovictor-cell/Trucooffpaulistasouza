@@ -101,6 +101,8 @@ export function mergeSaves(base: SaveData | null, local: SaveData, remote: SaveD
   }
   // desafio diário: fica a tentativa do dia mais recente (números não se somam)
   if (local.daily || remote.daily) m.daily = (local.daily?.date ?? '') >= (remote.daily?.date ?? '') ? local.daily : remote.daily;
+  // ranqueado: temporadas diferentes não se misturam (fica a mais nova inteira)
+  if (local.ranked && remote.ranked && local.ranked.season !== remote.ranked.season) m.ranked = local.ranked.season > remote.ranked.season ? local.ranked : remote.ranked;
   // resgate feito nos dois aparelhos antes de sincronizar: as moedas contam uma vez só
   if (base) m.coins -= doubleCountedCoins(base, local, remote);
   const out = migrate({ ...m, version: Math.max(local.version, remote.version) });
