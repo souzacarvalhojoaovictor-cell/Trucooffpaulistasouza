@@ -1,3 +1,4 @@
+import { claimed, record, rid } from './rewards';
 import { ALL_ITEMS, CATEGORIES, collectionProgress, isOwned, THEMES, themeItems } from './catalog';
 import { MILESTONES, WORLDS, totalStars } from './journey';
 import type { ModeKey, ModeStats, SaveData } from './store';
@@ -110,9 +111,9 @@ export function claimableAchievements(s: SaveData): string[] {
 
 export function claimAchievement(s: SaveData, id: string, now = new Date()): { save: SaveData; reward: number } {
   const a = ACHIEVEMENTS.find((x) => x.id === id);
-  if (!a || !s.achievements[id] || s.achievementsClaimed[id]) return { save: s, reward: 0 };
+  if (!a || !s.achievements[id] || s.achievementsClaimed[id] || claimed(s, rid.achievement(id))) return { save: s, reward: 0 };
   return {
-    save: { ...s, coins: s.coins + a.reward, achievementsClaimed: { ...s.achievementsClaimed, [id]: now.toISOString() } },
+    save: record({ ...s, coins: s.coins + a.reward, achievementsClaimed: { ...s.achievementsClaimed, [id]: now.toISOString() } }, rid.achievement(id), a.reward),
     reward: a.reward,
   };
 }
@@ -130,4 +131,17 @@ export function worldPrizes(world: number): string[] {
   const fromLevels = ALL_ITEMS.filter((i) => i.journey?.level && i.journey.level >= w.from && i.journey.level <= w.to).map((i) => i.id);
   const fromMarks = MILESTONES.filter((m) => m.item && m.after >= w.from && m.after <= w.to).map((m) => m.item!);
   return Array.from(new Set([...fromLevels, ...fromMarks]));
+}
+
+/** "Resgatar tudo" das conquistas prontas. */
+export function claimAllAchievements(s: SaveData): { save: SaveData; reward: number; count: number } {
+  let save = s;
+  let reward = 0;
+  const ids = claimableAchievements(s);
+  for (const id of ids) {
+    const r = claimAchievement(save, id);
+    save = r.save;
+    reward += r.reward;
+  }
+  return { save, reward, count: ids.length };
 }

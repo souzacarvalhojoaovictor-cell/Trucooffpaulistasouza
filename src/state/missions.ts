@@ -7,6 +7,7 @@ import type { Level } from '../bots/ai';
 import { makeRng } from '../engine/rng';
 import { rotationStart, type ShopRotation } from './catalog';
 import { grantChest, type ChestTier } from './chests';
+import { claimed as isClaimed, record, rid } from './rewards';
 import type { MatchSummary } from './controller';
 import { localDate, type MissionSet, type ModeKey, type SaveData } from './store';
 
@@ -179,11 +180,26 @@ export function isComplete(set: MissionSet, i: number): boolean {
 export function claimMission(s: SaveData, which: 'daily' | 'weekly', i: number): { save: SaveData; reward: number } {
   const set = s.missions[which];
   const d = missionDef(set.ids[i]);
-  if (!d || set.claimed[i] || !isComplete(set, i)) return { save: s, reward: 0 };
+  const id = rid.mission(which, set.key, set.ids[i] ?? '');
+  if (!d || set.claimed[i] || isClaimed(s, id) || !isComplete(set, i)) return { save: s, reward: 0 };
   const claimed = set.claimed.slice();
   claimed[i] = true;
   const base = d.chest ? grantChest(s, d.chest, `Missão: ${d.text}`) : s;
-  return { save: { ...base, coins: s.coins + d.reward, missions: { ...s.missions, [which]: { ...set, claimed } } }, reward: d.reward };
+  return { save: record({ ...base, coins: s.coins + d.reward, missions: { ...s.missions, [which]: { ...set, claimed } } }, id, d.reward), reward: d.reward };
+}
+
+/** "Resgatar tudo": todas as missões completas do período (cada uma uma vez só). */
+export function claimAllMissions(s: SaveData, which: 'daily' | 'weekly'): { save: SaveData; reward: number; count: number } {
+  let save = s;
+  let reward = 0;
+  let count = 0;
+  s.missions[which].ids.forEach((_, i) => {
+    const r = claimMission(save, which, i);
+    if (r.save !== save) count++;
+    save = r.save;
+    reward += r.reward;
+  });
+  return { save, reward, count };
 }
 
 export function claimableMissions(s: SaveData): number {

@@ -1,9 +1,9 @@
 import { CalendarBlank, CheckCircle, Clock, LockSimple, Sparkle, Trophy } from '@phosphor-icons/react';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { sound } from '../../audio/sound';
-import { ACHIEVEMENTS, achievementProgress, claimAchievement, claimableAchievements } from '../../state/achievements';
+import { ACHIEVEMENTS, achievementProgress, claimAchievement, claimAllAchievements, claimableAchievements } from '../../state/achievements';
 import { nextRotation } from '../../state/catalog';
-import { claimMission, isComplete, missionDef } from '../../state/missions';
+import { claimAllMissions, claimMission, isComplete, missionDef } from '../../state/missions';
 import type { SaveData } from '../../state/store';
 import { Header } from '../App';
 import { TopBar } from '../common';
@@ -45,12 +45,11 @@ export function MissionsScreen({ save, update, onBack, initialTab }: { save: Sav
     const tx = pill ? pill.left + 18 : window.innerWidth - 60;
     const ty = pill ? pill.top + pill.height / 2 : 24;
     const batch: Fly[] = Array.from({ length: 9 }, () => ({ id: ++flyId.current, x, y, dx: tx - x, dy: ty - y }));
+    // pedido 34: grava o resgate NA HORA; as fichas voando são só enfeite
+    update(apply);
     setFlies((f) => [...f, ...batch]);
     sound.play('coins');
-    window.setTimeout(() => {
-      update(apply);
-      setBusy(null);
-    }, 650);
+    window.setTimeout(() => setBusy(null), 650);
     window.setTimeout(() => setFlies((f) => f.filter((p) => !batch.includes(p))), 1400);
   };
 
@@ -90,6 +89,11 @@ export function MissionsScreen({ save, update, onBack, initialTab }: { save: Sav
               <Clock size={14} weight="bold" /> Novas em {countdown(nextRotation(tab === 'daily' ? 'dia' : 'semana', now), now)}
             </span>
           </div>
+          {countReady(save, tab) > 0 && (
+            <button className="btn gold claim-all" disabled={!!busy} onClick={(e) => claim('all-' + tab, e.currentTarget, (s) => claimAllMissions(s, tab).save)}>
+              Resgatar tudo ({countReady(save, tab)})
+            </button>
+          )}
           <ul className="mission-list fill">
             {save.missions[tab].ids.map((id, i) => {
               const d = missionDef(id);
@@ -136,6 +140,11 @@ export function MissionsScreen({ save, update, onBack, initialTab }: { save: Sav
               {ACHIEVEMENTS.filter((a) => save.achievements[a.id]).length}/{ACHIEVEMENTS.length}
             </span>
           </div>
+          {claimableAchievements(save).length > 0 && (
+            <button className="btn gold claim-all" disabled={!!busy} onClick={(e) => claim('all-ach', e.currentTarget, (s) => claimAllAchievements(s).save)}>
+              Resgatar tudo ({claimableAchievements(save).length})
+            </button>
+          )}
           <ul className="mission-list">
             {sortAch(save).map((a) => {
               const [have, target] = achievementProgress(a, save);

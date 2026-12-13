@@ -1,10 +1,11 @@
 /**
  * Baús sorteados (pedido 28): 1 item cosmético da loja (nunca exclusivo da Jornada)
- * com raridade pela tabela do baú, mais moedas. Repetido: sorteia de novo uma vez;
- * repetindo outra vez, vira 50% do preço do item em moedas.
+ * com raridade pela tabela do baú, mais moedas. Repetido (pedido 34): sem novo sorteio,
+ * vira direto 50% do preço do item em moedas.
  */
 import { ALL_ITEMS, isOwned, RARITY_ORDER, type Rarity, type ShopItem } from './catalog';
 import type { SaveData } from './store';
+import { claimed, record, rid } from './rewards';
 
 export type ChestTier = Rarity;
 
@@ -62,8 +63,7 @@ export function rollChest(tier: ChestTier, owned: string[], rand: () => number =
     list = pool(rarity);
   }
   const pick = () => list[Math.floor(rand() * list.length)];
-  let it = pick();
-  if (isOwned(owned, it.id)) it = pick(); // repetido: sorteia de novo uma vez
+  const it = pick();
   const coins = CHEST_COINS[tier];
   if (isOwned(owned, it.id)) {
     const repeatedCoins = Math.round(it.price * 0.5);
@@ -79,13 +79,13 @@ export function grantChest(save: SaveData, tier: ChestTier, from: string): SaveD
 
 /** Aplica um resultado já sorteado (a animação sorteia antes e grava depois). */
 export function applyChestResult(save: SaveData, chestId: string, result: ChestResult): SaveData {
-  if (!save.chests.some((x) => x.id === chestId)) return save;
-  return {
+  if (!save.chests.some((x) => x.id === chestId) || claimed(save, rid.chest(chestId))) return save;
+  return record({
     ...save,
     chests: save.chests.filter((x) => x.id !== chestId),
     coins: save.coins + result.coins + result.repeatedCoins,
     owned: result.item && !save.owned.includes(result.item) ? [...save.owned, result.item] : save.owned,
-  };
+  }, rid.chest(chestId), result.coins + result.repeatedCoins);
 }
 
 export function openChest(save: SaveData, chestId: string, rand: () => number = Math.random): { save: SaveData; result: ChestResult } | null {

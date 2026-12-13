@@ -3,6 +3,7 @@
  * o código em si não aparece no código-fonte nem no build.
  * Cada código vale uma vez por conta (o hash entra em save.redeemed).
  */
+import { claimed, record, rid } from './rewards';
 import { CATEGORIES, itemsOf, type ShopItem } from './catalog';
 import type { SaveData } from './store';
 
@@ -39,10 +40,10 @@ export async function checkGiftCode(save: SaveData, code: string, rand?: () => n
   const hash = await hashGiftCode(code);
   const gift = GIFT_CODES.find((g) => g.hash === hash);
   if (!gift) return { ok: false, error: 'Código inválido.' };
-  if (save.redeemed.includes(hash)) return { ok: false, error: 'Este código já foi usado nesta conta.' };
+  if (save.redeemed.includes(hash) || claimed(save, rid.code(hash))) return { ok: false, error: 'Este código já foi usado nesta conta.' };
   return { ok: true, items: rollCategoryGift(save.owned, rand), hash };
 }
 
 export function applyGift(save: SaveData, r: { items: ShopItem[]; hash: string }): SaveData {
-  return { ...save, owned: Array.from(new Set([...save.owned, ...r.items.map((i) => i.id)])), redeemed: [...save.redeemed, r.hash] };
+  return record({ ...save, owned: Array.from(new Set([...save.owned, ...r.items.map((i) => i.id)])), redeemed: [...save.redeemed, r.hash] }, rid.code(r.hash));
 }

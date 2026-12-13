@@ -12,6 +12,7 @@
  *   listas de itens (inventário, conquistas…) viram a união; o resto fica com o lado que mudou.
  */
 import { migrate, type SaveData } from './store';
+import { doubleCountedCoins } from './rewards';
 
 const REPO = (import.meta.env.VITE_SAVES_REPO as string | undefined) ?? '';
 const TOKEN = (import.meta.env.VITE_SAVES_TOKEN as string | undefined) ?? '';
@@ -87,6 +88,17 @@ export function mergeValue(base: J, local: J, remote: J): J {
 export function mergeSaves(base: SaveData | null, local: SaveData, remote: SaveData): SaveData {
   if (!local.profile) return migrate(remote); // aparelho novo, sem jogo local: fica com a conta
   const m = mergeValue(base ?? {}, local, remote) as SaveData;
+  // resgates (pedido 34): o registro é a UNIÃO dos dois lados e nunca diminui;
+  // os baús abertos de qualquer lado saem da lista (migrate → reconcile)
+  m.rewards = { ...(remote.rewards ?? {}), ...(local.rewards ?? {}) };
+  // missões: cada período é um conjunto só; período diferente fica o mais novo
+  for (const which of ['daily', 'weekly'] as const) {
+    const a = local.missions?.[which];
+    const b = remote.missions?.[which];
+    if (a && b && a.key !== b.key) m.missions = { ...m.missions, [which]: a.key > b.key ? a : b };
+  }
+  // resgate feito nos dois aparelhos antes de sincronizar: as moedas contam uma vez só
+  m.coins -= doubleCountedCoins(base, local, remote);
   const out = migrate({ ...m, version: Math.max(local.version, remote.version) });
   out.coins = Math.max(0, out.coins);
   out.profile = local.profile ?? remote.profile;

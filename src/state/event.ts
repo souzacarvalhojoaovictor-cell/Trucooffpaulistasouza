@@ -9,6 +9,7 @@
 import type { JourneyLevel } from './journey';
 import { matchEvents, type MatchContext, type MissionEvent } from './missions';
 import { grantChest } from './chests';
+import { claimed as isClaimed, record, rid } from './rewards';
 import type { SaveData } from './store';
 
 export type EventPhase = 'natal' | 'reveillon' | 'fora';
@@ -101,9 +102,9 @@ export function missionDone(st: EventSave, m: EventMission): boolean {
 export function claimEventMission(s: SaveData, id: string, now = new Date()): { save: SaveData; item?: string; chest: boolean } {
   const m = EVENT_MISSIONS.find((x) => x.id === id);
   const st = eventState(s, now);
-  if (!m || eventPhase(now) === 'fora' || st.claimed.includes(id) || !missionDone(st, m)) return { save: s, chest: false };
+  if (!m || eventPhase(now) === 'fora' || st.claimed.includes(id) || isClaimed(s, rid.event(st.year, id)) || !missionDone(st, m)) return { save: s, chest: false };
   const claimed = [...st.claimed, id];
-  let next: SaveData = { ...s, owned: s.owned.includes(m.item) ? s.owned : [...s.owned, m.item], event: { ...st, claimed } };
+  let next: SaveData = record({ ...s, owned: s.owned.includes(m.item) ? s.owned : [...s.owned, m.item], event: { ...st, claimed } }, rid.event(st.year, id));
   let chest = false;
   const natalDone = EVENT_MISSIONS.filter((x) => x.phase === 'natal' && claimed.includes(x.id)).length === NATAL_COUNT;
   if (natalDone && !st.chest) {

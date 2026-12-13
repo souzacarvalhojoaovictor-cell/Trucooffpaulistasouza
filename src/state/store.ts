@@ -2,6 +2,7 @@
  * Persistência local (localStorage) com schema versionado.
  * Guarda perfil, moedas, resgate diário, cosméticos, estatísticas e configurações.
  */
+import { reconcile, record, rid, claimed, type RewardLedger } from './rewards';
 import type { Level } from '../bots/ai';
 import { FREE_AVATARS } from './catalog';
 import type { OwnedChest } from './chests';
@@ -85,6 +86,8 @@ export interface SaveData {
   chests: OwnedChest[];
   /** Evento sazonal de Natal/Réveillon: progresso das missões do ano (pedido 32.1). */
   event?: import('./event').EventSave;
+  /** Registro único de resgates (pedido 34): id → moedas que deu. Nunca diminui. */
+  rewards: RewardLedger;
 }
 
 export interface LastSetup {
@@ -175,6 +178,7 @@ export function defaultSave(): SaveData {
     journey: {},
     journeyChests: [],
     chests: [],
+    rewards: {},
     achievementsClaimed: {},
     normalEarned: { date: '', amount: 0 },
     missions: { daily: { key: '', ids: [], progress: [], claimed: [] }, weekly: { key: '', ids: [], progress: [], claimed: [] } },
@@ -221,10 +225,11 @@ export function migrate(raw: unknown): SaveData {
   if (r.profile?.avatar && !(r.owned ?? []).includes(`avatar:${r.profile.avatar}`)) r.owned = [...(r.owned ?? []), `avatar:${r.profile.avatar}`];
   const stats = { ...base.stats };
   for (const m of ['1x1', '2x2', '3x3'] as ModeKey[]) stats[m] = { ...emptyStats(), ...(r.stats?.[m] ?? {}) };
-  return {
+  return reconcile({
     ...base,
     ...r,
     version: SCHEMA_VERSION,
+    rewards: r.rewards && typeof r.rewards === 'object' ? Object.fromEntries(Object.entries(r.rewards).filter(([, v]) => typeof v === 'number')) : {},
     coins: Math.max(0, Math.floor(Number(r.coins ?? 0)) || 0),
     owned: Array.from(new Set([...(base.owned), ...(r.owned ?? [])])),
     equipped: { ...base.equipped, ...(r.equipped ?? {}) },
@@ -250,7 +255,7 @@ export function migrate(raw: unknown): SaveData {
       daily: { ...base.missions.daily, ...(r.missions?.daily ?? {}) },
       weekly: { ...base.missions.weekly, ...(r.missions?.weekly ?? {}) },
     },
-  };
+  });
 }
 
 /** Data local no formato AAAA-MM-DD. */
@@ -267,8 +272,8 @@ export function dailyAvailable(s: SaveData, today = localDate()): boolean {
 
 /** 100 moedas por dia, sem acumular dias perdidos. */
 export function claimDaily(s: SaveData, today = localDate()): SaveData {
-  if (!dailyAvailable(s, today)) return s;
-  return { ...s, coins: s.coins + DAILY_COINS, lastDaily: today };
+  if (!dailyAvailable(s, today) || claimed(s, rid.daily(today))) return s;
+  return record({ ...s, coins: s.coins + DAILY_COINS, lastDaily: today }, rid.daily(today), DAILY_COINS);
 }
 
 export interface BetOption {

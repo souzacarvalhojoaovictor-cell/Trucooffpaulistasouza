@@ -12,6 +12,7 @@ import { journeyPrizesOf } from './catalog';
 import { CHEST_LABEL, grantChest, type ChestTier } from './chests';
 import type { ModeKey, SaveData } from './store';
 import { EVENT_BOSS_ID, EVENT_BOSS_LEVEL } from './event';
+import { claimed, record, rid } from './rewards';
 
 export type ModifierId =
   | 'BARALHO_LIMPO'
@@ -257,7 +258,8 @@ export interface JourneyResult {
 export function applyJourney(save: SaveData, l: JourneyLevel, summary: MatchSummary): { save: SaveData; result: JourneyResult } {
   const got = evaluateStars(l, summary);
   const before = levelStars(save, l.id);
-  const newStars = got.map((g, i) => g && !before[i]) as [boolean, boolean, boolean];
+  // estrela já paga (registro de resgates) não paga de novo, mesmo vinda de outro aparelho
+  const newStars = got.map((g, i) => g && !before[i] && !claimed(save, rid.star(l.id, i))) as [boolean, boolean, boolean];
   const firstWin = newStars[0];
   let coins = 0;
   if (firstWin) coins += l.reward.coins;
@@ -268,7 +270,10 @@ export function applyJourney(save: SaveData, l: JourneyLevel, summary: MatchSumm
   const tier = firstWin ? chestFor(l.id) : undefined;
   const merged = before.map((b, i) => b || got[i]) as [boolean, boolean, boolean];
   const next = levelById(l.id + 1) ? l.id + 1 : undefined;
-  const base = tier ? grantChest(save, tier, `Fase ${l.id}`) : save;
+  let base = tier ? grantChest(save, tier, `Fase ${l.id}`) : save;
+  newStars.forEach((n, i) => {
+    if (n) base = record(base, rid.star(l.id, i), i === 0 ? l.reward.coins : STAR_COINS);
+  });
   return {
     save: {
       ...base,
@@ -293,7 +298,7 @@ export function chestFor(id: number): ChestTier | undefined {
 
 /** Marco de estrelas: já resgatado, pronto (estrelas suficientes) ou trancado. */
 export function milestoneState(save: SaveData, m: MilestoneDef): 'open' | 'ready' | 'locked' {
-  if (save.journeyChests.includes(m.stars)) return 'open';
+  if (save.journeyChests.includes(m.stars) || claimed(save, rid.milestone(m.stars))) return 'open';
   return totalStars(save) >= m.stars ? 'ready' : 'locked';
 }
 
@@ -302,7 +307,7 @@ export function claimMilestone(save: SaveData, m: MilestoneDef): SaveData {
   if (milestoneState(save, m) !== 'ready') return save;
   const item = m.item && !save.owned.includes(m.item) ? [m.item] : [];
   const s = grantChest(save, m.chest, `Marco de ${m.stars} estrelas`);
-  return { ...s, owned: [...s.owned, ...item], journeyChests: [...s.journeyChests, m.stars] };
+  return record({ ...s, owned: [...s.owned, ...item], journeyChests: [...s.journeyChests, m.stars] }, rid.milestone(m.stars));
 }
 
 export { CHEST_LABEL };
