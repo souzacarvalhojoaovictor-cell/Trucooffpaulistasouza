@@ -1,0 +1,33 @@
+TRUCO PAULISTA OFFLINE · RESUMO DA VERSÃO 1.2
+Dezembro de 2026
+Endereço: https://souzacarvalhojoaovictor-cell.github.io/Trucooffpaulistasouza/
+
+O QUE MUDOU NA 1.2
+- Conferência das telas novas (Jornada 11–20, chefão e baús), com correções:
+  · o portal "Mundo 2 · Clube do Truco · Em breve" não cobre mais a faixa do Mundo 1 no mapa;
+  · a ficha da fase 20 avisa "chefão no Médio" (Seu Valdir e o parceiro jogam no nível Médio);
+  · a tela de vitória sobre o chefão do mundo começa do topo e rola inteira em telas pequenas;
+  · a aba de baús em Missões passou a se chamar só "Baús".
+- Prints atualizados em docs/prints (38 telas, incluindo pedido de truco, sinais, chat, fim de partida,
+  baús, conquistas, entrada do chefão e item exclusivo).
+- Guia completo do jogo (GUIA-COMPLETO.html/.pdf, no zip) com todas as regras, modos, fases, prêmios,
+  baús, missões, conquistas, os 220 itens com raridade e como conseguir, e imagens de todos os itens e avatares.
+
+O QUE ENTROU DESDE A 1.0 (versões 1.1 e 1.2)
+- Avatar inicial: você escolhe só um dos padrões; os outros se compram na loja como itens comuns.
+- Verso de baralho individual: cada jogador (você e cada bot) tem o seu; o monte usa o verso fixo da casa.
+- Jornada fases 11 a 20 (Mundo 1 · Boteco da Esquina), com o chefão Seu Valdir, o Dono do Boteco
+  (fase 20: 2x2, baralho limpo, truco dobrado, bots no Médio), entrada animada do chefão e cena de vitória.
+- Prêmios exclusivos da Jornada: itens que só saem vencendo fases (Desbravador, Boteco Raiz, Turma do Boteco,
+  Dono do Boteco, Feltro do Clube, Sócio do Clube, Ouro do Clube, Porão Secreto, Fichas Marcadas, Banqueiro,
+  Cofre de Ouro, Coroa da Mesa e o conjunto Lenda do Truco na fase 100). Os 5 mundos já estão cadastrados.
+- Marcos de estrelas (15, 30, 45 e 60 estrelas) com baús e o time Estrela do Boteco.
+- Baús sorteados (Comum, Incomum, Raro, Épico, Lendário): guardados em Missões › Baús, abertura animada,
+  chances visíveis, 1 item da loja + moedas; repetido vira moedas.
+- Conquistas e missões semanais da Jornada (algumas dão baú).
+- Ajustes anteriores: tempo por jogada 9/12/18 s, chat em que os bots respondem, som no iPhone
+  (inclusive no modo silencioso), 35+ times, painel de truco mais alto na tela.
+
+NÚMEROS DO JOGO
+- 220 itens cosméticos em 10 categorias, 6 coleções temáticas, 42 conquistas,
+  14 missões diárias e 14 semanais, 78 frases de chat, 20 fases jogáveis (100 cadastradas em 5 mundos).

@@ -35,6 +35,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `26-ajuste-verso-por-jogador.md` | Verso do baralho individual: o monte da mesa tem um verso próprio fixo; ao distribuir, as cartas de cada jogador (e as cobertas) mostram o verso que ele tem equipado. |
 | `27-jornada-fases-11-20-e-recompensas.md` | Jornada: itens exclusivos (nunca na loja/sorteio/presente, selo "Exclusivo da Jornada · Fase X", botão "Ir para a fase"), tabela de prêmios dos 5 mundos (todos cadastrados), baús de estrelas (15: 200; 30: 400 + "Estrela do Boteco"), fases 11–20 com chefão Seu Valdir (Médio, entrada especial), portal "Em breve" para o Mundo 2, cena de vitória de chefão com "Equipar agora", conquistas e missões da Jornada. |
 | `28-jornada-baus.md` | Baús sorteados (Comum a Lendário, tabela de chances e moedas), repetido rerrola uma vez e depois vira 50% do preço; onde ganhar (fases comuns, fase 5, chefão 10, chefão de mundo, marcos de estrelas, missões semanais); "Meus baús" com contador no menu e abertura animada; marcador de estrelas do mapa renomeado para "Marco de estrelas". |
+| `29-guia-completo-e-v1-2.md` | Conferência das telas novas, prints atualizados, resumo da v1.2 e guia completo do jogo (texto + imagens de todas as telas, itens e avatares) em zip. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.
