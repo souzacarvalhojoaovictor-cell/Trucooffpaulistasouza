@@ -3800,3 +3800,46 @@ h3,
 /* "Decide você" (pedido 37) */
 .btn.decide-auto { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 8px; background: rgba(255, 255, 255, 0.08); border: 1px dashed rgba(255, 215, 106, 0.55); color: #ffe6a0; font-weight: 700; }
 .btn.vote.auto { border-style: dashed; color: #ffe6a0; }
+
+/* Trilha de Natal (pedido 37) */
+.trail-prizes { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0 12px; padding-top: 10px; }
+.trail-prizes .tp-bar { position: absolute; left: 0; right: 0; top: 0; height: 5px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.trail-prizes .tp-bar i { display: block; height: 100%; background: linear-gradient(90deg, #e0424a, #ffd76a); }
+.tp { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: 10px; background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255, 255, 255, 0.08); color: inherit; font: inherit; opacity: 0.7; }
+.tp .tp-icon { height: 38px; display: grid; place-items: center; }
+.tp .tp-icon .item-thumb, .tp .tp-icon > div { transform: scale(0.7); }
+.tp .tp-label { font-size: 10px; line-height: 1.1; text-align: center; min-height: 22px; }
+.tp .tp-stars { font-size: 12px; color: #ffd76a; display: inline-flex; align-items: center; gap: 2px; }
+.tp.ready { opacity: 1; border-color: #ffd76a; box-shadow: 0 0 12px rgba(255, 215, 106, 0.45); animation: tp-pulse 1.6s ease-in-out infinite; }
+.tp.got { opacity: 0.55; }
+.tp.got .tp-stars { color: #7ad890; }
+@keyframes tp-pulse { 50% { transform: translateY(-2px); } }
+.trail { list-style: none; margin: 0 0 14px; padding: 0 0 0 14px; position: relative; display: flex; flex-direction: column; gap: 10px; }
+.trail::before { content: ''; position: absolute; left: 25px; top: 10px; bottom: 10px; border-left: 3px dashed rgba(255, 255, 255, 0.25); }
+.trail-node { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 26px; border-radius: 14px; background: rgba(0, 0, 0, 0.32); border: 1px solid rgba(255, 255, 255, 0.1); }
+.trail-node.won { border-color: rgba(122, 216, 144, 0.45); }
+.trail-node.final { background: linear-gradient(120deg, rgba(200, 20, 30, 0.45), rgba(0, 0, 0, 0.35)); border-color: #ffd76a; }
+.trail-node.locked { opacity: 0.55; filter: grayscale(0.6); }
+.trail-node .tn-num { position: absolute; left: -12px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #c8141e; color: #fff; font-weight: 800; font-size: 13px; border: 2px solid #ffd76a; }
+.trail-node.won .tn-num { background: #1f8a3a; }
+.trail-node .tn-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.trail-node .tn-body small { opacity: 0.8; font-size: 11px; }
+.trail-node .tn-stars { display: inline-flex; gap: 2px; color: rgba(255, 255, 255, 0.35); }
+.trail-node .tn-stars .on { color: #ffd76a; }
+.trail-node .btn.small { flex: none; }
+.trail-end { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 4px 0 8px; }
+.trail-end > small { opacity: 0.8; }
+.trail-end .te-stars { display: flex; gap: 6px; color: rgba(255, 255, 255, 0.3); }
+.trail-end .te-star.on { color: #ffd76a; }
+.trail-end .te-star.new { animation: te-pop 0.7s ease-out both; filter: drop-shadow(0 0 8px #ffd76a); }
+.trail-end .te-star.new:nth-child(2) { animation-delay: 0.25s; }
+.trail-end .te-star.new:nth-child(3) { animation-delay: 0.5s; }
+@keyframes te-pop { 0% { transform: scale(0.2) rotate(-40deg); opacity: 0; } 70% { transform: scale(1.3); } 100% { transform: none; opacity: 1; } }
+.trail-end .te-goals { list-style: none; padding: 0; margin: 0; font-size: 12px; text-align: center; opacity: 0.85; }
+.trail-end .te-goals li.ok { color: #9ff0b0; }
+.evm-coins { color: #ffd76a; }
+
+.trail-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
+.trail-count { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; padding: 3px 10px; border-radius: 99px; background: rgba(0, 0, 0, 0.4); color: #ffd76a; border: 1px solid rgba(255, 215, 106, 0.4); font-family: inherit; }
+.tp .tp-icon { width: 100%; height: 40px; overflow: hidden; display: grid; place-items: center; }
+.tp .tp-icon > * { max-width: 44px; max-height: 40px; transform: none; }

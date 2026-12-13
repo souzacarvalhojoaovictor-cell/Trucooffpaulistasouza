@@ -3,9 +3,11 @@
  * neve, fogos e a tela com as missões do evento e o Chefão de Natal.
  */
 import { useEffect, useState } from 'react';
-import { CheckCircle, Gift, LockSimple, Snowflake, Sparkle } from '@phosphor-icons/react';
+import { CheckCircle, Coins, Crown, Gift, LockSimple, Snowflake, Sparkle, Star } from '@phosphor-icons/react';
+import { ChestArt } from '../chestArt';
+import { LEVEL_LABEL } from '../App';
 import { itemById, themeItems, isOwned } from '../../state/catalog';
-import { claimEventMission, EVENT_BOSS_LEVEL, EVENT_MISSIONS, eventEnds, eventPhase, eventState, missionDone, type EventPhase } from '../../state/event';
+import { claimEventMission, claimTrailPrize, EVENT_BOSS_ID, TRAIL_LEVELS, TRAIL_PRIZES, trailPrizeClaimed, trailStars, trailTotal, trailUnlocked, EVENT_MISSIONS, eventEnds, eventPhase, eventState, missionDone, type EventPhase } from '../../state/event';
 import type { SaveData } from '../../state/store';
 import { BOSSES } from '../../state/journey';
 import { Avatar, RarityTag, TopBar } from '../common';
@@ -81,39 +83,52 @@ export function EventBanner({ save, phase, onOpen }: { save: SaveData; phase: Ev
   );
 }
 
-export function EventScreen({ save, update, flash, onBack, onBoss }: { save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; flash: (t: string) => void; onBack: () => void; onBoss: () => void }) {
+export function EventScreen({ save, update, flash, onBack, onPlay }: { save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; flash: (t: string) => void; onBack: () => void; onPlay: (id: number) => void }) {
   const now = useNow();
   const phase = eventPhase(now);
   const st = eventState(save, now);
   const ends = eventEnds(now);
-  const boss = BOSSES.noel;
   const kitOwned = save.owned.includes('kit:natal');
+  const total = trailTotal(st);
+  const claimPrize = (n: number) => {
+    const r = claimTrailPrize(save, n);
+    if (!r.prize) return;
+    update((s) => claimTrailPrize(s, n).save);
+    sound.play('coins');
+    flash(`Prêmio de ${n} estrelas: ${r.prize.item && r.coins >= 300 ? `${r.prize.label} (já tinha: +${r.coins} moedas)` : r.prize.label}`);
+  };
   const natal = EVENT_MISSIONS.filter((m) => m.phase === 'natal');
   const rev = EVENT_MISSIONS.filter((m) => m.phase === 'reveillon');
   const have = themeItems('natal').filter((i) => isOwned(save.owned, i.id)).length;
 
   const claim = (id: string) => {
     const r = claimEventMission(save, id);
-    if (!r.item) return;
+    if (!r.item && !r.coins) return;
     update((s) => claimEventMission(s, id).save);
     sound.play('coins');
-    flash(`Você ganhou: ${itemById(r.item)?.name ?? r.item}${r.chest ? ' · e um Baú Lendário!' : ''}`);
+    flash(`Você ganhou: ${r.item ? itemById(r.item)?.name ?? r.item : `${r.coins} moedas`}${r.chest ? ' · e um Baú Lendário!' : ''}`);
   };
 
   const row = (m: (typeof EVENT_MISSIONS)[number], locked: boolean) => {
-    const it = itemById(m.item)!;
+    const it = m.item ? itemById(m.item) : undefined;
     const p = st.progress[m.id] ?? 0;
     const ok = missionDone(st, m);
     const claimed = st.claimed.includes(m.id);
     return (
       <li key={m.id} className={`ev-mission ${claimed ? 'claimed' : ok ? 'ready' : ''} ${locked ? 'locked' : ''}`}>
         <span className="evm-thumb">
-          <ItemThumb it={it} save={save} />
+          {it ? <ItemThumb it={it} save={save} /> : <Coins size={30} weight="duotone" className="evm-coins" />}
         </span>
         <span className="evm-body">
           <b>{m.text}</b>
           <small>
-            {it.name} <RarityTag rarity={it.rarity} />
+            {it ? (
+              <>
+                {it.name} <RarityTag rarity={it.rarity} />
+              </>
+            ) : (
+              `${m.coins} moedas`
+            )}
           </small>
           <span className="evm-bar" aria-hidden>
             <i style={{ width: `${(p / m.target) * 100}%` }} />
@@ -162,18 +177,72 @@ export function EventScreen({ save, update, flash, onBack, onBoss }: { save: Sav
               </>
             )}
           </p>
-          <div className="ev-boss">
-            <Avatar id={boss.avatar} size={78} frame={boss.frame} />
-            <div>
-              <small className="ev-kicker">Chefão de Natal</small>
-              <b>{boss.name}</b>
-              <ModifierBadges mods={EVENT_BOSS_LEVEL.modifiers} compact />
-              <small className="muted">2x2 · adversários no Difícil · prêmio: kit Natal do Zap {kitOwned && <CheckCircle size={12} weight="fill" />}</small>
-            </div>
-            <button className="btn primary shine" onClick={onBoss}>
-              Enfrentar
-            </button>
+          <h3 className="ev-sub">
+            <span className="trail-title">
+              Trilha de Natal
+              <span className="trail-count">
+                <Star size={14} weight="fill" /> {total}/{TRAIL_LEVELS.length * 3}
+              </span>
+            </span>
+            <small>Vença as fases, junte estrelas e troque por prêmios: quanto melhor o prêmio, mais estrelas.</small>
+          </h3>
+          <div className="trail-prizes" role="list">
+            <span className="tp-bar" aria-hidden>
+              <i style={{ width: `${(total / (TRAIL_LEVELS.length * 3)) * 100}%` }} />
+            </span>
+            {TRAIL_PRIZES.map((p) => {
+              const got = trailPrizeClaimed(st, p.stars);
+              const ready = !got && total >= p.stars;
+              const it = p.item ? itemById(p.item) : undefined;
+              return (
+                <button key={p.stars} role="listitem" className={`tp ${got ? 'got' : ready ? 'ready' : ''}`} disabled={!ready} onClick={() => claimPrize(p.stars)} title={p.label}>
+                  <span className="tp-icon">
+                    {it ? <ItemThumb it={it} save={save} /> : p.chest ? <ChestArt tier={p.chest} size={34} /> : <Coins size={26} weight="duotone" />}
+                  </span>
+                  <small className="tp-label">{p.label}</small>
+                  <b className="tp-stars">
+                    {got ? <CheckCircle size={13} weight="fill" /> : <Star size={11} weight="fill" />} {p.stars}
+                  </b>
+                </button>
+              );
+            })}
           </div>
+          <ol className="trail">
+            {TRAIL_LEVELS.map((l, i) => {
+              const b = BOSSES[l.boss!];
+              const stars = trailStars(st, l.id);
+              const open = trailUnlocked(st, l.id);
+              const final = l.id === EVENT_BOSS_ID;
+              return (
+                <li key={l.id} className={`trail-node ${open ? '' : 'locked'} ${stars[0] ? 'won' : ''} ${final ? 'final' : ''}`}>
+                  <span className="tn-num">{final ? <Crown size={16} weight="fill" /> : i + 1}</span>
+                  <Avatar id={b.avatar} size={final ? 64 : 52} frame={b.frame} />
+                  <span className="tn-body">
+                    <b>{l.name}</b>
+                    <small>
+                      {b.name} · {l.mode} · {LEVEL_LABEL[l.bossLevel ?? l.level]}
+                      {final && <> · prêmio: kit Natal do Zap {kitOwned && <CheckCircle size={12} weight="fill" />}</>}
+                    </small>
+                    <ModifierBadges mods={l.modifiers} compact />
+                    <span className="tn-stars" aria-label={`${stars.filter(Boolean).length} de 3 estrelas`}>
+                      {stars.map((g, k) => (
+                        <Star key={k} size={14} weight={g ? 'fill' : 'regular'} className={g ? 'on' : ''} />
+                      ))}
+                    </span>
+                  </span>
+                  {open ? (
+                    <button className={`btn small ${stars[0] ? '' : 'primary'} ${final && !stars[0] ? 'shine' : ''}`} onClick={() => onPlay(l.id)}>
+                      {stars[0] ? 'Jogar de novo' : final ? 'Enfrentar' : 'Jogar'}
+                    </button>
+                  ) : (
+                    <span className="evm-lock">
+                      <LockSimple size={16} /> Vença a anterior
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
           <h3 className="ev-sub">
             Coleção Natal no Boteco · {have}/10
             <small>

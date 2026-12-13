@@ -292,6 +292,42 @@ for (const t of EVENT_AVATARS) {
   const i = svg.lastIndexOf('</g>');
   writeFileSync(join(outDir, `${t.id}.svg`), svg.slice(0, i) + t.overlay + svg.slice(i));
 }
+
+// Trilha de Natal (pedido 37): adversários de cada fase
+const ELF_HAT = (c: string, d: string) => `
+  <path d="M300 360 C360 220 470 120 600 40 C640 160 760 260 880 360 C700 320 480 320 300 360 Z" fill="${c}" stroke="${d}" stroke-width="12" stroke-linejoin="round"/>
+  <circle cx="600" cy="40" r="44" fill="#ffd27a" stroke="#8a5a10" stroke-width="8"/>
+  <path d="M280 360 C440 320 740 320 900 360 L890 420 C740 390 440 390 290 420 Z" fill="#c8141e" stroke="#5a0a0e" stroke-width="10"/>
+  <path d="M300 380 L330 420 L360 380 L390 420 L420 380 L450 420 L480 380 L510 420 L540 380 L570 420 L600 380 L630 420 L660 380 L690 420 L720 380 L750 420 L780 380 L810 420 L840 380 L870 420" fill="none" stroke="#ffd27a" stroke-width="8"/>
+  <path d="M330 520 L200 420 L320 600 Z" fill="#f2c4a0" stroke="#9a6a50" stroke-width="8"/>
+  <path d="M850 520 L980 420 L860 600 Z" fill="#f2c4a0" stroke="#9a6a50" stroke-width="8"/>`;
+const SCARF = (c: string, s2: string) => `
+  <path d="M370 850 C480 900 700 900 810 850 L810 930 C700 970 480 970 370 930 Z" fill="${c}" stroke="#222" stroke-width="8"/>
+  <path d="M700 900 L740 1000 L660 1000 Z" fill="${c}" stroke="#222" stroke-width="8"/>
+  <path d="M420 870 L420 940 M520 890 L520 955 M620 890 L620 955 M720 870 L720 940" stroke="${s2}" stroke-width="20"/>`;
+const ANTLER = (x: number, dir: number) => `
+  <path d="M${x} 330 C${x + dir * 20} 240 ${x + dir * 60} 170 ${x + dir * 120} 110 M${x + dir * 40} 220 C${x + dir * 100} 200 ${x + dir * 150} 210 ${x + dir * 190} 180 M${x + dir * 80} 160 C${x + dir * 80} 110 ${x + dir * 60} 70 ${x + dir * 40} 40" fill="none" stroke="#7a4a1c" stroke-width="40" stroke-linecap="round"/>`;
+const TRAIL_GEAR: Record<string, string> = {
+  duende: `<g>${ELF_HAT('#1f8a3a', '#0c3a16')}</g>`,
+  'chefe-duende': `<g>${ELF_HAT('#c8141e', '#5a0a0e')}${SCARF('#1f8a3a', '#ffd27a')}</g>`,
+  rena: `<g>${ANTLER(420, -1)}${ANTLER(760, 1)}<circle cx="588" cy="600" r="46" fill="#e0242e" stroke="#7a0a10" stroke-width="8"/><circle cx="572" cy="584" r="12" fill="#fff" opacity=".7"/></g>`,
+  boneco: `<g><rect x="390" y="120" width="400" height="230" rx="14" fill="#1a1a22" stroke="#000" stroke-width="10"/><rect x="390" y="290" width="400" height="50" fill="#c8141e"/><path d="M290 350 L890 350 L890 400 L290 400 Z" fill="#1a1a22" stroke="#000" stroke-width="10"/><path d="M588 590 L740 620 L588 640 Z" fill="#ff8a1e" stroke="#a04a00" stroke-width="8"/>${SCARF('#2a6ad8', '#fff')}</g>`,
+  mamae: `<g><path d="M290 380 C320 200 450 120 588 120 C726 120 856 200 886 380 C760 340 420 340 290 380 Z" fill="#fff" stroke="#c9c9d6" stroke-width="10"/><path d="M280 380 C440 330 740 330 900 380 L890 430 C740 395 440 395 290 430 Z" fill="#c8141e" stroke="#5a0a0e" stroke-width="10"/><circle cx="480" cy="520" r="62" fill="none" stroke="#b08a2a" stroke-width="12"/><circle cx="700" cy="520" r="62" fill="none" stroke="#b08a2a" stroke-width="12"/><path d="M542 520 L638 520" stroke="#b08a2a" stroke-width="12"/>${SCARF('#c8141e', '#fff')}</g>`,
+  coral: `<g><path d="M300 500 C300 260 876 260 876 500" fill="none" stroke="#c8141e" stroke-width="34"/><circle cx="300" cy="540" r="80" fill="#fff" stroke="#c9c9d6" stroke-width="10"/><circle cx="876" cy="540" r="80" fill="#fff" stroke="#c9c9d6" stroke-width="10"/>${SCARF('#7a3ad8', '#ffd27a')}</g>`,
+};
+const TRAIL_AVATARS: { id: string; seed: string; hair: string; bg: [string, string] }[] = [
+  { id: 'natal-duende', seed: 'pimpao', hair: 'variant12', bg: ['0f3420', '6ac080'] },
+  { id: 'natal-rena', seed: 'faisca', hair: 'variant30', bg: ['3a2410', 'c08a50'] },
+  { id: 'natal-boneco', seed: 'neve', hair: 'variant05', bg: ['9ac8f0', 'eaf6ff'] },
+  { id: 'natal-mamae', seed: 'mamae', hair: 'variant40', bg: ['5a0a0e', 'f0a0a8'] },
+  { id: 'natal-coral', seed: 'coral', hair: 'variant25', bg: ['2a1050', '8a6ae0'] },
+  { id: 'natal-chefe-duende', seed: 'chefeduende', hair: 'variant02', bg: ['5a0a0e', '1f8a3a'] },
+];
+for (const t of TRAIL_AVATARS) {
+  const svg = createAvatar(lorelei as never, { seed: t.seed, radius: 50, size: 128, hair: [t.hair], beardProbability: 0, glassesProbability: 0, earringsProbability: 0, hairAccessoriesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: t.bg } as never).toString();
+  const i = svg.lastIndexOf('</g>');
+  writeFileSync(join(outDir, `${t.id}.svg`), svg.slice(0, i) + TRAIL_GEAR[t.id.replace('natal-', '')] + svg.slice(i));
+}
 const count = (g: Gender) => list.filter((a) => a.gender === g).length;
 if (count('m') < 12 || count('f') < 12 || count('u') < 4) throw new Error('Avatares insuficientes de algum gênero');
 const credits = { lorelei: { title: meta.title, creator: meta.creator, source: meta.source, license: meta.license } };

@@ -50,7 +50,7 @@ import { activeSetBonus, equipItems } from '../state/themes';
 import { JourneyEnd, JourneyMap } from './screens/Journey';
 import { MissionsScreen } from './screens/Missions';
 import { EventBanner, EventScreen, LogoLights, Snow } from './screens/Event';
-import { applyEventMatch, claimableEvent, claimEventMission, EVENT_BOSS_ID, eventPhase } from '../state/event';
+import { applyEventMatch, applyTrail, claimableEvent, claimEventMission, EVENT_BOSS_ID, eventPhase } from '../state/event';
 import { isEventLevel } from '../state/journey';
 import { applyDaily, dailyChallenge, DAILY_ID, type DailyResult } from '../state/daily';
 import { DailyCard, DailyEnd } from './screens/Daily';
@@ -82,7 +82,7 @@ type Screen =
   | { id: 'difficulty'; mode: ModeKey }
   | { id: 'bet'; mode: ModeKey }
   | { id: 'game'; setup: GameSetup }
-  | { id: 'end'; setup: GameSetup; summary: MatchSummary; coinsDelta: number; unlocked: string[]; normal?: NormalInfo }
+  | { id: 'end'; setup: GameSetup; summary: MatchSummary; coinsDelta: number; unlocked: string[]; normal?: NormalInfo; trailStars?: [boolean, boolean, boolean] }
   | { id: 'missions' }
   | { id: 'event' }
   | { id: 'shop'; focus?: string }
@@ -279,8 +279,11 @@ export function App() {
     if (isEventLevel(setup.journey)) {
       // Chefão de Natal: fora da Jornada (sem estrelas); a vitória entrega o kit do evento
       const hadKit = saveRef.current.owned.includes('kit:natal');
+      const isBoss = setup.journey === EVENT_BOSS_ID;
+      const tl = levelById(setup.journey!)!;
+      const trail = applyTrail(saveRef.current, tl, summary);
       update((s) => {
-        let next = { ...s };
+        let next = applyTrail(s, tl, summary).save;
         const st = { ...next.stats[setup.mode] };
         st.games += 1;
         if (summary.won) {
@@ -291,15 +294,15 @@ export function App() {
         for (const k of ['trucosAsked', 'trucosAskedWon', 'trucosAccepted', 'trucosRan', 'zapWins', 'mao11Played', 'mao11Won'] as const) st[k] += summary.stats[k] ?? 0;
         next.stats = { ...next.stats, [setup.mode]: st };
         next = applyMatch(next, { mode: setup.mode, level: setup.level, stake: null, summary });
-        next = applyEventMatch(next, { mode: setup.mode, level: setup.level, stake: null, summary, eventBoss: true });
-        if (summary.won) next = claimEventMission(next, 'n10').save;
+        next = applyEventMatch(next, { mode: setup.mode, level: setup.level, stake: null, summary, eventBoss: isBoss });
+        if (summary.won && isBoss) next = claimEventMission(next, 'n10').save;
         const sync = syncAchievements(next);
         for (const id of sync.unlocked) if (!unlockedRef.current.includes(id)) unlockedRef.current.push(id);
         return sync.save;
       });
-      if (summary.won && !hadKit) unlockedRef.current.push('evento:kit:natal');
+      if (summary.won && isBoss && !hadKit) unlockedRef.current.push('evento:kit:natal');
       window.setTimeout(() => {
-        setScreen({ id: 'end', setup, summary, coinsDelta: 0, unlocked: unlockedRef.current.slice() });
+        setScreen({ id: 'end', setup, summary, coinsDelta: trail.coins, unlocked: unlockedRef.current.slice(), trailStars: trail.newStars });
       }, summary.aborted ? 0 : 1800);
       return;
     }
@@ -575,6 +578,7 @@ export function App() {
             coinsDelta={screen.coinsDelta}
             unlocked={screen.unlocked}
             normal={screen.normal}
+            trailStars={screen.trailStars}
             coins={save.coins}
             setBonus={activeSetBonus(save)?.id ?? null}
             names={teamNames}
@@ -604,7 +608,7 @@ export function App() {
           />
         );
       case 'event':
-        return <EventScreen save={save} update={update} flash={flash} onBack={() => setScreen({ id: 'menu' })} onBoss={() => startJourney(EVENT_BOSS_ID)} />;
+        return <EventScreen save={save} update={update} flash={flash} onBack={() => setScreen({ id: 'menu' })} onPlay={(id) => startJourney(id)} />;
       case 'missions':
         return <MissionsScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} />;
       case 'stats':

@@ -2,14 +2,15 @@ import { ACHIEVEMENTS } from '../../state/achievements';
 import type { MatchSummary } from '../../state/controller';
 import type { GameSetup, NormalInfo } from '../App';
 import { LEVEL_LABEL } from '../App';
-import { Snowflake, Trophy } from '@phosphor-icons/react';
+import { Snowflake, Star, Trophy } from '@phosphor-icons/react';
+import { evaluateStars, isEventLevel, levelById, starText } from '../../state/journey';
 import { Coins } from '../common';
 import { ChipRain } from '../design';
 import { RuneRain, ThemeRain } from '../themeArt';
 import { THEMES } from '../../state/catalog';
 import { Fireworks } from './Event';
 
-export function EndScreen({ names = ['NÓS', 'ELES'], summary, setup, coinsDelta, unlocked, normal, coins, setBonus, reveillon, onAgain, onMenu, onMissions }: { reveillon?: boolean; names?: [string, string]; setBonus?: string | null; summary: MatchSummary; setup: GameSetup; coinsDelta: number; unlocked: string[]; normal?: NormalInfo; coins: number; onAgain: () => void; onMenu: () => void; onMissions: () => void }) {
+export function EndScreen({ names = ['NÓS', 'ELES'], summary, setup, coinsDelta, unlocked, normal, trailStars, coins, setBonus, reveillon, onAgain, onMenu, onMissions }: { reveillon?: boolean; trailStars?: [boolean, boolean, boolean]; names?: [string, string]; setBonus?: string | null; summary: MatchSummary; setup: GameSetup; coinsDelta: number; unlocked: string[]; normal?: NormalInfo; coins: number; onAgain: () => void; onMenu: () => void; onMissions: () => void }) {
   const bonusTheme = setBonus ? THEMES.find((t) => t.id === setBonus) : undefined;
   const canAgain = setup.stake === null || coins >= setup.stake;
   return (
@@ -26,6 +27,30 @@ export function EndScreen({ names = ['NÓS', 'ELES'], summary, setup, coinsDelta
           <Snowflake size={16} weight="bold" /> Você derrotou o Noel do Zap! <b>Kit Natal do Zap</b> é seu.
         </div>
       )}
+      {setup.journey && isEventLevel(setup.journey) && (() => {
+        const l = levelById(setup.journey)!;
+        const got = evaluateStars(l, summary);
+        return (
+          <div className="trail-end">
+            <small>Trilha de Natal · {l.name}</small>
+            <div className="te-stars">
+              {got.map((g, i) => (
+                <span key={i} className={`te-star ${g ? 'on' : ''} ${trailStars?.[i] ? 'new' : ''}`} title={starText(l.stars[i])}>
+                  <Star size={30} weight={g ? 'fill' : 'regular'} />
+                </span>
+              ))}
+            </div>
+            <ul className="te-goals">
+              {l.stars.map((g, i) => (
+                <li key={i} className={got[i] ? 'ok' : ''}>
+                  {starText(g)}
+                  {trailStars?.[i] && <b> · nova!</b>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })()}
       <div className="end-title">{summary.won ? 'Vitória!' : summary.aborted ? 'Partida abandonada' : 'Derrota'}</div>
       <div className="end-score">
         <div>

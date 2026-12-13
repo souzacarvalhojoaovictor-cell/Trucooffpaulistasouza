@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { MatchSummary } from '../src/state/controller';
 import { ALL_ITEMS, EVENT_ITEMS, rotatingShop, THEMES, themeItems, weeklyThemeOffer, isOwned, FREE_ITEMS } from '../src/state/catalog';
 import { rollChest } from '../src/state/chests';
-import { applyEventMatch, claimableEvent, claimEventMission, EVENT_BOSS_ID, EVENT_BOSS_LEVEL, EVENT_MISSIONS, eventPhase, eventState } from '../src/state/event';
+import { applyEventMatch, applyTrail, claimableEvent, claimEventMission, claimTrailPrize, EVENT_BOSS_ID, EVENT_BOSS_LEVEL, EVENT_MISSIONS, eventPhase, eventState, TRAIL_LEVELS, TRAIL_PRIZES, trailTotal, trailUnlocked } from '../src/state/event';
+import { mergeSaves } from '../src/state/cloud';
 import { levelById, matchRules, totalStars, BOSSES } from '../src/state/journey';
 import { defaultSave } from '../src/state/store';
 import { KIT_FX } from '../src/ui/manilhaFx';
@@ -61,10 +62,11 @@ describe('evento de Natal e Réveillon', () => {
     expect(ALL_ITEMS.filter((i) => ev.has(i.id))).toHaveLength(13);
   });
 
-  it('10 missões de Natal, cada uma dá uma peça diferente; as 10 dão um baú Lendário', () => {
+  it('10 missões de Natal (peças ou moedas); missões + trilha cobrem a coleção; as 10 dão um baú Lendário', () => {
     const natal = EVENT_MISSIONS.filter((m) => m.phase === 'natal');
     expect(natal).toHaveLength(10);
-    expect(new Set(natal.map((m) => m.item))).toEqual(new Set(themeItems('natal').map((i) => i.id)));
+    const fromTrail = TRAIL_PRIZES.flatMap((p) => (p.item ? [p.item] : []));
+    expect(new Set([...natal.flatMap((m) => (m.item ? [m.item] : [])), ...fromTrail])).toEqual(new Set(themeItems('natal').map((i) => i.id)));
     let s = defaultSave();
     s = applyEventMatch(s, { mode: '2x2', level: 'dificil', stake: null, summary: sum() }, NATAL);
     s = applyEventMatch(s, { mode: '2x2', level: 'dificil', stake: null, summary: sum() }, NATAL);
@@ -74,12 +76,14 @@ describe('evento de Natal e Réveillon', () => {
     for (const m of natal) {
       const r = claimEventMission(s, m.id, NATAL);
       expect(r.item).toBe(m.item);
+      const before = s.coins;
       s = r.save;
-      expect(s.owned).toContain(m.item);
+      if (m.item) expect(s.owned).toContain(m.item);
+      else expect(s.coins).toBe(before + (m.coins ?? 0));
       expect(r.chest).toBe(m.id === 'n10');
     }
     expect(s.chests.filter((c) => c.tier === 'lendario')).toHaveLength(1);
-    expect(claimEventMission(s, 'n1', NATAL).item).toBeUndefined(); // não resgata duas vezes
+    expect(claimEventMission(s, 'n1', NATAL).save).toBe(s); // não resgata duas vezes
     expect(eventState(s, NATAL).progress.r1 ?? 0).toBe(0);
   });
 
@@ -120,5 +124,45 @@ describe('evento de Natal e Réveillon', () => {
     expect(claimEventMission(s, 'n10', NATAL).item).toBe('kit:natal');
     const lost = applyEventMatch(defaultSave(), { mode: '2x2', level: 'dificil', stake: null, summary: sum({ won: false }), eventBoss: true }, NATAL);
     expect(eventState(lost, NATAL).progress.n10).toBe(0);
+  });
+});
+
+describe('Trilha de Natal (pedido 37)', () => {
+  const won = (us = 12, them = 2): MatchSummary => ({ ...sum(), won: true, scores: [us, them] });
+  it('8 fases com adversários e regras diferentes; a última é o Noel', () => {
+    expect(TRAIL_LEVELS).toHaveLength(8);
+    expect(TRAIL_LEVELS[7].id).toBe(EVENT_BOSS_ID);
+    expect(new Set(TRAIL_LEVELS.map((l) => JSON.stringify(l.modifiers))).size).toBe(8);
+    expect(new Set(TRAIL_LEVELS.map((l) => l.boss)).size).toBeGreaterThanOrEqual(7);
+    for (const l of TRAIL_LEVELS) expect(BOSSES[l.boss!]).toBeDefined();
+  });
+  it('fases liberam em ordem; estrelas não pagam duas vezes; prêmios pedem mais estrelas', () => {
+    let s = defaultSave();
+    expect(trailUnlocked(eventState(s, NATAL), 9102)).toBe(false);
+    const a = applyTrail(s, TRAIL_LEVELS[0], won(), NATAL);
+    expect(a.newStars[0]).toBe(true);
+    expect(a.coins).toBe(60);
+    s = a.save;
+    expect(trailUnlocked(eventState(s, NATAL), 9102)).toBe(true);
+    const again = applyTrail(s, TRAIL_LEVELS[0], won(), NATAL);
+    expect(again.coins).toBe(0);
+    expect(again.newStars.some(Boolean)).toBe(false);
+    // junção com outro aparelho não duplica estrelas nem prêmios
+    const t = trailTotal(eventState(s, NATAL));
+    const m = mergeSaves(s, s, s);
+    expect(trailTotal(eventState(m, NATAL))).toBe(t);
+    const prizes = TRAIL_PRIZES.map((p) => p.stars);
+    expect(prizes).toEqual([...prizes].sort((x, y) => x - y));
+    expect(TRAIL_PRIZES.at(-1)!.stars).toBe(TRAIL_LEVELS.length * 3);
+  });
+  it('prêmio de estrelas resgata uma vez só', () => {
+    let s = defaultSave();
+    for (const l of TRAIL_LEVELS.slice(0, 2)) s = applyTrail(s, l, won(12, 1), NATAL).save;
+    expect(trailTotal(eventState(s, NATAL))).toBeGreaterThanOrEqual(3);
+    const c0 = s.coins;
+    const r = claimTrailPrize(s, 3, NATAL);
+    expect(r.save.coins).toBe(c0 + 100);
+    expect(claimTrailPrize(r.save, 3, NATAL).save).toBe(r.save);
+    expect(claimTrailPrize(r.save, 24, NATAL).save).toBe(r.save);
   });
 });
