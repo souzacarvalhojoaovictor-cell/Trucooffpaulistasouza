@@ -3995,3 +3995,34 @@ h3,
 .fr-modes { display: flex; gap: 6px; width: 100%; } .fr-modes .btn { flex: 1; }
 .duel-end { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 8px auto; padding: 8px 16px; border-radius: 14px; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(212, 175, 55, 0.4); text-align: center; max-width: 320px; }
 .duel-end b { font-size: 22px; color: #f3d98b; }
+
+/* pedido 32.8: tablet deitado e computador — mesa maior com painel lateral, sem esticar a versão de celular */
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .app:has(.game.wide) { max-width: min(1400px, 100vw); }
+  .game.wide { padding-right: 320px; }
+  .game.wide .felt { margin: 10px 12px 0; }
+  .game.wide .hand-slot { width: clamp(80px, 9vw, 120px); }
+  .game.wide .hand.four .hand-slot { width: clamp(72px, 8vw, 108px); }
+  .game.wide .me-area { max-width: 720px; width: 100%; margin: 0 auto; }
+  .game.wide .scorebar { max-width: 720px; width: 100%; margin-left: auto; margin-right: auto; }
+  .side-panel { position: absolute; top: calc(var(--safe-t) + 10px); right: 12px; bottom: calc(var(--safe-b) + 12px); width: 296px; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 18px; background: rgba(6, 20, 13, 0.82); border: 1px solid rgba(212, 175, 55, 0.35); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); z-index: 30; }
+  .side-panel h4 { margin: 4px 0 0; font-size: 14px; opacity: 0.8; letter-spacing: 0.05em; text-transform: uppercase; }
+  .sp-score { display: flex; align-items: center; justify-content: space-around; gap: 6px; }
+  .sp-score div { display: flex; flex-direction: column; align-items: center; padding: 6px 14px; border-radius: 12px; min-width: 96px; }
+  .sp-score .us { background: rgba(43, 108, 210, 0.35); } .sp-score .them { background: rgba(196, 44, 56, 0.35); }
+  .sp-score small { font-size: 12px; opacity: 0.85; } .sp-score b { font-size: 34px; line-height: 1.1; font-family: var(--serif, serif); }
+  .sp-info { display: flex; justify-content: center; gap: 8px; font-size: 13px; }
+  .sp-info span { padding: 3px 10px; border-radius: 999px; background: rgba(212, 175, 55, 0.15); }
+  .sp-chat { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+  .sp-chat li { padding: 6px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); }
+  .side-panel .btn { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; }
+  .sp-keys { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 12px; opacity: 0.85; }
+  .sp-keys kbd { display: inline-block; min-width: 18px; padding: 1px 5px; border-radius: 5px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.08); font: inherit; font-weight: 700; text-align: center; }
+  /* menus: coluna um pouco mais larga e centrada */
+  .app:not(:has(.game.wide)) { max-width: 640px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .hand.active .hand-slot:hover { transform: translateY(-8px); transition: transform 0.15s; }
+  .btn:hover { filter: brightness(1.08); }
+  .hand-slot, .btn { cursor: pointer; }
+}

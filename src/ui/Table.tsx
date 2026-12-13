@@ -86,6 +86,8 @@ function TimeRing({ start, duration, size }: { start: number; duration: number; 
 /** Momento do impacto de cada cena do Zap (para a tremida da mesa). */
 const ZAP_IMPACT_MS: Record<string, number> = { espacial: 780, pirata: 520, mitologia: 480, viking: 320, ninja: 1150, medieval: 560, mar: 400, bichos: 900, natal: 1100 };
 
+const WIDE_Q = '(min-width: 900px) and (min-aspect-ratio: 1/1)';
+
 export function Table({ setup, save, onAchievement, onProfile, onSettings, onFinish, onExit }: Props) {
   const [ui, setUi] = useState<UiState | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
@@ -216,6 +218,20 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const fxSeen = useRef(new Set<string>());
   const [feltShake, setFeltShake] = useState(0);
   const [zapFx, setZapFx] = useState<{ key: string; fx: ManilhaFxDef; x: number; y: number; card: ReactNode } | null>(null);
+  const keyRef = useRef<(e: KeyboardEvent) => void>(() => {});
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => keyRef.current(e);
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, []);
+  // pedido 32.8: tela larga (tablet deitado, computador) ganha painel lateral
+  const [wide, setWide] = useState(() => typeof matchMedia !== 'undefined' && matchMedia(WIDE_Q).matches);
+  useEffect(() => {
+    const mq = matchMedia(WIDE_Q);
+    const h = () => setWide(mq.matches);
+    mq.addEventListener('change', h);
+    return () => mq.removeEventListener('change', h);
+  }, []);
   if (!ui) return <div className="screen" />;
   const ctrl = ctrlRef.current!;
   const { view, players } = ui;
@@ -319,6 +335,35 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     setCover(false);
   };
 
+  // pedido 32.8: atalhos de teclado (1–4 escolhem a carta, Enter joga, T truco, S sinal, C chat, Esc fecha)
+  keyRef.current = (e: KeyboardEvent) => {
+    const t = e.target as HTMLElement | null;
+    if (e.ctrlKey || e.metaKey || e.altKey || (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'))) return;
+    const k = e.key.toLowerCase();
+    if (k === 'escape') {
+      if (panel) setPanel(null);
+      else setSelected(null);
+      return;
+    }
+    if (panel) return;
+    if (/^[1-4]$/.test(k)) {
+      const i = handOrder[Number(k) - 1];
+      if (i !== undefined && myTurn) {
+        setSelected(i);
+        e.preventDefault();
+      }
+    } else if (k === 'enter') {
+      if (selected !== null && myTurn) {
+        playCard(selected);
+        e.preventDefault();
+      }
+    } else if (k === 't') {
+      if (view.legal.canTruco && !dealing) ctrl.humanAct({ type: 'truco' });
+    } else if (k === 's') {
+      if (n > 2 && !view.variant?.noSignals) setPanel('signal');
+    } else if (k === 'c') setPanel('chat');
+  };
+
   // ---------------------------------------------------------- coach (tutorial)
   let coach: { id: string; text: string } | null = null;
   if (setup.tutorial && view.handNo === 1 && !dealing) {
@@ -372,7 +417,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
 
   return (
     <div
-      className={`game n${n} ${shake} ${reduced ? 'reduced' : ''} ${doze ? 'is-doze' : ''}`}
+      className={`game n${n} ${wide ? 'wide' : ''} ${shake} ${reduced ? 'reduced' : ''} ${doze ? 'is-doze' : ''}`}
       style={style}
       data-phase={view.phase}
       onClick={(e) => {
@@ -756,6 +801,50 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           </button>
         </div>
       </div>
+
+      {wide && (
+        <aside className="side-panel" aria-label="Placar e chat">
+          <div className="sp-score">
+            <div className="us">
+              <small>{ourName}</small>
+              <b>{view.scores[view.team]}</b>
+            </div>
+            <span>x</span>
+            <div className="them">
+              <small>{theirName}</small>
+              <b>{view.scores[1 - view.team]}</b>
+            </div>
+          </div>
+          <div className="sp-info">
+            <span>{view.truco.value === 1 ? 'Vale 1' : `Vale ${view.truco.value}`}</span>
+            <span>Mão {view.handNo}</span>
+            <span>{n === 2 ? '1x1' : n === 4 ? '2x2' : '3x3'}</span>
+          </div>
+          <h4>Chat</h4>
+          <ul className="chat-log sp-chat">
+            {view.chat.length === 0 && <li className="muted">Nada ainda.</li>}
+            {view.chat
+              .slice(-14)
+              .reverse()
+              .map((c) => (
+                <li key={c.t}>
+                  <b>{seatName(c.seat)}:</b> {PHRASES.find((p) => p.id === c.phrase)?.text ?? c.phrase}
+                </li>
+              ))}
+          </ul>
+          <button className="btn" onClick={() => setPanel('chat')}>
+            <ChatCircleText size={20} weight="duotone" /> Mandar mensagem
+          </button>
+          <div className="sp-keys" aria-label="Atalhos">
+            <span><kbd>1</kbd>–<kbd>{view.hand.length > 3 ? 4 : 3}</kbd> carta</span>
+            <span><kbd>Enter</kbd> jogar</span>
+            <span><kbd>T</kbd> truco</span>
+            {n > 2 && <span><kbd>S</kbd> sinal</span>}
+            <span><kbd>C</kbd> chat</span>
+            <span><kbd>Esc</kbd> fechar</span>
+          </div>
+        </aside>
+      )}
 
       {/* voto do humano quando quem decide é um bot do time */}
       {view.legal.canVote && pending && !ui.paused && !bannerOn && (
