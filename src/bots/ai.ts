@@ -722,6 +722,52 @@ export function certainHand(view: PlayerView): 'win' | 'loss' | null {
   return null;
 }
 
+
+/**
+ * Força que o parceiro SINALIZOU nesta mão (sinais entre parceiros são verdadeiros), sem contar
+ * as cartas sinalizadas que ele já jogou. Com "todas são Zap", qualquer manilha vale Zap.
+ */
+export function partnerSignaledStrength(view: PlayerView): { zap: boolean; manilhas: number } {
+  if (view.numPlayers === 2) return { zap: false, manilhas: 0 };
+  const partners = new Set(partnersOf(view));
+  const m = manilhaRank(view.vira);
+  const none = !!view.vira.rule?.none;
+  const allZap = !!view.vira.rule?.allZap;
+  let zap = false;
+  let manilhas = 0;
+  const suitOf: Record<string, Card['suit']> = { zap: 'p', copas: 'c', espadas: 'e', ouros: 'o' };
+  const seen = new Set<string>();
+  for (const sg of view.signals) {
+    if (!partners.has(sg.seat) || sg.handNo !== view.handNo || !(sg.type in suitOf) || none) continue;
+    const k = `${sg.seat}:${sg.type}`;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    const played = view.rounds.some((r) => r.plays.some((p) => p.seat === sg.seat && p.card && p.card.rank === m && p.card.suit === suitOf[sg.type]));
+    if (played) continue;
+    manilhas++;
+    if (sg.type === 'zap' || allZap) zap = true;
+  }
+  return { zap, manilhas };
+}
+
+/** Regra de bom senso do time: parceiro com Zap ou duas manilhas na mão → nunca correr. */
+function teamTooStrongToRun(view: PlayerView): boolean {
+  const ps = partnerSignaledStrength(view);
+  return ps.zap || ps.manilhas >= 2;
+}
+
+/** Jogada básica (tempo esgotado do humano): parceiro vencendo → a mais fraca; senão a menor que vence; senão a mais fraca. */
+export function basicPlay(view: PlayerView): number {
+  const ok = sensiblePlays(view);
+  if (view.ferro || view.hand.some((c) => !c)) return 0;
+  const ss = (view.hand as Card[]).map((c) => strength(c, view.vira));
+  const { T, O } = tableBest(view);
+  const lowest = ok.reduce((a, b) => (ss[b] < ss[a] ? b : a), ok[0]);
+  if (T > O) return lowest;
+  const win = ok.filter((i) => ss[i] > O).sort((a, b) => ss[a] - ss[b]);
+  return win.length ? win[0] : lowest;
+}
+
 // ------------------------------------------------------------------ decisões
 
 function currentOppBest(view: PlayerView): { my: number; opp: number } {
@@ -754,7 +800,9 @@ function chooseCard(input: BotInput, k: Knowledge, rng: Rng): { index: number; c
   const instr = partnerSaid(view, ['faz', 'deixa', 'eufaco', 'maior', 'baixo'], true);
   if (instr === 'faz') {
     if (partnerWinning) return { index: fix(lowest), covered: false, reason: 'Parceiro pediu, mas o time já está ganhando', p: 0.5 };
-    if (winners.length) return { index: fix(winners[0]), covered: false, reason: 'Parceiro pediu: menor carta que vence', p: 0.5 };
+    // ninguém do outro time jogou ainda: vai com a mais forte
+    if (opp === -Infinity) return { index: highest, covered: false, reason: 'Parceiro pediu: vai com a mais forte', p: 0.5 };
+    if (winners.length) return { index: winners[0], covered: false, reason: 'Parceiro pediu: menor carta que vence', p: 0.5 };
     return { index: fix(lowest), covered: false, reason: 'Não dá para fazer a rodada', p: 0.3, chat: ['naoDa'] };
   }
   if (instr === 'deixa' || instr === 'eufaco' || instr === 'baixo') {
@@ -886,6 +934,11 @@ function respondTruco(input: BotInput, p: number, rng: Rng): { action: Action; r
     return { action: { type: 'accept' }, reason: 'Mão garantida: aceita' };
   }
   if (sure === 'loss' && opp + cur < view.targetScore) return { action: { type: 'run' }, reason: 'Não tem como ganhar esta mão: corre' };
+  if (teamTooStrongToRun(view)) {
+    const ruleT = scoreRule(view, nv);
+    if (view.legal.canRaise && ruleT !== 'hold') return { action: { type: 'raise' }, reason: 'Parceiro sinalizou manilhas fortes: aumenta!' };
+    return { action: { type: 'accept' }, reason: 'Parceiro sinalizou manilhas fortes: aceita' };
+  }
   let pp = p;
   const said = partnerSaid(view, ['aceita', 'corre']);
   if (said === 'aceita') pp += 0.25;
@@ -941,6 +994,7 @@ export function botVote(view: PlayerView): 'run' | 'accept' | 'raise' {
   const sure = certainHand(view);
   if (sure === 'win') return canRaise ? 'raise' : 'accept';
   if (sure === 'loss' && pend && view.scores[1 - view.team] + view.truco.value < view.targetScore) return 'run';
+  if (teamTooStrongToRun(view)) return canRaise ? 'raise' : 'accept';
   if (rule === 'all-in' && canRaise) return 'raise';
   if (sc >= 0.8 && canRaise) return 'raise';
   if (sc < 0.4) return 'run';
@@ -989,12 +1043,20 @@ export function decide(input: BotInput): BotDecision {
       return { action: { type: 'truco' }, reason: t.reason, p: choice.p, chat, think: t.bluff ? 'hard' : 'normal' };
     }
     const cur = view.rounds[view.rounds.length - 1];
+    // pede ao parceiro que joga depois: "Faz essa rodada!" quando vai queimar com a rodada em aberto
+    let chatOut = choice.chat;
+    if (view.numPlayers > 2 && !chatOut?.length && !view.variant?.noSignals) {
+      const partnerAfter = seatsAfter(view, view.seat).some((x) => teamOf(x) === view.team);
+      const { T, O } = tableBest(view);
+      const mine = strength((view.hand as Card[])[choice.index], view.vira);
+      if (partnerAfter && O > Math.max(T, mine) && rng() < 0.45) chatOut = ['faz'];
+    }
     const close = view.currentRound >= 1 && cur.plays.length > 0 && choice.p > 0.2 && choice.p < 0.8;
     return {
       action: { type: 'play', index: choice.index, covered: choice.covered },
       reason: choice.reason,
       p: choice.p,
-      chat: choice.chat,
+      chat: chatOut,
       think: thinkFor(choice.p, close, view.hand.length),
     };
   }

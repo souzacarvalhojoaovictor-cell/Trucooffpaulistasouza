@@ -126,6 +126,7 @@ Os mesmos créditos aparecem na tela **Créditos** do app.
 
 | Versão | O que entrou |
 |---|---|
+| v1.3 | IA com bom senso obrigatório e leitura pelo descarte; Zap com cena própria em cada kit; correções urgentes (baús com botão Abrir, saída do fim de fase, mão de ferro, voto no truco, parceiro com sinais fortes, "Faz essa rodada", jogada automática), mão mostrada virando na mesa, frases recomendadas, pacote só inteiro, prioridade do som, verso dos bots em leque. |
 | v1.2 | Conferência das telas da Jornada e dos baús (portal, ficha do chefão, rolagem da vitória, aba "Baús"), prints atualizados (38 telas) e guia completo do jogo. Resumo em `RESUMO-v1.2.txt`. |
 | v1.1 | Verso de baralho individual (monte com verso fixo da casa), avatar inicial único, Jornada fases 11–20 com chefão Seu Valdir, prêmios exclusivos da Jornada (5 mundos cadastrados, conjunto Lenda do Truco), baús sorteados (Comum a Lendário) com "Meus baús" e abertura animada, Marcos de estrelas, conquistas e missões da Jornada. |
 | v1.0 | Parte 1 completa: Truco Paulista 1x1/2x2/3x3 com bots honestos em 4 níveis, Jornada (10 fases), Normal e Apostado (até 1000), loja diária/semanal, inventário com lista de desejos, 5 coleções temáticas, kits de manilha animados, missões e conquistas, resgatar código, conta com usuário e senha (saves no GitHub), chat em tempo real com os bots, avatar inicial único. Resumo em `RESUMO.txt`, prints em `docs/prints/`. |

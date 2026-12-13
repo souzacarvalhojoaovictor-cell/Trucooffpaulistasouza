@@ -83,6 +83,8 @@ export function Shop({ save, update, onBack, onInventory, focus, flash }: Props)
     return () => window.clearInterval(t);
   }, []);
   const [open, setOpen] = useState<ShopItem | null>(null);
+  /** Peça aberta a partir de um pacote: só prévia (pacote se compra inteiro). */
+  const [fromPack, setFromPack] = useState(false);
   const [builder, setBuilder] = useState<string | null>(null);
   const has = (it: ShopItem) => isOwned(save.owned, it.id);
   const buy = (it: ShopItem) => {
@@ -124,7 +126,7 @@ export function Shop({ save, update, onBack, onInventory, focus, flash }: Props)
         <div className="pack-card">
           <div className="pack-thumbs">
             {offer.items.map((it) => (
-              <button key={it.id} className={`pack-thumb r-${it.rarity} ${has(it) ? 'have' : ''}`} style={{ ['--rar' as string]: RARITY[it.rarity].color }} onClick={() => setOpen(it)} aria-label={it.name}>
+              <button key={it.id} className={`pack-thumb r-${it.rarity} ${has(it) ? 'have' : ''}`} style={{ ['--rar' as string]: RARITY[it.rarity].color }} onClick={() => { setFromPack(true); setOpen(it); }} aria-label={it.name}>
                 <ItemThumb it={it} save={save} />
               </button>
             ))}
@@ -155,7 +157,7 @@ export function Shop({ save, update, onBack, onInventory, focus, flash }: Props)
       ) : (
         <div className="shelf grid">
           {offer.items.map((it) => (
-            <ShelfItem key={it.id} it={it} save={save} sold={has(it)} wish={wished(it)} onOpen={() => setOpen(it)} footer={priceTag(it)} />
+            <ShelfItem key={it.id} it={it} save={save} sold={has(it)} wish={wished(it)} onOpen={() => { setFromPack(false); setOpen(it); }} footer={priceTag(it)} />
           ))}
         </div>
       )}
@@ -175,7 +177,7 @@ export function Shop({ save, update, onBack, onInventory, focus, flash }: Props)
       </div>
       <div className="shelf grid">
         {rotatingShop(kind, now).map((it) => (
-          <ShelfItem key={it.id} it={it} save={save} sold={has(it)} wish={wished(it)} onOpen={() => setOpen(it)} footer={priceTag(it)} />
+          <ShelfItem key={it.id} it={it} save={save} sold={has(it)} wish={wished(it)} onOpen={() => { setFromPack(false); setOpen(it); }} footer={priceTag(it)} />
         ))}
       </div>
     </section>
@@ -223,6 +225,8 @@ export function Shop({ save, update, onBack, onInventory, focus, flash }: Props)
                   Comprado
                 </button>
               </>
+            ) : fromPack ? (
+              <span className="small muted pack-only">Esta peça faz parte do pacote: compre o pacote inteiro.</span>
             ) : (
               <button className="btn gold buy-btn" disabled={save.coins < open.price} onClick={() => buy(open)}>
                 {save.coins < open.price ? (

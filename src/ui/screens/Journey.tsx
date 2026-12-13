@@ -362,7 +362,7 @@ export function LevelSheet({ level: l, save, locked, onClose, onPlay }: { level:
 }
 
 /** Fim de fase: estrelas aparecendo uma a uma, moedas, prêmios exclusivos e próxima fase. */
-export function JourneyEnd({ level: l, result, won, scores, coins, save, names = ['NÓS', 'ELES'], onNext, onRetry, onMap, onEquip }: { names?: [string, string]; level: JourneyLevel; result: JourneyResult; won: boolean; scores: [number, number]; coins: number; save: SaveData; onNext: () => void; onRetry: () => void; onMap: () => void; onEquip: (ids: string[]) => void }) {
+export function JourneyEnd({ level: l, result, won, scores, coins, save, names = ['NÓS', 'ELES'], onNext, onRetry, onMap, onMenu, onEquip }: { onMenu?: () => void; names?: [string, string]; level: JourneyLevel; result: JourneyResult; won: boolean; scores: [number, number]; coins: number; save: SaveData; onNext: () => void; onRetry: () => void; onMap: () => void; onEquip: (ids: string[]) => void }) {
   const items = result.items.map((id) => itemById(id)).filter((i): i is NonNullable<typeof i> => !!i);
   const [equipped, setEquipped] = useState(false);
   const boss = l.boss ? BOSSES[l.boss] : undefined;
@@ -447,9 +447,19 @@ export function JourneyEnd({ level: l, result, won, scores, coins, save, names =
             {won ? 'Jogar de novo' : 'Tentar de novo'}
           </button>
         )}
+        {won && result.next && (
+          <button className="btn" onClick={onRetry}>
+            Jogar de novo
+          </button>
+        )}
         <button className="btn big" onClick={onMap}>
           Mapa
         </button>
+        {onMenu && (
+          <button className="btn big" onClick={onMenu}>
+            Menu
+          </button>
+        )}
       </div>
       {won && !result.next && <p className="small muted center">Novas fases chegam em breve!</p>}
     </div>

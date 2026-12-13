@@ -1,5 +1,6 @@
 /** "Meus baús" e a abertura animada (pedido 28). */
 import { useEffect, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import { sound } from '../../audio/sound';
 import { itemById, RARITY, RARITY_ORDER } from '../../state/catalog';
 import { applyChestResult, CHEST_COINS, CHEST_COLOR, CHEST_LABEL, CHEST_ODDS, rollChest, type ChestResult, type OwnedChest } from '../../state/chests';
@@ -19,15 +20,18 @@ export function MyChests({ save, update }: { save: SaveData; update: (fn: (s: Sa
       ) : (
         <div className="chest-grid">
           {list.map((c) => (
-            <button key={c.id} className={`chest-slot t-${c.tier}`} style={{ ['--tier' as string]: CHEST_COLOR[c.tier] }} onClick={() => setOpen(c)}>
+            <div key={c.id} role="button" tabIndex={0} className={`chest-slot t-${c.tier}`} style={{ ['--tier' as string]: CHEST_COLOR[c.tier] }} onClick={() => setOpen(c)} onKeyDown={(e) => e.key === 'Enter' && setOpen(c)}>
               <ChestArt tier={c.tier} size={70} />
               <b>{CHEST_LABEL[c.tier]}</b>
               <small className="muted">{c.from}</small>
-            </button>
+              <button className="btn gold small chest-open-btn" onClick={(e) => { e.stopPropagation(); setOpen(c); }}>
+                Abrir
+              </button>
+            </div>
           ))}
         </div>
       )}
-      {open && <ChestOpener chest={open} save={save} update={update} onClose={() => setOpen(null)} />}
+      {open && createPortal(<ChestOpener chest={open} save={save} update={update} onClose={() => setOpen(null)} />, document.body)}
     </div>
   );
 }

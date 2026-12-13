@@ -438,6 +438,7 @@ export function App() {
             onNext={() => startJourney(screen.result.next!)}
             onRetry={() => startJourney(l.id)}
             onMap={() => setScreen({ id: 'journey' })}
+            onMenu={() => setScreen({ id: 'menu' })}
           />
         );
       }

@@ -146,7 +146,7 @@ export const DEFAULT_SETTINGS: Settings = {
   hints: false,
   autoSortHand: false,
   turnTimer: 12,
-  playInSilent: true,
+  playInSilent: false,
   rules: { ...DEFAULT_RULES },
 };
 

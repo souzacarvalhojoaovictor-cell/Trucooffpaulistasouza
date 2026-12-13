@@ -274,3 +274,70 @@ describe('leitura pelo descarte', () => {
     expect(a, `${a} x ${b}`).toBeGreaterThan(b + 20);
   }, 120_000);
 });
+
+describe('parceiro: sinais, "Faz essa rodada" e jogada automática (pedido 33)', () => {
+  it('parceiro sinalizou Zap + Copas → bot nunca corre do truco (1000 sorteios por nível)', () => {
+    // 2x2: humano (0) e bot (2) contra 1 e 3. Humano sinaliza Zap e Copas; adversário 1 pede truco; bot 2 decide.
+    const hands = [
+      [C('5', 'p'), C('5', 'c'), C('4', 'e')], // humano: Zap + Copas (vira 4♦ → manilha 5)
+      [C('3', 'o'), C('3', 'e'), C('2', 'o')],
+      [C('6', 'o'), C('7', 'e'), C('Q', 'o')], // bot fraco
+      [C('2', 'e'), C('A', 'o'), C('K', 'o')],
+    ];
+    const e = new GameEngine({ numPlayers: 4, rules: DEFAULT_RULES, firstDealer: 0, presetDeck: preset(hands, vira4) }, 1);
+    e.signal(0, 'zap');
+    e.signal(0, 'copas');
+    // cadeira 1 é a mão (firstDealer 0): pede truco; quem responde pelo nosso time é o próximo a jogar (2)
+    e.act(1, { type: 'truco' });
+    const r = e.actor()!;
+    const v = e.getViewFor(r === 0 ? 2 : r);
+    expect(v.seat).toBe(2);
+    expect(v.legal.mustRespond).toBe(true);
+    for (const level of LEVELS)
+      for (let seed = 0; seed < N; seed++) {
+        const d = decide({ view: v, params: { level }, seed, humanSeat: 0 });
+        if (v.legal.mustRespond) expect(d.action.type, `${level} ${seed}`).not.toBe('run');
+      }
+  }, 180_000);
+
+  it('"Faz essa rodada!": com o pica-fumo contra um 3, joga a manilha (menor que vence), não diz "Não dá"', () => {
+    const hands = [
+      [C('6', 'o'), C('7', 'o'), C('Q', 'o')], // humano
+      [C('3', 'o'), C('6', 'e'), C('7', 'e')],
+      [C('4', 'c'), C('5', 'o'), C('K', 'c')], // bot: 4, pica-fumo (5♦) e K
+      [C('6', 'c'), C('7', 'c'), C('Q', 'c')],
+    ];
+    const e = engine(hands, vira4);
+    play(e, 0, C('6', 'o'));
+    play(e, 1, C('3', 'o'));
+    e.chat(0, 'faz');
+    for (const level of LEVELS)
+      for (let seed = 0; seed < 300; seed++) {
+        const v = e.getViewFor(2);
+        const d = decide({ view: { ...v, legal: { ...v.legal, canTruco: false } }, params: { level }, seed });
+        expect(v.hand[(d.action as { index: number }).index]).toEqual(C('5', 'o'));
+        expect(d.chat ?? []).not.toContain('naoDa');
+      }
+  });
+
+  it('jogada automática: parceiro vencendo → a mais fraca; carta que vence → a menor que vence', async () => {
+    const { basicPlay } = await import('../src/bots/ai');
+    const v = zapScenario(4); // Zap na mesa: nada vence → a mais fraca
+    expect(v.hand[basicPlay(v)]!.rank).toBe('4');
+    const h = [
+      [C('3', 'o'), C('K', 'e'), C('6', 'o')],
+      [C('7', 'p'), C('2', 'p'), C('3', 'p')],
+    ];
+    const e = engine(h, vira4);
+    play(e, 0, C('K', 'e'));
+    const v2 = e.getViewFor(1);
+    expect(v2.hand[basicPlay(v2)]).toEqual(C('2', 'p'));
+  });
+
+  it('todas são Zap / sem manilha: o bot não gasta carta boa em rodada perdida', () => {
+    const allZap = { ...vira4, rule: { allZap: true } } as Card;
+    const e = engine([[C('5', 'o'), C('6', 'o'), C('7', 'o')], [C('3', 'c'), C('4', 'c'), C('2', 'c')]], allZap);
+    play(e, 0, C('5', 'o')); // qualquer manilha vale Zap
+    expectAlways(e.getViewFor(1), C('4', 'c'), LEVELS, 200);
+  });
+});

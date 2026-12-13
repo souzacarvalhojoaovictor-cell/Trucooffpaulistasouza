@@ -4,7 +4,7 @@
  * a leitura do jogador e as estatísticas.
  * Bots e UI só recebem PlayerView (engine.getViewFor).
  */
-import { bestSignals, botVote, openingSignals, quickStrength, readPlays, type BotDecision, type Level } from '../bots/ai';
+import { basicPlay, bestSignals, botVote, openingSignals, quickStrength, readPlays, type BotDecision, type Level } from '../bots/ai';
 import { botClient } from '../bots/client';
 import { PHRASE_BY_ID, phraseText } from '../bots/phrases';
 import { sound } from '../audio/sound';
@@ -456,6 +456,7 @@ export class MatchController {
     this.turn = null;
     this.revealOpen = true;
     this.nextHandAt = Date.now() + HAND_END_MS;
+    this.botReveals();
     const tick = () => {
       this.handTimer = null;
       if (this.disposed) return;
@@ -699,22 +700,27 @@ export class MatchController {
     );
   }
 
-  /** Tempo esgotado: joga a mais baixa; no truco segue a votação do time (sem votos, corre). */
+  /**
+   * Tempo esgotado: jogada básica certa (parceiro vencendo → a mais fraca; carta que vence → a menor
+   * que vence; nenhuma → a mais fraca). No truco: segue o voto do parceiro; sem voto, aceita com mão forte.
+   */
   private autoAct() {
     const v = this.engine.getViewFor(HUMAN);
     if (v.legal.mustRespond) {
       const count: Record<TrucoVote, number> = { run: 0, accept: 0, raise: 0 };
-      for (const vt of v.votes) count[vt.vote]++;
-      let choice: TrucoVote = 'run';
-      if (count.accept + count.raise > count.run) choice = count.raise > count.accept && v.legal.canRaise ? 'raise' : 'accept';
+      for (const vt of v.votes) if (vt.seat !== HUMAN) count[vt.vote]++;
+      let choice: TrucoVote;
+      if (count.run + count.accept + count.raise > 0) {
+        choice = count.accept + count.raise > count.run ? (count.raise > count.accept && v.legal.canRaise ? 'raise' : 'accept') : 'run';
+      } else choice = quickStrength(v) >= 0.55 ? 'accept' : 'run';
       this.showToast('Tempo esgotado');
       this.humanAct({ type: choice });
     } else if (v.legal.mao11Decision) {
       this.showToast('Tempo esgotado');
-      this.humanAct({ type: 'mao11', play: false });
+      this.humanAct({ type: 'mao11', play: quickStrength(v) >= 0.6 });
     } else if (v.legal.canPlay) {
-      this.showToast('Tempo esgotado: joguei a mais baixa');
-      this.humanAct({ type: 'play', index: lowestIndex(v) });
+      this.showToast('Tempo esgotado: jogada automática');
+      this.humanAct({ type: 'play', index: basicPlay(v) });
     }
   }
 
@@ -758,6 +764,29 @@ export class MatchController {
     sound.play('click');
     this.processLog();
     this.emit();
+  }
+
+  /** Bots mostram a mão às vezes (zoeira): depois de um blefe que fez o adversário correr, ou com manilha guardada. */
+  private botReveals() {
+    if (this.cfg.tutorial) return;
+    const log = this.engine.getViewFor(HUMAN).log;
+    const end = [...log].reverse().find((l) => l.ev.type === 'handEnd')?.ev;
+    if (!end || end.type !== 'handEnd') return;
+    const res = end.result as { winnerTeam?: number; reason?: string };
+    for (const p of this.players) {
+      if (p.human || res.winnerTeam !== p.team) continue;
+      const v = this.engine.getViewFor(p.seat);
+      if (!v.legal.canReveal) continue;
+      const left = v.hand.filter((c): c is Card => !!c);
+      const strong = left.some((c) => isManilha(c, v.vira) || c.rank === '3');
+      const bluff = res.reason === 'run' && !strong;
+      const chance = bluff ? 0.45 : strong ? 0.12 : 0;
+      if (!chance || this.rng() >= chance) continue;
+      this.engine.revealHand(p.seat);
+      this.bubble(p.seat, bluff ? 'Era blefe! 😏' : 'Olha o que eu tinha', 'action', REVEAL_EXTRA_MS);
+      this.nextHandAt = Math.max(this.nextHandAt, Date.now() + REVEAL_EXTRA_MS);
+      break; // no máximo um por mão
+    }
   }
 
   /** "Mostrar a mão" no fim da mão: cartas que sobraram ficam públicas. */

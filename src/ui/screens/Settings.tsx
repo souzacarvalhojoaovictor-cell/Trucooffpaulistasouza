@@ -27,7 +27,16 @@ export function SettingsPanel({ settings, onChange, inGame = false }: { settings
         </label>
       )}
       {canVibrate() && <Toggle label="Vibração" value={settings.vibration} onChange={(v) => set('vibration', v)} />}
-      <Toggle label="Tocar no modo silencioso" hint="iPhone: sons mesmo com a chave do silencioso ligada" value={settings.playInSilent} onChange={(v) => set('playInSilent', v)} />
+      <Segmented
+        label="Prioridade do som do jogo"
+        value={settings.playInSilent ? 'tocar' : 'misturar'}
+        options={[
+          { v: 'misturar', l: 'Misturar com minha música' },
+          { v: 'tocar', l: 'Tocar mesmo no silencioso' },
+        ]}
+        onChange={(v) => set('playInSilent', v === 'tocar')}
+      />
+      <p className="small muted setting-hint">Misturar: o jogo toca junto com o Spotify/YouTube e respeita a chave do silencioso. Tocar mesmo no silencioso: o jogo toca sempre e pausa a música dos outros apps.</p>
       <Toggle label="Efeitos visuais reduzidos" hint="Troca animações e partículas por quadros estáticos" value={settings.reducedEffects} onChange={(v) => set('reducedEffects', v)} />
       <Toggle label="Destaque dourado de manilhas" hint="Desligado = modo raiz, sem nenhum destaque de força" value={settings.highlightManilhas} onChange={(v) => set('highlightManilhas', v)} />
       <Toggle label="Mostrar kits de manilha dos bots" hint="Desligado: manilhas dos bots aparecem como carta normal" value={settings.showBotKits} onChange={(v) => set('showBotKits', v)} />

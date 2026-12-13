@@ -219,6 +219,23 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const dealing = ui.dealing;
   const myTurn = view.legal.canPlay && !dealing && !ui.paused;
   const mySignals = view.signals.filter((s) => s.seat === HUMAN && s.handNo === view.handNo).map((s) => s.type);
+  // frases recomendadas para o momento (topo do chat)
+  const suggested = (() => {
+    const ids: string[] = [];
+    const lastEnd = [...view.log].reverse().find((l) => l.ev.type === 'handEnd' || l.ev.type === 'deal');
+    const pend = view.truco.pending;
+    if (pend && pend.byTeam !== view.team) ids.push('desce', 'vemPau', 'trucoEtruco');
+    else if (lastEnd?.ev.type === 'handEnd' && lastEnd.ev.result.reason === 'run' && lastEnd.ev.result.winnerTeam === view.team) ids.push('medo', 'ladrao');
+    else {
+      const done = [...view.rounds].reverse().find((r) => r.result !== null && r.winnerSeat !== null);
+      const win = done?.plays.find((p) => p.seat === done.winnerSeat);
+      if (done && win?.card && view.vira && isZap(win.card, view.vira) && done.winnerSeat !== null && done.winnerSeat % 2 === view.team) ids.push('deZap', 'correNao');
+      else if (done && done.winnerSeat !== null && done.winnerSeat % 2 !== view.team) ids.push('sorte', 'boa');
+      if (n > 2 && myTurn) ids.push('faz', 'deixa');
+      if (view.phase === 'gameOver') ids.unshift('gg');
+    }
+    return ids.slice(0, 3);
+  })();
   const ownPhrases = PHRASES.filter((p) => !p.bot && (n > 2 || !p.team) && (!p.pack || save.owned.includes(`phrases:${p.pack}`)));
   const bubblesFor = (seat: Seat) => ui.bubbles.filter((b) => b.seat === seat);
   const lookOf = (p: PlayerInfo) => p.look;
@@ -396,7 +413,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               <span className={`team-plate ${partner ? 'us' : 'them'}`} style={nameStyle(p.name, box.w)}>
                 <PlayerName name={shortName(p.name, Math.floor(box.w / 7.5))} fx={lookOf(p).nameFx} />
               </span>
-              <div className="mini-hand" aria-label={`${view.handSizes[p.seat]} cartas`}>
+              <div className={`mini-hand ${ph ? '' : 'fanned'}`} aria-label={`${view.handSizes[p.seat]} cartas`}>
                 {ph
                   ? ph.cards.map((c, i) => <CardView key={i} card={c} vira={view.vira} highlight={highlight} front={front} suits={suits} className="mini face" />)
                   : Array.from({ length: view.handSizes[p.seat] }, (_, i) => (
@@ -404,8 +421,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                         key={`${view.handNo}-${i}`}
                         back={backOf(p.seat)}
                         light
-                        className={`mini ${showDealAnim ? 'deal-arrive' : ''}`}
-                        style={showDealAnim ? ({ animationDelay: `${dealDelay(arrivalOf(p.seat, i) + 380)}ms` } as CSSProperties) : undefined}
+                        className={`mini fan ${showDealAnim ? 'deal-arrive' : ''}`}
+                        style={{ ['--fan' as string]: `${(i - (view.handSizes[p.seat] - 1) / 2) * 14}deg`, ...(showDealAnim ? { animationDelay: `${dealDelay(arrivalOf(p.seat, i) + 380)}ms` } : {}) } as CSSProperties}
                       />
                     ))}
               </div>
@@ -558,6 +575,28 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           );
         })}
 
+        {/* "Mostrar a mão": as cartas viram em cima da mesa, visíveis para todos */}
+        {view.revealed.map((r) => {
+          const { x, y } = lay.played[r.seat];
+          return (
+            <div key={`rv-${view.handNo}-${r.seat}`} className="reveal-spread" style={{ left: x, top: y, ['--w' as string]: `${lay.cardW}px` } as CSSProperties}>
+              {r.cards.map((c, k) => (
+                <div key={k} className="reveal-card" style={{ ['--k' as string]: k, ['--n' as string]: r.cards.length } as CSSProperties}>
+                  <div className="rc-inner">
+                    <div className="rc-back">
+                      <CardBack back={backOf(r.seat)} />
+                    </div>
+                    <div className="rc-front">
+                      <CardView card={c} vira={view.vira} highlight={highlight} front={front} suits={suits} kit={kitFor(r.seat)} still />
+                    </div>
+                  </div>
+                </div>
+              ))}
+              <small className="reveal-name">{seatName(r.seat)}</small>
+            </div>
+          );
+        })}
+
         {zapFx && <ZapScene key={zapFx.key} fx={zapFx.fx} x={zapFx.x} y={zapFx.y} reduced={reduced} card={zapFx.card} />}
 
         {/* mão mostrada pelo jogador */}
@@ -684,7 +723,16 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             {seatName(pending.bySeat)} pediu <b className="gold-text">{valueName(pending.value, LADDER)}!</b>
           </div>
           {ui.turn && <TimeBar start={ui.turn.start} duration={ui.turn.duration} key={ui.turn.key} />}
-          {teach && <div className="vote-sub muted small">Quem decide é {seatName(pending.responder)}. Seu voto só o seu time vê.</div>}
+          <div className="vote-sub small">
+            <b>Vote!</b> Quem decide é {seatName(pending.responder)}.{' '}
+            {myVote ? (
+              <span className="vote-done">
+                Seu voto: {myVote.vote === 'raise' ? valueName(nextValue(pending.value, LADDER) ?? 12, LADDER) : VOTE_LABEL[myVote.vote]} ✓ · aguardando a decisão…
+              </span>
+            ) : (
+              <span className="muted">Seu voto só o seu time vê.</span>
+            )}
+          </div>
           <div className="vote-buttons">
             {(['run', 'accept', 'raise'] as TrucoVote[]).map((v) =>
               v === 'raise' && nextValue(pending.value, LADDER) === null ? null : (
@@ -834,6 +882,21 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
         <Modal onClose={() => setPanel(null)} className="sheet">
           <h3>Chat da mesa</h3>
           {teach && <p className="small muted">Todos veem, inclusive os adversários.</p>}
+          {suggested.length > 0 && (
+            <div className="chat-suggest">
+              <small className="muted">Recomendadas agora</small>
+              <div className="chat-list">
+                {suggested
+                  .map((id) => ownPhrases.find((p) => p.id === id))
+                  .filter((p): p is (typeof ownPhrases)[number] => !!p)
+                  .map((p) => (
+                    <button key={p.id} className={`chip ${p.kind} suggest`} onClick={() => { ctrl.sendChat(p.id); setPanel(null); }}>
+                      {p.text}
+                    </button>
+                  ))}
+              </div>
+            </div>
+          )}
           <div className="chat-list">
             {ownPhrases.map((p) => (
               <button

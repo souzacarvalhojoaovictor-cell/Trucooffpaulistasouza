@@ -3575,3 +3575,35 @@ h3,
 .zs-fichas .zs-shock { animation-delay: 0.68s; }
 
 @media (prefers-reduced-motion: reduce) { .zap-scene:not(.short) > * { animation-duration: 0.01s !important; } }
+
+/* Mão dos bots: verso real de cada bot, em leque e legível */
+.mini-hand.fanned { height: 46px; align-items: flex-end; justify-content: center; padding: 0 6px; }
+.mini-hand.fanned .card.mini.fan { width: 31px; margin-left: -15px; transform: rotate(var(--fan)) translateY(calc(var(--fan) * var(--fan) / 60deg / 1deg * 1px)); transform-origin: 50% 120%; border-radius: 4px; box-shadow: 0 0 0 1px rgba(255, 230, 170, 0.55), 0 2px 5px rgba(0, 0, 0, 0.55); overflow: hidden; }
+.mini-hand.fanned .card.mini.fan:first-child { margin-left: 0; }
+.felt.compact .mini-hand.fanned { height: 38px; }
+.felt.compact .mini-hand.fanned .card.mini.fan { width: 25px; margin-left: -12px; }
+.n6 .mini-hand.fanned .card.mini.fan { width: 25px; margin-left: -12px; }
+.chest-slot { cursor: pointer; }
+.chest-open-btn { margin-top: 6px; padding: 4px 14px; font-size: 0.8rem; }
+.chest-backdrop { position: fixed; inset: 0; z-index: 900; }
+/* fim de fase: nada encolhe e os botões ficam sempre à vista */
+.screen.journey-end > * { flex-shrink: 0; }
+.journey-end .end-actions { position: sticky; bottom: calc(-24px - var(--safe-b, 0px)); z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 10px 4px calc(10px + var(--safe-b, 0px)); background: linear-gradient(transparent, rgba(6, 20, 13, 0.92) 30%); margin-bottom: calc(-24px - var(--safe-b, 0px)); width: 100%; }
+/* carta virada tocável (mão de ferro): o botão ocupa a largura do encaixe (versos só de CSS não têm tamanho próprio) */
+.card-btn { width: 100%; }
+.vote-panel { z-index: 80; pointer-events: auto; }
+.vote-panel .btn.vote { touch-action: manipulation; }
+.vote-panel .btn.vote.on { outline: 3px solid var(--ouro-1); transform: scale(1.06); }
+.vote-sub .vote-done { color: #9be7b0; font-weight: 700; }
+/* Mostrar a mão: cartas viram na mesa */
+.reveal-spread { position: absolute; transform: translate(-50%, -50%); z-index: 50; display: flex; gap: 4px; pointer-events: none; padding: 6px 8px 16px; border-radius: 12px; background: rgba(0, 0, 0, 0.35); box-shadow: 0 0 0 1px rgba(255, 220, 140, 0.35); animation: rv-in 0.25s ease-out both; }
+@keyframes rv-in { from { opacity: 0; transform: translate(-50%, -40%); } }
+.reveal-card { width: var(--w, 54px); perspective: 600px; }
+.rc-inner { position: relative; transform-style: preserve-3d; animation: rv-flip 0.6s ease-out both; animation-delay: calc(0.15s + var(--k) * 0.18s); }
+.rc-back, .rc-front { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.rc-back { position: absolute; inset: 0; }
+.rc-front { transform: rotateY(180deg); }
+@keyframes rv-flip { from { transform: rotateY(0); } to { transform: rotateY(180deg); } }
+.reveal-name { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); font-size: 0.65rem; color: #ffe7a8; white-space: nowrap; }
+.chat-suggest { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(255, 220, 140, 0.25); }
+.chat-suggest .chip.suggest { background: linear-gradient(#ffe08a, #e0a93a); color: #2a1a05; font-weight: 800; box-shadow: 0 0 10px rgba(255, 210, 110, 0.5); }
