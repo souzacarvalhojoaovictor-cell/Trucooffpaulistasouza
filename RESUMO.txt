@@ -36,6 +36,8 @@ Progresso e recompensas
 - Kits de manilha com animação ao jogar a manilha (e especial para o Zap),
   mais forte conforme a raridade.
 - Avatar inicial: você escolhe UM padrão; os outros se desbloqueiam.
+- Verso do baralho individual: o monte da mesa tem verso fixo da casa; as
+  cartas de cada jogador mostram o verso que ele tem equipado.
 - Resgatar código (Configurações): presente com 1 item de cada categoria.
 
 Conta e saves
