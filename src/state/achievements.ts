@@ -1,5 +1,5 @@
-import { CATEGORIES, collectionProgress, isOwned, THEMES, themeItems } from './catalog';
-import { totalStars } from './journey';
+import { ALL_ITEMS, CATEGORIES, collectionProgress, isOwned, THEMES, themeItems } from './catalog';
+import { MILESTONES, WORLDS, totalStars } from './journey';
 import type { ModeKey, ModeStats, SaveData } from './store';
 
 export interface Achievement {
@@ -27,6 +27,18 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'jornada-5', name: 'Primeiros passos', desc: 'Conquiste 5 estrelas na Jornada', reward: 100, goal: (s) => [Math.min(5, totalStars(s)), 5] },
   { id: 'jornada-chefe', name: 'Derrubou o Zé', desc: 'Vença o primeiro chefão da Jornada', reward: 150, goal: (s) => [s.journey?.[10]?.[0] ? 1 : 0, 1] },
   { id: 'jornada-30', name: 'Mundo 1 brilhando', desc: 'Conquiste 30 estrelas na Jornada', reward: 300, goal: (s) => [Math.min(30, totalStars(s)), 30] },
+  { id: 'jornada-valdir', name: 'Derrotou o Dono do Boteco', desc: 'Vença o Seu Valdir, chefão do Mundo 1', reward: 300, goal: (s) => [s.journey?.[20]?.[0] ? 1 : 0, 1] },
+  { id: 'jornada-mundo1', name: 'Mundo 1 com todas as estrelas', desc: 'Pegue as 3 estrelas de todas as fases do Boteco da Esquina', reward: 500, goal: (s) => [worldStars(s, 1), 60] },
+  ...WORLDS.map((w) => ({
+    id: `jornada-colecao-${w.id}`,
+    name: w.id === 1 ? 'Colecionador da Jornada' : `Colecionador da Jornada · Mundo ${w.id}`,
+    desc: `Tenha todos os prêmios exclusivos do ${w.name}`,
+    reward: 400 + (w.id - 1) * 200,
+    goal: (s: SaveData): [number, number] => {
+      const ids = worldPrizes(w.id);
+      return [ids.filter((id) => s.owned.includes(id)).length, ids.length];
+    },
+  })),
   ...THEMES.map((t) => ({
     id: `tema-${t.id}`,
     name: t.achv,
@@ -103,4 +115,19 @@ export function claimAchievement(s: SaveData, id: string, now = new Date()): { s
     save: { ...s, coins: s.coins + a.reward, achievementsClaimed: { ...s.achievementsClaimed, [id]: now.toISOString() } },
     reward: a.reward,
   };
+}
+
+function worldStars(s: SaveData, world: number): number {
+  const w = WORLDS.find((x) => x.id === world)!;
+  let n = 0;
+  for (let id = w.from; id <= w.to; id++) n += (s.journey?.[id] ?? []).filter(Boolean).length;
+  return n;
+}
+
+/** Prêmios exclusivos de um mundo: das fases dele e dos marcos de estrelas no caminho dele. */
+export function worldPrizes(world: number): string[] {
+  const w = WORLDS.find((x) => x.id === world)!;
+  const fromLevels = ALL_ITEMS.filter((i) => i.journey?.level && i.journey.level >= w.from && i.journey.level <= w.to).map((i) => i.id);
+  const fromMarks = MILESTONES.filter((m) => m.item && m.after >= w.from && m.after <= w.to).map((m) => m.item!);
+  return Array.from(new Set([...fromLevels, ...fromMarks]));
 }

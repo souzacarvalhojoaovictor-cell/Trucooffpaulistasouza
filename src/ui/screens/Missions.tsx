@@ -10,6 +10,7 @@ import { TopBar } from '../common';
 import { ChipIcon, FloatingDecor } from '../design';
 import { countdown } from './Shop';
 import { MyChests } from './Chests';
+import { CHEST_COLOR, CHEST_LABEL } from '../../state/chests';
 
 type Tab = 'daily' | 'weekly' | 'conquistas' | 'baus';
 type Fly = { id: number; x: number; y: number; dx: number; dy: number };
@@ -102,6 +103,7 @@ export function MissionsScreen({ save, update, onBack, initialTab }: { save: Sav
                 <li key={key} className={`mission ${claimed ? 'claimed' : done ? 'ready' : ''}`}>
                   <div className="mission-main">
                     <b>{d.text}</b>
+                    {d.chest && <small className="mission-chest" style={{ ['--tier' as string]: CHEST_COLOR[d.chest] } as CSSProperties}>+ {CHEST_LABEL[d.chest]}</small>}
                     <div className="mission-prog">
                       <span className="coll-bar">
                         <i style={{ width: `${(have / d.target) * 100}%` }} />

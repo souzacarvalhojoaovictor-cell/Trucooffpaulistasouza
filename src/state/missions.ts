@@ -6,6 +6,7 @@
 import type { Level } from '../bots/ai';
 import { makeRng } from '../engine/rng';
 import { rotationStart, type ShopRotation } from './catalog';
+import { grantChest, type ChestTier } from './chests';
 import type { MatchSummary } from './controller';
 import { localDate, type MissionSet, type ModeKey, type SaveData } from './store';
 
@@ -34,6 +35,8 @@ export interface MissionDef {
   event: MissionEvent;
   target: number;
   reward: number;
+  /** Baú extra de recompensa (missões semanais da Jornada). */
+  chest?: ChestTier;
   /** Missões do mesmo grupo não saem juntas. */
   group: string;
 }
@@ -66,7 +69,9 @@ export const WEEKLY_MISSIONS: MissionDef[] = [
   { id: 's-zap5', text: 'Vencer 5 rodadas com o Zap', event: 'zap', target: 5, reward: 200, group: 'zap' },
   { id: 's-sinais20', text: 'Fazer 20 sinais para o parceiro', event: 'signals', target: 20, reward: 150, group: 'sinais' },
   { id: 's-trio3', text: 'Vencer 3 partidas no 3x3', event: 'winTrio', target: 3, reward: 300, group: 'modo' },
-  { id: 's-estrelas5', text: 'Conquistar 5 estrelas na Jornada', event: 'jornadaStar', target: 5, reward: 250, group: 'jornada' },
+  { id: 's-estrelas5', text: 'Conquistar 5 estrelas na Jornada', event: 'jornadaStar', target: 5, reward: 200, chest: 'incomum', group: 'jornada' },
+  { id: 's-estrelas10', text: 'Conquistar 10 estrelas na Jornada', event: 'jornadaStar', target: 10, reward: 250, chest: 'raro', group: 'jornada' },
+  { id: 's-fases3', text: 'Vencer 3 fases da Jornada', event: 'jornadaWin', target: 3, reward: 200, chest: 'incomum', group: 'jornada' },
   { id: 's-maos40', text: 'Ganhar 40 mãos', event: 'handWin', target: 40, reward: 200, group: 'maos' },
 ];
 
@@ -177,7 +182,8 @@ export function claimMission(s: SaveData, which: 'daily' | 'weekly', i: number):
   if (!d || set.claimed[i] || !isComplete(set, i)) return { save: s, reward: 0 };
   const claimed = set.claimed.slice();
   claimed[i] = true;
-  return { save: { ...s, coins: s.coins + d.reward, missions: { ...s.missions, [which]: { ...set, claimed } } }, reward: d.reward };
+  const base = d.chest ? grantChest(s, d.chest, `Missão: ${d.text}`) : s;
+  return { save: { ...base, coins: s.coins + d.reward, missions: { ...s.missions, [which]: { ...set, claimed } } }, reward: d.reward };
 }
 
 export function claimableMissions(s: SaveData): number {
@@ -190,3 +196,4 @@ export function claimableMissions(s: SaveData): number {
   }
   return n;
 }
+

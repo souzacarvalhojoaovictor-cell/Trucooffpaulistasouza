@@ -42,3 +42,25 @@ describe('baús sorteados (pedido 28)', () => {
     if (r.result.item) expect(s.owned).toContain(r.result.item);
   });
 });
+
+describe('conquistas e missões da Jornada (pedido 27, item 5)', async () => {
+  const { ACHIEVEMENTS, achievementProgress } = await import('../src/state/achievements');
+  const { worldPrizes } = await import('../src/state/achievements');
+  const { claimMission, WEEKLY_MISSIONS } = await import('../src/state/missions');
+  it('conquistas novas existem', () => {
+    const ids = ACHIEVEMENTS.map((a) => a.id);
+    for (const id of ['jornada-valdir', 'jornada-mundo1', 'jornada-colecao-1']) expect(ids).toContain(id);
+    expect(worldPrizes(1).sort()).toEqual(['avatar:jornada-dono-boteco', 'frame:desbravador', 'phrases:boteco', 'team:boemios', 'team:estrela-boteco']);
+    const col = ACHIEVEMENTS.find((a) => a.id === 'jornada-colecao-1')!;
+    const s = { ...defaultSave(), owned: worldPrizes(1) };
+    expect(achievementProgress(col, s)).toEqual([5, 5]);
+  });
+  it('missão semanal da Jornada dá baú ao resgatar', () => {
+    const def = WEEKLY_MISSIONS.find((m) => m.id === 's-estrelas10')!;
+    const base = defaultSave();
+    const s = { ...base, missions: { ...base.missions, weekly: { ...base.missions.weekly, ids: [def.id], progress: [10], claimed: [false] } } };
+    const r = claimMission(s as typeof base, 'weekly', 0);
+    expect(r.save.chests.map((c) => c.tier)).toEqual(['raro']);
+    expect(r.save.coins).toBe(base.coins + def.reward);
+  });
+});

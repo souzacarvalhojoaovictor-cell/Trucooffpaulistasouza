@@ -3398,3 +3398,4 @@ h3,
 .jmilestone.locked { filter: grayscale(0.7); opacity: 0.85; }
 .jmilestone.ready .jm-medal { animation: focusPulse 1.2s ease-in-out infinite; }
 .jmilestone.open { opacity: 0.6; }
+.mission-chest { display: inline-block; margin: 2px 0; padding: 1px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; color: #fff; background: color-mix(in srgb, var(--tier) 45%, rgba(0, 0, 0, 0.4)); border: 1px solid var(--tier); }
