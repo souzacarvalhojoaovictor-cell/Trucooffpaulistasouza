@@ -66,3 +66,16 @@ describe('save nunca se perde', () => {
     expect(s.coins).toBe(777);
   });
 });
+
+describe('avatar inicial (v5)', async () => {
+  const { migrate } = await import('../src/state/store');
+  const { FREE_AVATARS, ownedAvatars } = await import('../src/state/catalog');
+  it('quem já jogava mantém todos os avatares padrão', () => {
+    const s = migrate({ version: 4, profile: { name: 'Ana', avatar: FREE_AVATARS[2], createdAt: '' }, owned: [] });
+    for (const a of FREE_AVATARS) expect(s.owned).toContain(`avatar:${a}`);
+  });
+  it('jogador novo só tem o avatar que escolheu', () => {
+    const s = migrate({ version: 5, profile: { name: 'Bia', avatar: FREE_AVATARS[1], createdAt: '' }, owned: [] });
+    expect(ownedAvatars(s.owned)).toEqual([FREE_AVATARS[1]]);
+  });
+});

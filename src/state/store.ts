@@ -3,9 +3,10 @@
  * Guarda perfil, moedas, resgate diário, cosméticos, estatísticas e configurações.
  */
 import type { Level } from '../bots/ai';
+import { FREE_AVATARS } from './catalog';
 import { DEFAULT_RULES, EMPTY_PROFILE, type HouseRules, type OpponentProfile } from '../engine/types';
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 export type ModeKey = '1x1' | '2x2' | '3x3';
 
@@ -203,6 +204,12 @@ export function migrate(raw: unknown): SaveData {
   if (r.owned) r.owned = r.owned.map((o) => KIT_MOVED[o] ?? o);
   if (r.equipped?.kit && KIT_MOVED[r.equipped.kit]) r.equipped = { ...r.equipped, kit: KIT_MOVED[r.equipped.kit] };
   if (r.kitMaps) r.kitMaps = Object.fromEntries(Object.entries(r.kitMaps).filter(([k]) => !KIT_MOVED[k] && k !== 'kit:pirata'));
+  // v5: avatares padrão viraram desbloqueáveis; quem já jogava mantém todos que tinha
+  if ((r.version ?? 1) < 5 && r.profile) {
+    r.owned = Array.from(new Set([...(r.owned ?? []), ...FREE_AVATARS.map((a) => `avatar:${a}`)]));
+  }
+  // o avatar em uso sempre conta como seu
+  if (r.profile?.avatar && !(r.owned ?? []).includes(`avatar:${r.profile.avatar}`)) r.owned = [...(r.owned ?? []), `avatar:${r.profile.avatar}`];
   const stats = { ...base.stats };
   for (const m of ['1x1', '2x2', '3x3'] as ModeKey[]) stats[m] = { ...emptyStats(), ...(r.stats?.[m] ?? {}) };
   return {

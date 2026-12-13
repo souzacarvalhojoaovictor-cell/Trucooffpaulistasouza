@@ -12,6 +12,7 @@ import {
   WEEKLY_MISSIONS,
 } from '../src/state/missions';
 import { awardNormalWin, defaultSave, migrate, NORMAL_DAILY_CAP, normalRemaining } from '../src/state/store';
+import { SCHEMA_VERSION } from '../src/state/store';
 
 const summary = (over: Partial<MatchSummary> = {}): MatchSummary => ({
   won: true,
@@ -126,7 +127,7 @@ describe('conquistas', () => {
   it('save antigo: conquistas já pagas contam como resgatadas', () => {
     const old = { version: 3, coins: 300, achievements: { primeira: '2026-01-01', doze: '2026-02-01' } };
     const s = migrate(old);
-    expect(s.version).toBe(4);
+    expect(s.version).toBe(SCHEMA_VERSION);
     expect(s.achievementsClaimed).toEqual(old.achievements);
     expect(claimableAchievements(s)).toEqual([]);
     expect(s.missions.daily.ids).toEqual([]);

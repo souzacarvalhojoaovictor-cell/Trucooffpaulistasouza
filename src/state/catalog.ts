@@ -93,6 +93,25 @@ const avatarItems: ShopItem[] = AV_ROWS.filter((a) => a.tier !== 'free').map((a,
     avatar: a.id,
   };
 });
+/** Avatares padrão: você ganha só o que escolher no início; os outros se desbloqueiam (comuns, baratos). */
+const STARTER_NAMES: Record<'m' | 'f' | 'u', string[]> = {
+  m: ['Zé Novato', 'Tonho Calmo', 'Lucas Primeira Mão', 'Edu Cartinha', 'Paulinho', 'Gui Aprendiz', 'Mano Truco', 'Seu Lino'],
+  f: ['Cida Novata', 'Lara Calma', 'Bruna Primeira Mão', 'Duda Cartinha', 'Paulinha', 'Gi Aprendiz', 'Mana Truco', 'Dona Lina'],
+  u: ['Novato', 'Curinga', 'Aprendiz', 'Cartinha', 'Estreante', 'Calouro', 'Iniciante', 'Ficha'],
+};
+const starterUse = { m: 0, f: 0, u: 0 };
+for (const g of ['m', 'f', 'u'] as const) SHOP_AVATAR_NAMES[g].push(...STARTER_NAMES[g]);
+avatarItems.push(
+  ...AV_ROWS.filter((a) => a.tier === 'free').map((a, i): ShopItem => ({
+    id: `avatar:${a.id}`,
+    kind: 'avatar',
+    name: STARTER_NAMES[a.gender][starterUse[a.gender]++] ?? `Padrão ${i + 1}`,
+    rarity: 'comum',
+    price: 60 + ((i * 3) % 5) * 10,
+    avatar: a.id,
+    desc: 'Avatar padrão.',
+  })),
+);
 /** Avatares das coleções temáticas (Lorelei com acessórios do tema, gerados em gen-assets). */
 const THEME_AVATARS: ShopItem[] = [
   { id: 'avatar:tema-viking', kind: 'avatar', name: 'Jarl Ragnar', rarity: 'epico', price: 1350, avatar: 'tema-viking', set: 'viking', desc: 'Elmo de chifres, barba de inverno e manto de pele.' },
@@ -370,7 +389,7 @@ export function isOwned(owned: string[], id: string): boolean {
 }
 
 export function ownedAvatars(owned: string[]): string[] {
-  return [...FREE_AVATARS, ...SHOP_AVATARS.filter((a) => owned.includes(`avatar:${a}`))];
+  return SHOP_AVATARS.filter((a) => owned.includes(`avatar:${a}`));
 }
 
 /** Progresso da coleção: por categoria e total (todos os itens do jogo). */

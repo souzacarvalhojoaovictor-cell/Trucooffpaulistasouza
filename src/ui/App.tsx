@@ -325,7 +325,7 @@ export function App() {
                 />
             }
             onDone={(name, avatar, wantsTutorial) => {
-              update((s) => claimDaily({ ...s, profile: { name, avatar, createdAt: new Date().toISOString() } }));
+              update((s) => claimDaily({ ...s, profile: { name, avatar, createdAt: new Date().toISOString() }, owned: Array.from(new Set([...s.owned, `avatar:${avatar}`])) }));
               sound.play('coins');
               setScreen(wantsTutorial ? { id: 'tutorial' } : { id: 'menu' });
             }}

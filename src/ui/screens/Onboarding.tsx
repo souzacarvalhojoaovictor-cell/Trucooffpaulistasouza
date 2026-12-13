@@ -35,6 +35,7 @@ export function Onboarding({ onDone, accountSlot }: { onDone: (name: string, ava
           <input value={name} maxLength={12} placeholder="Até 12 letras" onChange={(e) => setName(e.target.value)} autoFocus />
         </label>
         <p className="muted">Escolha seu avatar</p>
+        <p className="avatar-note">Você escolhe <b>só um</b> agora. Os outros você desbloqueia jogando, na loja.</p>
         <div className="avatar-grid">
           {FREE_AVATARS.map((a) => (
             <button key={a} className={`avatar-pick ${a === avatar ? 'on' : ''}`} onClick={() => setAvatar(a)} aria-label={`Avatar ${a}`}>

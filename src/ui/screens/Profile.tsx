@@ -29,14 +29,7 @@ export function ProfileScreen({ save, update, onBack, syncNow, flash }: { save: 
           onBlur={() => name.trim() && setProfile({ name: name.trim() })}
         />
       </label>
-      <p className="muted">Avatar ({avatars.length} liberados — mais na loja)</p>
-      <div className="avatar-grid">
-        {avatars.map((a) => (
-          <button key={a} className={`avatar-pick ${a === current ? 'on' : ''}`} onClick={() => setProfile({ avatar: a })} aria-label={`Avatar ${a}`}>
-            <Avatar id={a} size={64} />
-          </button>
-        ))}
-      </div>
+      <p className="muted center">Para trocar de avatar, vá ao Inventário ({avatars.length} {avatars.length === 1 ? 'liberado' : 'liberados'}).</p>
     </div>
   );
 }

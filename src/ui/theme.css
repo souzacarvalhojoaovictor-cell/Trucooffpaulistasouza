@@ -3294,3 +3294,5 @@ h3,
 .team-thumb.r-lendario .team-crest { background: linear-gradient(160deg, #f3c250, #a8621a); animation: crestShine 2.6s ease-in-out infinite; }
 .team-thumb.r-epico .team-crest, .team-thumb.r-lendario .team-crest { filter: drop-shadow(0 0 6px rgba(255,220,140,.5)); }
 @keyframes crestShine { 50% { filter: drop-shadow(0 0 12px rgba(255,220,140,.9)) brightness(1.15); } }
+
+.avatar-note { margin: -4px 0 6px; padding: 8px 10px; border-radius: 10px; background: rgba(243, 217, 139, 0.12); border: 1px dashed rgba(243, 217, 139, 0.5); color: #f3d98b; font-size: 0.85rem; text-align: center; }
