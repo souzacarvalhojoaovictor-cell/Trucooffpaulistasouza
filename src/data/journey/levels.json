@@ -130,6 +130,24 @@
    "nameFx": "name:neon",
    "gender": "m",
    "taunt": "Por trás da máscara, todo mundo é coringa. Aqui ninguém corre!"
+  },
+  "comendador": {
+   "name": "Comendador Valente",
+   "title": "o Anfitrião do Salão",
+   "avatar": "salao-comendador",
+   "frame": "frame:ouro",
+   "nameFx": "name:realeza",
+   "gender": "m",
+   "taunt": "Bem-vindo ao meu salão. Aqui a vira dança a cada rodada."
+  },
+  "banqueira": {
+   "name": "A Banqueira",
+   "title": "dona do cofre",
+   "avatar": "salao-banqueira",
+   "frame": "frame:diamantes",
+   "nameFx": "name:ouro",
+   "gender": "f",
+   "taunt": "No meu cofre tudo vira do avesso. Vamos ver quem sai com as fichas."
   }
  },
  "levels": [
@@ -1860,6 +1878,609 @@
    "boss": "coringa",
    "bossLevel": "mestre",
    "intro": "O dono de verdade do cassino. Melhor de 3 partidas de 6 pontos, vira escondida e ninguém corre de truco. Ele e o parceiro jogam no Mestre."
+  },
+  {
+   "id": 61,
+   "name": "Tapete vermelho",
+   "mode": "2x2",
+   "level": "mestre",
+   "target": 12,
+   "modifiers": [],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "signals",
+     "n": 4
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 140
+   }
+  },
+  {
+   "id": 62,
+   "name": "A vira que gira",
+   "mode": "1x1",
+   "level": "mestre",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "VIRA_GIRATORIA"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "zapRounds",
+     "n": 1
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 140
+   },
+   "intro": "A cada rodada sai uma vira nova do monte: a manilha muda e a força da sua mão também."
+  },
+  {
+   "id": 63,
+   "name": "Valsa a seis",
+   "mode": "3x3",
+   "level": "mestre",
+   "target": 12,
+   "modifiers": [],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handsWon",
+     "n": 6
+    },
+    {
+     "goal": "noRun"
+    }
+   ],
+   "reward": {
+    "coins": 140
+   }
+  },
+  {
+   "id": 64,
+   "name": "Um pedido só",
+   "mode": "2x2",
+   "level": "mestre",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "TRUCO_UNICO"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucoAskedWon",
+     "n": 1
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 140
+   },
+   "intro": "Só dá para pedir truco uma vez por mão, e ele vale 3. Não tem seis, nove nem doze."
+  },
+  {
+   "id": 65,
+   "name": "Espelho do salão",
+   "mode": "1x1",
+   "level": "mestre",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "MUNDO_INVERTIDO"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handsWon",
+     "n": 7
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 140
+   },
+   "intro": "Tudo ao contrário: o 4 é a comum mais forte e o 3 a mais fraca. A manilha continua no topo."
+  },
+  {
+   "id": 66,
+   "name": "Cristais à mostra",
+   "mode": "2x2",
+   "level": "mestre",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "DUAS_VIRAS"
+    },
+    {
+     "id": "CARTA_ABERTA"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "zapRounds",
+     "n": 1
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 140
+   }
+  },
+  {
+   "id": 67,
+   "name": "Baile de máscaras",
+   "mode": "3x3",
+   "level": "mestre",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "VIRA_ESCONDIDA"
+    },
+    {
+     "id": "TEMPO_CURTO",
+     "seconds": 8
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 1
+    },
+    {
+     "goal": "oppBelow",
+     "n": 9
+    }
+   ],
+   "reward": {
+    "coins": 140
+   }
+  },
+  {
+   "id": 68,
+   "name": "Quatro sem fuga",
+   "mode": "1x1",
+   "level": "mestre",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "MAO_DE_4"
+    },
+    {
+     "id": "SEM_CORRER"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handsWon",
+     "n": 7
+    },
+    {
+     "goal": "handWorth",
+     "n": 6
+    }
+   ],
+   "reward": {
+    "coins": 140
+   }
+  },
+  {
+   "id": 69,
+   "name": "Conta pendurada",
+   "mode": "2x2",
+   "level": "mestre",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "COMECA_PERDENDO",
+     "scores": [
+      2,
+      10
+     ]
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 2
+    },
+    {
+     "goal": "handWorth",
+     "n": 3
+    }
+   ],
+   "reward": {
+    "coins": 140
+   },
+   "intro": "Você chega com a conta pendurada: a partida começa 2 x 10 para eles."
+  },
+  {
+   "id": 70,
+   "name": "Comendador Valente, o Anfitrião",
+   "mode": "2x2",
+   "level": "mestre",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "VIRA_GIRATORIA"
+    },
+    {
+     "id": "TRUCO_DOBRADO"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 2
+    },
+    {
+     "goal": "oppBelow",
+     "n": 6
+    }
+   ],
+   "reward": {
+    "coins": 350
+   },
+   "boss": "comendador",
+   "bossLevel": "mestre",
+   "intro": "O anfitrião do salão: vira nova a cada rodada e truco valendo 6. Ele e o parceiro jogam no Mestre."
+  },
+  {
+   "id": 71,
+   "name": "Relâmpago",
+   "mode": "1x1",
+   "level": "mestre",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "TEMPO_RELAMPAGO",
+     "seconds": 5
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handsWon",
+     "n": 7
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 140
+   },
+   "intro": "Só 5 segundos por jogada. Decida rápido!"
+  },
+  {
+   "id": 72,
+   "name": "Salão dos espelhos",
+   "mode": "3x3",
+   "level": "mestre",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "MUNDO_INVERTIDO"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handsWon",
+     "n": 6
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 1
+    }
+   ],
+   "reward": {
+    "coins": 140
+   }
+  },
+  {
+   "id": 73,
+   "name": "Surpresa dupla",
+   "mode": "2x2",
+   "level": "mestre",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "PRIMEIRA_SURPRESA"
+    },
+    {
+     "id": "DUAS_VIRAS"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "zapRounds",
+     "n": 1
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 140
+   }
+  },
+  {
+   "id": 74,
+   "name": "Limpo e invertido",
+   "mode": "1x1",
+   "level": "mestre",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "BARALHO_LIMPO"
+    },
+    {
+     "id": "MUNDO_INVERTIDO"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 1
+    },
+    {
+     "goal": "oppBelow",
+     "n": 7
+    }
+   ],
+   "reward": {
+    "coins": 140
+   }
+  },
+  {
+   "id": 75,
+   "name": "Às cegas no lustre",
+   "mode": "2x2",
+   "level": "mestre",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "MAO_DE_FERRO_SEMPRE"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handsWon",
+     "n": 7
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 140
+   }
+  },
+  {
+   "id": 76,
+   "name": "Silêncio de gala",
+   "mode": "3x3",
+   "level": "mestre",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "TRUCO_UNICO"
+    },
+    {
+     "id": "PARCEIRO_MUDO"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucoAskedWon",
+     "n": 1
+    },
+    {
+     "goal": "oppBelow",
+     "n": 9
+    }
+   ],
+   "reward": {
+    "coins": 140
+   }
+  },
+  {
+   "id": 77,
+   "name": "Carta girando",
+   "mode": "1x1",
+   "level": "mestre",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "MINHA_CARTA_ABERTA"
+    },
+    {
+     "id": "VIRA_GIRATORIA"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "handsWon",
+     "n": 7
+    },
+    {
+     "goal": "oppBelow",
+     "n": 8
+    }
+   ],
+   "reward": {
+    "coins": 140
+   }
+  },
+  {
+   "id": 78,
+   "name": "Sem manilha, com sobra",
+   "mode": "2x2",
+   "level": "mestre",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "SEM_MANILHA"
+    },
+    {
+     "id": "MAO_DE_4"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 2
+    },
+    {
+     "goal": "noRun"
+    }
+   ],
+   "reward": {
+    "coins": 140
+   }
+  },
+  {
+   "id": 79,
+   "name": "Zap no relógio",
+   "mode": "3x3",
+   "level": "mestre",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "TODOS_SAO_ZAP"
+    },
+    {
+     "id": "TEMPO_CURTO",
+     "seconds": 8
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "zapRounds",
+     "n": 2
+    },
+    {
+     "goal": "oppBelow",
+     "n": 9
+    }
+   ],
+   "reward": {
+    "coins": 140
+   }
+  },
+  {
+   "id": 80,
+   "name": "A Banqueira",
+   "mode": "2x2",
+   "level": "mestre",
+   "target": 12,
+   "modifiers": [
+    {
+     "id": "MELHOR_DE_3"
+    },
+    {
+     "id": "MUNDO_INVERTIDO"
+    },
+    {
+     "id": "VIRA_ESCONDIDA"
+    }
+   ],
+   "stars": [
+    {
+     "goal": "win"
+    },
+    {
+     "goal": "seriesSweep"
+    },
+    {
+     "goal": "trucadaWon",
+     "n": 3
+    }
+   ],
+   "reward": {
+    "coins": 550
+   },
+   "boss": "banqueira",
+   "bossLevel": "mestre",
+   "intro": "A dona do cofre do salão. Melhor de 3 partidas de 6 pontos, mundo invertido e vira escondida. Ela e o parceiro jogam no Mestre."
   }
  ],
  "milestones": [
@@ -1918,6 +2539,21 @@
    "stars": 165,
    "chest": "epico",
    "after": 57
+  },
+  {
+   "stars": 180,
+   "chest": "epico",
+   "after": 64
+  },
+  {
+   "stars": 195,
+   "chest": "epico",
+   "after": 72
+  },
+  {
+   "stars": 210,
+   "chest": "lendario",
+   "after": 77
   }
  ]
 }

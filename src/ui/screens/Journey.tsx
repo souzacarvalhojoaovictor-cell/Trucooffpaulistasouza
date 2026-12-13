@@ -10,6 +10,10 @@ import {
   Crown,
   Gift,
   LockKey,
+  ArrowsClockwise,
+  NumberCircleOne,
+  Swap,
+  LightningA,
   Question,
   Trophy,
   EyeSlash,
@@ -77,6 +81,10 @@ const MOD_ICON: Record<string, ReactNode> = {
   gift: <Gift weight="duotone" />,
   lock: <LockKey weight="duotone" />,
   trophy: <Trophy weight="duotone" />,
+  'arrows-clockwise': <ArrowsClockwise weight="bold" />,
+  'number-one': <NumberCircleOne weight="duotone" />,
+  swap: <Swap weight="bold" />,
+  'lightning-a': <LightningA weight="fill" />,
 };
 
 /** Selos dos modificadores (ficha da fase e topo da mesa). */
@@ -172,6 +180,7 @@ export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { sav
         <div className={`journey-world scene-${world.scene}`} style={{ height }}>
           {world.scene === 'clube' && <ClubScene height={height} />}
           {world.scene === 'cassino' && <CasinoScene height={height} />}
+          {world.scene === 'salao' && <SalaoScene height={height} />}
           <BotecoScene
             hidden={world.scene !== 'boteco'}
             height={height}
@@ -313,6 +322,26 @@ function CasinoScene({ height }: { height: number }) {
           <i className={`smoke ${r % 2 ? 'l' : 'r'}`} />
         </div>
       ))}
+    </div>
+  );
+}
+
+/** Cenário do Mundo 4: salão de gala com lustres de cristal, piso de mármore e colunas douradas. */
+function SalaoScene({ height }: { height: number }) {
+  const rows = Math.floor((height - 260) / 330);
+  return (
+    <div className="salao-scene" aria-hidden>
+      <i className="column l" />
+      <i className="column r" />
+      {Array.from({ length: rows }, (_, r) => (
+        <div key={r} className="salao-row" style={{ top: 200 + r * 330 }}>
+          <i className={`crystal ${r % 2 ? 'l' : 'r'}`} />
+          <i className={`mirror ${r % 2 ? 'r' : 'l'}`} />
+        </div>
+      ))}
+      <div className="salao-sign" style={{ top: height - 70 }}>
+        Grande Salão
+      </div>
     </div>
   );
 }

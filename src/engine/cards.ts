@@ -29,6 +29,8 @@ export interface ViraRule {
   fixed?: Rank;
   /** DUAS_VIRAS: a segunda vira (as manilhas dos dois valores valem). */
   second?: { rank: Rank; suit: Suit };
+  /** MUNDO_INVERTIDO: a ordem das cartas comuns se inverte (4 fica a mais forte); manilhas seguem a ordem normal. */
+  inverted?: boolean;
 }
 
 export const SUIT_SYMBOL: Record<Suit, string> = { o: '♦', e: '♠', c: '♥', p: '♣' };
@@ -94,7 +96,7 @@ export function strength(card: Card, vira: Card): number {
     const g = ms.length > 1 ? ms.indexOf(card.rank) * 4 : 0;
     return vira.rule?.allZap ? 13 + g : 10 + g + SUITS.indexOf(card.suit);
   }
-  return RANKS.indexOf(card.rank);
+  return vira.rule?.inverted ? RANKS.length - 1 - RANKS.indexOf(card.rank) : RANKS.indexOf(card.rank);
 }
 
 export const COVERED_STRENGTH = -1;

@@ -59,7 +59,7 @@ describe('fases 11–20 e baús (pedido 27)', async () => {
   const { defaultSave } = await import('../src/state/store');
   const { itemById } = await import('../src/state/catalog');
   it('20 fases, a 20 é chefão Médio com baralho limpo + truco dobrado', () => {
-    expect(LEVELS.map((l) => l.id)).toEqual(Array.from({ length: 60 }, (_, i) => i + 1));
+    expect(LEVELS.map((l) => l.id)).toEqual(Array.from({ length: 80 }, (_, i) => i + 1));
     const l = levelById(20)!;
     expect(l.bossLevel).toBe('medio');
     expect(l.modifiers.map((m) => m.id).sort()).toEqual(['BARALHO_LIMPO', 'TRUCO_DOBRADO']);

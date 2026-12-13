@@ -63,10 +63,17 @@ interface FullState {
   /** Cartas iniciais da mão (para estatísticas/conquistas do próprio jogador). */
   initialHands: Card[][];
   openCards?: (Card | null)[];
+  /** VIRA_GIRATORIA: o resto do monte e as viras das rodadas anteriores. */
+  stock?: Card[];
+  pastViras?: Card[];
 }
 
 /** Vira de mentira enquanto a verdadeira está virada: sem manilha nenhuma (força só pela ordem das cartas). */
-const HIDDEN_VIRA = (): Card => ({ rank: '4', suit: 'o', rule: { none: true } });
+const HIDDEN_VIRA = (real?: Card): Card => ({
+  rank: '4',
+  suit: 'o',
+  rule: { none: true, ...(real?.rule?.ranks ? { ranks: real.rule.ranks } : {}), ...(real?.rule?.inverted ? { inverted: true } : {}) },
+});
 
 export class IllegalActionError extends Error {}
 
@@ -103,6 +110,7 @@ export class GameEngine {
     if (v.noManilha) rule.none = true;
     if (v.allZap) rule.allZap = true;
     if (v.fixedManilha) rule.fixed = v.fixedManilha;
+    if (v.inverted) rule.inverted = true;
     this.viraRule = Object.keys(rule).length ? rule : null;
     const n = config.numPlayers;
     const dealer = config.firstDealer ?? Math.floor(this.rng() * n);
@@ -195,6 +203,8 @@ export class GameEngine {
       const v2 = deck[k++];
       s.vira.rule = { ...(s.vira.rule ?? {}), second: { rank: v2.rank, suit: v2.suit } };
     }
+    s.stock = deck.slice(k);
+    s.pastViras = [];
     // carta aberta: a primeira carta recebida por cada um fica virada para cima
     const openSeats = this.config.variant?.openCardSeats;
     s.openCards = this.config.variant?.openCard
@@ -444,6 +454,14 @@ export class GameEngine {
       const starter = result === 'tie' ? round.starter : winnerSeat!;
       s.rounds.push({ starter, plays: [], result: null, winnerSeat: null });
       s.currentSeat = starter;
+      // VIRA_GIRATORIA: sai uma vira nova do monte; as cartas já jogadas valeram pela vira da rodada delas
+      if (this.config.variant?.rotatingVira && s.stock?.length) {
+        s.pastViras = [...(s.pastViras ?? []), { rank: s.vira.rank, suit: s.vira.suit }];
+        const nv: Card = { ...s.stock.shift()! };
+        if (s.vira.rule) nv.rule = { ...s.vira.rule };
+        s.vira = nv;
+        this.emit({ type: 'newVira', vira: { ...nv }, round: s.rounds.length - 1 });
+      }
       return;
     }
     if (outcome === 'tie') {
@@ -541,8 +559,9 @@ export class GameEngine {
       scores: [...s.scores],
       handNo: s.handNo,
       dealer: s.dealer,
-      vira: viraHidden ? HIDDEN_VIRA() : structuredClone(s.vira),
+      vira: viraHidden ? HIDDEN_VIRA(s.vira) : structuredClone(s.vira),
       viraHidden,
+      pastViras: (s.pastViras ?? []).map((c) => ({ ...c })),
       hand: s.hands[seat].map((c) => (s.ferro ? null : { ...c })),
       handSizes: s.hands.map((h) => h.length),
       rounds: s.rounds.map((r) => ({
@@ -573,7 +592,7 @@ export class GameEngine {
       log: s.log
         .filter((e) => e.ev.type !== 'vote' || teamOf(e.ev.seat) === team)
         .slice(-60)
-        .map((e) => (viraHidden && e.ev.type === 'deal' ? { ...e, ev: { ...e.ev, vira: HIDDEN_VIRA() } } : structuredClone(e))),
+        .map((e) => (viraHidden && e.ev.type === 'deal' ? { ...e, ev: { ...e.ev, vira: HIDDEN_VIRA(s.vira) } } : structuredClone(e))),
       legal: {
         canPlay: myTurn,
         canCover: this.canCover(seat),

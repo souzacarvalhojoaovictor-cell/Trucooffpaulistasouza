@@ -33,7 +33,11 @@ export type ModifierId =
   | 'PRIMEIRA_SURPRESA'
   | 'MINHA_CARTA_ABERTA'
   | 'SEM_CORRER'
-  | 'MELHOR_DE_3';
+  | 'MELHOR_DE_3'
+  | 'VIRA_GIRATORIA'
+  | 'TRUCO_UNICO'
+  | 'MUNDO_INVERTIDO'
+  | 'TEMPO_RELAMPAGO';
 
 export interface ModifierRef {
   id: ModifierId;
@@ -160,6 +164,10 @@ export const MODIFIERS: Record<ModifierId, { label: string; short: (m: ModifierR
   PRIMEIRA_SURPRESA: { label: 'Primeira surpresa', short: () => 'Na 1ª rodada todos jogam a carta virada; as cartas aparecem juntas no fim da rodada.', icon: 'gift' },
   MINHA_CARTA_ABERTA: { label: 'Minha carta aberta', short: () => 'Uma das suas cartas fica virada para cima, visível para todos.', icon: 'eye' },
   SEM_CORRER: { label: 'Sem correr', short: () => 'Ninguém corre de truco, seis, nove ou doze: só aceitar ou aumentar. A mão de 11 não muda.', icon: 'lock' },
+  VIRA_GIRATORIA: { label: 'Vira giratória', short: () => 'A cada rodada sai uma vira nova e a manilha muda. Carta já jogada vale pela vira da rodada dela.', icon: 'arrows-clockwise' },
+  TRUCO_UNICO: { label: 'Truco único', short: () => 'Só um pedido por mão: truco (vale 3). Não tem seis, nove nem doze.', icon: 'number-one' },
+  MUNDO_INVERTIDO: { label: 'Mundo invertido', short: () => 'Comuns ao contrário: 3 < 2 < A < K < J < Q < 7 < 6 < 5 < 4. A manilha segue a vira na ordem normal e fica acima de tudo.', icon: 'swap' },
+  TEMPO_RELAMPAGO: { label: 'Tempo relâmpago', short: (m) => `Só ${m.seconds ?? 5} s por jogada.`, icon: 'lightning-a' },
   MELHOR_DE_3: { label: 'Melhor de 3', short: () => 'Série de partidas de 6 pontos: vence a fase quem ganhar 2 partidas.', icon: 'trophy' },
 };
 
@@ -184,9 +192,12 @@ export function matchRules(l: JourneyLevel): { variant: Variant; targetScore: nu
   if (has(l, 'PRIMEIRA_SURPRESA')) variant.blindFirstRound = true;
   if (has(l, 'MINHA_CARTA_ABERTA')) variant.openCardSeats = [0];
   if (has(l, 'SEM_CORRER')) variant.noRun = true;
+  if (has(l, 'VIRA_GIRATORIA')) variant.rotatingVira = true;
+  if (has(l, 'TRUCO_UNICO')) variant.trucoLadder = [1, 3];
+  if (has(l, 'MUNDO_INVERTIDO')) variant.inverted = true;
   const curta = has(l, 'PARTIDA_CURTA');
   const perdendo = has(l, 'COMECA_PERDENDO');
-  const tempo = has(l, 'TEMPO_CURTO');
+  const tempo = has(l, 'TEMPO_RELAMPAGO') ? { seconds: has(l, 'TEMPO_RELAMPAGO')!.seconds ?? 5 } : has(l, 'TEMPO_CURTO');
   return {
     variant,
     targetScore: has(l, 'MELHOR_DE_3') ? SERIES_TARGET : curta ? curta.points ?? 6 : l.target,

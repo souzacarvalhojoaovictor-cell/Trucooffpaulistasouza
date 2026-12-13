@@ -190,6 +190,7 @@ function buildKnowledge(input: BotInput, rng: Rng): Knowledge {
   for (const ph of view.partnerHands) known.set(ph.seat, ph.cards);
   for (const cs of known.values()) cs.forEach((c) => seen.add(key(c)));
   if (!view.viraHidden) seen.add(key(view.vira));
+  for (const pv of view.pastViras ?? []) seen.add(key(pv));
   const v2 = view.vira.rule?.second;
   if (v2) seen.add(key({ rank: v2.rank, suit: v2.suit }));
   const playedBy = new Map<Seat, Card[]>();
@@ -596,7 +597,7 @@ export function readPlays(view: Pick<PlayerView, 'rounds' | 'vira' | 'numPlayers
 
 /** Maior força que ainda pode aparecer (cartas que eu não vi). */
 function unseenMax(view: PlayerView): number {
-  const seen = new Set<string>(view.viraHidden ? [] : [key(view.vira)]);
+  const seen = new Set<string>([...(view.viraHidden ? [] : [key(view.vira)]), ...(view.pastViras ?? []).map(key)]);
   for (const c of view.hand) if (c) seen.add(key(c));
   for (const ph of view.partnerHands) for (const c of ph.cards) seen.add(key(c));
   for (const r of view.rounds) for (const p of r.plays) if (p.card) seen.add(key(p.card));

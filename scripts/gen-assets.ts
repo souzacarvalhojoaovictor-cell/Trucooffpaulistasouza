@@ -387,6 +387,32 @@ for (const t of [
   const i = svg.lastIndexOf('</g>');
   writeFileSync(join(outDir, `${t.id}.svg`), svg.slice(0, i) + t.gear + svg.slice(i));
 }
+// Mundo 4 "Grande Salão": chefões Comendador Valente e A Banqueira
+const COMENDADOR_GEAR = `<g>
+  <rect x="410" y="70" width="360" height="260" rx="16" fill="#14141a" stroke="#000" stroke-width="10"/>
+  <rect x="410" y="260" width="360" height="46" fill="#c9a24a"/>
+  <path d="M290 330 L890 330 L890 390 L290 390 Z" fill="#14141a" stroke="#000" stroke-width="10"/>
+  <path d="M460 650 C520 610 570 620 588 640 C606 620 656 610 716 650 C690 690 640 690 588 668 C536 690 486 690 460 650 Z" fill="#e8e8f0" stroke="#9a9aa8" stroke-width="6"/>
+  <path d="M200 990 C220 880 320 860 420 860 L760 860 C860 865 920 900 940 990 Z" fill="#7a0a14" stroke="#2a0206" stroke-width="10"/>
+  <path d="M300 900 L880 900" stroke="#c9a24a" stroke-width="22"/>
+  <circle cx="700" cy="930" r="34" fill="#f3d98b" stroke="#8a6420" stroke-width="8"/><path d="M700 905 L708 925 L730 925 L712 938 L720 958 L700 945 L680 958 L688 938 L670 925 L692 925 Z" fill="#c8141e"/>
+</g>`;
+const BANQUEIRA_GEAR = `<g>
+  <path d="M320 300 L380 180 L460 270 L588 140 L716 270 L796 180 L856 300 Z" fill="#f3d98b" stroke="#8a6420" stroke-width="10"/>
+  <circle cx="588" cy="200" r="22" fill="#2ad8c8" stroke="#0a5a50" stroke-width="6"/>
+  <circle cx="420" cy="250" r="14" fill="#c8141e"/><circle cx="756" cy="250" r="14" fill="#c8141e"/>
+  <circle cx="330" cy="660" r="22" fill="#2ad8c8" stroke="#f3d98b" stroke-width="6"/><circle cx="846" cy="660" r="22" fill="#2ad8c8" stroke="#f3d98b" stroke-width="6"/>
+  <path d="M200 990 C220 900 320 870 420 870 L760 870 C860 875 920 905 940 990 Z" fill="#0f3a34" stroke="#04140f" stroke-width="10"/>
+  <path d="M430 880 C500 950 676 950 746 880" fill="none" stroke="#f3d98b" stroke-width="16" stroke-dasharray="4 26" stroke-linecap="round"/>
+</g>`;
+for (const t of [
+  { id: 'salao-comendador', seed: 'comendador-valente', hair: 'variant04', bg: ['1a1408', 'c9a24a'] as [string, string], gear: COMENDADOR_GEAR },
+  { id: 'salao-banqueira', seed: 'a-banqueira', hair: 'variant44', bg: ['04140f', '2a8a7a'] as [string, string], gear: BANQUEIRA_GEAR },
+]) {
+  const svg = createAvatar(lorelei as never, { seed: t.seed, radius: 50, size: 128, hair: [t.hair], beardProbability: 0, glassesProbability: 0, earringsProbability: 0, hairAccessoriesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: t.bg } as never).toString();
+  const i = svg.lastIndexOf('</g>');
+  writeFileSync(join(outDir, `${t.id}.svg`), svg.slice(0, i) + t.gear + svg.slice(i));
+}
 const count = (g: Gender) => list.filter((a) => a.gender === g).length;
 if (count('m') < 12 || count('f') < 12 || count('u') < 4) throw new Error('Avatares insuficientes de algum gênero');
 const credits = { lorelei: { title: meta.title, creator: meta.creator, source: meta.source, license: meta.license } };

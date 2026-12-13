@@ -564,11 +564,11 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               <CardBack key={`viraH-${view.handNo}`} back="mesa" className={`vira vira-hidden ${showDealAnim ? 'vira-in' : ''}`} />
             )}
             {!view.vira.rule?.none && <CardView
-              key={`vira-${view.handNo}`}
+              key={`vira-${view.handNo}-${view.variant?.rotatingVira ? view.currentRound : 0}`}
               card={view.vira}
               front={front}
               suits={suits}
-              className={`vira ${showDealAnim ? 'vira-in' : ''}`}
+              className={`vira ${showDealAnim || (view.variant?.rotatingVira && view.currentRound > 0) || view.variant?.hiddenVira ? 'vira-in' : ''}`}
               style={showDealAnim ? ({ animationDelay: `${dealDelay(deal!.viraAt - deal!.start)}ms` } as CSSProperties) : undefined}
               label={`Vira: ${view.vira.rank}`}
             />}
@@ -592,7 +592,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             </div>
           </div>
           <div
-            key={`ml-${view.handNo}`}
+            key={`ml-${view.handNo}-${view.variant?.rotatingVira ? view.currentRound : 0}`}
             className={`manilha-label ${showDealAnim ? 'vira-label-in' : ''}`}
             style={showDealAnim ? ({ animationDelay: `${dealDelay(deal!.viraAt - deal!.start + 300)}ms` } as CSSProperties) : undefined}
           >
@@ -1188,6 +1188,11 @@ function TimeBar({ start, duration }: { start: number; duration: number }) {
 /** Depuração: ?debug&scores=11,5 começa a partida com esse placar. */
 /** Rótulo da manilha conforme a regra da fase. */
 function manilhaText(vira: Card) {
+  const base = manilhaBase(vira);
+  return vira.rule?.inverted ? <>{base} · comuns invertidas (4 é a maior)</> : base;
+}
+
+function manilhaBase(vira: Card) {
   const r = vira.rule;
   if (r?.none) return <>Sem manilha</>;
   if (r?.allZap) return <>Manilha: <b>{manilhaRank(vira)}</b> · todas Zap</>;

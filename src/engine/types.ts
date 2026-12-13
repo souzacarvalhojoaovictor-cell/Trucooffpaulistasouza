@@ -64,6 +64,10 @@ export interface Variant {
   openCardSeats?: number[];
   /** SEM_CORRER: ninguém corre de truco (a mão de 11 não muda). */
   noRun?: boolean;
+  /** MUNDO_INVERTIDO: ordem das comuns invertida. */
+  inverted?: boolean;
+  /** VIRA_GIRATORIA: uma vira nova do monte a cada rodada. */
+  rotatingVira?: boolean;
 }
 
 export const DEFAULT_LADDER = [1, 3, 6, 9, 12];
@@ -166,6 +170,7 @@ export type GameEvent =
   | { type: 'fold'; seat: Seat; team: TeamId }
   | { type: 'roundEnd'; round: number; result: RoundResult; winnerSeat: Seat | null }
   | { type: 'surprise'; plays: { seat: Seat; card: Card }[] }
+  | { type: 'newVira'; vira: Card; round: number }
   | { type: 'vote'; seat: Seat; team: TeamId; vote: TrucoVote; value: number }
   | { type: 'reveal'; seat: Seat; cards: Card[] }
   | { type: 'handEnd'; result: HandResult; scores: [number, number] }
@@ -244,6 +249,8 @@ export interface PlayerView {
   openCards: (Card | null)[];
   /** VIRA_ESCONDIDA: a vira ainda está virada (a `vira` da visão não tem manilha). */
   viraHidden?: boolean;
+  /** VIRA_GIRATORIA: viras das rodadas anteriores desta mão (cartas já vistas). */
+  pastViras?: Card[];
   chat: ChatEvent[];
   handResult: HandResult | null;
   winnerTeam: TeamId | null;
