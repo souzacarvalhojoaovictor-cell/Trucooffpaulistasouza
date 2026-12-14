@@ -9,7 +9,7 @@ import { LEVEL_LABEL } from '../App';
 import { itemById, themeItems, isOwned } from '../../state/catalog';
 import { claimTrailPrize, EVENT_BOSS_ID, TRAIL_LEVELS, TRAIL_PRIZES, trailPrizeClaimed, trailStars, trailTotal, trailUnlocked, eventEnds, eventPhase, eventState, type EventPhase } from '../../state/event';
 import type { SaveData } from '../../state/store';
-import { BOSSES } from '../../state/journey';
+import { BOSSES, starText } from '../../state/journey';
 import { Avatar, TopBar } from '../common';
 import { Header } from '../App';
 import { countdown } from './Shop';
@@ -177,11 +177,15 @@ export function EventScreen({ save, update, flash, onBack, onPlay }: { save: Sav
                       </small>
                     )}
                     <ModifierBadges mods={l.modifiers} compact />
-                    <span className="tn-stars" aria-label={`${stars.filter(Boolean).length} de 3 biscoitos`}>
-                      {stars.map((g, k) => (
-                        <Biscoito key={k} size={17} on={g} />
+                    {/* pedido 44: os objetivos de cada biscoito aparecem antes de jogar */}
+                    <ul className="tn-goals" aria-label={`${stars.filter(Boolean).length} de 3 biscoitos`}>
+                      {l.stars.map((g, k) => (
+                        <li key={k} className={stars[k] ? 'on' : ''}>
+                          <Biscoito size={15} on={stars[k]} />
+                          {starText(g)}
+                        </li>
                       ))}
-                    </span>
+                    </ul>
                   </span>
                   {open ? (
                     <button className={`btn small ${stars[0] ? '' : 'primary'} ${final && !stars[0] ? 'shine' : ''}`} onClick={() => onPlay(l.id)}>

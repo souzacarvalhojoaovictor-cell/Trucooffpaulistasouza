@@ -41,7 +41,7 @@ import { TableFx } from './themeArt';
 import { KitIcon } from './cardArt';
 import { ManilhaFx, manilhaFxFor, ZapScene, type ManilhaFxDef, type ManilhaSuit } from './manilhaFx';
 import { activeSetBonus } from '../state/themes';
-import { BOSSES, isSeries, levelById, matchRules, withDrawn } from '../state/journey';
+import { BOSSES, isSeries, levelById, matchRules, starText, withDrawn } from '../state/journey';
 
 interface Props {
   setup: GameSetup;
@@ -470,7 +470,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       {/* placar */}
       {jLevel && (
         <div className="mod-strip" aria-label={`Fase ${jLevel.id}: ${jLevel.name}`}>
-          <span className="mod-level">{jLevel.id === DAILY_ID ? 'Desafio do dia' : jLevel.boss === 'noel' ? 'Evento de Natal' : isTrailLevel(jLevel.id) ? `Natal · ${jLevel.name}` : `Fase ${jLevel.id}`}</span>
+          <span className="mod-level" role="button" tabIndex={0} title="Ver os objetivos desta fase" onClick={() => setPanel('pause')}>{jLevel.id === DAILY_ID ? 'Desafio do dia' : jLevel.boss === 'noel' ? 'Evento de Natal' : isTrailLevel(jLevel.id) ? `Natal · ${jLevel.name}` : `Fase ${jLevel.id}`}</span>
           {jLevel && isSeries(jLevel) && (
             <span className="series-score" title="Placar da série (melhor de 3)">
               Série {seriesWins?.[0] ?? 0} x {seriesWins?.[1] ?? 0} · partida {(seriesWins?.[0] ?? 0) + (seriesWins?.[1] ?? 0) + 1}/3
@@ -1145,6 +1145,18 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       {panel === 'pause' && (
         <Modal onClose={() => setPanel(null)} className="sheet">
           <h3>Pausa</h3>
+          {jLevel && jLevel.id !== DAILY_ID && (
+            <div className="pause-goals">
+              <b>{isTrailLevel(jLevel.id) ? 'Biscoitos desta fase' : 'Estrelas desta fase'}</b>
+              <ul>
+                {jLevel.stars.map((g, k) => (
+                  <li key={k}>
+                    <span className="pg-n">{k + 1}</span> {starText(g)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <SettingsPanel settings={save.settings} onChange={onSettings} inGame />
           <div className="modal-actions">
             <button className="btn danger" onClick={() => setPanel('quit')}>
