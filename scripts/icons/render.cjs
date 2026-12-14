@@ -81,7 +81,8 @@ async function png(page, svg, size, path, { bg = null } = {}) {
   } else {
     const dir = arg;
     mkdirSync(dir, { recursive: true });
-    for (const v of VARIANTS) await png(page, iconSvg(v, { full: true }), 512, join(dir, `icone-${v}.png`), { bg: '#000' });
+    const LIST = (process.argv[4] || 'leque,monograma,ficha').split(',');
+    for (const v of LIST) await png(page, iconSvg(v, { full: true }), 512, join(dir, `icone-${v}.png`), { bg: '#000' });
     // tela de início de iPhone (390×844 pt, @3x): ícones de 60 pt com cantos do iOS
     const rnd = (seed) => { let x = seed; return () => ((x = (x * 9301 + 49297) % 233280) / 233280); };
     const r = rnd(7);
@@ -90,7 +91,8 @@ async function png(page, svg, size, path, { bg = null } = {}) {
     const labels = ['Tempo', 'Correio', 'Clima', 'Música', 'Notas', 'Telefone', 'Fotos', 'Viagens', 'Casa', 'Saúde', 'Lista', 'Ajustes'];
     const fake = (i) => `<div class="app"><div class="ic" style="background:linear-gradient(160deg,${others[i]},${others[(i + 3) % 12]})"><span>${glyphs[i]}</span></div><small>${labels[i]}</small></div>`;
     const ours = (v, name) => `<div class="app ours"><div class="ic">${iconSvg(v, { full: true })}</div><small>${name}</small></div>`;
-    const names = { leque: '1 · Leque', monograma: '2 · Monograma', ficha: '3 · Ficha' };
+    const LABEL = { leque: 'Leque', monograma: 'Monograma', ficha: 'Ficha', zap: 'Zap', manilhas: 'Manilhas', grito: 'Truco!' };
+    const names = Object.fromEntries(LIST.map((v, i) => [v, `${i + 1} · ${LABEL[v] ?? v}`]));
     const html = `<style>${FONTS}
       *{box-sizing:border-box} body{margin:0;width:390px;height:844px;font-family:-apple-system,'Manrope',sans-serif;color:#fff;
       background:radial-gradient(120% 80% at 20% 10%,#5b6bd8,transparent 60%),radial-gradient(120% 80% at 90% 90%,#d8577a,transparent 55%),linear-gradient(160deg,#1c2350,#3b1f45);overflow:hidden}
@@ -108,10 +110,10 @@ async function png(page, svg, size, path, { bg = null } = {}) {
       .small svg{display:block}
     </style>
     <div class="status"><span>9:41</span><span>●●● ▮</span></div>
-    <div class="grid">${[0, 1, 2, 3, 4].map(fake).join('')}${ours('leque', names.leque)}${fake(5)}${fake(6)}${ours('monograma', names.monograma)}${fake(7)}${fake(8)}${fake(9)}${ours('ficha', names.ficha)}${fake(10)}</div>
+    <div class="grid">${[0, 1, 2, 3, 4].map(fake).join('')}${ours(LIST[0], names[LIST[0]])}${fake(5)}${fake(6)}${ours(LIST[1], names[LIST[1]])}${fake(7)}${fake(8)}${fake(9)}${ours(LIST[2], names[LIST[2]])}${fake(10)}</div>
     <p class="title">Tamanhos pequenos (Ajustes 29 pt · Spotlight 40 pt)</p>
-    <div class="small">${VARIANTS.map((v) => `<div>${[29, 40].map((s) => `<span style="width:${s}px;height:${s}px;border-radius:${s * 0.225}px;overflow:hidden;display:block">${iconSvg(v).replace('width="512" height="512"', `width="${s}" height="${s}"`)}</span>`).join('')}${names[v]}</div>`).join('')}</div>
-    <div class="dock">${[1, 5, 6].map((i) => `<div class="app"><div class="ic" style="background:linear-gradient(160deg,${others[i]},${others[(i + 3) % 12]})"><span>${glyphs[i]}</span></div></div>`).join('')}<div class="app ours"><div class="ic">${iconSvg('leque')}</div></div></div>`;
+    <div class="small">${LIST.map((v) => `<div>${[29, 40].map((s) => `<span style="width:${s}px;height:${s}px;border-radius:${s * 0.225}px;overflow:hidden;display:block">${iconSvg(v).replace('width="512" height="512"', `width="${s}" height="${s}"`)}</span>`).join('')}${names[v]}</div>`).join('')}</div>
+    <div class="dock">${[1, 5, 6].map((i) => `<div class="app"><div class="ic" style="background:linear-gradient(160deg,${others[i]},${others[(i + 3) % 12]})"><span>${glyphs[i]}</span></div></div>`).join('')}<div class="app ours"><div class="ic">${iconSvg(LIST[0])}</div></div></div>`;
     await page.setViewportSize({ width: 390, height: 844 });
     const p3 = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 })).newPage();
     await p3.setContent(html);

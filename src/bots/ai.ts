@@ -783,6 +783,18 @@ export function basicPlay(view: PlayerView): number {
 
 // ------------------------------------------------------------------ decisões
 
+/**
+ * "Faz essa rodada!": o bot consegue fazer? Sim se alguma carta da mão vence a melhor carta
+ * do outro time na mesa (ou se o outro time ainda não jogou nesta rodada).
+ */
+export function canMakeRound(view: PlayerView): boolean {
+  const hand = (view.hand ?? []).filter(Boolean) as Card[];
+  if (!hand.length) return false;
+  const { opp } = currentOppBest(view);
+  if (opp === -Infinity) return true;
+  return hand.some((c) => strength(c, view.vira) > opp);
+}
+
 function currentOppBest(view: PlayerView): { my: number; opp: number } {
   const cur = view.rounds[view.rounds.length - 1];
   let my = -Infinity, opp = -Infinity;
@@ -1101,6 +1113,8 @@ function decideInner(input: BotInput): BotDecision {
       const { T, O } = tableBest(view);
       const mine = strength((view.hand as Card[])[choice.index], view.vira);
       if (partnerAfter && O > Math.max(T, mine) && rng() < 0.45) chatOut = ['faz'];
+      // "Deixa comigo": vai fazer a rodada com carta muito forte e o parceiro ainda joga depois
+      else if (partnerAfter && mine > O && mine > T && isManilha((view.hand as Card[])[choice.index], view.vira) && !choice.covered && rng() < 0.5) chatOut = ['deixa'];
     }
     const close = view.currentRound >= 1 && cur.plays.length > 0 && choice.p > 0.2 && choice.p < 0.8;
     return {

@@ -4194,3 +4194,14 @@ h3,
 @keyframes tr-spin { to { transform: rotate(360deg); } }
 .modal.trail-reveal > :not(.fireworks) { position: relative; z-index: 1; }
 .modal.trail-reveal .fireworks { opacity: 0.6; }
+/* Pedido 50: abas dos mundos roláveis (sem quebrar nem cortar) e portal para o próximo mundo */
+.world-tabs { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; padding-bottom: 2px; }
+.world-tabs::-webkit-scrollbar { display: none; }
+.world-tabs .wt { flex: 0 0 auto; min-width: 118px; white-space: nowrap; scroll-snap-align: start; }
+.world-tabs .wt .wt-name { white-space: nowrap; }
+button.jportal { font: inherit; color: inherit; cursor: pointer; }
+.jportal.locked { filter: saturate(0.4); border-color: #6b5a3a; box-shadow: none; }
+.jportal.locked svg { color: #c9a04a; }
+.jportal.open { animation: portalGlow 2.4s ease-in-out infinite; }
+@keyframes portalGlow { 50% { box-shadow: 0 0 30px rgba(243, 217, 139, 0.7), inset 0 0 12px rgba(0, 0, 0, 0.6); } }
+.world-tabs .wt { flex: 1 0 auto; min-width: 64px; padding: 6px 6px; font-size: 12.5px; }

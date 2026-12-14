@@ -56,6 +56,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `47-missoes-na-pausa.md` | A pausa da partida lista as missões do dia e da semana, com o progresso. |
 | `48-resgatar-premio-do-evento.md` | O prêmio de cada fase vencida da Trilha de Natal fica para resgatar na própria fase, com tela de revelação. |
 | `49-bots-sabem-minhas-cartas.md` | Pergunta: os bots sabem as cartas do jogador? Não; teste automático que prova isso. |
+| `50-ajustes-v1-16.md` | Abas dos mundos com nomes curtos (roláveis), portal "Ir para o Mundo X", confirmações da loja/chat/"Faz essa"/mostrar a mão e 3 opções de ícone novo. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

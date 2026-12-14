@@ -194,6 +194,9 @@ function StarsRow({ got, size = 16, animate }: { got: boolean[]; size?: number; 
 const STEP = 112;
 const xOf = (i: number) => 50 + Math.sin(i * 1.05) * 27;
 
+/** Nomes curtos nas abas (pedido 50): cabem os 5 mundos lado a lado sem cortar. */
+const WORLD_SHORT: Record<number, string> = { 1: 'Boteco', 2: 'Clube', 3: 'Cassino', 4: 'Salão', 5: 'Lendários' };
+
 export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onBack: () => void; onPlay: (id: number) => void; focus?: number; flash: (t: string) => void }) {
   const [open, setOpen] = useState<JourneyLevel | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -222,6 +225,13 @@ export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { sav
     if (el && scrollRef.current) scrollRef.current.scrollTop = el.offsetTop - scrollRef.current.clientHeight / 2;
   }, []);
 
+  // aba do mundo escolhido sempre visível na faixa rolável
+  useEffect(() => {
+    const t = document.querySelector('.world-tabs .wt.on') as HTMLElement | null;
+    const bar = t?.parentElement;
+    if (t && bar) bar.scrollLeft = t.offsetLeft - (bar.clientWidth - t.offsetWidth) / 2;
+  }, [wid]);
+
   // trocou de mundo: mostra a fase atual daquele mundo (ou o começo dele)
   const firstWid = useRef(wid);
   useEffect(() => {
@@ -249,7 +259,7 @@ export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { sav
         <div className="world-tabs" role="tablist">
           {openWorlds.map((w) => (
             <button key={w.id} role="tab" aria-selected={w.id === world.id} className={`wt ${w.id === world.id ? 'on' : ''}`} onClick={() => setWid(w.id)}>
-              <small>Mundo {w.id}</small> {w.name}
+              <small>Mundo {w.id}</small> <span className="wt-name">{WORLD_SHORT[w.id] ?? w.name}</span>
             </button>
           ))}
         </div>
@@ -340,16 +350,23 @@ export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { sav
               </button>
             );
           })}
-          {nextWorld && (
-            <div className={`jportal ${focusOut ? 'focus-pulse' : ''}`} style={{ top: 96 }}>
-              <KitIcon name="wooden-door" size={40} color="#f3d98b" />
-              <span>
-                <small>Mundo {nextWorld.id}</small>
-                <b>{nextWorld.name}</b>
-                <em>{LEVELS.some((l) => l.id >= nextWorld.from) ? 'Aberto' : 'Em breve'}</em>
-              </span>
-            </div>
-          )}
+          {nextWorld && LEVELS.some((l) => l.id >= nextWorld.from) && (() => {
+            // pedido 50: portal para o próximo mundo, liberado ao vencer o chefão deste mundo
+            const unlocked = current > world.to;
+            return (
+              <button
+                className={`jportal ${unlocked ? 'open' : 'locked'} ${focusOut ? 'focus-pulse' : ''}`}
+                style={{ top: 96 }}
+                onClick={() => (unlocked ? setWid(nextWorld.id) : flash(`Vença o chefão da fase ${world.to} para abrir o Mundo ${nextWorld.id}`))}
+              >
+                {unlocked ? <KitIcon name="wooden-door" size={40} color="#f3d98b" /> : <LockSimple size={34} weight="bold" />}
+                <span>
+                  <small>Mundo {nextWorld.id} · {nextWorld.name}</small>
+                  <b>{unlocked ? `Ir para o Mundo ${nextWorld.id}` : 'Vença o chefão'}</b>
+                </span>
+              </button>
+            );
+          })()}
         </div>
       </div>
       {open && (

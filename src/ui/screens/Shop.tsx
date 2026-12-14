@@ -132,14 +132,10 @@ export function Shop({ save, update, onBack, onInventory, focus, flash }: Props)
             ))}
           </div>
           <p className="small muted">
-            As {offer.items.length} peças da coleção com ~20% de desconto{pack.missing.length < offer.items.length ? ' (as que você já tem saem do preço)' : ''}.
+            As {offer.items.length} peças da coleção com ~20% de desconto (de <s>{pack.full}</s>){pack.missing.length < offer.items.length ? '; as que você já tem saem do preço' : ''}. Só se compra o pacote inteiro.
           </p>
           {pack.missing.length ? (
             <button className="btn gold big buy-btn" disabled={save.coins < pack.price} onClick={buyPack}>
-              <span>
-                Comprar {pack.missing.length} {pack.missing.length === 1 ? 'peça' : 'peças'} ·
-              </span>
-              <s className="muted">{pack.full}</s>
               <Coins n={pack.price} animate={false} />
             </button>
           ) : (
@@ -223,7 +219,6 @@ export function Shop({ save, update, onBack, onInventory, focus, flash }: Props)
               <span className="small muted pack-only">Esta peça faz parte do pacote: compre o pacote inteiro.</span>
             ) : (
               <button className="btn gold buy-btn" disabled={save.coins < open.price} onClick={() => buy(open)}>
-                <span>Comprar ·</span>
                 <Coins n={open.price} animate={false} />
               </button>
             )}

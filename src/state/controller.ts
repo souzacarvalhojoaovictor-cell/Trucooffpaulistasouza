@@ -5,7 +5,7 @@
  * Bots e UI só recebem PlayerView (engine.getViewFor).
  */
 import { personaOf, revealChance, RevealMemory } from '../bots/reveal';
-import { basicPlay, blindView, isTop, bestSignals, botVote, openingSignals, quickStrength, readPlays, type BotDecision, type Level } from '../bots/ai';
+import { basicPlay, blindView, canMakeRound, isTop, bestSignals, botVote, openingSignals, quickStrength, readPlays, type BotDecision, type Level } from '../bots/ai';
 import { botClient } from '../bots/client';
 import { PHRASE_BY_ID, phraseText } from '../bots/phrases';
 import { sound } from '../audio/sound';
@@ -894,9 +894,17 @@ export class MatchController {
         if (partner !== undefined && this.rng() < 0.5) { who = partner; reply = 'rVai'; }
         else { who = enemy; reply = strongOf(enemy) ? 'rDesceEntao' : 'rVeremos'; }
         break;
-      case 'faz':
+      case 'faz': {
+        // responde quem ainda joga nesta rodada; "Não dá" só se nenhuma carta vencer a mesa
+        const v0 = this.engine.getViewFor(HUMAN);
+        const played = new Set(v0.rounds[v0.rounds.length - 1]?.plays.map((p) => p.seat) ?? []);
+        const yet = partners.filter((p) => !played.has(p.seat));
+        const p2 = yet.length ? pick(yet, this.rng).seat : partner;
+        if (p2 !== undefined) { who = p2; reply = canMakeRound(this.engine.getViewFor(p2)) ? 'eufaco' : 'naoDa'; }
+        break;
+      }
       case 'pedeTruco':
-        if (partner !== undefined) { who = partner; reply = strongOf(partner) ? (id === 'faz' ? 'eufaco' : 'rFechou') : 'naoDa'; }
+        if (partner !== undefined) { who = partner; reply = strongOf(partner) ? 'rFechou' : 'naoDa'; }
         break;
       case 'naoPede': case 'maior': case 'baixo': case 'aceita': case 'corre':
         if (partner !== undefined) { who = partner; reply = 'rFechou'; }

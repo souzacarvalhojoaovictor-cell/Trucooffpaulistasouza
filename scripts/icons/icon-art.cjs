@@ -136,7 +136,63 @@ function ficha() {
     <g filter="url(#emboss)">${CLUB(256, 250, 150, 'url(#goldDeep)')}</g>`;
 }
 
-const ART = { leque, monograma, ficha };
+// ---- opções novas (pedido 50) ----
+const HEART = (cx, cy, s, fill) => `<path fill="${fill}" d="M${cx} ${cy + s * 0.45} C ${cx - s * 0.6} ${cy + s * 0.05}, ${cx - s * 0.55} ${cy - s * 0.45}, ${cx - s * 0.25} ${cy - s * 0.45} C ${cx - s * 0.08} ${cy - s * 0.45}, ${cx} ${cy - s * 0.3}, ${cx} ${cy - s * 0.2} C ${cx} ${cy - s * 0.3}, ${cx + s * 0.08} ${cy - s * 0.45}, ${cx + s * 0.25} ${cy - s * 0.45} C ${cx + s * 0.55} ${cy - s * 0.45}, ${cx + s * 0.6} ${cy + s * 0.05}, ${cx} ${cy + s * 0.45} Z"/>`;
+const DIAMOND = (cx, cy, s, fill) => `<path fill="${fill}" d="M${cx} ${cy - s * 0.5} L ${cx + s * 0.36} ${cy} L ${cx} ${cy + s * 0.5} L ${cx - s * 0.36} ${cy} Z"/>`;
+const SPADE = (cx, cy, s, fill) => `<g fill="${fill}"><path d="M${cx} ${cy - s * 0.5} C ${cx - s * 0.6} ${cy - s * 0.05}, ${cx - s * 0.55} ${cy + s * 0.35}, ${cx - s * 0.25} ${cy + s * 0.35} C ${cx - s * 0.1} ${cy + s * 0.35}, ${cx - s * 0.03} ${cy + s * 0.25}, ${cx} ${cy + s * 0.15} C ${cx + s * 0.03} ${cy + s * 0.25}, ${cx + s * 0.1} ${cy + s * 0.35}, ${cx + s * 0.25} ${cy + s * 0.35} C ${cx + s * 0.55} ${cy + s * 0.35}, ${cx + s * 0.6} ${cy - s * 0.05}, ${cx} ${cy - s * 0.5} Z"/><path d="M${cx} ${cy + s * 0.1} C ${cx - s * 0.02} ${cy + s * 0.3}, ${cx - s * 0.08} ${cy + s * 0.42}, ${cx - s * 0.18} ${cy + s * 0.5} L ${cx + s * 0.18} ${cy + s * 0.5} C ${cx + s * 0.08} ${cy + s * 0.42}, ${cx + s * 0.02} ${cy + s * 0.3}, ${cx} ${cy + s * 0.1} Z"/></g>`;
+const SUIT = { p: CLUB, c: HEART, e: SPADE, o: DIAMOND };
+const INK = { p: '#121512', e: '#121512', c: '#b3202f', o: '#c0392b' };
+/** Carta de frente com índice e naipe grande. */
+function face(x, y, w, h, rot, rank, suit, opt = {}) {
+  const f = INK[suit];
+  const body = `
+    <text x="${x + w * 0.17}" y="${y + h * 0.2}" text-anchor="middle" font-family="Playfair Display" font-weight="900" font-size="${w * 0.27}" fill="${f}">${rank}</text>
+    ${SUIT[suit](x + w * 0.17, y + h * 0.3, w * 0.15, f)}
+    ${SUIT[suit](x + w / 2, y + h * 0.56, w * 0.56, f)}`;
+  return card(x, y, w, h, rot, { zap: opt.zap, body });
+}
+/** Raios dourados atrás. */
+const RAYS = (cx, cy, r, n = 16, op = 0.35) => `<g opacity="${op}">${Array.from({ length: n }, (_, i) => `<path d="M${cx} ${cy} L ${cx + Math.cos(((i * 360) / n - 4) * Math.PI / 180) * r} ${cy + Math.sin(((i * 360) / n - 4) * Math.PI / 180) * r} L ${cx + Math.cos(((i * 360) / n + 4) * Math.PI / 180) * r} ${cy + Math.sin(((i * 360) / n + 4) * Math.PI / 180) * r} Z" fill="#ffd76a"/>`).join('')}</g>`;
+const SPARK = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -26 L7 -7 L26 0 L7 7 L0 26 L-7 7 L-26 0 L-7 -7 Z" fill="#fff4c8"/>`;
+
+/** Opção A: o Zap sozinho, em pé, com raios e brilho. */
+function zap() {
+  const W = 220, H = 308;
+  return `
+    ${RAYS(256, 250, 230, 18, 0.3)}
+    <ellipse cx="256" cy="256" rx="190" ry="190" fill="url(#glow)" opacity="0.8"/>
+    ${face(256 - W / 2, 102, W, H, -6, '4', 'p', { zap: true })}
+    ${SPARK(392, 120, 1.1)}${SPARK(128, 392, 0.7)}`;
+}
+/** Opção B: as 4 manilhas em leque (Zap, Copas, Espadilha, Pica-fumo). */
+function manilhas() {
+  const W = 150, H = 212, X = 256 - W / 2, Y = 126;
+  return `
+    <ellipse cx="256" cy="270" rx="210" ry="170" fill="url(#glow)" opacity="0.6"/>
+    ${face(X, Y, W, H, -36, '4', 'o')}
+    ${face(X, Y, W, H, -12, 'A', 'e')}
+    ${face(X, Y, W, H, 12, '7', 'c')}
+    ${face(X, Y, W, H, 36, '4', 'p', { zap: true })}
+    <rect x="120" y="392" width="272" height="44" rx="22" fill="url(#wine)" stroke="url(#gold)" stroke-width="4"/>
+    <text x="256" y="424" text-anchor="middle" font-family="Playfair Display" font-weight="900" font-size="30" letter-spacing="3" fill="url(#gold)">MANILHAS</text>`;
+}
+/** Opção C: o grito "TRUCO!" num balão dourado sobre a mesa, com cartas atrás. */
+function grito() {
+  const W = 130, H = 182;
+  return `
+    ${RAYS(256, 236, 240, 20, 0.22)}
+    ${face(120, 236, W, H, -18, '7', 'c')}
+    ${face(262, 236, W, H, 18, '4', 'p', { zap: true })}
+    <g filter="url(#shadow)">
+      <path d="M96 128 Q96 84 140 84 L372 84 Q416 84 416 128 L416 208 Q416 252 372 252 L300 252 L256 300 L240 252 L140 252 Q96 252 96 208 Z" fill="url(#wine)" stroke="url(#gold)" stroke-width="8"/>
+    </g>
+    <g filter="url(#emboss)">
+      <text x="256" y="196" text-anchor="middle" font-family="Playfair Display" font-weight="900" font-size="72" letter-spacing="1" fill="url(#gold)" textLength="280" lengthAdjust="spacingAndGlyphs">TRUCO!</text>
+    </g>
+    ${SPARK(420, 92, 0.8)}`;
+}
+
+const ART = { leque, monograma, ficha, zap, manilhas, grito };
 
 function iconSvg(variant, { full = true } = {}) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">${DEFS}${VIG}${base(full)}${ART[variant]()}</svg>`;
