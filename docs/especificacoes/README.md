@@ -52,6 +52,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `43-jornada-mundos-3-4-5.md` | Jornada completa: Mundos 3, 4 e 5 (fases 41–100), 9 modificadores novos, série melhor de 3, nível Lenda, marcos até 300 estrelas, cena final e título "Lenda do Truco". Um mundo por vez, publicando cada um. |
 | `44-objetivos-antes-de-jogar.md` | Ver os objetivos (biscoitos do evento / estrelas da Jornada) antes de jogar e durante a partida. |
 | `45-objetivos-desafio-do-dia.md` | Objetivos do desafio do dia visíveis antes de jogar e na pausa. |
+| `46-manilhas-comuns-iguais.md` | Copas, pica-fumo e espadilha com a mesma animação (maior, com o ícone do kit e "MANILHA!"); o Zap segue com a cena própria. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

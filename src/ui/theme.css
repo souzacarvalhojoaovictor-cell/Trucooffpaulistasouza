@@ -3190,10 +3190,10 @@ h3,
 @keyframes mfx-bolt { 0%, 30%, 55% { opacity: 1; } 15%, 45%, 100% { opacity: 0; } }
 .mfx-moon { width: 70%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff, #e6e9f4 60%, #b8bcd6); box-shadow: 0 0 40px 10px rgba(201, 210, 255, 0.6); z-index: -1; animation: mfx-moon var(--dur) ease-out both; }
 @keyframes mfx-moon { 0% { opacity: 0; transform: translateY(30%) scale(0.6); } 35% { opacity: 0.9; transform: translateY(-10%) scale(1); } 100% { opacity: 0; transform: translateY(-20%) scale(1.05); } }
-.mfx-slash { width: 110%; height: 4px; background: linear-gradient(90deg, transparent, #fff 40%, var(--fx) 60%, transparent); box-shadow: 0 0 10px var(--fx); animation: mfx-slash 0.5s ease-out both; }
-.mfx-slash.s1 { transform: rotate(35deg); }
-.mfx-slash.s2 { transform: rotate(-35deg); animation-delay: 0.12s; }
-@keyframes mfx-slash { 0% { clip-path: inset(0 100% 0 0); opacity: 1; } 60% { clip-path: inset(0 0 0 0); opacity: 1; } 100% { clip-path: inset(0 0 0 0); opacity: 0; } }
+.mfx-cut { width: 110%; height: 4px; background: linear-gradient(90deg, transparent, #fff 40%, var(--fx) 60%, transparent); box-shadow: 0 0 10px var(--fx); animation: mfx-cut 0.5s ease-out both; }
+.mfx-cut.s1 { transform: rotate(35deg); }
+.mfx-cut.s2 { transform: rotate(-35deg); animation-delay: 0.12s; }
+@keyframes mfx-cut { 0% { clip-path: inset(0 100% 0 0); opacity: 1; } 60% { clip-path: inset(0 0 0 0); opacity: 1; } 100% { clip-path: inset(0 0 0 0); opacity: 0; } }
 .mfx.short .mfx-text { font-size: 1rem; }
 .played.mfx-hit { animation: mfx-hit 0.45s ease-out; }
 @keyframes mfx-hit { 0% { transform: scale(1.25); } 40% { transform: scale(0.94); } 100% { transform: scale(1); } }
@@ -3407,20 +3407,7 @@ h3,
 .journey-end.world-boss .stars-row { transform: scale(0.8); margin: -6px 0; }
 
 /* ===== Manilhas comuns: variação por naipe ===== */
-.mfx-suit { font-size: 1.6rem; font-weight: 900; color: #fff; text-shadow: 0 0 6px var(--fx), 0 0 14px var(--fx), 0 2px 2px #000; animation: mfx-suit var(--dur) ease-out both; }
-.mfx-suit.s-o { color: #ffe0a0; }
-.mfx-suit.s-e { color: #e8f4ff; }
-.mfx-suit.s-c { color: #ffd0da; }
-@keyframes mfx-suit { 0% { opacity: 0; transform: scale(0.2) translateY(0); } 25% { opacity: 1; transform: scale(1.3) translateY(-60%); } 70% { opacity: 1; transform: scale(1) translateY(-80%); } 100% { opacity: 0; transform: scale(1) translateY(-110%); } }
-.mfx.v-o .mfx-p { border-radius: 1px; transform: rotate(45deg); }
-.mfx.v-c .mfx-p { border-radius: 50% 50% 0 50%; }
-.mfx.v-e .mfx-ring { border-style: dashed; }
-.mfx.v-c .mfx-ring { border-radius: 40% 40% 50% 50%; }
-.mfx-slash.s-o { transform: rotate(0deg); }
-.mfx-slash.s-e { transform: rotate(35deg); }
-.mfx-slash.s-c { transform: rotate(-35deg); }
 .mfx-chips .mfx-p { width: 11px; height: 11px; background: radial-gradient(circle, #fff 0 22%, var(--fx) 24% 60%, #fff 62% 70%, var(--fx) 72%); }
-.mfx-suits .mfx-p { width: 8px; height: 8px; border-radius: 2px; background: #fff; box-shadow: 0 0 6px var(--fx); }
 .mfx-runes .mfx-p { background: linear-gradient(#fff, var(--fx)); }
 
 /* ===== ZAP: cena exclusiva por kit (mesa inteira) ===== */
@@ -4173,3 +4160,17 @@ h3,
 .dc-goals small { font-size: 12px; white-space: normal; overflow: visible; text-overflow: clip; }
 .dc-goals .pg-n { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: #ffd76a; color: #2a1a04; font-size: 10px; font-weight: 800; margin-right: 3px; }
 .dc-goals em { font-style: normal; color: #ffe6a0; font-size: 11px; }
+
+/* ===== Manilha comum: o mesmo efeito para os 3 naipes (v1.16.3) ===== */
+.mfx-common { inset: -90%; }
+.mfx-glow { inset: 20%; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--fx) 55%, transparent) 0%, transparent 65%); animation: mfx-glow var(--dur) ease-out both; }
+@keyframes mfx-glow { 0% { opacity: 0; transform: scale(0.4); } 20% { opacity: 1; transform: scale(1); } 70% { opacity: 0.7; } 100% { opacity: 0; transform: scale(1.2); } }
+.mfx-common .mfx-ring { width: 30%; border-width: 5px; }
+.mfx-common .mfx-ring.r2 { animation-delay: 0.15s; border-width: 3px; }
+.mfx-common .mfx-ring.r3 { animation-delay: 0.3s; border-width: 2px; border-style: dashed; }
+.mfx-rays { width: 80%; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--fx) 70%, transparent) 0deg 6deg, transparent 6deg 30deg); mask: radial-gradient(circle, transparent 18%, #000 30%, transparent 70%); -webkit-mask: radial-gradient(circle, transparent 18%, #000 30%, transparent 70%); animation: mfx-rays var(--dur) ease-out both; }
+@keyframes mfx-rays { 0% { opacity: 0; transform: scale(0.3) rotate(0deg); } 20% { opacity: 1; } 100% { opacity: 0; transform: scale(1.3) rotate(60deg); } }
+.mfx-common .mfx-p { width: 9px; height: 9px; }
+.mfx-common .mfx-icon { width: 30%; z-index: 2; }
+.mfx-common .mfx-text { top: 14%; font-size: 1.35rem; z-index: 3; }
+.mfx-common.short .mfx-text { font-size: 1rem; }

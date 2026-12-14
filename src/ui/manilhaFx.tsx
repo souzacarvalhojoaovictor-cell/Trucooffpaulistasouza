@@ -71,8 +71,8 @@ export interface ManilhaFxDef {
   tier: number;
   color: string;
   sound: Sfx;
-  /** Naipe da manilha comum, ou 'zap'. */
-  variant: ManilhaSuit | 'zap';
+  /** Manilha comum (igual para os 3 naipes) ou 'zap'. */
+  variant: 'manilha' | 'zap';
   /** Duração em segundos (o Zap é bem mais longo). */
   dur: number;
   icon?: string;
@@ -101,48 +101,42 @@ export function manilhaFxFor(kitId: string | undefined, zap: boolean, suit: Mani
     };
   }
   const sound: Sfx = tier >= 4 ? 'legend' : tier >= 3 ? 'epic' : fx.kind === 'chips' ? 'chips' : 'slap';
-  return { kind: fx.kind, tier, color: SUIT_TINT[suit](fx.color), sound, variant: suit, dur: 1.1 + tier * 0.2, shake: tier >= 3 ? 1 : 0 };
+  // Manilha comum: o mesmo efeito para ouros, espadas e copas (só o Zap é diferente).
+  void suit;
+  return { kind: fx.kind, tier, color: fx.color, sound, variant: 'manilha', dur: 1.5 + tier * 0.12, icon: fx.icon, text: 'MANILHA!', shake: tier >= 2 ? 1 : 0 };
 }
 
-/** Cada naipe puxa a cor do tema para um lado (ouros mais quente, espadas mais fria, copas mais rosada). */
-const SUIT_TINT: Record<ManilhaSuit, (c: string) => string> = {
-  o: (c) => mix(c, '#ffb347', 0.35),
-  e: (c) => mix(c, '#9fd3ff', 0.35),
-  c: (c) => mix(c, '#ff6b8a', 0.35),
-};
-function mix(a: string, b: string, t: number) {
-  const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-  const [x, y] = [p(a), p(b)];
-  return '#' + x.map((v, i) => Math.round(v * (1 - t) + y[i] * t).toString(16).padStart(2, '0')).join('');
-}
-
-const SUIT_SYMBOL: Record<ManilhaSuit, string> = { o: '♦', e: '♠', c: '♥' };
-
-/** Efeito curto das manilhas comuns (sobre a carta). */
+/** Efeito das manilhas comuns (sobre a carta): o mesmo para ouros, espadas e copas. */
 export function ManilhaFx({ fx, reduced }: { fx: ManilhaFxDef; reduced: boolean }) {
-  const n = reduced ? 0 : 4 + fx.tier * 3;
-  const v = fx.variant === 'zap' ? 'o' : fx.variant;
-  const style = { ['--fx' as string]: fx.color, ['--dur' as string]: `${reduced ? 0.7 : fx.dur}s` } as CSSProperties;
+  const n = reduced ? 0 : 14 + fx.tier * 3;
+  const style = { ['--fx' as string]: fx.color, ['--dur' as string]: `${reduced ? 0.8 : fx.dur}s` } as CSSProperties;
   return (
-    <div className={`mfx mfx-${fx.kind} v-${v} t${Math.min(5, fx.tier)} ${reduced ? 'short' : ''}`} style={style} aria-hidden data-variant={fx.variant}>
+    <div className={`mfx mfx-${fx.kind} mfx-common t${Math.min(5, fx.tier)} ${reduced ? 'short' : ''}`} style={style} aria-hidden data-variant={fx.variant}>
+      <i className="mfx-glow" />
       <i className="mfx-flash" />
       <i className="mfx-ring" />
-      {!reduced && fx.tier >= 3 && <i className="mfx-ring r2" />}
+      {!reduced && <i className="mfx-ring r2" />}
+      {!reduced && <i className="mfx-ring r3" />}
+      {!reduced && <i className="mfx-rays" />}
       {!reduced && fx.kind === 'bolt' && (
         <svg className="mfx-bolt" viewBox="0 0 40 120">
           <path d="M24 0 L8 54 L20 54 L6 120 L34 44 L22 44 L32 0 Z" />
         </svg>
       )}
       {!reduced && fx.kind === 'moon' && <i className="mfx-moon" />}
-      {!reduced && fx.kind === 'slash' && <i className={`mfx-slash s-${v}`} />}
+      {!reduced && fx.kind === 'slash' && (
+        <>
+          <i className="mfx-cut s1" />
+          <i className="mfx-cut s2" />
+        </>
+      )}
       {Array.from({ length: n }, (_, i) => {
-        // ouros: estrela de 4 pontas; espadas: leque para cima; copas: coração que sobe
-        const a = v === 'e' ? -Math.PI / 2 + ((i / n) - 0.5) * 2.2 : (i / n) * Math.PI * 2 + (i % 2) * 0.3;
-        const d = (v === 'o' ? (i % 2 ? 40 : 80) : 55) + ((i * 37) % 30);
-        const ty = v === 'c' ? Math.sin(a) * d * 0.5 - 40 : Math.sin(a) * d;
-        return <i key={i} className="mfx-p" style={{ ['--tx' as string]: `${Math.cos(a) * d}px`, ['--ty' as string]: `${ty}px`, animationDelay: `${(i % 4) * 40}ms` } as CSSProperties} />;
+        const a = (i / n) * Math.PI * 2 + (i % 2) * 0.2;
+        const d = 70 + ((i * 37) % 50);
+        return <i key={i} className="mfx-p" style={{ ['--tx' as string]: `${Math.cos(a) * d}px`, ['--ty' as string]: `${Math.sin(a) * d}px`, animationDelay: `${80 + (i % 3) * 50}ms` } as CSSProperties} />;
       })}
-      {!reduced && <b className={`mfx-suit s-${v}`}>{SUIT_SYMBOL[v]}</b>}
+      {!reduced && fx.icon && icon(fx.icon, 'mfx-icon')}
+      {fx.text && <b className="mfx-text">{fx.text}</b>}
     </div>
   );
 }

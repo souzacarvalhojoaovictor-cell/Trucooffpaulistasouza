@@ -20,16 +20,16 @@ describe('animações das manilhas e do Zap', () => {
       for (const suit of ['o', 'e', 'c'] as const) {
         const m = manilhaFxFor(k, false, suit);
         expect(m.scene).toBeUndefined();
-        expect(m.variant).toBe(suit);
+        expect(m.variant).toBe('manilha');
         expect(zap.dur).toBeGreaterThan(m.dur + 0.8);
         const html = renderToStaticMarkup(createElement(ManilhaFx, { fx: m, reduced: false }));
         expect(html).not.toBe(zapHtml);
-        expect(html).toContain(`v-${suit}`);
+        expect(html).toContain('mfx-common');
         expect(zapHtml).not.toContain('class="mfx ');
       }
-      // as três manilhas comuns têm animação diferente entre si
+      // as três manilhas comuns têm a mesma animação (só o Zap é diferente)
       const variants = (['o', 'e', 'c'] as const).map((s) => renderToStaticMarkup(createElement(ManilhaFx, { fx: manilhaFxFor(k, false, s), reduced: false })));
-      expect(new Set(variants).size).toBe(3);
+      expect(new Set(variants).size).toBe(1);
       expect(zapHtml).toContain(`zs-${zap.scene}`);
     });
   }
