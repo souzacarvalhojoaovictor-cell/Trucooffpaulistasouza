@@ -44,6 +44,8 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts'],
+    // partidas inteiras simuladas (Jornada) podem levar mais que 5 s no servidor do GitHub
+    testTimeout: 180_000,
     // o pacote das cartas só declara "module": nos testes (Node) apontamos direto para ele
     alias: { '@letele/playing-cards': fileURLToPath(new URL('./node_modules/@letele/playing-cards/dist/index.esm.js', import.meta.url)) },
   },
