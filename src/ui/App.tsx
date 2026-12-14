@@ -366,8 +366,6 @@ export function App() {
     }
     if (isEventLevel(setup.journey)) {
       // Chefão de Natal: fora da Jornada (sem estrelas); a vitória entrega o kit do evento
-      const tlv = levelById(setup.journey!);
-      const hadKit = !!tlv?.reward.item && saveRef.current.owned.includes(tlv.reward.item);
       const isBoss = setup.journey === EVENT_BOSS_ID;
       const tl = levelById(setup.journey!)!;
       const trail = applyTrail(saveRef.current, tl, summary);
@@ -388,9 +386,10 @@ export function App() {
         for (const id of sync.unlocked) if (!unlockedRef.current.includes(id)) unlockedRef.current.push(id);
         return sync.save;
       });
-      if (trail.item && !hadKit) unlockedRef.current.push(`evento:${trail.item}`);
+      // pedido 48: o prêmio da fase fica para resgatar na trilha
+      if (trail.prizeReady) unlockedRef.current.push('evento:premio');
       window.setTimeout(() => {
-        setScreen({ id: 'end', setup, summary, coinsDelta: trail.coins, unlocked: unlockedRef.current.slice(), trailStars: trail.newStars });
+        setScreen({ id: 'end', setup, summary, coinsDelta: 0, unlocked: unlockedRef.current.slice(), trailStars: trail.newStars });
       }, summary.aborted ? 0 : 1800);
       return;
     }

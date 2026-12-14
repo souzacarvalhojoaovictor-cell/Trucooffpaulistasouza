@@ -3,14 +3,15 @@
  * neve, fogos e a tela com as missões do evento e o Chefão de Natal.
  */
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { CheckCircle, Coins, Crown, Gift, LockSimple, Snowflake, Sparkle } from '@phosphor-icons/react';
 import { ChestArt } from '../chestArt';
 import { LEVEL_LABEL } from '../App';
 import { itemById, themeItems, isOwned } from '../../state/catalog';
-import { claimTrailPrize, EVENT_BOSS_ID, TRAIL_LEVELS, TRAIL_PRIZES, trailPrizeClaimed, trailStars, trailTotal, trailUnlocked, eventEnds, eventPhase, eventState, type EventPhase } from '../../state/event';
+import { claimTrailLevel, claimTrailPrize, EVENT_BOSS_ID, trailLevelPrizeClaimed, trailLevelPrizeReady, TRAIL_LEVELS, TRAIL_PRIZES, trailPrizeClaimed, trailStars, trailTotal, trailUnlocked, eventEnds, eventPhase, eventState, type EventPhase } from '../../state/event';
 import type { SaveData } from '../../state/store';
 import { BOSSES, starText } from '../../state/journey';
-import { Avatar, TopBar } from '../common';
+import { Avatar, Modal, TopBar } from '../common';
 import { Header } from '../App';
 import { countdown } from './Shop';
 import { ItemThumb } from './ItemPreview';
@@ -101,6 +102,15 @@ export function EventScreen({ save, update, flash, onBack, onPlay }: { save: Sav
     sound.play('coins');
     flash(`Prêmio de ${n} biscoitos: ${r.prize.item && r.coins >= 300 ? `${r.prize.label} (já tinha: +${r.coins} moedas)` : r.prize.label}`);
   };
+  // pedido 48: o prêmio de cada fase vencida é resgatado aqui, com a revelação do que chegou
+  const [reveal, setReveal] = useState<{ name: string; coins: number; item?: string; dup: boolean } | null>(null);
+  const claimLevel = (id: number) => {
+    const r = claimTrailLevel(save, id);
+    if (!r.coins && !r.item) return;
+    update((s) => claimTrailLevel(s, id).save);
+    sound.play(r.item && !r.dup ? 'legend' : 'coins');
+    setReveal({ name: TRAIL_LEVELS.find((l) => l.id === id)!.name, coins: r.coins, item: r.item, dup: r.dup });
+  };
   const have = themeItems('natal').filter((i) => isOwned(save.owned, i.id)).length;
 
   return (
@@ -172,8 +182,8 @@ export function EventScreen({ save, update, flash, onBack, onPlay }: { save: Sav
                     </small>
                     {l.reward.item && (
                       <small className="tn-prize">
-                        <Gift size={12} weight="duotone" /> Vencendo: <b>{itemById(l.reward.item)?.name}</b>
-                        {save.owned.includes(l.reward.item) && <CheckCircle size={12} weight="fill" />}
+                        <Gift size={12} weight="duotone" /> Vencendo: <b>{itemById(l.reward.item)?.name}</b> + {l.reward.coins} moedas
+                        {trailLevelPrizeClaimed(save, l.id) && <CheckCircle size={12} weight="fill" />}
                       </small>
                     )}
                     <ModifierBadges mods={l.modifiers} compact />
@@ -187,7 +197,11 @@ export function EventScreen({ save, update, flash, onBack, onPlay }: { save: Sav
                       ))}
                     </ul>
                   </span>
-                  {open ? (
+                  {trailLevelPrizeReady(save, l.id) ? (
+                    <button className="btn small primary shine tn-claim" onClick={() => claimLevel(l.id)}>
+                      <Gift size={16} weight="fill" /> Resgatar
+                    </button>
+                  ) : open ? (
                     <button className={`btn small ${stars[0] ? '' : 'primary'} ${final && !stars[0] ? 'shine' : ''}`} onClick={() => onPlay(l.id)}>
                       {stars[0] ? 'Jogar de novo' : final ? 'Enfrentar' : 'Jogar'}
                     </button>
@@ -200,6 +214,27 @@ export function EventScreen({ save, update, flash, onBack, onPlay }: { save: Sav
               );
             })}
           </ol>
+          {reveal && createPortal(
+            <Modal onClose={() => setReveal(null)} className="trail-reveal">
+              <Fireworks n={5} />
+              <small className="muted">Prêmio da fase · {reveal.name}</small>
+              {reveal.item && itemById(reveal.item) && (
+                <div className="tr-item">
+                  <span className="tr-glow" aria-hidden />
+                  <ItemThumb it={itemById(reveal.item)!} save={save} />
+                </div>
+              )}
+              {reveal.item && <h3>{itemById(reveal.item)?.name}</h3>}
+              {reveal.item && <p className="muted small">{reveal.dup ? 'Você já tinha esta peça: virou +100 moedas.' : 'Nova peça na sua coleção!'}</p>}
+              <p className="tr-coins">
+                <Coins size={22} weight="fill" /> +{reveal.coins} moedas
+              </p>
+              <button className="btn primary" onClick={() => setReveal(null)}>
+                Pegar
+              </button>
+            </Modal>,
+            document.body,
+          )}
           <p className="small muted">
             <Gift size={14} weight="duotone" /> Coleção do evento: {have}/{themeItems('natal').length + 3} peças. Elas não aparecem na loja nem nos baús. O que você ganhar é seu para sempre.
           </p>

@@ -114,7 +114,7 @@ export function claimableEvent(s: SaveData, now = new Date()): number {
   const phase = eventPhase(now);
   if (phase === 'fora') return 0;
   const st = eventState(s, now);
-  return claimableTrail(s, now) + EVENT_MISSIONS.filter((m) => (m.phase === 'natal' || phase === 'reveillon') && !st.claimed.includes(m.id) && missionDone(st, m)).length;
+  return claimableTrail(s, now) + TRAIL_LEVELS.filter((l) => trailLevelPrizeReady(s, l.id, now)).length + EVENT_MISSIONS.filter((m) => (m.phase === 'natal' || phase === 'reveillon') && !st.claimed.includes(m.id) && missionDone(st, m)).length;
 }
 
 /** Fase especial do evento (fora da Jornada: não conta estrelas nem libera fases). */
@@ -204,22 +204,45 @@ export const TRAIL_PRIZES: TrailPrize[] = [
 const prizeKey = (n: number) => `e${n}`;
 export const trailPrizeClaimed = (st: EventSave, n: number) => st.claimed.includes(prizeKey(n));
 
-/** Resultado de uma fase da trilha: estrelas novas e moedas da primeira vitória. */
-export function applyTrail(s: SaveData, l: JourneyLevel, summary: MatchSummary, now = new Date()): { save: SaveData; newStars: [boolean, boolean, boolean]; coins: number; item?: string } {
+/**
+ * Resultado de uma fase da trilha: só anota os biscoitos novos. O prêmio da fase (moedas e peça)
+ * fica esperando o resgate na trilha (pedido 48), para o jogador ver o que ganhou.
+ */
+export function applyTrail(s: SaveData, l: JourneyLevel, summary: MatchSummary, now = new Date()): { save: SaveData; newStars: [boolean, boolean, boolean]; prizeReady: boolean } {
   const st = eventState(s, now);
   const got = evaluateStars(l, summary);
   const before = trailStars(st, l.id);
   const newStars = got.map((g, k) => g && !before[k] && !isClaimed(s, rid.event(st.year, starKey(l.id, k)))) as [boolean, boolean, boolean];
-  let coins = newStars[0] ? l.reward.coins : 0;
-  // 1ª vitória da fase: a peça do evento (se já tiver, vira 100 moedas)
-  const item = newStars[0] ? l.reward.item : undefined;
-  const owned = item && !s.owned.includes(item) ? [...s.owned, item] : s.owned;
-  if (item && owned === s.owned) coins += 100;
-  let next: SaveData = { ...s, owned, coins: s.coins + coins, event: { ...st, claimed: [...st.claimed, ...newStars.flatMap((n, k) => (n ? [starKey(l.id, k)] : []))] } };
+  let next: SaveData = { ...s, event: { ...st, claimed: [...st.claimed, ...newStars.flatMap((n, k) => (n ? [starKey(l.id, k)] : []))] } };
   newStars.forEach((n, k) => {
-    if (n) next = record(next, rid.event(st.year, starKey(l.id, k)), k === 0 ? coins : 0);
+    if (n) next = record(next, rid.event(st.year, starKey(l.id, k)), 0);
   });
-  return { save: next, newStars, coins, item };
+  return { save: next, newStars, prizeReady: newStars[0] && trailLevelPrizeReady(next, l.id, now) };
+}
+
+const levelPrizeKey = (id: number) => `r${id}`;
+/** Prêmio da fase já entregue (inclui os saves de antes do pedido 48, que pagavam na hora da vitória). */
+export function trailLevelPrizeClaimed(s: SaveData, id: number, now = new Date()): boolean {
+  const st = eventState(s, now);
+  if (st.claimed.includes(levelPrizeKey(id)) || isClaimed(s, rid.event(st.year, levelPrizeKey(id)))) return true;
+  return (s.rewards?.[rid.event(st.year, starKey(id, 0))] ?? 0) > 0;
+}
+/** Fase vencida com o prêmio ainda por resgatar. */
+export function trailLevelPrizeReady(s: SaveData, id: number, now = new Date()): boolean {
+  if (eventPhase(now) === 'fora') return false;
+  return trailStars(eventState(s, now), id)[0] && !trailLevelPrizeClaimed(s, id, now);
+}
+/** Resgata o prêmio da fase: moedas + a peça do evento (se já tiver a peça, vira 100 moedas). */
+export function claimTrailLevel(s: SaveData, id: number, now = new Date()): { save: SaveData; coins: number; item?: string; dup: boolean } {
+  const l = TRAIL_LEVELS.find((x) => x.id === id);
+  if (!l || !trailLevelPrizeReady(s, id, now)) return { save: s, coins: 0, dup: false };
+  const st = eventState(s, now);
+  const item = l.reward.item;
+  const dup = !!item && s.owned.includes(item);
+  const coins = l.reward.coins + (dup ? 100 : 0);
+  const owned = item && !dup ? [...s.owned, item] : s.owned;
+  const next = record({ ...s, owned, coins: s.coins + coins, event: { ...st, claimed: [...st.claimed, levelPrizeKey(id)] } }, rid.event(st.year, levelPrizeKey(id)), coins);
+  return { save: next, coins, item, dup };
 }
 
 /** Resgata o prêmio de estrelas (item repetido vira moedas). */

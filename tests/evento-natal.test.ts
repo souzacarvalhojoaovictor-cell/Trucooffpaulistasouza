@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { MatchSummary } from '../src/state/controller';
 import { ALL_ITEMS, EVENT_ITEMS, rotatingShop, THEMES, themeItems, weeklyThemeOffer, isOwned, FREE_ITEMS } from '../src/state/catalog';
 import { rollChest } from '../src/state/chests';
-import { applyTrail, claimableEvent, claimTrailPrize, EVENT_BOSS_ID, EVENT_BOSS_LEVEL, EVENT_MISSIONS, eventPhase, eventState, TRAIL_LEVELS, TRAIL_PRIZES, trailTotal, trailUnlocked } from '../src/state/event';
+import { applyTrail, claimableEvent, claimTrailLevel, claimTrailPrize, trailLevelPrizeReady, EVENT_BOSS_ID, EVENT_BOSS_LEVEL, EVENT_MISSIONS, eventPhase, eventState, TRAIL_LEVELS, TRAIL_PRIZES, trailTotal, trailUnlocked } from '../src/state/event';
 import { mergeSaves } from '../src/state/cloud';
 import { levelById, matchRules, totalStars, BOSSES } from '../src/state/journey';
 import { defaultSave } from '../src/state/store';
@@ -71,6 +71,8 @@ describe('evento de Natal e Réveillon', () => {
     expect(best.chest).toBe('lendario');
     let s = defaultSave();
     s = applyTrail(s, TRAIL_LEVELS[0], { ...sum(), won: true }, NATAL).save;
+    expect(s.owned).not.toContain(TRAIL_LEVELS[0].reward.item);
+    s = claimTrailLevel(s, TRAIL_LEVELS[0].id, NATAL).save;
     expect(s.owned).toContain(TRAIL_LEVELS[0].reward.item);
     expect(claimableEvent(s, NATAL)).toBeGreaterThanOrEqual(0);
   });
@@ -86,7 +88,7 @@ describe('evento de Natal e Réveillon', () => {
     expect(BOSSES[l.boss!].name).toBe('Noel do Zap');
     expect(totalStars(defaultSave())).toBe(0);
     // vencer o chefão entrega o kit; perder não
-    expect(applyTrail(defaultSave(), l, { ...sum(), won: true }, NATAL).save.owned).toContain('kit:natal');
+    expect(claimTrailLevel(applyTrail(defaultSave(), l, { ...sum(), won: true }, NATAL).save, l.id, NATAL).save.owned).toContain('kit:natal');
     expect(applyTrail(defaultSave(), l, sum({ won: false }), NATAL).save.owned).not.toContain('kit:natal');
   });
 });
@@ -105,11 +107,12 @@ describe('Trilha de Natal (pedido 37)', () => {
     expect(trailUnlocked(eventState(s, NATAL), 9102)).toBe(false);
     const a = applyTrail(s, TRAIL_LEVELS[0], won(), NATAL);
     expect(a.newStars[0]).toBe(true);
-    expect(a.coins).toBe(60);
+    expect(a.prizeReady).toBe(true);
+    expect(a.save.coins).toBe(s.coins);
     s = a.save;
     expect(trailUnlocked(eventState(s, NATAL), 9102)).toBe(true);
     const again = applyTrail(s, TRAIL_LEVELS[0], won(), NATAL);
-    expect(again.coins).toBe(0);
+    expect(again.prizeReady).toBe(false);
     expect(again.newStars.some(Boolean)).toBe(false);
     // junção com outro aparelho não duplica estrelas nem prêmios
     const t = trailTotal(eventState(s, NATAL));
@@ -128,5 +131,24 @@ describe('Trilha de Natal (pedido 37)', () => {
     expect(r.save.coins).toBe(c0 + 150);
     expect(claimTrailPrize(r.save, 3, NATAL).save).toBe(r.save);
     expect(claimTrailPrize(r.save, 24, NATAL).save).toBe(r.save);
+  });
+
+  it('pedido 48: o prêmio da fase espera o resgate na trilha e sai uma vez só', () => {
+    const l = TRAIL_LEVELS[1];
+    let s = applyTrail(defaultSave(), l, won(), NATAL).save;
+    expect(trailLevelPrizeReady(s, l.id, NATAL)).toBe(true);
+    expect(claimableEvent(s, NATAL)).toBeGreaterThanOrEqual(1);
+    const c0 = s.coins;
+    const r = claimTrailLevel(s, l.id, NATAL);
+    expect(r.item).toBe(l.reward.item);
+    expect(r.save.coins).toBe(c0 + l.reward.coins);
+    expect(r.save.owned).toContain(l.reward.item);
+    expect(trailLevelPrizeReady(r.save, l.id, NATAL)).toBe(false);
+    expect(claimTrailLevel(r.save, l.id, NATAL).save).toBe(r.save);
+    // depois de sincronizar, continua resgatado
+    expect(trailLevelPrizeReady(mergeSaves(s, { ...s, profile: r.save.profile ?? { name: 'Eu', avatar: 'av01' } } as typeof s, r.save), l.id, NATAL)).toBe(false);
+    // saves antigos (que pagavam na vitória) não recebem de novo
+    const legacy = { ...s, rewards: { ...s.rewards, [`evento:${eventState(s, NATAL).year}:f${l.id}-0`]: 60 } };
+    expect(trailLevelPrizeReady(legacy, l.id, NATAL)).toBe(false);
   });
 });

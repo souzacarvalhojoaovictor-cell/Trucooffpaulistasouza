@@ -2,12 +2,12 @@ import { ACHIEVEMENTS } from '../../state/achievements';
 import type { MatchSummary } from '../../state/controller';
 import type { GameSetup, NormalInfo } from '../App';
 import { LEVEL_LABEL } from '../App';
-import { Snowflake, Trophy } from '@phosphor-icons/react';
+import { Gift, Trophy } from '@phosphor-icons/react';
 import { evaluateStars, isEventLevel, levelById, starText } from '../../state/journey';
 import { Coins } from '../common';
 import { ChipRain } from '../design';
 import { RuneRain, ThemeRain } from '../themeArt';
-import { itemById, THEMES } from '../../state/catalog';
+import { THEMES } from '../../state/catalog';
 import { Biscoito, Fireworks } from './Event';
 import { RankedEndBanner } from './Ranked';
 import type { RankedResult } from '../../state/ranked';
@@ -29,18 +29,10 @@ export function EndScreen({ duelInfo, rivalRec, names = ['NÓS', 'ELES'], summar
           Contra <b>{rivalRec.name}</b>: <span className="w">{rivalRec.w}</span> x <span className="l">{rivalRec.l}</span>
         </div>
       )}
-      {unlocked.includes('evento:kit:natal') ? (
+      {unlocked.includes('evento:premio') && (
         <div className="ev-prize">
-          <Snowflake size={16} weight="bold" /> Você derrotou o Noel do Zap! <b>Kit Natal do Zap</b> é seu.
+          <Gift size={16} weight="duotone" /> Prêmio da fase liberado! Resgate na <b>Trilha de Natal</b>.
         </div>
-      ) : (
-        unlocked
-          .filter((u) => u.startsWith('evento:'))
-          .map((u) => (
-            <div key={u} className="ev-prize">
-              <Snowflake size={16} weight="bold" /> Prêmio da fase: <b>{itemById(u.slice(7))?.name}</b> é seu.
-            </div>
-          ))
       )}
       {setup.journey && isEventLevel(setup.journey) && (() => {
         const l = levelById(setup.journey)!;
