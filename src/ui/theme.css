@@ -4167,3 +4167,9 @@ h3,
 .pause-goals ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
 .pause-goals .pg-n { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #ffd76a; color: #2a1a04; font-size: 11px; font-weight: 800; margin-right: 4px; }
 .mod-strip .mod-level[role='button'] { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+
+/* pedido 45: objetivos no cartão do desafio do dia */
+.dc-goals { display: flex; flex-direction: column; gap: 2px; margin: 3px 0; text-align: left; }
+.dc-goals small { font-size: 12px; white-space: normal; overflow: visible; text-overflow: clip; }
+.dc-goals .pg-n { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: #ffd76a; color: #2a1a04; font-size: 10px; font-weight: 800; margin-right: 3px; }
+.dc-goals em { font-style: normal; color: #ffe6a0; font-size: 11px; }

@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { CalendarCheck, Crown, Fire } from '@phosphor-icons/react';
 import { currentStreak, dailyChallenge, dailyDone, DAILY_TIERS, STREAK_CHEST_EVERY, type DailyResult } from '../../state/daily';
-import { MODIFIERS, type JourneyLevel } from '../../state/journey';
+import { MODIFIERS, starText, type JourneyLevel } from '../../state/journey';
 import type { SaveData } from '../../state/store';
 import { localDate } from '../../state/store';
 import { CHEST_LABEL } from '../../state/chests';
@@ -27,6 +27,15 @@ export function DailyCard({ save, onPlay, compact }: { save: SaveData; onPlay: (
         <small>
           {c.level.mode} · {LEVEL_LABEL[c.level.level]} · {c.level.modifiers.map((m) => MODIFIERS[m.id].label).join(' + ')}
         </small>
+        {/* pedido 45: objetivos do desafio visíveis antes de jogar */}
+        <span className="dc-goals">
+          {c.level.stars.map((g, k) => (
+            <small key={k}>
+              <b className="pg-n">{k + 1}</b> {starText(g)}
+              {k > 0 && <em> +150 pts</em>}
+            </small>
+          ))}
+        </span>
         <small className="muted">
           {streak > 0 && (
             <>

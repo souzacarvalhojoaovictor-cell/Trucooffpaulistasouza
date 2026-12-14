@@ -51,6 +51,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `42-resumo-e-prints-v1-13.md` | Resumo completo do jogo na v1.13 (o que tem e o que mudou) e prints novos de todas as telas. |
 | `43-jornada-mundos-3-4-5.md` | Jornada completa: Mundos 3, 4 e 5 (fases 41–100), 9 modificadores novos, série melhor de 3, nível Lenda, marcos até 300 estrelas, cena final e título "Lenda do Truco". Um mundo por vez, publicando cada um. |
 | `44-objetivos-antes-de-jogar.md` | Ver os objetivos (biscoitos do evento / estrelas da Jornada) antes de jogar e durante a partida. |
+| `45-objetivos-desafio-do-dia.md` | Objetivos do desafio do dia visíveis antes de jogar e na pausa. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

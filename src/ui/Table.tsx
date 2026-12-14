@@ -1145,13 +1145,14 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       {panel === 'pause' && (
         <Modal onClose={() => setPanel(null)} className="sheet">
           <h3>Pausa</h3>
-          {jLevel && jLevel.id !== DAILY_ID && (
+          {jLevel && (
             <div className="pause-goals">
-              <b>{isTrailLevel(jLevel.id) ? 'Biscoitos desta fase' : 'Estrelas desta fase'}</b>
+              <b>{jLevel.id === DAILY_ID ? 'Objetivos do desafio do dia' : isTrailLevel(jLevel.id) ? 'Biscoitos desta fase' : 'Estrelas desta fase'}</b>
               <ul>
                 {jLevel.stars.map((g, k) => (
                   <li key={k}>
                     <span className="pg-n">{k + 1}</span> {starText(g)}
+                    {jLevel.id === DAILY_ID && k > 0 && <em className="muted"> +150 pts</em>}
                   </li>
                 ))}
               </ul>
