@@ -25,6 +25,7 @@ import { DEFAULT_LADDER, nextValue, teamOf, valueName, type OpponentProfile, typ
 import { itemById, teamName } from '../state/catalog';
 import { BOSS_INTRO_MS, EPIC_INTRO_MS, HUMAN, MatchController, SIGNAL_LABEL, signalHandText, type MatchSummary, type PlayerInfo, type UiState } from '../state/controller';
 import type { SaveData, Settings } from '../state/store';
+import { isComplete, missionDef } from '../state/missions';
 import type { GameSetup } from './App';
 import { LEVEL_LABEL } from './App';
 import { CardBack, CardView } from './CardView';
@@ -1158,6 +1159,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               </ul>
             </div>
           )}
+          <PauseMissions save={save} />
           <SettingsPanel settings={save.settings} onChange={onSettings} inGame />
           <div className="modal-actions">
             <button className="btn danger" onClick={() => setPanel('quit')}>
@@ -1282,4 +1284,34 @@ function nameStyle(name: string, boxW: number): CSSProperties | undefined {
   const shown = shortName(name, Math.floor(boxW / 7.5));
   const fit = boxW / (shown.length * 7.5);
   return fit < 1 ? { fontSize: `${Math.max(0.72, fit)}em` } : undefined;
+}
+
+/** Missões do dia e da semana, para consultar na pausa (o progresso conta ao fim da partida). */
+function PauseMissions({ save }: { save: SaveData }) {
+  const groups = (['daily', 'weekly'] as const).map((k) => ({ k, set: save.missions?.[k] })).filter((g) => g.set && g.set.ids.length);
+  if (!groups.length) return null;
+  return (
+    <div className="pause-goals pause-missions">
+      {groups.map(({ k, set }) => (
+        <div key={k}>
+          <b>{k === 'daily' ? 'Missões do dia' : 'Missões da semana'}</b>
+          <ul>
+            {set!.ids.map((id, i) => {
+              const d = missionDef(id);
+              if (!d) return null;
+              const done = isComplete(set!, i);
+              const have = Math.min(set!.progress[i] ?? 0, d.target);
+              return (
+                <li key={id} className={done ? 'done' : ''}>
+                  <span className="pg-n">{done ? '✓' : i + 1}</span> {d.text}
+                  <em className="muted tabnum"> {done ? (set!.claimed[i] ? 'resgatada' : 'pronta') : `${have}/${d.target}`}</em>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+      <small className="muted">O progresso conta ao fim da partida.</small>
+    </div>
+  );
 }

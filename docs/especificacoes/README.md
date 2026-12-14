@@ -53,6 +53,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `44-objetivos-antes-de-jogar.md` | Ver os objetivos (biscoitos do evento / estrelas da Jornada) antes de jogar e durante a partida. |
 | `45-objetivos-desafio-do-dia.md` | Objetivos do desafio do dia visíveis antes de jogar e na pausa. |
 | `46-manilhas-comuns-iguais.md` | Copas, pica-fumo e espadilha com a mesma animação (maior, com o ícone do kit e "MANILHA!"); o Zap segue com a cena própria. |
+| `47-missoes-na-pausa.md` | A pausa da partida lista as missões do dia e da semana, com o progresso. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.
