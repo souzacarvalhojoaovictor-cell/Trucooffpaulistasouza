@@ -55,6 +55,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `46-manilhas-comuns-iguais.md` | Copas, pica-fumo e espadilha com a mesma animação (maior, com o ícone do kit e "MANILHA!"); o Zap segue com a cena própria. |
 | `47-missoes-na-pausa.md` | A pausa da partida lista as missões do dia e da semana, com o progresso. |
 | `48-resgatar-premio-do-evento.md` | O prêmio de cada fase vencida da Trilha de Natal fica para resgatar na própria fase, com tela de revelação. |
+| `49-bots-sabem-minhas-cartas.md` | Pergunta: os bots sabem as cartas do jogador? Não; teste automático que prova isso. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.
