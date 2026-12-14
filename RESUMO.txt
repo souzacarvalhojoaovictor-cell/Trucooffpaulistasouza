@@ -1,4 +1,4 @@
-TRUCO PAULISTA OFFLINE · RESUMO COMPLETO DA VERSÃO 1.13
+TRUCO PAULISTA OFFLINE · RESUMO COMPLETO DA VERSÃO 1.16
 =======================================================
 Dezembro de 2026
 
@@ -8,34 +8,47 @@ Funciona sem internet depois da primeira abertura. Conta, amigos, duelos, presen
 e ranking do dia precisam de internet; o resto funciona offline.
 Prints de todas as telas: docs/prints/ (lista no fim deste arquivo).
 
-O JOGO HOJE (v1.13)
+O JOGO HOJE (v1.16)
 ===================
 
 Jogo
 - Truco Paulista completo: 1x1, 2x2 e 3x3 contra bots; vira e manilhas,
   truco/seis/nove/doze, mão de 11, mão de ferro (opcional), "Pé", cobrir carta.
 - Bots honestos (só veem o que um jogador veria) em 4 níveis: Fácil, Médio,
-  Difícil e Mestre. Seguem regras de bom senso obrigatórias (não correm com mão
+  Difícil e Mestre (mais o nível Lenda, só no Mundo 5 da Jornada). Seguem regras de bom senso obrigatórias (não correm com mão
   garantida, levam o placar em conta, confiam no parceiro com sinal forte), leem
   o descarte, blefam, fazem sinais e votam no truco no 2x2/3x3.
 - "Decide você": no pedido de truco, na votação do time e na mão de 11, um
   botão deixa o jogo decidir por você com a mesma lógica dos bots.
 - Chat em tempo real com os bots; balões de fala sempre por cima da mesa e
   dentro da tela (até 2 linhas).
-- Kits de manilha animados, cena própria do Zap em cada kit, mão do bot virando
+- Kits de manilha animados: copas, pica-fumo e espadilha têm a mesma animação
+  (brilho, raios, ícone do kit e "MANILHA!"); o Zap tem cena própria em cada kit, mão do bot virando
   na mesa (raro: no máximo 1 vez a cada 3 partidas por bot).
+- Pausa: mostra os objetivos da partida (desafio do dia, Jornada e evento) e as
+  missões do dia e da semana com o progresso.
 - Tutorial guiado (cerca de 3 min).
 
 Modos (botão JOGAR)
 - Tela Jogar: banner do evento, Desafio do dia, Jornada, Normal, Apostado e
   Ranqueado, com "Repetir última partida". Pontinho no JOGAR quando há algo
   esperando (desafio não jogado ou prêmio do evento).
-- Jornada: 40 fases em 2 mundos.
-  · Mundo 1 "Boteco da Esquina" (1–20): chefões Zé do Zap (10) e Seu Valdir (20).
-  · Mundo 2 "Clube do Truco" (21–40): regras novas Duas viras (8 manilhas),
-    Carta aberta e Mão de 4; chefões Dona Rosa (30) e Barão Carteado (40).
-  · Até 3 estrelas por fase, marcos de estrelas com baús (até 120 estrelas),
-    prêmios exclusivos da Jornada. Mundo 3 aparece como "Em breve".
+- Jornada completa: 100 fases em 5 mundos, até 3 estrelas por fase (300 no
+  total). Toque numa fase para ver regras e objetivos antes de jogar.
+  · Mundo 1 "Boteco da Esquina" (1–20): chefões Zé do Zap e Seu Valdir.
+  · Mundo 2 "Clube do Truco" (21–40): Duas viras, Carta aberta, Mão de 4;
+    chefões Dona Rosa e Barão Carteado.
+  · Mundo 3 "Cassino Clandestino" (41–60): Vira escondida, Primeira surpresa,
+    Minha carta aberta, Sem correr; chefões Madame Roleta e Coringa (melhor
+    de 3 partidas de 6 pontos).
+  · Mundo 4 "Grande Salão" (61–80): Vira giratória, Truco único, Mundo
+    invertido; chefões Comendador e Banqueira.
+  · Mundo 5 "Mesa dos Lendários" (81–100): bots no nível Lenda, Tempo
+    relâmpago e Sorteio do Rei; chefões Sem Nome e o Rei (entrada épica,
+    regras sorteadas, melhor de 3). Vencer a fase 100 mostra os créditos e dá
+    o selo de Lenda no perfil.
+  · Marcos de estrelas com baús até 300 estrelas (a 300 dá a moldura
+    Estrela Suprema), prêmios exclusivos e conquistas de cada mundo.
 - Normal: sem aposta; vitória dá moedas (até 100 por dia).
 - Apostado: apostas de 5 a 1000 moedas.
 - Ranqueado: divisões Bronze, Prata, Ouro, Platina, Diamante (III, II, I) e
@@ -54,8 +67,10 @@ Modos (botão JOGAR)
 
 Evento de Natal e Réveillon (até 06/01/2027)
 - Neve e luzinhas, banner com contagem regressiva (na tela Jogar).
-- Trilha de Natal: 7 fases especiais + chefão Noel do Zap. Cada fase dá uma
-  peça do evento na 1ª vitória; até 3 biscoitos de gengibre por fase; prêmios
+- Trilha de Natal: 7 fases especiais + chefão Noel do Zap. Cada fase mostra
+  os objetivos dos biscoitos antes de jogar. A 1ª vitória libera o prêmio da
+  fase (peça do evento + moedas), resgatado no botão "Resgatar" da fase, com
+  tela de revelação; até 3 biscoitos de gengibre por fase; prêmios
   por biscoitos (3 a 24). O melhor (Noite Feliz + Baú Lendário) pede 24 =
   3 biscoitos em todas as fases. Sem missões.
 - Kit Natal do Zap (trenó cruzando a mesa), peças do Réveillon e fogos na vitória.
@@ -121,6 +136,16 @@ v1.10  Amigos com ranking e perfil (Créditos foi para Ajustes).
 v1.11  Duelo da mesma mão.
 v1.12  Layout para tablet e computador, mouse e atalhos.
 v1.13  Presentes entre amigos.
+v1.14  Jornada Mundo 3 "Cassino Clandestino" (41–60), séries melhor de 3.
+v1.15  Jornada Mundo 4 "Grande Salão" (61–80).
+v1.16  Jornada Mundo 5 "Mesa dos Lendários" (81–100), nível Lenda, chefão
+       Rei com entrada épica, créditos e selo de Lenda.
+v1.16.1 Objetivos visíveis antes de jogar (evento e Jornada) e na pausa.
+v1.16.2 Objetivos no cartão do Desafio do dia.
+v1.16.3 Manilhas comuns com a mesma animação; Zap diferente; kit Ninja corrigido.
+v1.16.4 Missões do dia e da semana na pausa.
+v1.16.5 Prêmio das fases do evento resgatado na própria fase.
+v1.16.6 Publicação no site voltou a funcionar (estava parada desde a v1.15).
 
 LIMITES NO IPHONE
 =================
@@ -146,7 +171,10 @@ Mundo 1 · 04h Mundo 2 · 05 apostas · 06 missões/semanais/conquistas/baús ·
 2x2 e 3x3 · 18 pedido de truco · 19 sinais · 20 chat · 21 fim de partida ·
 22 desafio do dia · 23 ranqueado · 24 evento de Natal e trilha · 25 amigos ·
 26 perfil do amigo · 27 duelos · 28 presente no menu · 29 mandar presente ·
-30 iPad deitado · 31 computador.
+30 iPad deitado · 31 computador · 32–51 Jornada mundos 3, 4 e 5 (regras
+novas, séries, chefões, entrada épica do Rei) · 56–59 objetivos antes de
+jogar e na pausa · 60 manilhas comuns iguais · 61 missões na pausa ·
+62/63 resgate do prêmio da fase do evento.
 Amigos, duelos e presentes usam dados de exemplo nos prints.
 Prints de cada versão ficam nas subpastas (natal, desafio, ranqueado, mundo2,
 rivais, layout41, amigos, duelo, telas-largas, presentes…).
@@ -155,4 +183,4 @@ ONDE ESTÁ CADA COISA
 ====================
 - Pedidos na íntegra: docs/especificacoes/ (README.md é o índice).
 - Guia de contas e token: docs/conta-e-saves-no-github.md.
-- Testes: npx vitest run (257 testes) | Build: npm run build
+- Testes: npx vitest run (284 testes) | Build: npm run build
