@@ -279,7 +279,12 @@ export function App() {
       const sum = demo ? demoSummaries().find((x) => x.username === vs) ?? null : await fetchSummary(vs);
       if (sum) ghost = ghostFromSummary(sum);
     } catch {
-      flash(`Não deu para carregar o perfil de @${vs}`);
+      /* sem internet: usa só o nome */
+    }
+    // sem o resumo público, o fantasma aparece pelo menos com o nome do amigo
+    if (!ghost) {
+      flash(`Perfil de @${vs} não carregou: fantasma só com o nome`);
+      ghost = ghostFromSummary({ username: vs, name: vs, avatar: 'av01', frame: 'frame:nenhuma', nameFx: 'name:padrao', rankPoints: 0 });
     }
     startGame({ mode: d.mode, level: d.level, aggressive: false, stake: null, seed: d.seed, duel: d, duelMe: me, ghost });
   };

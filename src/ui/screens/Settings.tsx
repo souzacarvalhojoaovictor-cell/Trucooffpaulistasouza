@@ -1,3 +1,4 @@
+import { APP_VERSION } from '../../version';
 import { useState } from 'react';
 import { canVibrate } from '../../audio/sound';
 import { saveRepository } from '../../state/repository';
@@ -124,6 +125,7 @@ export function SettingsScreen({ save, update, onBack, flash, onReset, syncNow, 
           )}
         </Modal>
       )}
+      <p className="small muted center app-version">Versão {APP_VERSION}</p>
     </div>
   );
 }
