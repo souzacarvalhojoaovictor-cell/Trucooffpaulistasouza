@@ -58,6 +58,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `49-bots-sabem-minhas-cartas.md` | Pergunta: os bots sabem as cartas do jogador? Não; teste automático que prova isso. |
 | `50-ajustes-v1-16.md` | Abas dos mundos com nomes curtos (roláveis), portal "Ir para o Mundo X", confirmações da loja/chat/"Faz essa"/mostrar a mão e 3 opções de ícone novo. |
 | `51-icone-de-natal.md` | Versão de Natal do ícone atual (ficha): 3 opções em docs/prints/icone-natal. |
+| `52-modo-online-v1.md` | Modo online v1 (Normal e Apostado) com salas, Firebase e queda de conexão. Mensagem chegou cortada. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.
