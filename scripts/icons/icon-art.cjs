@@ -192,7 +192,66 @@ function grito() {
     ${SPARK(420, 92, 0.8)}`;
 }
 
-const ART = { leque, monograma, ficha, zap, manilhas, grito };
+// ---- ícone de Natal (pedido 51): a mesma ficha, enfeitada ----
+const SNOWFLAKE = (x, y, r, op = 0.9) => `<g transform="translate(${x} ${y})" stroke="#ffffff" stroke-opacity="${op}" stroke-width="${r * 0.16}" stroke-linecap="round">${[0, 60, 120].map((a) => `<g transform="rotate(${a})"><path d="M0 ${-r} V${r}"/><path d="M${-r * 0.3} ${-r * 0.7} L0 ${-r * 0.45} L${r * 0.3} ${-r * 0.7}"/><path d="M${-r * 0.3} ${r * 0.7} L0 ${r * 0.45} L${r * 0.3} ${r * 0.7}"/></g>`).join('')}</g>`;
+const SNOWS = (op = 0.8) => [[96, 120, 12], [418, 104, 10], [440, 300, 8], [78, 330, 9], [400, 424, 11], [120, 430, 7], [256, 56, 7]].map(([x, y, r]) => SNOWFLAKE(x, y, r, op)).join('');
+const HAT = (x, y, w, rot = -18) => `<g transform="translate(${x} ${y}) rotate(${rot})" filter="url(#shadow)">
+  <path d="M${-w * 0.5} 0 C ${-w * 0.35} ${-w * 0.55}, ${w * 0.1} ${-w * 0.95}, ${w * 0.62} ${-w * 0.62} C ${w * 0.3} ${-w * 0.55}, ${w * 0.38} ${-w * 0.25}, ${w * 0.5} 0 Z" fill="#d42a3a"/>
+  <path d="M${-w * 0.2} ${-w * 0.45} C ${0} ${-w * 0.7}, ${w * 0.3} ${-w * 0.8}, ${w * 0.55} ${-w * 0.62}" fill="none" stroke="#8e1420" stroke-width="${w * 0.05}" opacity="0.6"/>
+  <circle cx="${w * 0.66}" cy="${-w * 0.62}" r="${w * 0.13}" fill="#fff"/>
+  <rect x="${-w * 0.58}" y="${-w * 0.1}" width="${w * 1.16}" height="${w * 0.24}" rx="${w * 0.12}" fill="#fff"/>
+</g>`;
+const HOLLY = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" filter="url(#shadow)">
+  <path d="M0 0 C -20 -6, -40 -4, -62 -18 C -56 -8, -60 2, -66 8 C -54 8, -48 14, -46 24 C -36 14, -22 10, 0 0 Z" fill="#2f8a4a" stroke="#174d28" stroke-width="2"/>
+  <path d="M0 0 C 20 -6, 40 -4, 62 -18 C 56 -8, 60 2, 66 8 C 54 8, 48 14, 46 24 C 36 14, 22 10, 0 0 Z" fill="#2f8a4a" stroke="#174d28" stroke-width="2"/>
+  <circle cx="-9" cy="-6" r="10" fill="#d42a3a"/><circle cx="9" cy="-6" r="10" fill="#c0202f"/><circle cx="0" cy="8" r="10" fill="#e0384a"/>
+  <circle cx="-12" cy="-9" r="3" fill="#fff" opacity="0.7"/><circle cx="6" cy="-9" r="3" fill="#fff" opacity="0.7"/>
+</g>`;
+/** Ficha com cores trocadas (anel e listras) e naipe opcional. */
+function chip({ ring = 'url(#wine)', stripe = '#f5ebd7', center = 'url(#felt)', club = 'url(#goldDeep)' } = {}) {
+  const stripes = Array.from({ length: 8 }, (_, i) => {
+    const a = (i * 45 * Math.PI) / 180;
+    const x = 256 + Math.cos(a) * 160, y = 256 + Math.sin(a) * 160;
+    return `<rect x="${x - 15}" y="${y - 30}" width="30" height="60" rx="5" fill="${stripe}" transform="rotate(${i * 45 + 90} ${x} ${y})"/>`;
+  }).join('');
+  return `<g filter="url(#shadow)">
+      <circle cx="256" cy="256" r="192" fill="${ring}" stroke="url(#gold)" stroke-width="8"/>
+      ${stripes}
+      <circle cx="256" cy="256" r="124" fill="${center}" stroke="url(#gold)" stroke-width="8"/>
+      <circle cx="256" cy="256" r="108" fill="none" stroke="#e3c47a" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="2 6"/>
+    </g>
+    <g filter="url(#emboss)">${CLUB(256, 250, 150, club)}</g>`;
+}
+/** Natal 1: a ficha de sempre com gorro de Papai Noel no paus e neve. */
+function natalGorro() {
+  return `${SNOWS()}${chip()}${HAT(262, 166, 92, -12)}`;
+}
+/** Natal 2: ficha com listras vermelho-e-branco (bengala doce), azevinho no topo e neve. */
+function natalAzevinho() {
+  const stripes = Array.from({ length: 16 }, (_, i) => `<path d="M256 256 L ${256 + Math.cos((i * 22.5 * Math.PI) / 180) * 200} ${256 + Math.sin((i * 22.5 * Math.PI) / 180) * 200} L ${256 + Math.cos(((i * 22.5 + 11.25) * Math.PI) / 180) * 200} ${256 + Math.sin(((i * 22.5 + 11.25) * Math.PI) / 180) * 200} Z" fill="#fff"/>`).join('');
+  return `${SNOWS()}
+    <g filter="url(#shadow)">
+      <clipPath id="ringClip"><circle cx="256" cy="256" r="192"/></clipPath>
+      <circle cx="256" cy="256" r="192" fill="#c0202f"/>
+      <g clip-path="url(#ringClip)">${stripes}</g>
+      <circle cx="256" cy="256" r="192" fill="none" stroke="url(#gold)" stroke-width="8"/>
+      <circle cx="256" cy="256" r="124" fill="url(#felt)" stroke="url(#gold)" stroke-width="8"/>
+      <circle cx="256" cy="256" r="108" fill="none" stroke="#e3c47a" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="2 6"/>
+    </g>
+    <g filter="url(#emboss)">${CLUB(256, 250, 150, 'url(#goldDeep)')}</g>
+    ${HOLLY(256, 76, 1.25)}`;
+}
+/** Natal 3: a ficha vira bola de árvore (presilha dourada e fita) com neve caindo. */
+function natalBola() {
+  return `${SNOWS(0.9)}
+    <path d="M256 40 Q 236 60 256 78 Q 276 60 256 40" fill="none" stroke="url(#gold)" stroke-width="5"/>
+    <rect x="230" y="76" width="52" height="28" rx="6" fill="url(#gold)" stroke="#8a6a25" stroke-width="2"/>
+    <path d="M236 84 h40 M236 91 h40 M236 98 h40" stroke="#8a6a25" stroke-width="1.5" opacity="0.6"/>
+    <g transform="translate(256 276) scale(0.84) translate(-256 -256)">${chip({ ring: '#1c6b3e', stripe: '#f5ebd7', center: '#0b2a1e', club: 'url(#goldDeep)' })}</g>
+    <ellipse cx="196" cy="196" rx="34" ry="18" transform="rotate(-40 196 196)" fill="#fff" opacity="0.18"/>`;
+}
+
+const ART = { leque, monograma, ficha, zap, manilhas, grito, natalGorro, natalAzevinho, natalBola };
 
 function iconSvg(variant, { full = true } = {}) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">${DEFS}${VIG}${base(full)}${ART[variant]()}</svg>`;

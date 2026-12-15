@@ -91,7 +91,7 @@ async function png(page, svg, size, path, { bg = null } = {}) {
     const labels = ['Tempo', 'Correio', 'Clima', 'Música', 'Notas', 'Telefone', 'Fotos', 'Viagens', 'Casa', 'Saúde', 'Lista', 'Ajustes'];
     const fake = (i) => `<div class="app"><div class="ic" style="background:linear-gradient(160deg,${others[i]},${others[(i + 3) % 12]})"><span>${glyphs[i]}</span></div><small>${labels[i]}</small></div>`;
     const ours = (v, name) => `<div class="app ours"><div class="ic">${iconSvg(v, { full: true })}</div><small>${name}</small></div>`;
-    const LABEL = { leque: 'Leque', monograma: 'Monograma', ficha: 'Ficha', zap: 'Zap', manilhas: 'Manilhas', grito: 'Truco!' };
+    const LABEL = { leque: 'Leque', monograma: 'Monograma', ficha: 'Ficha', zap: 'Zap', manilhas: 'Manilhas', grito: 'Truco!', natalGorro: 'Gorro', natalAzevinho: 'Azevinho', natalBola: 'Bola' };
     const names = Object.fromEntries(LIST.map((v, i) => [v, `${i + 1} · ${LABEL[v] ?? v}`]));
     const html = `<style>${FONTS}
       *{box-sizing:border-box} body{margin:0;width:390px;height:844px;font-family:-apple-system,'Manrope',sans-serif;color:#fff;
