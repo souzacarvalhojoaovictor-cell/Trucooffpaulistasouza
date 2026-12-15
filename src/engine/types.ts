@@ -202,6 +202,9 @@ export interface OpponentProfile {
   burnObs?: number;
   /** Desses, quantas vezes queimou alto e depois mostrou carta mais fraca (blefe pelo descarte). */
   burnBluffs?: number;
+  /** Mãos em dupla/trio (com sinais) e quantos sinais mandou nelas: estilo do "fantasma" no duelo. */
+  sigHands?: number;
+  sigSent?: number;
 }
 
 export const EMPTY_PROFILE: OpponentProfile = {

@@ -1,6 +1,6 @@
 # 52 — Modo online v1 (Normal e Apostado) — pedido do usuário, na íntegra
 
-(A mensagem chegou cortada no fim, em "Rivais fix". O restante será anexado quando o usuário reenviar.)
+(A mensagem chegou cortada em "Rivais fix"; o restante foi enviado depois e está no fim.)
 
 MODO ONLINE v1 (Normal e Apostado)
 
@@ -69,3 +69,19 @@ JOGAR → Normal (ou Apostado) → [ OFFLINE | ONLINE ] → 1x1 / 2x2 / 3x3
 - Partidas online contam para estatísticas, missões e conquistas
   (conquista nova: "Primeira partida online").
 - Rivais fix
+
+(Continuação enviada pelo usuário)
+
+=== PROGRESSO ===
+- Partidas online contam para estatísticas, missões e conquistas
+  (conquista nova: "Primeira partida online").
+- Rivais fixos e Jornada continuam só offline.
+
+=== TESTES E ENTREGA ===
+- Testes automatizados com 2 a 6 clientes simulados (entrar, jogar,
+  cair, voltar, dono caindo, apostado).
+- Me passe o passo a passo, para quem não é programador, de como
+  criar o projeto no Firebase e ativar o que for preciso.
+- Publicar como v1.17 com prints: escolha Offline/Online, criar
+  sala, lobby, entrar com código, partida online com eu e um amigo,
+  aviso de queda.

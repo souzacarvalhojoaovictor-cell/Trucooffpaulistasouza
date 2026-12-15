@@ -23,7 +23,7 @@ import { isManilha, isZap, manilhaRank, manilhaRanks, strength, type Card } from
 import { sound } from '../audio/sound';
 import { DEFAULT_LADDER, nextValue, teamOf, valueName, type OpponentProfile, type Seat, type SignalType, type TrucoVote } from '../engine/types';
 import { itemById, teamName } from '../state/catalog';
-import { BOSS_INTRO_MS, EPIC_INTRO_MS, HUMAN, MatchController, SIGNAL_LABEL, signalHandText, type MatchSummary, type PlayerInfo, type UiState } from '../state/controller';
+import { BOSS_INTRO_MS, EPIC_INTRO_MS, MatchController, SIGNAL_LABEL, signalHandText, type MatchSummary, type PlayerInfo, type UiState } from '../state/controller';
 import type { SaveData, Settings } from '../state/store';
 import { isComplete, missionDef } from '../state/missions';
 import type { GameSetup } from './App';
@@ -32,6 +32,7 @@ import { CardBack, CardView } from './CardView';
 import { DozeEdges, TrucoBanner } from './TrucoBanner';
 import { SignalChip, SignalIcon } from './SignalIcon';
 import { tableLayout } from './tableLayout';
+import { styleText } from '../state/ghost';
 import { ChipIcon } from './design';
 import { Avatar, Modal, PlayerName, RankBadge } from './common';
 import { rankedState } from '../state/ranked';
@@ -182,6 +183,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       boss,
       bossLevel: jLevel?.bossLevel,
       rival: rivalById(setup.rival),
+      ghost: setup.ghost,
       fastDeal: new URLSearchParams(location.search).has('fastdeal'),
       onAchievement: (id) => cbRef.current.onAchievement(id),
       onProfile: (p) => cbRef.current.onProfile(p),
@@ -243,10 +245,14 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const { view, players } = ui;
   const LADDER = view.variant?.trucoLadder ?? DEFAULT_LADDER;
   const n = view.numPlayers;
-  const lay = tableLayout(feltSize.w, feltSize.h, n);
+  // online: cada aparelho se vê embaixo; as caixas da mesa giram para a cadeira de quem está vendo
+  const me: Seat = view.seat;
+  const lay0 = tableLayout(feltSize.w, feltSize.h, n);
+  const rot = <T,>(a: T[]) => a.map((_, s) => a[(s - me + n) % n]);
+  const lay = me === 0 ? lay0 : { ...lay0, seats: rot(lay0.seats), side: rot(lay0.side), played: rot(lay0.played) };
   // centro de cada lugar em % do feltro (para as cartas voando na distribuição)
   const pos = lay.seats.map((b, s) =>
-    s === HUMAN ? { x: 50, y: 104 } : { x: ((b.x + b.w / 2) / feltSize.w) * 100, y: ((b.y + lay.avatar / 2) / feltSize.h) * 100 },
+    s === me ? { x: 50, y: 104 } : { x: ((b.x + b.w / 2) / feltSize.w) * 100, y: ((b.y + lay.avatar / 2) / feltSize.h) * 100 },
   );
   const back = save.equipped.back;
   const front = save.equipped.front;
@@ -259,7 +265,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const shownRound = view.rounds[shownRoundIdx];
   const dealing = ui.dealing;
   const myTurn = view.legal.canPlay && !dealing && !ui.paused;
-  const mySignals = view.signals.filter((s) => s.seat === HUMAN && s.handNo === view.handNo).map((s) => s.type);
+  const mySignals = view.signals.filter((s) => s.seat === me && s.handNo === view.handNo).map((s) => s.type);
   // frases recomendadas para o momento (topo do chat)
   const suggested = (() => {
     const ids: string[] = [];
@@ -281,17 +287,19 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const bubblesFor = (seat: Seat) => ui.bubbles.filter((b) => b.seat === seat);
   const lookOf = (p: PlayerInfo) => p.look;
   /** Cada jogador tem o seu verso; o monte da mesa usa o verso fixo da casa. */
-  const backOf = (seat: Seat) => (seat === HUMAN ? back : players[seat]?.look?.back ?? 'back:classico');
+  const backOf = (seat: Seat) => (seat === me ? back : players[seat]?.look?.back ?? 'back:classico');
   const kitFor = (seat: Seat) => {
     const p = players[seat];
     if (!p.human && !save.settings.showBotKits) return undefined;
     return p.look.kit !== 'kit:classico' ? { kit: p.look.kit, map: p.look.kitMap } : undefined;
   };
-  const myKit = kitFor(HUMAN);
+  const myKit = kitFor(me);
+  // duelo: o time adversário usa a plaquinha do amigo (pedido 53)
+  const theirTeam = setup.ghost && setup.ghost.team !== 'team:nos' ? setup.ghost.team : save.equipped.teamThem;
   /** Selo fixo do time junto ao avatar (não depende da moldura). */
   const teamBadge = (t: 'us' | 'them') => (
     <span className={`team-badge ${t}`} aria-hidden>
-      <KitIcon name={itemById(t === 'us' ? save.equipped.teamUs : save.equipped.teamThem)?.icon ?? 'person'} size={11} color="#fff" />
+      <KitIcon name={itemById(t === 'us' ? save.equipped.teamUs : theirTeam)?.icon ?? 'person'} size={11} color="#fff" />
     </span>
   );
   const banner = ui.banner;
@@ -300,7 +308,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const shake = banner && !reduced ? `shake-${banner.value >= 12 ? 4 : banner.value >= 9 ? 3 : banner.value >= 6 ? 2 : 1}` : '';
   const doze = view.truco.value === 12 || view.truco.pending?.value === 12;
   const ourName = teamName(save.equipped.teamUs, 'NÓS');
-  const theirName = teamName(save.equipped.teamThem, 'ELES');
+  const theirName = setup.ghost ? teamName(theirTeam, setup.ghost.name.toUpperCase().slice(0, 10)) : teamName(save.equipped.teamThem, 'ELES');
 
   // tempos da distribuição, fixos por mão (não mudam entre renders)
   const deal = ui.deal;
@@ -373,8 +381,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   // ---------------------------------------------------------- coach (tutorial)
   let coach: { id: string; text: string } | null = null;
   if (setup.tutorial && view.handNo === 1 && !dealing) {
-    const partnerSig = view.signals.some((s) => s.seat !== HUMAN);
-    const mySig = view.signals.some((s) => s.seat === HUMAN);
+    const partnerSig = view.signals.some((s) => s.seat !== me);
+    const mySig = view.signals.some((s) => s.seat === me);
     const tips: { id: string; when: boolean; text: string }[] = [
       { id: 'start', when: view.currentRound === 0 && view.phase === 'playing', text: 'Esta é a sua mão. A vira é 7♦ (atravessada embaixo do monte), então as manilhas são as Damas (Q). Sua Q♣ é o Zap, a carta mais forte: veja o brilho dourado pulsando.' },
       { id: 'signal', when: partnerSig && !mySig && view.currentRound === 0, text: 'Seu parceiro mandou um sinal (balão ao lado do avatar). Só o seu time vê. Toque em Sinal e avise que você tem o Zap (♣).' },
@@ -397,7 +405,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const seatName = (s: Seat) => players[s].name;
   /** Ranqueado: selo da divisão ao lado do nome (bots com pontuação parecida). */
   const rankPts = setup.ranked ? rankedState(save).points : null;
-  const myVote = view.votes.find((v) => v.seat === HUMAN);
+  const myVote = view.votes.find((v) => v.seat === me);
   /** "Decide você": a decisão vai para a cabeça do bot (mesmas regras de bom senso). */
   const decideForMe = () => {
     const a = autoDecision(view);
@@ -503,7 +511,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
         <div className="felt-light" aria-hidden />
         <TableFx fx={tableItem?.fx} />
         {players.map((p) => {
-          if (p.human) return null;
+          if (p.seat === me) return null;
           const partner = p.team === view.team;
           const ph = ui.showPartners ? view.partnerHands.find((x) => x.seat === p.seat) : undefined;
           const rev = view.revealed.find((r) => r.seat === p.seat);
@@ -519,12 +527,17 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                 <Avatar id={p.avatar} size={avatarSize} frame={lookOf(p).frame} team={partner ? 'us' : 'them'} />
                 {ringFor(p.seat, avatarSize + 14)}
                 {teamBadge(partner ? 'us' : 'them')}
+                {p.ghost && (
+                  <span className="ghost-badge" title={`Bot jogando no lugar de ${p.ghost}`} aria-hidden>
+                    <KitIcon name="ghost" size={12} color="#fff" />
+                  </span>
+                )}
                 {view.dealer === p.seat && <span className="dealer-chip" title="Pé (quem deu as cartas)">Pé</span>}
                 {ui.thinking === p.seat && <span className="thinking">…</span>}
               </button>
               <span className={`team-plate ${partner ? 'us' : 'them'}`} style={nameStyle(p.name, box.w)}>
                 <PlayerName name={shortName(p.name, Math.floor(box.w / 7.5))} fx={lookOf(p).nameFx} />
-                {rankPts !== null && <RankBadge points={Math.max(0, rankPts + ((p.seat * 37) % 90) - 45)} size={14} />}
+                {p.rankPoints !== undefined ? <RankBadge points={p.rankPoints} size={14} /> : rankPts !== null && <RankBadge points={Math.max(0, rankPts + ((p.seat * 37) % 90) - 45)} size={14} />}
               </span>
               <div className={`mini-hand ${ph ? '' : 'fanned'}`} aria-label={`${view.handSizes[p.seat]} cartas`}>
                 {ph
@@ -568,6 +581,17 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                   <Avatar id={p.avatar} size={44} frame={p.look.frame} />
                   <PlayerName name={p.name} fx={p.look.nameFx} />
                   <span className="muted small">{partner ? 'Parceiro' : 'Adversário'}</span>
+                  {p.ghost && (
+                    <span className="ghost-note small">
+                      <KitIcon name="ghost" size={13} /> Bot jogando no lugar de <b>{p.ghost}</b>
+                      {setup.ghost && <em className="muted">Estilo: {styleText(setup.ghost.style)}</em>}
+                    </span>
+                  )}
+                  {p.rankPoints !== undefined && (
+                    <span className="small ghost-rank">
+                      Ranqueado <RankBadge points={p.rankPoints} size={16} />
+                    </span>
+                  )}
                   <span className="small">Moldura: {itemById(p.look.frame)?.name ?? 'Nenhuma'}</span>
                   <span className="small">Nome: {itemById(p.look.nameFx)?.name ?? 'Padrão'}</span>
                   <span className="small">Kit: {itemById(p.look.kit)?.name ?? 'Clássico'}</span>
@@ -734,20 +758,20 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       {/* você */}
       <div className="me-area">
         <div className="status-line">
-          <div className={`me-tag ${actor === HUMAN ? 'turn' : ''}`}>
+          <div className={`me-tag ${actor === me ? 'turn' : ''}`}>
             <span className="me-avatar">
-              <Avatar id={players[HUMAN].avatar} size={40} frame={save.equipped.frame} team="us" className={setBonus ? `set-bonus set-${setBonus.id}` : ''} />
-              {ringFor(HUMAN, 54)}
+              <Avatar id={players[me].avatar} size={40} frame={save.equipped.frame} team="us" className={setBonus ? `set-bonus set-${setBonus.id}` : ''} />
+              {ringFor(me, 54)}
               {teamBadge('us')}
             </span>
             <span className="team-plate us">
-              <PlayerName name={players[HUMAN].name} fx={save.equipped.nameFx} />
+              <PlayerName name={players[me].name} fx={save.equipped.nameFx} />
               {rankPts !== null && <RankBadge points={rankPts} size={16} />}
             </span>
-            {view.dealer === HUMAN && <span className="dealer-chip static">Pé</span>}
-            {voteChip(HUMAN)}
+            {view.dealer === me && <span className="dealer-chip static">Pé</span>}
+            {voteChip(me)}
             <div className="bubble-stack mine">
-              {bubblesFor(HUMAN).map((b) => (
+              {bubblesFor(me).map((b) => (
                 <div key={b.id} className={`bubble ${b.kind}`}>
                   {b.sig ? <SignalChip type={b.sig} size={26} count={b.sigCount} /> : b.text}
                 </div>
@@ -788,12 +812,12 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
         <div ref={handRef} className={`hand ${view.hand.length > 3 ? "four" : ""} ${myTurn ? 'active' : ''} ${cover ? 'covering' : ''}`}>
           {handOrder.map((i) => {
             const c = view.hand[i];
-            const arrive = showDealAnim ? dealDelay(arrivalOf(HUMAN, i) + 380) : 0;
+            const arrive = showDealAnim ? dealDelay(arrivalOf(me, i) + 380) : 0;
             return (
               <div
                 key={`${view.handNo}-${c ? c.rank + c.suit : 'x' + i}`}
                 data-key={`${view.handNo}-${c ? c.rank + c.suit : 'x' + i}`}
-                className={`hand-slot ${selected === i ? 'is-selected' : ''} ${showDealAnim ? 'deal-flip' : ''} ${c && view.openCards?.[HUMAN] && c.rank === view.openCards[HUMAN]!.rank && c.suit === view.openCards[HUMAN]!.suit ? 'open-card' : ''}`}
+                className={`hand-slot ${selected === i ? 'is-selected' : ''} ${showDealAnim ? 'deal-flip' : ''} ${c && view.openCards?.[me] && c.rank === view.openCards[me]!.rank && c.suit === view.openCards[me]!.suit ? 'open-card' : ''}`}
                 style={{ ['--i' as string]: handOrder.indexOf(i), ['--n' as string]: view.hand.length, ['--arrive' as string]: `${arrive}ms` } as CSSProperties}
               >
                 {ui.hint?.index === i && myTurn && <HandPointing className="hint-arrow" size={22} weight="fill" />}
@@ -941,7 +965,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               <div className="team-votes">
                 <b className="small">Votos do seu time</b>
                 {players
-                  .filter((p) => p.team === view.team && !p.human)
+                  .filter((p) => p.team === view.team && p.seat !== me)
                   .map((p) => {
                     const v = view.votes.find((x) => x.seat === p.seat);
                     return (

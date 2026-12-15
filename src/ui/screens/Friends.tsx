@@ -11,13 +11,13 @@ import { FloatingDecor } from '../design';
 import { LegendBadge } from './Journey';
 
 /** Resumos de exemplo só para conferir a tela no ambiente de desenvolvimento. */
-function demoSummaries(): PublicSummary[] {
+export function demoSummaries(): PublicSummary[] {
   const mk = (username: string, name: string, avatar: string, frame: string, nameFx: string, n: number[]): PublicSummary => ({
     username, name, avatar, frame, nameFx, games: n[0], wins: n[1], pct: Math.round((n[1] / n[0]) * 100), stars: n[2], collection: n[3],
     rankPoints: n[4], rankLabel: '', rankColor: '', daily: n[5] < 0 ? null : n[5], dailyBest: n[5], bestStreak: n[6], achievements: n[7],
   });
   return [
-    mk('maria.s', 'Maria', 'av12', 'frame:rubi', 'name:por-do-sol', [120, 71, 48, 34, 820, 640, 9, 22]),
+    { ...mk('maria.s', 'Maria', 'av12', 'frame:rubi', 'name:por-do-sol', [120, 71, 48, 34, 820, 640, 9, 22]), team: 'team:gatos', kit: 'kit:classico', style: { truco: -0.05, bluff: 1.7, accept: -0.02, signals: 0.8 } },
     mk('ze_truco', 'Zé', 'av07', 'frame:chamas', 'name:fogo', [300, 160, 60, 52, 1240, -1, 14, 31]),
     mk('lu', 'Lu', 'av26', 'frame:prata', 'name:azul', [40, 26, 21, 18, 310, 910, 6, 12]),
   ];

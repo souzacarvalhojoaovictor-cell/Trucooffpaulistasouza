@@ -35,7 +35,7 @@ import { TopBar } from './common';
 import { FloatingDecor, Logo } from './design';
 import { StyleGuide } from './screens/StyleGuide';
 import { requestPersistentStorage, saveRepository } from '../state/repository';
-import { getSession, listGifts, mergeSaves, saveDuelResult, sync as cloudSync } from '../state/cloud';
+import { fetchSummary, getSession, listGifts, mergeSaves, saveDuelResult, sync as cloudSync } from '../state/cloud';
 import { claimGifts, pendingGifts, type Gift as Present } from '../state/presents';
 import { AccountPanel } from './screens/Account';
 import { Credits } from './screens/Credits';
@@ -47,10 +47,11 @@ import { Inventory } from './screens/Inventory';
 import { Shop } from './screens/Shop';
 import { StatsScreen } from './screens/Stats';
 import { RivalsScreen } from './screens/Rivals';
-import { FriendsScreen } from './screens/Friends';
+import { demoSummaries, FriendsScreen } from './screens/Friends';
 import { BetSelect, DifficultySelect, ModeSelect, PlayChoice } from './screens/Select';
 import { RankedScreen } from './screens/Ranked';
 import { DUEL_COINS, duelResult, opponentOf, type Duel } from '../state/duel';
+import { ghostFromSummary, type Ghost } from '../state/ghost';
 import { applyRival, pickRival, rivalById, rivalRecord } from '../state/rivals';
 import { applyRanked, rankedLevel, rankedState, settleSeason, type RankedResult } from '../state/ranked';
 import { activeSetBonus, equipItems } from '../state/themes';
@@ -83,6 +84,8 @@ export type GameSetup = {
   /** Duelo da mesma mão (pedido 32.7). */
   duel?: Duel;
   duelMe?: string;
+  /** Duelo: o amigo aparece como "fantasma" na cadeira 1 (pedido 53). */
+  ghost?: Ghost;
   /** Série MELHOR_DE_3 em andamento (fase da Jornada). */
   series?: SeriesState;
   key: number;
@@ -265,6 +268,20 @@ export function App() {
     }
     const rival = !setup.tutorial && !setup.journey && !setup.daily && !setup.duel ? pickRival()?.id : undefined;
     setScreen({ id: 'game', setup: { ...setup, rival, key: Date.now() } });
+  };
+
+  /** Duelo: busca o resumo público do amigo para o fantasma; sem internet, joga sem ele. */
+  const startDuel = async (d: Duel, me: string) => {
+    const vs = opponentOf(d, me);
+    let ghost: Ghost | undefined;
+    try {
+      const demo = import.meta.env.DEV && location.search.includes('amigosdemo');
+      const sum = demo ? demoSummaries().find((x) => x.username === vs) ?? null : await fetchSummary(vs);
+      if (sum) ghost = ghostFromSummary(sum);
+    } catch {
+      flash(`Não deu para carregar o perfil de @${vs}`);
+    }
+    startGame({ mode: d.mode, level: d.level, aggressive: false, stake: null, seed: d.seed, duel: d, duelMe: me, ghost });
   };
 
   const startDaily = () => {
@@ -807,7 +824,7 @@ export function App() {
       case 'missions':
         return <MissionsScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} />;
       case 'friends':
-        return <FriendsScreen save={save} update={update} flash={flash} onDuel={(d, me) => startGame({ mode: d.mode, level: d.level, aggressive: false, stake: null, seed: d.seed, duel: d, duelMe: me })} onBack={() => setScreen({ id: 'menu' })} onSettings={() => setScreen({ id: 'settings' })} />;
+        return <FriendsScreen save={save} update={update} flash={flash} onDuel={(d, me) => void startDuel(d, me)} onBack={() => setScreen({ id: 'menu' })} onSettings={() => setScreen({ id: 'settings' })} />;
       case 'rivals':
         return <RivalsScreen save={save} onBack={() => setScreen({ id: 'stats' })} />;
       case 'stats':

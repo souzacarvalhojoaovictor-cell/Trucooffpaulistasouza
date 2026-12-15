@@ -30,6 +30,7 @@ import {
 import { botCosmetics, type BotLook } from './cosmetics';
 import { itemById } from './catalog';
 import { drawBotNames, type Gender } from './names';
+import type { Ghost } from './ghost';
 import type { Rival } from './rivals';
 import type { ModeKey, ModeStats, Settings } from './store';
 
@@ -48,6 +49,10 @@ export interface PlayerInfo {
   boss?: boolean;
   /** Rival fixo. */
   rival?: string;
+  /** Duelo: bot imitando este amigo (nome dele). */
+  ghost?: string;
+  /** Duelo: pontos de Ranqueado do amigo (selo da divisão). */
+  rankPoints?: number;
 }
 
 export interface Bubble {
@@ -163,6 +168,8 @@ export interface MatchConfig {
   rival?: Rival;
   /** Nível do time adversário quando há chefão (um degrau acima do mundo). */
   bossLevel?: Level;
+  /** Duelo da mesma mão (pedido 53): o adversário principal (cadeira 1) imita este amigo. */
+  ghost?: Ghost;
   onAchievement?: (id: string) => void;
   onProfile?: (p: OpponentProfile) => void;
   onFinish?: (s: MatchSummary) => void;
@@ -311,6 +318,30 @@ export class MatchController {
       used.add(look.avatar);
       return { seat, name: names[seat - 1].name, gender: names[seat - 1].gender, avatar: look.avatar, human: false, team: teamOf(seat), look };
     });
+    // fantasma do duelo: só troca a identidade (o sorteio dos outros bots e as cartas ficam iguais)
+    const g = cfg.ghost;
+    if (g && n > 1 && !cfg.boss) {
+      this.players[1] = {
+        seat: 1,
+        name: g.name,
+        avatar: g.avatar,
+        human: false,
+        team: teamOf(1),
+        look: { avatar: g.avatar, frame: g.frame, nameFx: g.nameFx, kit: g.kit, kitMap: g.kitMap, back: g.back },
+        ghost: g.name,
+        rankPoints: g.rankPoints,
+      };
+    }
+  }
+
+  /** Estilo próprio da cadeira (rival fixo ou fantasma do duelo). */
+  private styleOf(seat: Seat) {
+    if (seat !== 1 || this.cfg.boss) return undefined;
+    if (this.cfg.ghost) {
+      const st = this.cfg.ghost.style;
+      return { truco: st.truco, bluff: st.bluff, accept: st.accept };
+    }
+    return this.cfg.rival?.style;
   }
 
   get numPlayers() {
@@ -547,7 +578,7 @@ export class MatchController {
     try {
       d = await botClient.decide({
         view,
-        params: { level: this.cfg.bossLevel && teamOf(seat) === 1 ? this.cfg.bossLevel : this.cfg.level, aggressive: this.cfg.aggressive, style: seat === 1 && !this.cfg.boss ? this.cfg.rival?.style : undefined },
+        params: { level: this.cfg.bossLevel && teamOf(seat) === 1 ? this.cfg.bossLevel : this.cfg.level, aggressive: this.cfg.aggressive, style: this.styleOf(seat) },
         seed: Math.floor(this.rng() * 2 ** 31),
         profile: this.profile,
         humanSeat: HUMAN,
@@ -694,7 +725,9 @@ export class MatchController {
     if (n > 2 && !v.ferro) {
       for (const p of this.players) {
         if (p.human) continue;
-        const sigs = openingSignals(this.engine.getViewFor(p.seat), this.cfg.level, this.rng);
+        let sigs = openingSignals(this.engine.getViewFor(p.seat), this.cfg.level, this.rng);
+        // fantasma: sinaliza tanto quanto o amigo costuma sinalizar
+        if (p.ghost && this.cfg.ghost && this.rng() > this.cfg.ghost.style.signals) sigs = [];
         sigs.forEach((sig, i) => {
           this.later(end - now + 500 + i * 500 + this.rng() * 800, () => {
             if (this.engine.handNo !== v.handNo || this.engine.phase === 'handEnd') return;
@@ -1138,6 +1171,10 @@ export class MatchController {
     const m = (c: Card) => isManilha(c, v.vira);
     const pr = this.profile;
     pr.hands++;
+    if (this.numPlayers > 2 && !v.variant?.noSignals) {
+      pr.sigHands = (pr.sigHands ?? 0) + 1;
+      pr.sigSent = (pr.sigSent ?? 0) + v.signals.filter((x) => x.seat === HUMAN && x.handNo === v.handNo).length;
+    }
     if (complete) {
       const strong = known.some((c) => m(c) || c.rank === '3');
       if (this.handFlags.humanAsked) {

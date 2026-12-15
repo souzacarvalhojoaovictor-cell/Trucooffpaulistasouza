@@ -4,6 +4,7 @@
  * e salt nunca entram nele.
  */
 import { ACHIEVEMENTS } from './achievements';
+import { ghostStyle, type GhostStyle } from './ghost';
 import { collectionProgress } from './catalog';
 import { isLegend, totalStars } from './journey';
 import { rankedState, rankLabel, divisionOf } from './ranked';
@@ -35,6 +36,12 @@ export interface PublicSummary {
   /** Título "Lenda do Truco" (venceu a fase 100 da Jornada). */
   legend?: boolean;
   me?: boolean;
+  /** Duelo (pedido 53): o que o "fantasma" veste e o estilo (só taxas). */
+  kit?: string;
+  kitMap?: [number, number, number, number] | null;
+  back?: string;
+  team?: string;
+  style?: GhostStyle;
 }
 
 export const friendNames = (s: SaveData) => Object.entries(s.friends ?? {}).filter(([, v]) => v === 'on').map(([k]) => k);
@@ -71,6 +78,11 @@ export function summarize(username: string, sv: SaveData, today: string): Public
     bestStreak: Math.max(0, ...all.map((m) => m.bestStreak ?? 0)),
     achievements: Object.keys(sv.achievements ?? {}).filter((id) => ACHIEVEMENTS.some((a) => a.id === id)).length,
     legend: isLegend(sv),
+    kit: sv.equipped?.kit ?? 'kit:classico',
+    kitMap: (sv.equipped?.kit && sv.kitMaps?.[sv.equipped.kit]) || null,
+    back: sv.equipped?.back ?? 'back:classico',
+    team: sv.equipped?.teamUs ?? 'team:nos',
+    style: ghostStyle(sv.humanProfile),
   };
 }
 
