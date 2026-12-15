@@ -2,7 +2,7 @@
  * Renderiza os ícones com Playwright (fontes do jogo embutidas).
  *   node scripts/icons/render.cjs preview <pasta>   → 3 opções avulsas + montagem numa tela de iPhone
  *   node scripts/icons/render.cjs final <variante>   → public/icons/*, telas de abertura (public/splash) e logo da abertura
- *   (npm run icons gera a escolhida: ficha; o favicon.svg vem de iconSvg('ficha', { full: false }))
+ *   (npm run icons gera a escolhida: natalAzevinho no Natal de 2026, ficha no resto do ano; o favicon.svg vem de iconSvg('ficha', { full: false }))
  */
 const { chromium } = require('playwright');
 const { readFileSync, writeFileSync, mkdirSync } = require('fs');
@@ -45,12 +45,12 @@ async function png(page, svg, size, path, { bg = null } = {}) {
     const mask = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#0b2a1e"/><g transform="translate(51.2 51.2) scale(0.8)">${full.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g></svg>`;
     await png(page, mask, 512, join(out, 'icon-maskable-512.png'), { bg: '#0b2a1e' });
     // ficha avulsa (tela de carregamento e boas-vindas), em PNG transparente
-    await png(page, chipSvg(512), 512, join(out, 'ficha.png'));
+    await png(page, chipSvg(512, arg), 512, join(out, 'ficha.png'));
     // logo da abertura (ficha + TRUCO) transparente, para a tela de carregamento do app (u = 390)
     {
       const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 });
       const pg = await ctx.newPage();
-      await pg.setContent(splashHtml(390, 844, FONTS) + '<style>body{background:transparent!important}</style>');
+      await pg.setContent(splashHtml(390, 844, FONTS, arg) + '<style>body{background:transparent!important}</style>');
       await pg.evaluate(() => document.fonts.ready);
       const box = await pg.evaluate(() => {
         const r = [...document.body.children].filter((e) => e.tagName === 'DIV').map((e) => e.getBoundingClientRect());
@@ -70,13 +70,14 @@ async function png(page, svg, size, path, { bg = null } = {}) {
       const name = `splash-${w * d}x${h * d}.jpg`;
       const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: d });
       const pg = await ctx.newPage();
-      await pg.setContent(splashHtml(w, h, FONTS));
+      await pg.setContent(splashHtml(w, h, FONTS, arg));
       await pg.evaluate(() => document.fonts.ready);
       await pg.screenshot({ path: join(sp, name), type: 'jpeg', quality: 86 });
       await ctx.close();
       links.push(`    <link rel="apple-touch-startup-image" media="(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${d}) and (orientation: portrait)" href="splash/${name}" />`);
     }
     writeFileSync(join(sp, '..', '..', 'scripts', 'icons', 'splash-links.html'), links.join('\n') + '\n');
+    writeFileSync(join(root, 'public', 'favicon.svg'), iconSvg(arg, { full: false }));
     console.log('ícones gerados:', arg);
   } else {
     const dir = arg;
