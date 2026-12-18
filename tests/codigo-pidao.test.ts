@@ -13,14 +13,15 @@ describe('código de presente Pidão (pedido 54)', () => {
     expect(PIDAO_MESSAGES.length).toBeGreaterThanOrEqual(4);
   });
 
-  it('2 itens Comuns/Incomuns, de categorias diferentes, que o jogador não tem', () => {
+  it('1 Épico + 1 Raro de categorias diferentes, que o jogador não tem', () => {
     for (let s = 1; s < 200; s++) {
       const owned = defaultSave().owned;
       const items = rollPidaoGift(owned, seq(s));
       expect(items).toHaveLength(2);
       expect(items[0].kind).not.toBe(items[1].kind);
+      expect(items[0].rarity).toBe('epico');
+      expect(items[1].rarity).toBe('raro');
       for (const it of items) {
-        expect(['comum', 'incomum']).toContain(it.rarity);
         expect(owned).not.toContain(it.id);
         expect(it.price).toBeGreaterThan(0);
       }

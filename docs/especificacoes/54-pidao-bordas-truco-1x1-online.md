@@ -117,3 +117,11 @@ ENTREGA
 - Publicar como v1.17 com prints: Offline/Online, criar sala, lobby,
   entrar com código, "Desafiar ao vivo", partida online e aviso de
   queda.
+
+(Correção do item 1 enviada depois, substitui o prêmio:)
+  · 1 item aleatório da loja de raridade ÉPICA;
+  · 1 item aleatório da loja de raridade RARA, de categoria
+    diferente do épico;
+  · se o jogador já tiver o item sorteado, sortear outro da mesma
+    raridade;
+  · + 100 moedas.

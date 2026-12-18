@@ -11,7 +11,7 @@ export interface GiftDef {
   hash: string;
   /**
    * 'cat-each': 1 item aleatório de cada categoria da loja, de qualquer raridade.
-   * 'pidao': 2 itens Comuns ou Incomuns de categorias diferentes + 100 moedas (pedido 54).
+   * 'pidao': 1 item Épico + 1 Raro de outra categoria + 100 moedas (pedido 54).
    */
   reward: 'cat-each' | 'pidao';
 }
@@ -50,14 +50,14 @@ export function rollCategoryGift(owned: string[], rand: () => number = Math.rand
   return out;
 }
 
-/** 2 itens Comuns/Incomuns que o jogador não tem, de categorias diferentes. */
+/** 1 item Épico + 1 Raro de outra categoria, que o jogador ainda não tem (pedido 54). */
 export function rollPidaoGift(owned: string[], rand: () => number = Math.random): ShopItem[] {
-  const cats = CATEGORIES.map((c) => itemsOf(c.kind).filter((i) => i.price > 0 && (i.rarity === 'comum' || i.rarity === 'incomum') && !owned.includes(i.id))).filter((p) => p.length);
+  const pool = (r: string, skip?: string) => CATEGORIES.filter((c) => c.kind !== skip).flatMap((c) => itemsOf(c.kind)).filter((i) => i.price > 0 && i.rarity === r && !owned.includes(i.id));
   const out: ShopItem[] = [];
-  while (out.length < 2 && cats.length) {
-    const pool = cats.splice(Math.floor(rand() * cats.length), 1)[0];
-    out.push(pool[Math.floor(rand() * pool.length)]);
-  }
+  const ep = pool('epico');
+  if (ep.length) out.push(ep[Math.floor(rand() * ep.length)]);
+  const ra = pool('raro', out[0]?.kind);
+  if (ra.length) out.push(ra[Math.floor(rand() * ra.length)]);
   return out;
 }
 
