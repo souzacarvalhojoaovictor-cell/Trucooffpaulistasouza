@@ -48,6 +48,7 @@ import { Shop } from './screens/Shop';
 import { StatsScreen } from './screens/Stats';
 import { RivalsScreen } from './screens/Rivals';
 import { demoSummaries, FriendsScreen } from './screens/Friends';
+import { CardGallery } from './screens/CardGallery';
 import { BetSelect, DifficultySelect, ModeSelect, PlayChoice } from './screens/Select';
 import { RankedScreen } from './screens/Ranked';
 import { DUEL_COINS, duelResult, opponentOf, type Duel } from '../state/duel';
@@ -532,6 +533,7 @@ export function App() {
 
   const body = useMemo(() => {
     if (import.meta.env.DEV && location.pathname.includes('/dev/estilo')) return <StyleGuide save={save} />;
+    if (import.meta.env.DEV && location.pathname.includes('/dev/cartas')) return <CardGallery />;
     switch (screen.id) {
       case 'onboarding':
         return (

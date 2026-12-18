@@ -64,13 +64,13 @@ function ClassicBack({ color, dark }: { color: string; dark: string }) {
         </pattern>
       </defs>
       <rect x="0" y="0" width="250" height="350" rx="16" fill="#fff" />
-      <rect x="13" y="13" width="224" height="324" rx="10" fill={`url(#${id})`} />
-      <rect x="13" y="13" width="224" height="324" rx="10" fill="none" stroke={dark} strokeWidth="3" />
-      <rect x="22" y="22" width="206" height="306" rx="7" fill="none" stroke="#fff" strokeWidth="2" opacity=".8" />
+      <rect x="8.5" y="8.5" width="233" height="333" rx="11" fill={`url(#${id})`} />
+      <rect x="8.5" y="8.5" width="233" height="333" rx="11" fill="none" stroke={dark} strokeWidth="2.5" />
+      <rect x="16" y="16" width="218" height="318" rx="8" fill="none" stroke="#fff" strokeWidth="1.6" opacity=".7" />
       <g transform="translate(125 175)">
-        <ellipse rx="46" ry="62" fill={color} stroke="#fff" strokeWidth="4" />
-        <ellipse rx="36" ry="50" fill="none" stroke={dark} strokeWidth="2" />
-        <text y="20" textAnchor="middle" fontSize="58" fontFamily="Georgia, serif" fill="#fff">♣</text>
+        <ellipse rx="54" ry="72" fill={color} stroke="#fff" strokeWidth="4" />
+        <ellipse rx="43" ry="59" fill="none" stroke={dark} strokeWidth="2" />
+        <text y="24" textAnchor="middle" fontSize="68" fontFamily="Georgia, serif" fill="#fff">♣</text>
       </g>
     </svg>
   );

@@ -2534,14 +2534,13 @@ h3,
 /* verso lendário: Drakkar na Tempestade */
 .card-css-inner.bk-viking {
   background: #0b1626;
-  box-shadow: inset 0 0 0 3px #fff;
 }
 .vk-back {
   position: absolute;
-  inset: 3px;
-  width: calc(100% - 6px);
-  height: calc(100% - 6px);
-  border-radius: 5px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
 }
 .vkb-ship {
   animation: vk-bob 3.2s ease-in-out infinite;
@@ -4228,3 +4227,11 @@ button.jportal { font: inherit; color: inherit; cursor: pointer; }
 .gift-coin-icon { display: grid; place-items: center; color: #f2c14e; }
 @media (prefers-reduced-motion: reduce) { .pidao-stamp { animation: none; } }
 .pidao-stamp small { display: block; font-size: 11px; letter-spacing: 4px; margin-top: 2px; }
+
+/* página de conferência das cartas (só desenvolvimento) */
+.card-gallery h3 { margin: 10px 0 6px; }
+.cg-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.cg-grid figure { margin: 0; width: 70px; text-align: center; font-size: 9px; color: #ccc; }
+.cg-card { width: 70px; }
+.cg-row { margin-bottom: 8px; }
+.cg-row b { font-size: 11px; }

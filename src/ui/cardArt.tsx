@@ -135,12 +135,12 @@ export const FRONT_STYLES: Record<string, FrontStyle> = {
 };
 
 const PIPS: Record<string, [number, number][]> = {
-  '2': [[125, 95], [125, 255]],
-  '3': [[125, 95], [125, 175], [125, 255]],
-  '4': [[82, 95], [168, 95], [82, 255], [168, 255]],
-  '5': [[82, 95], [168, 95], [125, 175], [82, 255], [168, 255]],
-  '6': [[82, 95], [168, 95], [82, 175], [168, 175], [82, 255], [168, 255]],
-  '7': [[82, 95], [168, 95], [125, 135], [82, 175], [168, 175], [82, 255], [168, 255]],
+  '2': [[125, 92], [125, 258]],
+  '3': [[125, 92], [125, 175], [125, 258]],
+  '4': [[84, 92], [166, 92], [84, 258], [166, 258]],
+  '5': [[84, 92], [166, 92], [125, 175], [84, 258], [166, 258]],
+  '6': [[84, 92], [166, 92], [84, 175], [166, 175], [84, 258], [166, 258]],
+  '7': [[84, 92], [166, 92], [125, 133], [84, 175], [166, 175], [84, 258], [166, 258]],
 };
 
 /** Usa o desenho próprio quando frente ou naipes não são os padrões ilustrados. */
@@ -149,30 +149,32 @@ export function needsCustomFace(front?: string, suits?: string): boolean {
 }
 
 export function CustomFace({ card, front = 'front:classica', suits = 'suits:classicos' }: { card: Card; front?: string; suits?: string }) {
-  const f = FRONT_STYLES[front] ?? FRONT_STYLES['front:classica'];
+  let f = FRONT_STYLES[front] ?? FRONT_STYLES['front:classica'];
   const color = suitColor(card.suit, suits);
+  // pedido 54: índice ~12% maior e mais perto da borda
+  f = { ...f, index: Math.round(f.index * 1.12) };
   const idx = (
     <g>
       <text x="0" y={f.index * 0.8} textAnchor="middle" fontFamily={f.font} fontWeight={f.weight} fontSize={f.index} fill={color}>
         {card.rank}
       </text>
       <g transform={`translate(0 ${f.index * 0.8 + 26})`}>
-        <SuitShape suit={card.suit} set={suits} size={f.index > 60 ? 0.42 : 0.3} />
+        <SuitShape suit={card.suit} set={suits} size={f.index > 60 ? 0.44 : 0.33} />
       </g>
     </g>
   );
-  const corner = f.index > 60 ? 44 : 32;
+  const corner = f.index > 60 ? 46 : 31;
   let center: ReactNode;
   if (card.rank === 'A') {
     center = (
       <g transform="translate(125 175)">
-        <SuitShape suit={card.suit} set={suits} size={1.25} />
+        <SuitShape suit={card.suit} set={suits} size={1.45} />
       </g>
     );
   } else if (PIPS[card.rank]) {
     center = PIPS[card.rank].map(([x, y], i) => (
       <g key={i} transform={`translate(${x} ${y}) ${y > 175 ? 'rotate(180)' : ''}`}>
-        <SuitShape suit={card.suit} set={suits} size={0.5} />
+        <SuitShape suit={card.suit} set={suits} size={0.52} />
       </g>
     ));
   } else if (f.figures && (card.rank === 'K' || card.rank === 'Q' || card.rank === 'J')) {
@@ -180,17 +182,17 @@ export function CustomFace({ card, front = 'front:classica', suits = 'suits:clas
     const [icon, title] = f.figures[card.rank];
     center = (
       <g>
-        <rect x="56" y="64" width="138" height="222" rx="10" fill={color} fillOpacity="0.08" stroke={f.border} strokeWidth="3" />
-        <path d="M56 104 L194 104 M56 246 L194 246" stroke={f.border} strokeWidth="2" strokeDasharray="6 4" />
-        <svg x="70" y="108" width="110" height="110" viewBox="0 0 512 512" style={{ color }} dangerouslySetInnerHTML={{ __html: ICONS[icon] ?? '' }} />
-        <text x="125" y="96" textAnchor="middle" fontFamily={f.font} fontWeight={f.weight} fontSize={title.length > 6 ? 22 : 30} fill={f.border} letterSpacing="2">
+        <rect x="56" y="48" width="138" height="254" rx="10" fill={color} fillOpacity="0.08" stroke={f.border} strokeWidth="3" />
+        <path d="M56 92 L194 92 M56 262 L194 262" stroke={f.border} strokeWidth="2" strokeDasharray="6 4" />
+        <svg x="60" y="96" width="130" height="130" viewBox="0 0 512 512" style={{ color }} dangerouslySetInnerHTML={{ __html: ICONS[icon] ?? '' }} />
+        <text x="125" y="82" textAnchor="middle" fontFamily={f.font} fontWeight={f.weight} fontSize={title.length > 6 ? 22 : 30} fill={f.border} letterSpacing="2">
           {title}
         </text>
-        <text x="125" y="276" textAnchor="middle" fontFamily={f.font} fontWeight={f.weight} fontSize="36" fill={color}>
+        <text x="125" y="294" textAnchor="middle" fontFamily={f.font} fontWeight={f.weight} fontSize="40" fill={color}>
           {card.rank}
         </text>
-        <g transform="translate(125 232) ">
-          <SuitShape suit={card.suit} set={suits} size={0.3} />
+        <g transform="translate(125 244) ">
+          <SuitShape suit={card.suit} set={suits} size={0.36} />
         </g>
       </g>
     );
@@ -199,16 +201,16 @@ export function CustomFace({ card, front = 'front:classica', suits = 'suits:clas
     const crown = card.rank === 'K';
     center = (
       <g>
-        <rect x="58" y="66" width="134" height="218" rx="12" fill={color} fillOpacity="0.07" stroke={color} strokeWidth="3" />
-        <rect x="66" y="74" width="118" height="202" rx="8" fill="none" stroke={f.border ?? color} strokeOpacity="0.5" strokeWidth="1.5" />
-        {crown && <path d="M95 112 L105 92 L115 108 L125 86 L135 108 L145 92 L155 112 Z" fill={f.border ?? '#c9a04a'} />}
-        {card.rank === 'Q' && <circle cx="125" cy="100" r="10" fill="none" stroke={f.border ?? color} strokeWidth="4" />}
-        {card.rank === 'J' && <path d="M112 108 Q125 82 140 96 Q128 98 124 110 Z" fill={f.border ?? color} />}
-        <text x="125" y="210" textAnchor="middle" fontFamily={f.font} fontWeight={f.weight} fontSize="96" fill={color}>
+        <rect x="56" y="50" width="138" height="250" rx="12" fill={color} fillOpacity="0.07" stroke={color} strokeWidth="3" />
+        <rect x="63" y="57" width="124" height="236" rx="8" fill="none" stroke={f.border ?? color} strokeOpacity="0.5" strokeWidth="1.5" />
+        {crown && <path d="M93 104 L104 82 L115 100 L125 76 L135 100 L146 82 L157 104 Z" fill={f.border ?? '#c9a04a'} />}
+        {card.rank === 'Q' && <circle cx="125" cy="92" r="12" fill="none" stroke={f.border ?? color} strokeWidth="4" />}
+        {card.rank === 'J' && <path d="M110 102 Q125 72 142 88 Q128 90 124 104 Z" fill={f.border ?? color} />}
+        <text x="125" y="214" textAnchor="middle" fontFamily={f.font} fontWeight={f.weight} fontSize="112" fill={color}>
           {card.rank}
         </text>
-        <g transform="translate(125 250)">
-          <SuitShape suit={card.suit} set={suits} size={0.42} />
+        <g transform="translate(125 262)">
+          <SuitShape suit={card.suit} set={suits} size={0.48} />
         </g>
       </g>
     );
@@ -216,20 +218,20 @@ export function CustomFace({ card, front = 'front:classica', suits = 'suits:clas
   return (
     <svg viewBox="0 0 250 350" width="100%" height="100%" style={{ display: 'block' }} aria-hidden>
       <rect x="1" y="1" width="248" height="348" rx="16" fill={f.paper} stroke="#c8c8c8" strokeWidth="2" />
-      {f.border && <rect x="9" y="9" width="232" height="332" rx="11" fill="none" stroke={f.border} strokeWidth={f.double ? 3 : 2} />}
-      {f.double && <rect x="15" y="15" width="220" height="320" rx="8" fill="none" stroke={f.border} strokeWidth="1.2" />}
+      {f.border && <rect x="5" y="5" width="240" height="340" rx="13" fill="none" stroke={f.border} strokeWidth={f.double ? 3 : 2} />}
+      {f.double && <rect x="10" y="10" width="230" height="330" rx="10" fill="none" stroke={f.border} strokeWidth="1.2" />}
       {f.theme === 'viking' && <VikingBorder />}
-      {f.theme === 'natal' && <rect x="9" y="9" width="232" height="332" rx="11" fill="none" stroke="#c8141e" strokeWidth="5" strokeDasharray="10 8" />}
+      {f.theme === 'natal' && <rect x="6" y="6" width="238" height="338" rx="12" fill="none" stroke="#c8141e" strokeWidth="5" strokeDasharray="10 8" />}
       {f.deco && (
         <g fill="none" stroke={f.border} strokeWidth="3">
-          <path d="M18 60 L18 18 L60 18" />
-          <path d="M232 290 L232 332 L190 332" />
-          <path d="M190 18 L232 18 L232 60" />
-          <path d="M60 332 L18 332 L18 290" />
+          <path d="M11 54 L11 11 L54 11" />
+          <path d="M239 296 L239 339 L196 339" />
+          <path d="M196 11 L239 11 L239 54" />
+          <path d="M54 339 L11 339 L11 296" />
         </g>
       )}
-      <g transform={`translate(${corner} 18)`}>{idx}</g>
-      <g transform={`translate(${250 - corner} 332) rotate(180)`}>{idx}</g>
+      <g transform={`translate(${corner} 13)`}>{idx}</g>
+      <g transform={`translate(${250 - corner} 337) rotate(180)`}>{idx}</g>
       {center}
     </svg>
   );
@@ -240,19 +242,19 @@ function VikingBorder() {
   const knot = 'M0 0 C14 -10 28 4 18 16 C8 28 -8 18 2 6 C10 -4 26 6 30 20';
   return (
     <g fill="none" stroke="#3b4855" strokeWidth="2.5" strokeLinecap="round">
-      <rect x="20" y="20" width="210" height="310" rx="6" strokeOpacity="0.35" strokeDasharray="2 5" />
+      <rect x="14" y="14" width="222" height="322" rx="6" strokeOpacity="0.35" strokeDasharray="2 5" />
       {/* nós só nos cantos sem índice (o índice fica em cima à esquerda e embaixo à direita) */}
       {[
-        [226, 24, 90],
-        [24, 326, 270],
+        [232, 18, 90],
+        [18, 332, 270],
       ].map(([x, y, r]) => (
         <path key={r} d={knot} transform={`translate(${x} ${y}) rotate(${r})`} stroke="#8a6a25" strokeWidth="3" />
       ))}
       <g stroke="#8a6a25" strokeOpacity="0.55" strokeWidth="2">
-        <path d="M116 22 L116 32 M116 22 L122 27 M116 27 L122 32" />
-        <path d="M130 22 L130 32 M126 22 L134 32 M134 22 L126 32" />
-        <path d="M116 318 L116 328 M116 318 L122 323 M116 323 L122 328" />
-        <path d="M130 318 L130 328 M126 318 L134 328 M134 318 L126 328" />
+        <path d="M116 17 L116 27 M116 17 L122 22 M116 22 L122 27" />
+        <path d="M130 17 L130 27 M126 17 L134 27 M134 17 L126 27" />
+        <path d="M116 323 L116 333 M116 323 L122 328 M116 328 L122 333" />
+        <path d="M130 323 L130 333 M126 323 L134 333 M134 323 L126 333" />
       </g>
     </g>
   );
