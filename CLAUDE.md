@@ -7,3 +7,17 @@
   e atualizar a lista "Versões" do README.
 - O endereço definitivo é o GitHub Pages deste repositório (o save local é ligado à origem).
 - Testes: `npx vitest run`; build: `npm run build`.
+
+## Regra de esforço de teste (vale por cima dos pedidos anteriores)
+- Mudança pequena (texto, botão, cor, tamanho, esconder/mostrar algo, ajuste de um número):
+  implementar, rodar só os testes dos arquivos afetados e publicar. Sem prints, sem rodar a
+  suíte inteira, sem partidas simuladas.
+- Mudança média (regra nova de jogo, tela nova, IA): testes automatizados do que mudou + a
+  suíte completa UMA vez no final. Prints só da tela nova, no máximo 2–3.
+- Mudança grande (modo novo, online, sistema de economia): testes completos e prints das
+  telas principais.
+- Nunca repetir prints de telas que não mudaram.
+- Nada de revisar visualmente várias vezes a mesma coisa: uma conferência e pronto.
+- Juntar vários ajustes pequenos numa única publicação.
+- Se o usuário pedir explicitamente "com prints" ou "teste a fundo", aí sim.
+- Responder de forma curta: o que mudou e a versão publicada.
