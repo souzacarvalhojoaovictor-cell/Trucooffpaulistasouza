@@ -778,3 +778,16 @@
   color: #ffd76a;
   text-shadow: 0 0 6px #ff3b5c;
 }
+
+/* pedido 57: selo do código mítico único no jogo inteiro */
+.pidao-stamp.stamp-mythic {
+  color: #fff6d0;
+  border-color: #ffd76a;
+  background: linear-gradient(120deg, #7a0a1e, #c0102e 40%, #ff3b5c 55%, #7a0a1e);
+  background-size: 220% 100%;
+  box-shadow: 0 0 18px rgba(255, 59, 92, 0.8), 0 0 4px #ffd76a inset;
+  animation: pidao-stamp 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both, myth-pan 2.4s linear infinite;
+}
+.reduced-fx .pidao-stamp.stamp-mythic {
+  animation: none;
+}

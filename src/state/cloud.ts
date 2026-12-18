@@ -325,6 +325,28 @@ export async function fetchSummary(username: string): Promise<PublicSummary | nu
   return summarize(u.file.username, migrate(u.file.save), localDate());
 }
 
+// ---------------------------------------------------------------- código único no jogo inteiro (pedido 57)
+/**
+ * Trava global: cria claims/<hash>.json. A API do GitHub só cria o arquivo se ele ainda não existe
+ * (sem "sha" ela recusa sobrescrever), então só a primeira conta consegue. Se a trava já é da mesma
+ * conta (resgate interrompido no meio), vale de novo para ela.
+ */
+export async function claimGlobalCode(hash: string, username: string): Promise<'ok' | 'taken'> {
+  const path = `claims/${hash}.json`;
+  const by = normUser(username);
+  const r = await fetch(api(path), {
+    method: 'PUT',
+    headers: { ...headers(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: `codigo unico ${hash.slice(0, 8)}`, content: b64(JSON.stringify({ by, at: new Date().toISOString() })) }),
+  });
+  if (r.ok) return 'ok';
+  if (r.status === 409 || r.status === 422) {
+    const cur = await readJson<{ by?: string }>(`claims/${hash}.json`);
+    return cur?.data.by === by ? 'ok' : 'taken';
+  }
+  throw new CloudError(`Erro ${r.status} ao validar o código.`);
+}
+
 // ---------------------------------------------------------------- duelos (pedido 32.7)
 async function readJson<T>(path: string): Promise<{ data: T; sha: string } | null> {
   const r = await fetch(`${api(path)}?t=${Date.now()}`, { headers: headers(), cache: 'no-store' });

@@ -63,6 +63,8 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `54-pidao-bordas-truco-1x1-online.md` | Código de presente "Pidão" (1 Épico + 1 Raro + 100 moedas, mensagem engraçada), bordas finas em versos e frentes, truco recebido no 1x1 sem "Decide você", e o modo online v1 atualizado (com "Desafiar ao vivo"). |
 | `55-raridade-mitica.md` | Raridade MÍTICO acima do Lendário (só Jornada e conquistas difíceis), aba Míticos com progresso, categoria nova TÍTULO, entrada mítica da moldura, conjunto Lenda do Truco e Estrela Suprema míticos, 6 conquistas míticas com itens e títulos, cena de desbloqueio e aviso aos amigos. |
 | `56-refazer-animacoes-miticas.md` | Refazer as animações dos 9 itens que já existiam e viraram míticos (conjunto Lenda do Truco e Estrela Suprema). |
+| `57-codigo-mitico-unico.md` | Código com todos os itens míticos que vale uma vez só no jogo inteiro (trava na nuvem). |
+| `58-evento-ver-recompensas.md` | Evento: tocar nas recompensas (trilha dos bonequinhos e caminho de partidas) e ver a prévia do item antes de ganhar. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

@@ -2,7 +2,8 @@ import { Coins, Gift } from '@phosphor-icons/react';
 import { useState, type CSSProperties } from 'react';
 import { sound } from '../../audio/sound';
 import { CATEGORIES, RARITY, type ShopItem } from '../../state/catalog';
-import { applyGift, checkGiftCode } from '../../state/gifts';
+import { applyGift, checkGiftCode, type GlobalClaim } from '../../state/gifts';
+import { claimGlobalCode, cloudConfigured, getSession } from '../../state/cloud';
 import type { SaveData } from '../../state/store';
 import { Modal, RarityTag } from '../common';
 import { ItemThumb } from './ItemPreview';
@@ -17,10 +18,17 @@ export function RedeemModal({ save, update, onClose }: { save: SaveData; update:
   const [coins, setCoins] = useState(0);
   /** Mensagem engraçada do "Pidão", mostrada antes do presente. */
   const [joke, setJoke] = useState<string | null>(null);
+  const [stamp, setStamp] = useState<[string, string]>(['PIDÃO', 'CERTIFICADO']);
   const submit = async () => {
     setBusy(true);
     setError('');
-    const r = await checkGiftCode(save, code);
+    // código único no jogo inteiro: trava na nuvem com a conta logada
+    const claim: GlobalClaim = async (hash) => {
+      const ses = getSession();
+      if (!cloudConfigured() || !ses || !navigator.onLine) return 'offline';
+      return claimGlobalCode(hash, ses.username);
+    };
+    const r = await checkGiftCode(save, code, undefined, claim);
     setBusy(false);
     if (!r.ok) {
       setError(r.error);
@@ -30,6 +38,7 @@ export function RedeemModal({ save, update, onClose }: { save: SaveData; update:
     setItems(r.items);
     setCoins(r.coins);
     if (r.message) setJoke(r.message);
+    if (r.stamp) setStamp(r.stamp);
   };
   const open = () => {
     if (opened) return;
@@ -41,8 +50,9 @@ export function RedeemModal({ save, update, onClose }: { save: SaveData; update:
     <Modal onClose={onClose} className="sheet redeem">
       {items && joke ? (
         <div className="pidao-joke">
-          <span className="pidao-stamp">
-            PIDÃO<small>CERTIFICADO</small>
+          <span className={`pidao-stamp ${stamp[0] === 'MÍTICO' ? 'stamp-mythic' : ''}`}>
+            {stamp[0]}
+            <small>{stamp[1]}</small>
           </span>
           <p>{joke}</p>
           <div className="modal-actions">

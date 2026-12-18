@@ -2,9 +2,11 @@
  * Códigos de presente. O app guarda só o hash SHA-256 de cada código (com prefixo fixo);
  * o código em si não aparece no código-fonte nem no build.
  * Cada código vale uma vez por conta (o hash entra em save.redeemed).
+ * Códigos "global" (pedido 57) valem UMA vez no jogo inteiro: a primeira conta trava o código na nuvem.
  */
 import { claimed, record, rid } from './rewards';
-import { CATEGORIES, itemsOf, type ShopItem } from './catalog';
+import { ALL_ITEMS, CATEGORIES, itemsOf, type ShopItem } from './catalog';
+import { MYTHICS } from './mythic';
 import type { SaveData } from './store';
 
 export interface GiftDef {
@@ -13,13 +15,23 @@ export interface GiftDef {
    * 'cat-each': 1 item aleatório de cada categoria da loja, de qualquer raridade.
    * 'pidao': 1 item Épico + 1 Raro de outra categoria + 100 moedas (pedido 54).
    */
-  reward: 'cat-each' | 'pidao';
+  reward: 'cat-each' | 'pidao' | 'mythic-all';
+  /** Vale uma vez só no jogo inteiro (todas as contas). */
+  global?: boolean;
 }
 
 export const GIFT_CODES: GiftDef[] = [
   { hash: '479fb845c53e751abadc4ff9aae4480e5f7aeab7b22b870c53d41a660105f645', reward: 'cat-each' },
   { hash: 'bd59a41dce5ea27067fdd9ac5536c510aa86dbeec5f44bdec9760ebe2c810a35', reward: 'pidao' },
+  // pedido 57: todos os itens míticos, uma vez só no jogo inteiro
+  { hash: '363c9e436a29712f465cdd335466bbbfef97b0e78ebcc8d643453e660dc66153', reward: 'mythic-all', global: true },
 ];
+
+/** Trava global do código: 'ok' (é seu), 'taken' (outra conta já usou), 'offline' (sem conta ou sem internet). */
+export type GlobalClaim = (hash: string) => Promise<'ok' | 'taken' | 'offline'>;
+
+/** Todos os itens míticos (com os títulos) que o jogador ainda não tem. */
+export const mythicAllGift = (owned: string[]): ShopItem[] => ALL_ITEMS.filter((i) => i.rarity === 'mitico' && !owned.includes(i.id));
 
 export const PIDAO_COINS = 100;
 
@@ -61,14 +73,35 @@ export function rollPidaoGift(owned: string[], rand: () => number = Math.random)
   return out;
 }
 
-export type RedeemResult = { ok: true; items: ShopItem[]; hash: string; coins: number; message?: string } | { ok: false; error: string };
+export type RedeemResult =
+  | { ok: true; items: ShopItem[]; hash: string; coins: number; message?: string; stamp?: [string, string]; mythicAll?: boolean }
+  | { ok: false; error: string };
 
-export async function checkGiftCode(save: SaveData, code: string, rand?: () => number): Promise<RedeemResult> {
+export async function checkGiftCode(save: SaveData, code: string, rand?: () => number, claim?: GlobalClaim): Promise<RedeemResult> {
   if (!code.trim()) return { ok: false, error: 'Digite o código.' };
   const hash = await hashGiftCode(code);
+  return checkGiftHash(save, hash, rand, claim);
+}
+
+export async function checkGiftHash(save: SaveData, hash: string, rand?: () => number, claim?: GlobalClaim): Promise<RedeemResult> {
   const gift = GIFT_CODES.find((g) => g.hash === hash);
   if (!gift) return { ok: false, error: 'Código inválido.' };
   if (save.redeemed.includes(hash) || claimed(save, rid.code(hash))) return { ok: false, error: 'Este código já foi usado nesta conta.' };
+  if (gift.global) {
+    // trava na nuvem ANTES de entregar: só a primeira conta do jogo leva
+    const c = claim ? await claim(hash).catch(() => 'offline' as const) : 'offline';
+    if (c === 'offline') return { ok: false, error: 'Este código vale uma vez só no jogo inteiro. Entre na sua conta (Perfil) e conecte-se à internet para resgatar.' };
+    if (c === 'taken') return { ok: false, error: 'Este código já foi usado por outro jogador. Ele valia uma vez só no jogo inteiro.' };
+    return {
+      ok: true,
+      items: mythicAllGift(save.owned),
+      hash,
+      coins: 0,
+      mythicAll: true,
+      stamp: ['MÍTICO', 'ÚNICO NO JOGO'],
+      message: 'Você é a única pessoa do jogo com este código: todos os itens míticos são seus.',
+    };
+  }
   if (gift.reward === 'pidao') {
     const r = rand ?? Math.random;
     return { ok: true, items: rollPidaoGift(save.owned, r), hash, coins: PIDAO_COINS, message: PIDAO_MESSAGES[Math.floor(r() * PIDAO_MESSAGES.length)] };
@@ -76,7 +109,9 @@ export async function checkGiftCode(save: SaveData, code: string, rand?: () => n
   return { ok: true, items: rollCategoryGift(save.owned, rand), hash, coins: 0 };
 }
 
-export function applyGift(save: SaveData, r: { items: ShopItem[]; hash: string; coins?: number }): SaveData {
+export function applyGift(save: SaveData, r: { items: ShopItem[]; hash: string; coins?: number; mythicAll?: boolean }): SaveData {
   const coins = r.coins ?? 0;
-  return record({ ...save, coins: save.coins + coins, owned: Array.from(new Set([...save.owned, ...r.items.map((i) => i.id)])), redeemed: [...save.redeemed, r.hash] }, rid.code(r.hash), coins);
+  // presente com todos os míticos: sem as 8 cenas de desbloqueio em sequência (o presente já é a cena)
+  const mythicSeen = r.mythicAll ? Array.from(new Set([...(save.mythicSeen ?? []), ...MYTHICS.map((m) => m.id)])) : save.mythicSeen;
+  return record({ ...save, coins: save.coins + coins, owned: Array.from(new Set([...save.owned, ...r.items.map((i) => i.id)])), redeemed: [...save.redeemed, r.hash], mythicSeen }, rid.code(r.hash), coins);
 }
