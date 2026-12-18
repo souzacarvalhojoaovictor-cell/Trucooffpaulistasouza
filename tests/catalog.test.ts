@@ -18,13 +18,13 @@ describe('catálogo da loja', () => {
     expect(new Set(names).size).toBe(names.length);
   });
   it('itens animados são épicos ou lendários', () => {
-    for (const it of ALL_ITEMS.filter((i) => i.animated && !i.journey)) expect(['epico', 'lendario']).toContain(it.rarity);
+    for (const it of ALL_ITEMS.filter((i) => i.animated && !i.journey)) expect(['epico', 'lendario', 'mitico']).toContain(it.rarity);
   });
   it('12+ molduras e os kits avulsos e de coleção pedidos', () => {
     expect(ALL_ITEMS.filter((i) => i.kind === 'frame' && i.price > 0).length).toBeGreaterThanOrEqual(12);
     expect(KITS.map((k) => k.name)).toEqual(['Clássico', 'Bichos', 'Viking', 'Fundo do Mar', 'Medieval', 'Espacial', 'Ninja', 'Pirata', 'Panteão da Lenda', 'Lobisomem', 'Cassino Real']);
     const r = (id: string) => KITS.find((k) => k.id === id)!.rarity;
-    expect([r('kit:bichos'), r('kit:mar'), r('kit:medieval'), r('kit:espacial'), r('kit:mitologia')]).toEqual(['incomum', 'raro', 'raro', 'epico', 'lendario']);
+    expect([r('kit:bichos'), r('kit:mar'), r('kit:medieval'), r('kit:espacial'), r('kit:mitologia')]).toEqual(['incomum', 'raro', 'raro', 'epico', 'mitico']);
     expect([r('kit:viking'), r('kit:ninja'), r('kit:pirata'), r('kit:lobisomem'), r('kit:realeza')]).toEqual(['raro', 'epico', 'epico', 'lendario', 'lendario']);
     for (const k of KITS.slice(1)) expect(k.designs!.length).toBeGreaterThanOrEqual(4);
   });
@@ -209,6 +209,6 @@ describe('prêmios exclusivos da Jornada (pedido 27)', () => {
     }
     for (let i = 0; i < 30; i++) for (const it of rollCategoryGift([])) expect(ids.has(it.id)).toBe(false);
     const lenda = JOURNEY_PRIZES.filter((p) => p.set === 'lenda').map((p) => itemById(p.id)!.kind).sort();
-    expect(lenda).toEqual(['avatar', 'back', 'frame', 'front', 'kit', 'name', 'table', 'team']);
+    expect(lenda).toEqual(['avatar', 'back', 'frame', 'front', 'kit', 'name', 'phrases', 'suits', 'table', 'team']);
   });
 });

@@ -251,10 +251,32 @@ const LEGEND_GEAR = `
   }).join('')}
   <circle cx="588" cy="150" r="30" fill="#ff5a6a" stroke="#5a4210" stroke-width="8"/>
 </g>`;
+const DISCIPLINE_GEAR = `
+<g id="discipline-gear">
+  <defs>
+    <linearGradient id="dg-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset=".5" stop-color="#f0c040"/><stop offset="1" stop-color="#8a5a10"/></linearGradient>
+    <radialGradient id="dg-sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#ff9a1a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <circle cx="588" cy="420" r="470" fill="url(#dg-sun)" opacity=".35"/>
+  ${Array.from({ length: 12 }, (_, i) => {
+    const a = (Math.PI * 2 * i) / 12;
+    const x1 = 588 + Math.cos(a) * 400, y1 = 430 + Math.sin(a) * 400, x2 = 588 + Math.cos(a) * 520, y2 = 430 + Math.sin(a) * 520;
+    return `<path d="M${x1.toFixed(0)} ${y1.toFixed(0)} L${x2.toFixed(0)} ${y2.toFixed(0)}" stroke="#ffd76a" stroke-opacity=".45" stroke-width="22" stroke-linecap="round"/>`;
+  }).join('')}
+  <path d="M180 990 C200 880 320 840 420 838 L588 960 L760 838 C860 845 930 900 950 990 Z" fill="#141418" stroke="#050507" stroke-width="10"/>
+  <path d="M420 838 L588 960 L760 838 L720 830 L588 920 L460 830 Z" fill="#f4f1ea" stroke="#c9c9d6" stroke-width="6"/>
+  <path d="M380 950 C480 930 700 930 800 950 L800 990 L380 990 Z" fill="url(#dg-gold)" stroke="#5a4210" stroke-width="8"/>
+  <path d="M560 940 L520 1000 M616 940 L660 1000" stroke="url(#dg-gold)" stroke-width="30" stroke-linecap="round"/>
+  <path d="M332 312 C420 286 760 286 846 312 L840 372 C760 348 420 348 338 372 Z" fill="#c0102e" stroke="#5a0610" stroke-width="10" stroke-linejoin="round"/>
+  <circle cx="588" cy="336" r="30" fill="url(#dg-gold)" stroke="#5a4210" stroke-width="6"/>
+  <path d="M842 330 C900 360 930 420 920 480 M842 350 C880 400 880 470 860 520" fill="none" stroke="#c0102e" stroke-width="26" stroke-linecap="round"/>
+</g>`;
 const JOURNEY_AVATARS: { id: string; seed: string; opts: Record<string, unknown>; overlay: string }[] = [
   { id: 'jornada-dono-boteco', seed: 'valdir', opts: { hair: ['variant04'], beardProbability: 0, glassesProbability: 0, earringsProbability: 0, hairAccessoriesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: ['7a4a1c', 'e8c070'] }, overlay: BOTECO_GEAR },
   { id: 'jornada-banqueiro', seed: 'banqueiro', opts: { hair: ['variant10'], beardProbability: 0, glassesProbability: 0, earringsProbability: 0, hairAccessoriesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: ['0f3d2e', 'c9a04a'] }, overlay: BANKER_GEAR },
   { id: 'jornada-lenda', seed: 'lenda', opts: { hair: ['variant21'], beardProbability: 0, glassesProbability: 0, earringsProbability: 0, hairAccessoriesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: ['3a0a14', 'ffd76a'] }, overlay: LEGEND_GEAR },
+  // pedido 55: avatar mítico da conquista Disciplina de Ferro
+  { id: 'mitico-disciplinado', seed: 'disciplina', opts: { hair: ['variant04'], beardProbability: 0, mouth: ['happy06'], glassesProbability: 0, earringsProbability: 0, hairAccessoriesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: ['2a040c', 'c0102e'] }, overlay: DISCIPLINE_GEAR },
 ];
 for (const t of JOURNEY_AVATARS) {
   const svg = createAvatar(lorelei as never, { seed: t.seed, radius: 50, size: 128, ...t.opts } as never).toString();
@@ -460,7 +482,8 @@ ninja-mask running-ninja ninja-heroic-stance bamboo werewolf wolf-howl direwolf 
 pirate-captain pirate-hook galleon two-coins compass imperial-crown cut-diamond queen-crown crowned-heart gem-necklace jewel-crown
 laurel-crown star-formation star-medal locked-chest open-chest wooden-door portal top-hat bow-tie
 lion rooster frog bee penguin monkey eagle-head shark-jaws bull-horns horse-head scorpion gorilla ghost wizard-face vampire-dracula cyborg-face unicorn dinosaur-rex volcano
-santa-hat present snowman gingerbread-man candy-canes deer-head snowflake-1 elf-helmet pine-tree ringing-bell firework-rocket champagne-cork party-popper polar-star`
+santa-hat present snowman gingerbread-man candy-canes deer-head snowflake-1 elf-helmet pine-tree ringing-bell firework-rocket champagne-cork party-popper polar-star
+gold-bar bank diamond-ring crown-coin cash laurels-trophy greek-temple fire-ring checked-shield flame black-belt`
   .split(/\s+/)
   .filter(Boolean);
 const require = createRequire(import.meta.url);

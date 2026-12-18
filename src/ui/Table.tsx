@@ -22,7 +22,7 @@ import { autoDecision } from '../bots/ai';
 import { isManilha, isZap, manilhaRank, manilhaRanks, strength, type Card } from '../engine/cards';
 import { sound } from '../audio/sound';
 import { DEFAULT_LADDER, nextValue, teamOf, valueName, type OpponentProfile, type Seat, type SignalType, type TrucoVote } from '../engine/types';
-import { itemById, teamName } from '../state/catalog';
+import { isMythic, itemById, teamName } from '../state/catalog';
 import { BOSS_INTRO_MS, EPIC_INTRO_MS, MatchController, SIGNAL_LABEL, signalHandText, type MatchSummary, type OnlineCfg, type PlayerInfo, type UiState } from '../state/controller';
 import type { SaveData, Settings } from '../state/store';
 import { isComplete, missionDef } from '../state/missions';
@@ -34,7 +34,7 @@ import { SignalChip, SignalIcon } from './SignalIcon';
 import { tableLayout } from './tableLayout';
 import { styleText } from '../state/ghost';
 import { ChipIcon } from './design';
-import { Avatar, Modal, PlayerName, RankBadge } from './common';
+import { Avatar, Modal, PlayerName, RankBadge, TitleBadge } from './common';
 import { rankedState } from '../state/ranked';
 import { SettingsPanel } from './screens/Settings';
 import { tutorialDeck } from './screens/Tutorial';
@@ -87,7 +87,7 @@ function TimeRing({ start, duration, size }: { start: number; duration: number; 
 }
 
 /** Momento do impacto de cada cena do Zap (para a tremida da mesa). */
-const ZAP_IMPACT_MS: Record<string, number> = { espacial: 780, pirata: 520, mitologia: 480, viking: 320, ninja: 1150, medieval: 560, mar: 400, bichos: 900, natal: 1100 };
+const ZAP_IMPACT_MS: Record<string, number> = { olimpo: 700, cofre: 1000, espacial: 780, pirata: 520, mitologia: 480, viking: 320, ninja: 1150, medieval: 560, mar: 400, bichos: 900, natal: 1100 };
 
 const WIDE_Q = '(min-width: 900px) and (min-aspect-ratio: 1/1)';
 
@@ -170,7 +170,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       stake: setup.stake,
       playerName: save.profile?.name ?? 'Você',
       playerAvatar: save.profile?.avatar ?? 'av01',
-      playerLook: { frame: save.equipped.frame, nameFx: save.equipped.nameFx, kit, kitMap: save.kitMaps[kit] ?? null },
+      playerLook: { frame: save.equipped.frame, nameFx: save.equipped.nameFx, title: save.equipped.title, kit, kitMap: save.kitMaps[kit] ?? null },
       settings: { ...save.settings, hints: save.settings.hints && setup.stake === null },
       humanProfile: save.humanProfile,
       seed: setup.seed,
@@ -319,6 +319,16 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const ownPhrases = PHRASES.filter((p) => !p.bot && (n > 2 || !p.team) && (!p.pack || save.owned.includes(`phrases:${p.pack}`)));
   const bubblesFor = (seat: Seat) => ui.bubbles.filter((b) => b.seat === seat);
   const lookOf = (p: PlayerInfo) => p.look;
+  // entrada mítica (pedido 55): moldura mítica faz o avatar entrar com cena de ~1,5 s no início da partida
+  const [entrance, setEntrance] = useState(true);
+  useEffect(() => {
+    const t = window.setTimeout(() => setEntrance(false), 1700);
+    return () => window.clearTimeout(t);
+  }, []);
+  const enterCls = (frame?: string) => {
+    const f = frame ? itemById(frame) : undefined;
+    return entrance && f && isMythic(f) ? 'myth-entrance' : '';
+  };
   /** Cada jogador tem o seu verso; o monte da mesa usa o verso fixo da casa. */
   const backOf = (seat: Seat) => (seat === me ? back : players[seat]?.look?.back ?? 'back:classico');
   const kitFor = (seat: Seat) => {
@@ -556,7 +566,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               className={`seat ${partner ? 'partner' : 'opp'} ${actor === p.seat ? 'turn' : ''} side-${side}`}
               style={{ left: box.x + box.w / 2, top: box.y, width: box.w }}
             >
-              <button className="seat-avatar" onClick={() => setPeek(peek === p.seat ? null : p.seat)} aria-label={`${p.name}${partner ? ', parceiro' : ', adversário'}`}>
+              <button className={`seat-avatar ${enterCls(lookOf(p).frame)}`} onClick={() => setPeek(peek === p.seat ? null : p.seat)} aria-label={`${p.name}${partner ? ', parceiro' : ', adversário'}`}>
                 <Avatar id={p.avatar} size={avatarSize} frame={lookOf(p).frame} team={partner ? 'us' : 'them'} />
                 {ringFor(p.seat, avatarSize + 14)}
                 {teamBadge(partner ? 'us' : 'them')}
@@ -572,6 +582,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                 <PlayerName name={shortName(p.name, Math.floor(box.w / 7.5))} fx={lookOf(p).nameFx} />
                 {p.rankPoints !== undefined ? <RankBadge points={p.rankPoints} size={14} /> : rankPts !== null && <RankBadge points={Math.max(0, rankPts + ((p.seat * 37) % 90) - 45)} size={14} />}
               </span>
+              {lookOf(p).title && <span className="seat-title"><TitleBadge id={lookOf(p).title} small /></span>}
               <div className={`mini-hand ${ph ? '' : 'fanned'}`} aria-label={`${view.handSizes[p.seat]} cartas`}>
                 {ph
                   ? ph.cards.map((c, i) => <CardView key={i} card={c} vira={view.vira} highlight={highlight} front={front} suits={suits} className="mini face" />)
@@ -613,6 +624,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                 <div className="peek" onClick={() => setPeek(null)}>
                   <Avatar id={p.avatar} size={44} frame={p.look.frame} />
                   <PlayerName name={p.name} fx={p.look.nameFx} />
+                  <TitleBadge id={p.look.title} small />
                   <span className="muted small">{partner ? 'Parceiro' : 'Adversário'}</span>
                   {p.ghost && (
                     <span className="ghost-note small">
@@ -792,7 +804,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       <div className="me-area">
         <div className="status-line">
           <div className={`me-tag ${actor === me ? 'turn' : ''}`}>
-            <span className="me-avatar">
+            <span className={`me-avatar ${enterCls(save.equipped.frame)}`}>
               <Avatar id={players[me].avatar} size={40} frame={save.equipped.frame} team="us" className={setBonus ? `set-bonus set-${setBonus.id}` : ''} />
               {ringFor(me, 54)}
               {teamBadge('us')}
@@ -800,6 +812,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             <span className="team-plate us">
               <PlayerName name={players[me].name} fx={save.equipped.nameFx} />
               {rankPts !== null && <RankBadge points={rankPts} size={16} />}
+              <TitleBadge id={save.equipped.title} small />
             </span>
             {view.dealer === me && <span className="dealer-chip static">Pé</span>}
             {voteChip(me)}

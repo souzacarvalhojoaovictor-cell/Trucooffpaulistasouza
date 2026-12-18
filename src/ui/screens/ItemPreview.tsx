@@ -6,7 +6,7 @@ import { DEFAULT_KIT_MAP, itemById, teamName, type ShopItem } from '../../state/
 import type { Equipped, SaveData } from '../../state/store';
 import { CardBack, CardView } from '../CardView';
 import { KitIcon, SuitShape } from '../cardArt';
-import { Avatar, Modal, PlayerName } from '../common';
+import { Avatar, Modal, PlayerName, TitleBadge } from '../common';
 import { TableFx } from '../themeArt';
 
 const C = (rank: Card['rank'], suit: Suit): Card => ({ rank, suit });
@@ -29,6 +29,8 @@ export function withItem(eq: Equipped, it: ShopItem): Equipped {
       return { ...eq, nameFx: it.id };
     case 'team':
       return { ...eq, teamUs: it.id };
+    case 'title':
+      return { ...eq, title: it.id };
     default:
       return eq;
   }
@@ -84,6 +86,8 @@ export function ItemThumb({ it, save }: { it: ShopItem; save: SaveData }) {
       const ph = PHRASES.find((p) => `phrases:${p.pack}` === it.id);
       return <span className="phr-preview">“{ph?.text ?? '…'}”</span>;
     }
+    case 'title':
+      return <TitleBadge id={it.id} />;
     case 'kit':
       return it.designs ? (
         <span className="thumb-cards">
@@ -182,6 +186,7 @@ export function PreviewTable({ it, save }: { it: ShopItem; save: SaveData }) {
           <span className="pv-name">
             <PlayerName name={name} fx={eq.nameFx} />
           </span>
+          <TitleBadge id={eq.title} />
         </div>
       );
   }

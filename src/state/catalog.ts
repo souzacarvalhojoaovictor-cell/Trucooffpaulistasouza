@@ -5,8 +5,8 @@ import { makeRng } from '../engine/rng';
  */
 import avatarData from '../generated/avatars.json';
 
-export type Rarity = 'comum' | 'incomum' | 'raro' | 'epico' | 'lendario';
-export type ItemKind = 'avatar' | 'frame' | 'name' | 'back' | 'front' | 'suits' | 'table' | 'team' | 'phrases' | 'kit';
+export type Rarity = 'comum' | 'incomum' | 'raro' | 'epico' | 'lendario' | 'mitico';
+export type ItemKind = 'avatar' | 'frame' | 'name' | 'back' | 'front' | 'suits' | 'table' | 'team' | 'phrases' | 'kit' | 'title';
 
 export const RARITY: Record<Rarity, { label: string; color: string; min: number; max: number }> = {
   comum: { label: 'Comum', color: '#9aa0a6', min: 50, max: 150 },
@@ -14,8 +14,14 @@ export const RARITY: Record<Rarity, { label: string; color: string; min: number;
   raro: { label: 'Raro', color: '#3d8bfd', min: 400, max: 900 },
   epico: { label: 'Épico', color: '#a259ff', min: 900, max: 2000 },
   lendario: { label: 'Lendário', color: '#e8b931', min: 2000, max: 5000 },
+  // pedido 55: acima do Lendário; nunca à venda, em baú ou em código de presente
+  mitico: { label: 'Mítico', color: '#ff3b5c', min: 0, max: 0 },
 };
+/** Raridades da loja, dos baús e dos filtros (o Mítico fica de fora: só Jornada e conquistas). */
+export type ShopRarity = Exclude<Rarity, 'mitico'>;
 export const RARITY_ORDER: Rarity[] = ['comum', 'incomum', 'raro', 'epico', 'lendario'];
+export const ALL_RARITIES: Rarity[] = [...RARITY_ORDER, 'mitico'];
+export const isMythic = (it: { rarity: Rarity } | undefined) => it?.rarity === 'mitico';
 
 export const CATEGORIES: { kind: ItemKind; label: string }[] = [
   { kind: 'avatar', label: 'Avatares' },
@@ -57,6 +63,8 @@ export interface ShopItem {
   set?: string;
   /** Peça de evento sazonal (só se ganha nas missões do evento). */
   event?: 'natal' | 'reveillon';
+  /** Mítico/título: conquista (ou prêmio da Jornada) que dá o item; ver state/mythic.ts. */
+  from?: string;
 }
 
 // ------------------------------------------------------------- avatares
@@ -131,7 +139,7 @@ AVATAR_GENDER['tema-lobisomem'] = 'm';
 AVATAR_GENDER['tema-pirata'] = 'f';
 AVATAR_GENDER['tema-realeza'] = 'm';
 export const SHOP_AVATARS = avatarItems.map((a) => a.avatar!);
-const JOURNEY_AVATARS = ['jornada-dono-boteco', 'jornada-banqueiro', 'jornada-lenda', 'natal-gorro'];
+const JOURNEY_AVATARS = ['jornada-dono-boteco', 'jornada-banqueiro', 'jornada-lenda', 'natal-gorro', 'mitico-disciplinado'];
 
 export function avatarUrl(id: string): string {
   return `${import.meta.env.BASE_URL}avatars/${id}.svg`;
@@ -355,6 +363,39 @@ const JOURNEY_NEW: ShopItem[] = [
   { id: 'kit:fichas', kind: 'kit', name: 'Fichas Marcadas', rarity: 'epico', price: 0, animated: true, designs: ['poker-hand', 'rolling-dices', 'money-stack', 'ace', 'two-coins', 'pocket-watch'], theme: { bg: 'linear-gradient(160deg,#eafff2,#a8d8b8)', ring: '#0f4a30' } },
 ];
 ALL_ITEMS.push(...JOURNEY_NEW);
+
+// ------------------------------------------------------------- míticos e títulos (pedido 55)
+const MYTH = (from: string) => ({ rarity: 'mitico' as const, price: 0, from, animated: true });
+/** Peças míticas novas (fora o conjunto Lenda do Truco e a Estrela Suprema, que viraram míticos). */
+export const MYTHIC_NEW: ShopItem[] = [
+  { id: 'suits:lenda', kind: 'suits', name: 'Naipes da Lenda', rarity: 'mitico', price: 0, desc: 'Carmim e ouro com brilho prismático e filete dourado.' },
+  { id: 'phrases:lenda', kind: 'phrases', name: 'Voz da Lenda', rarity: 'mitico', price: 0, desc: '"Curvem-se à Lenda!", "Essa mesa é minha"…' },
+  { id: 'kit:cofre-magnata', kind: 'kit', name: 'Cofre do Magnata', ...MYTH('mitico-magnata'), exclusive: 'Conquista mítica O Magnata', designs: ['gold-bar', 'bank', 'money-stack', 'diamond-ring', 'two-coins', 'cash'], theme: { bg: 'linear-gradient(160deg,#fff8e0,#e8c870)', ring: '#7a0a1e' }, desc: 'Zap: chuva de barras de ouro e o cofre explodindo no meio da mesa.' },
+  { id: 'frame:invicto', kind: 'frame', name: 'Invicto', ...MYTH('mitico-invicto'), fx: 'fr-invicto', exclusive: 'Conquista mítica Invicto', desc: 'Anel de lâminas carmim e ouro girando em volta de um escudo de luz.' },
+  { id: 'name:coroa-fogo', kind: 'name', name: 'Coroa de Fogo', ...MYTH('mitico-topo'), fx: 'nfx-coroa-fogo', exclusive: 'Conquista mítica Topo da Tabela', desc: 'Letras em brasa carmim e ouro com uma coroa de chamas por cima.' },
+  { id: 'table:galeria-lendas', kind: 'table', name: 'Galeria das Lendas', ...MYTH('mitico-colecionador'), fx: 'tb-galeria', exclusive: 'Conquista mítica Colecionador Supremo', css: 'radial-gradient(ellipse at 50% 42%,rgba(255,215,140,.22),transparent 58%),repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 2px,transparent 2px 64px),linear-gradient(160deg,#4a0a18,#1e040a)', desc: 'Salão de museu: quadros dourados nas paredes, holofote passando e piso de mármore carmim.' },
+  { id: 'back:panteao-rivais', kind: 'back', name: 'Panteão dos Rivais', ...MYTH('mitico-rivais'), fx: 'bk-panteao', exclusive: 'Conquista mítica Senhor dos Rivais', desc: 'Os 10 rivais derrotados em medalhões girando em volta de uma coroa de louros.' },
+  { id: 'avatar:mitico-disciplinado', kind: 'avatar', name: 'O Disciplinado', ...MYTH('mitico-disciplina'), avatar: 'mitico-disciplinado', exclusive: 'Conquista mítica Disciplina de Ferro', desc: 'Faixa carmim na testa, quimono negro e faixa dourada de quem nunca falta.' },
+];
+/** Títulos (embaixo do nome na mesa, no perfil e para os amigos). */
+export const TITLES: ShopItem[] = [
+  { id: 'title:nenhum', kind: 'title', name: 'Sem título', rarity: 'comum', price: 0 },
+  { id: 'title:estreante', kind: 'title', name: 'Estreante', rarity: 'comum', price: 0, from: 'primeira', exclusive: 'Conquista Primeira vitória' },
+  { id: 'title:conectado', kind: 'title', name: 'Conectado', rarity: 'incomum', price: 0, from: 'online-1', exclusive: 'Conquista Primeira partida online' },
+  { id: 'title:truqueiro', kind: 'title', name: 'Truqueiro de Respeito', rarity: 'raro', price: 0, from: 'vitorias50', exclusive: 'Conquista Truqueiro de respeito' },
+  { id: 'title:duelista', kind: 'title', name: 'Duelista', rarity: 'raro', price: 0, from: 'duelo10', exclusive: 'Conquista Duelista' },
+  { id: 'title:rei-boteco', kind: 'title', name: 'Rei do Boteco', rarity: 'epico', price: 0, from: 'vitorias200', exclusive: 'Conquista Rei do boteco' },
+  { id: 'title:lenda-do-truco', kind: 'title', name: 'Lenda do Truco', ...MYTH('mitico-lenda'), fx: 'tt-lenda', exclusive: 'Jornada · vencer a fase 100' },
+  { id: 'title:perfeicao', kind: 'title', name: 'Perfeição', ...MYTH('mitico-perfeicao'), fx: 'tt-perfeicao', exclusive: 'Jornada · 300 estrelas' },
+  { id: 'title:magnata', kind: 'title', name: 'O Magnata', ...MYTH('mitico-magnata'), fx: 'tt-magnata', exclusive: 'Conquista mítica O Magnata' },
+  { id: 'title:invicto', kind: 'title', name: 'Invicto', ...MYTH('mitico-invicto'), fx: 'tt-invicto', exclusive: 'Conquista mítica Invicto' },
+  { id: 'title:lenda-ranqueado', kind: 'title', name: 'Lenda do Ranqueado', ...MYTH('mitico-topo'), fx: 'tt-ranqueado', exclusive: 'Conquista mítica Topo da Tabela' },
+  { id: 'title:colecionador', kind: 'title', name: 'Colecionador Supremo', ...MYTH('mitico-colecionador'), fx: 'tt-colecionador', exclusive: 'Conquista mítica Colecionador Supremo' },
+  { id: 'title:senhor-rivais', kind: 'title', name: 'Senhor dos Rivais', ...MYTH('mitico-rivais'), fx: 'tt-rivais', exclusive: 'Conquista mítica Senhor dos Rivais' },
+  { id: 'title:disciplina', kind: 'title', name: 'Disciplina de Ferro', ...MYTH('mitico-disciplina'), fx: 'tt-disciplina', exclusive: 'Conquista mítica Disciplina de Ferro' },
+];
+ALL_ITEMS.push(...MYTHIC_NEW, ...TITLES);
+AVATAR_GENDER['mitico-disciplinado'] = 'u';
 AVATAR_GENDER['jornada-dono-boteco'] = 'm';
 AVATAR_GENDER['jornada-banqueiro'] = 'm';
 AVATAR_GENDER['jornada-lenda'] = 'u';
@@ -400,18 +441,20 @@ export const JOURNEY_PRIZES: { id: string; level?: number; stars?: number; name?
   { id: 'avatar:jornada-banqueiro', level: 70 },
   { id: 'back:ouro', level: 80, name: 'Cofre de Ouro' },
   { id: 'frame:diamantes', level: 90, name: 'Coroa da Mesa' },
-  // conjunto lendário "Lenda do Truco" (fase 100)
-  { id: 'avatar:jornada-lenda', level: 100, set: 'lenda' },
-  { id: 'frame:cartas', level: 100, name: 'Aura da Lenda', set: 'lenda' },
-  { id: 'name:fogo', level: 100, name: 'Chama da Lenda', set: 'lenda' },
-  { id: 'back:naipes', level: 100, name: 'Chuva de Naipes da Lenda', set: 'lenda' },
-  { id: 'front:holo', level: 100, name: 'Corte Lendária', set: 'lenda' },
-  { id: 'table:estrelas', level: 100, name: 'Mesa dos Lendários', set: 'lenda' },
-  { id: 'team:lendas', level: 100, set: 'lenda' },
-  { id: 'kit:mitologia', level: 100, name: 'Panteão da Lenda', set: 'lenda' },
+  // conjunto "Lenda do Truco" (fase 100): MÍTICO desde o pedido 55
+  { id: 'avatar:jornada-lenda', level: 100, set: 'lenda', rarity: 'mitico' },
+  { id: 'frame:cartas', level: 100, name: 'Aura da Lenda', set: 'lenda', rarity: 'mitico' },
+  { id: 'name:fogo', level: 100, name: 'Chama da Lenda', set: 'lenda', rarity: 'mitico' },
+  { id: 'back:naipes', level: 100, name: 'Chuva de Naipes da Lenda', set: 'lenda', rarity: 'mitico' },
+  { id: 'front:holo', level: 100, name: 'Corte Lendária', set: 'lenda', rarity: 'mitico' },
+  { id: 'suits:lenda', level: 100, set: 'lenda', rarity: 'mitico' },
+  { id: 'table:estrelas', level: 100, name: 'Mesa dos Lendários', set: 'lenda', rarity: 'mitico' },
+  { id: 'team:lendas', level: 100, set: 'lenda', rarity: 'mitico' },
+  { id: 'phrases:lenda', level: 100, set: 'lenda', rarity: 'mitico' },
+  { id: 'kit:mitologia', level: 100, name: 'Panteão da Lenda', set: 'lenda', rarity: 'mitico' },
   // marcos de estrelas
   { id: 'team:estrela-boteco', stars: 30 },
-  { id: 'frame:estrela-suprema', stars: 300 },
+  { id: 'frame:estrela-suprema', stars: 300, rarity: 'mitico' },
 ];
 for (const p of JOURNEY_PRIZES) {
   const it = ALL_ITEMS.find((i) => i.id === p.id);
@@ -500,7 +543,7 @@ export function ownedAvatars(owned: string[]): string[] {
 /** Progresso da coleção: por categoria e total (todos os itens do jogo). */
 export function collectionProgress(owned: string[]) {
   const byKind = CATEGORIES.map((c) => {
-    const all = itemsOf(c.kind);
+    const all = itemsOf(c.kind).filter((i) => !isMythic(i));
     return { kind: c.kind, label: c.label, have: all.filter((i) => isOwned(owned, i.id)).length, total: all.length };
   });
   return { byKind, have: byKind.reduce((a, k) => a + k.have, 0), total: byKind.reduce((a, k) => a + k.total, 0) };
@@ -518,7 +561,7 @@ export const DEFAULT_KIT_MAP: [number, number, number, number] = [0, 1, 2, 3];
 // ------------------------------------------------------------- loja rotativa
 
 /** Chance relativa de cada raridade no sorteio (quanto mais raro, menor). */
-export const RARITY_WEIGHT: Record<Rarity, number> = { comum: 50, incomum: 28, raro: 14, epico: 6, lendario: 2 };
+export const RARITY_WEIGHT: Record<Rarity, number> = { comum: 50, incomum: 28, raro: 14, epico: 6, lendario: 2, mitico: 0 };
 export type ShopRotation = 'dia' | 'semana';
 /** Quantidade de itens: diária 4–6, semanal 8–10 (sorteada junto com os itens). */
 export const ROTATION_SIZE: Record<ShopRotation, [number, number]> = { dia: [4, 6], semana: [8, 10] };

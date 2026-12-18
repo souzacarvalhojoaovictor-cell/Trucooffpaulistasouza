@@ -12,6 +12,8 @@ export interface BotLook {
   kitMap: [number, number, number, number] | null;
   /** Verso do baralho deste bot (cada jogador tem o seu). */
   back?: string;
+  /** Título equipado (pedido 55), mostrado embaixo do nome. */
+  title?: string;
 }
 
 /** Raridades sorteadas para os bots em cada lobby (com peso). */

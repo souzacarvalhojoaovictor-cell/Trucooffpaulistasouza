@@ -3,6 +3,7 @@ import { registerSW } from 'virtual:pwa-register';
 import { App } from './ui/App';
 import './ui/styles.css';
 import './ui/theme.css';
+import './ui/mythic.css';
 
 createRoot(document.getElementById('root')!).render(<App />);
 

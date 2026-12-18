@@ -30,6 +30,8 @@ export const SUIT_STYLES: Record<string, SuitStyle> = {
   'suits:pirata': { red: '#a8241a', dark: '#3a2412', mode: 'classic', gold: true },
   'suits:realeza': { red: '#b0102a', dark: '#0d0d14', mode: 'geo', gold: true },
   'suits:natal': { red: '#d0141e', dark: '#145a30', mode: 'classic', gold: true },
+  // pedido 55: mítico da Lenda do Truco
+  'suits:lenda': { red: '#c0102e', dark: '#2a0610', mode: 'geo', gold: true, glow: true },
 };
 
 export function suitColor(suit: Suit, set = 'suits:classicos'): string {

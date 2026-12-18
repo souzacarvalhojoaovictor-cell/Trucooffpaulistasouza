@@ -3,6 +3,7 @@ import { ALL_ITEMS, CATEGORIES, collectionProgress, isOwned, THEMES, themeItems 
 import { BOSSES, LEVELS, MILESTONES, WORLDS, isSeries, levelById, totalStars } from './journey';
 import type { ModeKey, ModeStats, SaveData } from './store';
 import { bestRivalWins, RIVALS, rivalsBeaten } from './rivals';
+import { MYTHICS, syncMythic } from './mythic';
 
 export interface Achievement {
   id: string;
@@ -11,6 +12,8 @@ export interface Achievement {
   reward: number;
   /** Conquistas com marco: progresso atual e alvo, calculados do save. Sem isso, é por evento na partida. */
   goal?: (s: SaveData) => [number, number];
+  /** Conquista mítica (pedido 55). */
+  mythic?: boolean;
 }
 
 const total = (s: SaveData, k: keyof ModeStats) => Object.values(s.stats).reduce((a, m) => a + (m[k] ?? 0), 0);
@@ -104,6 +107,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'duelo1', name: 'Mesma mão, melhor jogo', desc: 'Vença um duelo contra um amigo', reward: 150, goal: (s) => [s.duelStats?.w ?? 0, 1] },
   { id: 'duelo10', name: 'Duelista', desc: 'Vença 10 duelos contra amigos', reward: 500, goal: (s) => [s.duelStats?.w ?? 0, 10] },
   { id: 'rivaltodos', name: 'Ninguém escapa', desc: `Vença todos os ${RIVALS.length} rivais`, reward: 600, goal: (s) => [rivalsBeaten(s), RIVALS.length] },
+  // pedido 55: conquistas míticas (dão itens míticos e título; ver state/mythic.ts)
+  ...MYTHICS.filter((m) => m.source === 'conquista').map((m) => ({ id: m.id, name: m.name, desc: m.desc, reward: m.reward, goal: m.goal, mythic: true })),
 ];
 
 /** Progresso exibido: marcos pelo save; por evento, 0/1 ou 1/1. */
@@ -125,10 +130,16 @@ export function syncAchievements(s: SaveData, now = new Date()): { save: SaveDat
     const [have, t] = a.goal(s);
     if (t > 0 && have >= t) unlocked.push(a.id);
   }
-  if (!unlocked.length) return { save: s, unlocked };
-  const achievements = { ...s.achievements };
-  for (const id of unlocked) achievements[id] = now.toISOString();
-  return { save: { ...s, achievements }, unlocked };
+  let save = s;
+  if (unlocked.length) {
+    const achievements = { ...s.achievements };
+    for (const id of unlocked) achievements[id] = now.toISOString();
+    save = { ...s, achievements };
+  }
+  // míticos: entrega os itens e títulos (inclusive retroativos) — idempotente
+  const m = syncMythic(save, now);
+  for (const id of m.unlocked) if (!unlocked.includes(id)) unlocked.push(id);
+  return { save: m.save, unlocked };
 }
 
 export function claimableAchievements(s: SaveData): string[] {

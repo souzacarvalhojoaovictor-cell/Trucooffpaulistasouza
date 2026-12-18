@@ -10,12 +10,21 @@ export function Avatar({ id, size = 48, frame, className = '', style, team }: { 
   const it = frame ? itemById(frame) : undefined;
   const f = it?.css;
   const fx = it?.fx;
+  const mythic = it?.rarity === 'mitico';
   return (
     <span
-      className={`avatar ${team ? 'team-' + team : ''} ${fx ? 'frame-fx ' + fx : ''} ${className}`}
+      className={`avatar ${team ? 'team-' + team : ''} ${fx ? 'frame-fx ' + fx : ''} ${mythic ? 'frame-mythic' : ''} ${className}`}
       style={{ width: size, height: size, ...(f || fx ? { background: f, padding: Math.max(3, Math.round(size / 16)) } : {}), ...style }}
     >
       <img src={avatarUrl(id)} alt="" width={size} height={size} draggable={false} />
+      {mythic && <i className="myth-aura" aria-hidden />}
+      {fx === 'fr-invicto' && (
+        <i className="invicto-blades" aria-hidden>
+          {Array.from({ length: 8 }, (_, k) => (
+            <b key={k} style={{ ['--k' as string]: k } as CSSProperties} />
+          ))}
+        </i>
+      )}
       {fx === 'fr-cartas' && (
         <i className="orbit" aria-hidden>
           <b />
@@ -103,11 +112,24 @@ export function Segmented<T extends string | number>({ label, value, options, on
 /** Nome do jogador com o efeito de nome equipado. */
 export function PlayerName({ name, fx }: { name: string; fx?: string }) {
   const key = fx && fx !== 'name:padrao' ? fx.replace('name:', 'nfx-') : '';
+  const mythic = !!fx && itemById(fx)?.rarity === 'mitico';
   // a pílula (fundo) fica no span de fora; o efeito (gradiente recortado no texto) no de dentro,
   // senão o fundo da pílula apaga o gradiente e o texto transparente some
   return (
     <span className="pname" title={name}>
-      <span className={`pname-text ${key}`}>{name}</span>
+      <span className={`pname-text ${key} ${mythic ? 'nfx-mythic' : ''}`}>{name}</span>
+      {fx === 'name:coroa-fogo' && <i className="fire-crown" aria-hidden />}
+    </span>
+  );
+}
+
+/** Título embaixo do nome (pedido 55). Os míticos têm texto animado. */
+export function TitleBadge({ id, small }: { id?: string; small?: boolean }) {
+  const it = id && id !== 'title:nenhum' ? itemById(id) : undefined;
+  if (!it || it.kind !== 'title') return null;
+  return (
+    <span className={`title-badge r-${it.rarity} ${it.rarity === 'mitico' ? 'tt-mythic' : ''} ${it.fx ?? ''} ${small ? 'small' : ''}`} style={{ ['--rar' as string]: RARITY[it.rarity].color } as CSSProperties}>
+      <span className="tt-text">{it.name}</span>
     </span>
   );
 }

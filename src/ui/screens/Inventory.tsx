@@ -2,12 +2,13 @@ import { eventPhase } from '../../state/event';
 import { CheckCircle, Clock, Funnel, LockSimple, Sparkle, Star, Storefront } from '@phosphor-icons/react';
 import { activeFilters, applyFilter, DEFAULT_FILTER, GROUPS, SORTS, type InvFilter } from '../../state/invFilter';
 import { useState } from 'react';
-import { shopAvailability, collectionProgress, isOwned, itemsOf, RARITY, RARITY_ORDER, THEMES, type ItemKind, type Rarity, type ShopItem } from '../../state/catalog';
+import { shopAvailability, collectionProgress, isMythic, isOwned, itemById, itemsOf, RARITY, RARITY_ORDER, THEMES, TITLES, type ItemKind, type Rarity, type ShopItem } from '../../state/catalog';
+import { MYTHICS, mythicOfItem, mythicProgress, mythicUnlocked, type MythicDef } from '../../state/mythic';
 import { activeSetBonus, equipTheme, isEquipped, themeProgress } from '../../state/themes';
 import { KitIcon } from '../cardArt';
 import type { SaveData } from '../../state/store';
 import { Header } from '../App';
-import { Coins, Modal, RarityTag } from '../common';
+import { Coins, Modal, RarityTag, TitleBadge } from '../common';
 import { KitBuilder, PreviewTable } from './ItemPreview';
 import { countdown, ShelfItem } from './Shop';
 
@@ -21,7 +22,7 @@ interface Props {
 }
 
 export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Props) {
-  const [tab, setTab] = useState<ItemKind | 'colecoes'>('avatar');
+  const [tab, setTab] = useState<ItemKind | 'colecoes' | 'miticos'>('avatar');
   const [open, setOpen] = useState<ShopItem | null>(null);
   const [builder, setBuilder] = useState<string | null>(null);
   const eq = save.equipped;
@@ -37,7 +38,9 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
       /* sem armazenamento */
     }
   };
-  const allOfKind = tab === 'colecoes' ? [] : itemsOf(tab);
+  // míticos que você não tem ficam só na aba Míticos (com o requisito)
+  const allOfKind = tab === 'colecoes' || tab === 'miticos' || tab === 'title' ? [] : itemsOf(tab).filter((i) => !isMythic(i) || has(i));
+  const grid = tab !== 'colecoes' && tab !== 'miticos' && tab !== 'title';
   const items = applyFilter(allOfKind, filter, has);
   const nActive = activeFilters(filter);
   const prog = collectionProgress(save.owned);
@@ -91,6 +94,9 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
         </div>
       </div>
       <div className="cat-chips" role="tablist">
+        <button role="tab" aria-selected={tab === 'miticos'} className={`chip myth-chip ${tab === 'miticos' ? 'on' : ''}`} onClick={() => setTab('miticos')}>
+          Míticos <small className="tabnum">{MYTHICS.filter((m) => mythicUnlocked(save, m)).length}/{MYTHICS.length}</small>
+        </button>
         <button role="tab" aria-selected={tab === 'colecoes'} className={`chip theme-chip ${tab === 'colecoes' ? 'on' : ''}`} onClick={() => setTab('colecoes')}>
           Coleções <small className="tabnum">{THEMES.length}</small>
         </button>
@@ -99,7 +105,26 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
             {c.label} <small className="tabnum">{c.have}/{c.total}</small>
           </button>
         ))}
+        <button role="tab" aria-selected={tab === 'title'} className={`chip ${tab === 'title' ? 'on' : ''}`} onClick={() => setTab('title')}>
+          Títulos <small className="tabnum">{TITLES.filter((t) => has(t)).length}/{TITLES.length}</small>
+        </button>
       </div>
+      {tab === 'miticos' && <MythicTab save={save} onOpen={setOpen} />}
+      {tab === 'title' && (
+        <div className="title-list">
+          <p className="small muted center">O título aparece embaixo do seu nome na mesa, no perfil e para os amigos.</p>
+          {TITLES.map((t) => {
+            const own = has(t);
+            const on = eq.title === t.id;
+            return (
+              <button key={t.id} className={`title-row ${own ? '' : 'locked'}`} onClick={() => (own ? equip(t) : setOpen(t))}>
+                {t.id === 'title:nenhum' ? <span className="muted">Sem título</span> : <TitleBadge id={t.id} />}
+                <span className={`tr-how ${on ? 'ok' : ''}`}>{on ? 'Em uso' : own ? 'Usar' : t.exclusive}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
       {tab === 'colecoes' && (
         <div className="theme-list">
           {THEMES.map((t) => {
@@ -160,7 +185,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
           })}
         </div>
       )}
-      {tab !== 'colecoes' && <div className="coll-line small">
+      {grid && <div className="coll-line small">
         <span>
           {cur.label} {cur.have}/{cur.total}
         </span>
@@ -171,7 +196,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
           <Funnel size={16} weight={nActive ? 'fill' : 'bold'} /> Filtros{nActive ? <span className="filter-count">{nActive}</span> : null}
         </button>
       </div>}
-      {tab !== 'colecoes' && nActive > 0 && (
+      {grid && nActive > 0 && (
         <p className="small muted filter-summary">
           Mostrando {items.length} de {allOfKind.length} ·{' '}
           <button className="btn link" onClick={() => setF(DEFAULT_FILTER)}>
@@ -179,7 +204,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
           </button>
         </p>
       )}
-      {tab !== 'colecoes' && items.length === 0 && <p className="muted center">Nenhum item com esses filtros.</p>}
+      {grid && items.length === 0 && <p className="muted center">Nenhum item com esses filtros.</p>}
       {filtersOpen && <FilterSheet value={filter} onChange={setF} onClose={() => setFiltersOpen(false)} />}
       {tab === 'avatar' && <p className="small muted center">Toque num avatar liberado para usar. Os bloqueados se desbloqueiam na loja.</p>}
       <div className="shelf grid">
@@ -218,7 +243,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
             <RarityTag rarity={open.rarity} />
           </div>
           <PreviewTable it={open} save={save} />
-          {!has(open) && open.event ? <EventLocked it={open} /> : !has(open) && open.journey ? <JourneyLocked it={open} onGo={() => onJourney(open.journey!.level)} /> : !has(open) && <LockedInfo it={open} save={save} onShop={() => onShop(open.id)} onWish={() => {
+          {!has(open) && (isMythic(open) || open.kind === 'title') ? <MythicLocked it={open} save={save} /> : !has(open) && open.event ? <EventLocked it={open} /> : !has(open) && open.journey ? <JourneyLocked it={open} onGo={() => onJourney(open.journey!.level)} /> : !has(open) && <LockedInfo it={open} save={save} onShop={() => onShop(open.id)} onWish={() => {
             const on = save.wishlist.includes(open.id);
             update((s) => ({ ...s, wishlist: on ? s.wishlist.filter((x) => x !== open.id) : [...s.wishlist, open.id] }));
             flash(on ? 'Saiu da lista de desejos' : 'Na lista de desejos: avisaremos na loja');
@@ -269,6 +294,93 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
           }}
         />
       )}
+    </div>
+  );
+}
+
+/** Aba Míticos (pedido 55): todas as recompensas míticas, com requisito e barra de progresso. */
+function MythicTab({ save, onOpen }: { save: SaveData; onOpen: (it: ShopItem) => void }) {
+  return (
+    <div className="myth-list">
+      <p className="small muted myth-intro">Os itens mais raros do jogo. Nunca aparecem na loja, em baús ou em presentes: só pela Jornada e pelas conquistas mais difíceis.</p>
+      {MYTHICS.map((m) => (
+        <MythicCard key={m.id} m={m} save={save} onOpen={onOpen} />
+      ))}
+    </div>
+  );
+}
+
+function MythicCard({ m, save, onOpen }: { m: MythicDef; save: SaveData; onOpen: (it: ShopItem) => void }) {
+  const done = mythicUnlocked(save, m);
+  const [have, t] = mythicProgress(save, m);
+  return (
+    <section className={`myth-card ${done ? '' : 'locked'}`} data-myth={m.id}>
+      <div className="myth-head">
+        <span className="myth-src">{m.source === 'jornada' ? 'JORNADA' : 'CONQUISTA'}</span>
+        <div>
+          <b>{m.name}</b>
+          <small>{m.desc}</small>
+        </div>
+        {done && (
+          <span className="myth-ok">
+            <CheckCircle size={14} weight="fill" /> Liberado
+          </span>
+        )}
+      </div>
+      {!done && (
+        <div className="myth-prog">
+          <span className="tabnum">
+            {have}/{t} {m.unit}
+          </span>
+          <div className="myth-bar">
+            <i style={{ width: `${t ? Math.round((have / t) * 100) : 0}%` }} />
+          </div>
+        </div>
+      )}
+      <div className="myth-items">
+        {m.items.map((id) => {
+          const it = itemById(id)!;
+          const own = isOwned(save.owned, id);
+          return (
+            <ShelfItem
+              key={id}
+              it={it}
+              save={save}
+              locked={!own}
+              onOpen={() => onOpen(it)}
+              footer={
+                own ? (
+                  <span className="small ok">Seu</span>
+                ) : (
+                  <span className="small muted">
+                    <LockSimple size={12} weight="bold" /> Bloqueado
+                  </span>
+                )
+              }
+            />
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+/** Detalhe de um mítico ou título bloqueado: como conseguir e quanto falta. */
+function MythicLocked({ it, save }: { it: ShopItem; save: SaveData }) {
+  const m = mythicOfItem(it.id);
+  if (!m) return <p className="small muted">{it.exclusive ?? 'Ganhe numa conquista.'}</p>;
+  const [have, t] = mythicProgress(save, m);
+  return (
+    <div className="myth-prog">
+      <span>
+        <b>{m.source === 'jornada' ? 'Jornada' : 'Conquista mítica'}:</b> {m.desc}
+      </span>
+      <span className="tabnum">
+        {have}/{t} {m.unit}
+      </span>
+      <div className="myth-bar">
+        <i style={{ width: `${t ? Math.round((have / t) * 100) : 0}%` }} />
+      </div>
     </div>
   );
 }

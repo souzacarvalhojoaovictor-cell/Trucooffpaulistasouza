@@ -34,6 +34,8 @@ export interface KitStyle {
   pattern?: 'runes' | 'scales' | 'dots';
   frame?: 'knot' | 'classic';
   scene?: KitScene;
+  /** Mítico (pedido 55): borda carmim-ouro com brilho prismático na manilha. */
+  mythic?: boolean;
 }
 
 /** Visual de cada kit no novo padrão. */
@@ -57,13 +59,15 @@ export const KIT_STYLES: Record<string, KitStyle> = {
   'kit:realeza': { tier: 'lendario', ink: '#2a0610', accent: '#ffd98a', fill: ['#fff6d8', '#c0405a'], scene: 'velvet' },
   'kit:fichas': { tier: 'epico', ink: '#0b2a1c', accent: '#ffd76a', fill: ['#f2fff6', '#1f7a4a'], scene: 'velvet' },
   'kit:natal': { tier: 'lendario', ink: '#3a0a0e', accent: '#ffd76a', fill: ['#fff6f2', '#c8141e'], scene: 'snow' },
-  'kit:mitologia': { tier: 'lendario', ink: '#2a1606', accent: '#f3d98b', fill: ['#fff0b0', '#b0761a'], scene: 'olympus' },
+  'kit:mitologia': { tier: 'lendario', ink: '#2a1606', accent: '#f3d98b', fill: ['#fff0b0', '#b0761a'], scene: 'olympus', mythic: true },
+  // pedido 55
+  'kit:cofre-magnata': { tier: 'lendario', ink: '#3a0610', accent: '#ffd76a', fill: ['#fff6d8', '#c0102e'], scene: 'velvet', mythic: true },
 };
 
 /** Kits ainda no formato antigo usam um estilo genérico da raridade. */
 export function kitStyleOf(id: string, rarity: string, ring = '#7a5a25'): KitStyle {
   if (KIT_STYLES[id]) return KIT_STYLES[id];
-  const tier: KitTier = rarity === 'lendario' ? 'lendario' : rarity === 'epico' ? 'epico' : rarity === 'raro' ? 'raro' : 'incomum';
+  const tier: KitTier = rarity === 'lendario' || rarity === 'mitico' ? 'lendario' : rarity === 'epico' ? 'epico' : rarity === 'raro' ? 'raro' : 'incomum';
   return {
     tier,
     ink: ring,
@@ -186,6 +190,21 @@ export function KitFace({ card, design, style: k, front, suits, zap, animate = t
         </g>
         {k.tier === 'lendario' && <Legendary k={k} id={id} />}
         <rect x="0" y="0" width="250" height="350" fill={`url(#${id('foil')})`} className="kf-foil" style={{ mixBlendMode: 'overlay' }} />
+        {k.mythic && (
+          <g className="kf-mythic" aria-hidden>
+            <defs>
+              <linearGradient id={id('myth')} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#ff3b5c" />
+                <stop offset="0.25" stopColor="#ffd76a" />
+                <stop offset="0.5" stopColor="#7ae0ff" />
+                <stop offset="0.75" stopColor="#c08aff" />
+                <stop offset="1" stopColor="#ff3b5c" />
+              </linearGradient>
+            </defs>
+            <rect x="9" y="9" width="232" height="332" rx="16" fill="none" stroke={`url(#${id('myth')})`} strokeWidth="7" className="kf-myth-edge" />
+            <rect x="17" y="17" width="216" height="316" rx="11" fill="none" stroke="#ffd76a" strokeOpacity="0.7" strokeWidth="2" />
+          </g>
+        )}
       </g>
     );
   }

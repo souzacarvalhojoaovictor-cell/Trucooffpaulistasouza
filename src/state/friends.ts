@@ -9,6 +9,7 @@ import { collectionProgress } from './catalog';
 import { isLegend, totalStars } from './journey';
 import { rankedState, rankLabel, divisionOf } from './ranked';
 import type { SaveData } from './store';
+import { MYTHICS, mythicUnlocked } from './mythic';
 
 /** 'on' = amigo; 'off' = removido (texto, para a junção da nuvem não ressuscitar). */
 export type FriendList = Record<string, 'on' | 'off'>;
@@ -20,6 +21,9 @@ export interface PublicSummary {
   frame: string;
   nameFx: string;
   title?: string;
+  /** Míticos liberados e o mais recente dos últimos 7 dias (aviso no ranking). */
+  mythics?: number;
+  mythicNews?: { name: string; at: string } | null;
   games: number;
   wins: number;
   pct: number;
@@ -65,6 +69,9 @@ export function summarize(username: string, sv: SaveData, today: string): Public
     avatar: sv.profile?.avatar ?? 'av01',
     frame: sv.equipped?.frame ?? 'frame:nenhuma',
     nameFx: sv.equipped?.nameFx ?? 'name:padrao',
+    title: sv.equipped?.title ?? 'title:nenhum',
+    mythics: MYTHICS.filter((m) => mythicUnlocked(sv, m)).length,
+    mythicNews: mythicNews(sv, today),
     games,
     wins,
     pct: games ? Math.round((wins / games) * 100) : 0,
@@ -84,6 +91,18 @@ export function summarize(username: string, sv: SaveData, today: string): Public
     team: sv.equipped?.teamUs ?? 'team:nos',
     style: ghostStyle(sv.humanProfile),
   };
+}
+
+/** Mítico conquistado nos últimos 7 dias, para avisar os amigos no ranking. */
+export function mythicNews(sv: SaveData, today: string): { name: string; at: string } | null {
+  const limit = new Date(`${today}T00:00:00`).getTime() - 7 * 86400000;
+  let best: { name: string; at: string } | null = null;
+  for (const m of MYTHICS) {
+    const at = sv.achievements?.[m.id];
+    if (!at || new Date(at).getTime() < limit) continue;
+    if (!best || at > best.at) best = { name: m.name, at };
+  }
+  return best;
 }
 
 export type FriendMetric = 'wins' | 'pct' | 'stars' | 'collection' | 'rank' | 'daily' | 'streak';

@@ -99,6 +99,10 @@ export interface SaveData {
   duelStats?: import('./duel').DuelStats;
   /** Presentes enviados hoje/nesta semana (pedido 32.9). */
   giftLog?: import('./presents').GiftLog;
+  /** Contadores das conquistas míticas (pedido 55; contam a partir da v1.18). */
+  mythic?: import('./mythic').MythicSave;
+  /** Conquistas míticas já mostradas na cena de desbloqueio. */
+  mythicSeen?: string[];
   /** Marca de cada envio para a nuvem: confirma se o último envio chegou mesmo sem resposta. */
   syncRev?: string;
 }
@@ -131,6 +135,8 @@ export interface Equipped {
   kit: string;
   teamUs: string;
   teamThem: string;
+  /** Título embaixo do nome (pedido 55). */
+  title: string;
 }
 
 export const DEFAULT_EQUIPPED: Equipped = {
@@ -143,6 +149,7 @@ export const DEFAULT_EQUIPPED: Equipped = {
   kit: 'kit:classico',
   teamUs: 'team:nos',
   teamThem: 'team:eles',
+  title: 'title:nenhum',
 };
 
 export function emptyStats(): ModeStats {

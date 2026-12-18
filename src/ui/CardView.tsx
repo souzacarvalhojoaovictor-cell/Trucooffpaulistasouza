@@ -129,6 +129,7 @@ export function CardBack({ back = 'back:classico', style, className = '', light 
         <div className={`card-css-inner bk-viking ${item!.fx} ${light ? 'fx-light' : ''}`}>
           <ThemeBack />
         </div>
+        {item!.rarity === 'mitico' && <i className="myth-sheen" aria-hidden />}
       </div>
     );
   if (item?.fx)
@@ -136,6 +137,7 @@ export function CardBack({ back = 'back:classico', style, className = '', light 
       <div className={`card card-css-back ${className}`} style={style}>
         {/* versão leve nas mãos dos bots: sem animação pesada */}
         <div className={`card-css-inner ${item.fx} ${light ? 'fx-light' : ''}`} />
+        {item.rarity === 'mitico' && <i className="myth-sheen" aria-hidden />}
       </div>
     );
   if (!item?.css)

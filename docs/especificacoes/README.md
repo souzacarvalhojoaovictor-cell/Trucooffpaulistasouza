@@ -61,6 +61,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `52-modo-online-v1.md` | Modo online v1 (Normal e Apostado) com salas, Firebase e queda de conexão (com a continuação: progresso, testes e entrega v1.17). |
 | `53-duelo-fantasma.md` | Duelo da mesma mão: o adversário principal é o "fantasma" do amigo (identidade e estilo dele). Feito antes do online. |
 | `54-pidao-bordas-truco-1x1-online.md` | Código de presente "Pidão" (1 Épico + 1 Raro + 100 moedas, mensagem engraçada), bordas finas em versos e frentes, truco recebido no 1x1 sem "Decide você", e o modo online v1 atualizado (com "Desafiar ao vivo"). |
+| `55-raridade-mitica.md` | Raridade MÍTICO acima do Lendário (só Jornada e conquistas difíceis), aba Míticos com progresso, categoria nova TÍTULO, entrada mítica da moldura, conjunto Lenda do Truco e Estrela Suprema míticos, 6 conquistas míticas com itens e títulos, cena de desbloqueio e aviso aos amigos. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

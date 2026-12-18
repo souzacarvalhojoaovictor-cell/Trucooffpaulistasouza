@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ownedAvatars } from '../../state/catalog';
 import type { SaveData } from '../../state/store';
 import { Header } from '../App';
-import { Avatar, RankBadge } from '../common';
+import { Avatar, RankBadge, TitleBadge } from '../common';
 import { rankedState, rankLabel } from '../../state/ranked';
 import { FloatingDecor } from '../design';
 import { AccountPanel } from './Account';
@@ -22,6 +22,11 @@ export function ProfileScreen({ save, update, onBack, syncNow, flash }: { save: 
       <div className="center">
         <Avatar id={current} size={112} frame={save.equipped.frame} />
       </div>
+      {save.equipped.title !== 'title:nenhum' && (
+        <div className="profile-title">
+          <TitleBadge id={save.equipped.title} />
+        </div>
+      )}
       {isLegend(save) && (
         <div className="center">
           <LegendBadge />

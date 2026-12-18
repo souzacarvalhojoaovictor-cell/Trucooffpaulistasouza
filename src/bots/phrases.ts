@@ -8,7 +8,7 @@ export interface Phrase {
   /** Pertence ao pacote extra da loja. */
   /** Só bots usam (respostas do chat em tempo real); não aparece no seu menu. */
   bot?: boolean;
-  pack?: 'extra' | 'boteco' | 'provocacao' | 'viking' | 'ninja' | 'lobisomem' | 'pirata' | 'realeza' | 'natal';
+  pack?: 'extra' | 'boteco' | 'provocacao' | 'viking' | 'ninja' | 'lobisomem' | 'pirata' | 'realeza' | 'natal' | 'lenda';
 }
 
 export const PHRASES: Phrase[] = [
@@ -100,6 +100,13 @@ export const PHRASES: Phrase[] = [
   { id: 'nCarvao', text: 'Esse aí vai ganhar carvão!', kind: 'zoeira', pack: 'natal' },
   { id: 'nRenas', text: 'Segura as renas!', kind: 'jogo', pack: 'natal' },
   { id: 'nFeliz', text: 'Feliz Natal, mesa!', kind: 'zoeira', pack: 'natal' },
+  // pedido 55: pacote mítico da Lenda do Truco
+  { id: 'lCurvem', text: 'Curvem-se à Lenda!', kind: 'zoeira', pack: 'lenda' },
+  { id: 'lMesa', text: 'Essa mesa é minha', kind: 'zoeira', pack: 'lenda' },
+  { id: 'lRei', text: 'Derrubei o Rei, imagina você', kind: 'zoeira', pack: 'lenda' },
+  { id: 'lHistoria', text: 'Isso aqui vai pra história', kind: 'jogo', pack: 'lenda' },
+  { id: 'lTrono', text: 'Sobe no trono quem tem coragem', kind: 'jogo', pack: 'lenda' },
+  { id: 'lAplausos', text: 'Pode aplaudir', kind: 'zoeira', pack: 'lenda' },
 ];
 
 // respostas dos bots no chat em tempo real

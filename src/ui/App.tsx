@@ -67,6 +67,8 @@ import { DailyCard, DailyEnd } from './screens/Daily';
 import { dailyDone } from '../state/daily';
 import { TutorialIntro } from './screens/Tutorial';
 import { Table } from './Table';
+import { MythicUnlock } from './MythicUnlock';
+import { mythicById, pendingMythicScenes } from '../state/mythic';
 import { Lobby, onlineBlocked, onlineMe, OnlineHome, useInvites } from './screens/Online';
 import { connectOnline, onlineConfigured } from '../online/db';
 import { activeRoom, createRoom, joinRoom, RoomError, setActive, type RoomSession } from '../online/room';
@@ -1004,9 +1006,24 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screen, save, daily, toClaim, gifts, giftMe, playOnline, onlineBusy, invites, resumeCode]);
 
+  // cena de desbloqueio mítico: nunca no meio da partida
+  const mythScene = screen.id === 'game' || screen.id === 'lobby' || screen.id === 'onboarding' || screen.id === 'tutorial' ? null : (pendingMythicScenes(save)[0] ?? null);
+
   return (
     <div className={`app ${save.settings.reducedEffects ? 'reduced-fx' : ''}`}>
       {body}
+      {mythScene && (
+        <MythicUnlock
+          id={mythScene}
+          save={save}
+          onClose={() => update((s) => ({ ...s, mythicSeen: [...(s.mythicSeen ?? []), mythScene] }))}
+          onEquip={() => {
+            const ids = mythicById(mythScene)?.items ?? [];
+            update((s) => ({ ...equipItems(s, ids), mythicSeen: [...(s.mythicSeen ?? []), mythScene] }));
+            flash('Itens míticos equipados.');
+          }}
+        />
+      )}
       {toast && <div className="app-toast">{toast}</div>}
     </div>
   );

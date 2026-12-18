@@ -6,7 +6,7 @@ import type { ModeKey } from '../../state/store';
 import { addFriend, friendNames, METRICS, rankBy, removeFriend, summarize, type FriendMetric, type PublicSummary } from '../../state/friends';
 import { localDate, type SaveData } from '../../state/store';
 import { Header } from '../App';
-import { Avatar, Modal, PlayerName, RankBadge } from '../common';
+import { Avatar, Modal, PlayerName, RankBadge, TitleBadge } from '../common';
 import { FloatingDecor } from '../design';
 import { LegendBadge } from './Journey';
 
@@ -173,6 +173,8 @@ export function FriendsScreen({ save, update, onBack, onSettings, flash, onDuel,
                 <Avatar id={p.avatar} frame={p.frame} size={44} />
                 <span className="fr-name">
                   <PlayerName name={p.name} fx={p.nameFx} />
+                  {p.title && p.title !== 'title:nenhum' && <span className="fr-title"><TitleBadge id={p.title} small /></span>}
+                  {p.mythicNews && <span className="fr-mythic-news">Conquistou o mítico {p.mythicNews.name}!</span>}
                   <small>{p.me ? 'você' : `@${p.username}`}</small>
                 </span>
                 <span className="fr-val">{m.show(p)}</span>
@@ -223,6 +225,7 @@ export function FriendsScreen({ save, update, onBack, onSettings, flash, onDuel,
           <h3>
             <PlayerName name={open.name} fx={open.nameFx} />
           </h3>
+          <TitleBadge id={open.title} />
           <small className="muted">{open.me ? 'você' : `@${open.username}`}</small>
           {open.legend && <LegendBadge />}
           <div className="fr-rank">

@@ -7,6 +7,7 @@ import type { Level } from '../bots/ai';
 import { makeRng } from '../engine/rng';
 import { rotationStart, type ShopRotation } from './catalog';
 import { grantChest, type ChestTier } from './chests';
+import { countMythic } from './mythic';
 import { claimed as isClaimed, record, rid } from './rewards';
 import type { MatchSummary } from './controller';
 import { localDate, type MissionSet, type ModeKey, type SaveData } from './store';
@@ -171,7 +172,7 @@ function advance(set: MissionSet, ev: Record<MissionEvent, number>): MissionSet 
 
 /** Soma a partida no progresso das missões do período atual. */
 export function applyMatch(s: SaveData, ctx: MatchContext, now = new Date()): SaveData {
-  const r = refreshMissions(s, now);
+  const r = countMythic(refreshMissions(s, now), { level: ctx.level, stake: ctx.stake, won: ctx.summary.won, aborted: ctx.summary.aborted });
   const ev = matchEvents(ctx);
   return { ...r, missions: { daily: advance(r.missions.daily, ev), weekly: advance(r.missions.weekly, ev) } };
 }

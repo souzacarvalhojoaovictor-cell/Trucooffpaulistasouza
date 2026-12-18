@@ -30,7 +30,9 @@ export type ZapSceneId =
   | 'lobisomem'
   | 'realeza'
   | 'fichas'
-  | 'natal';
+  | 'natal'
+  | 'olimpo'
+  | 'cofre';
 
 interface KitFx {
   kind: FxKind;
@@ -53,7 +55,9 @@ export const KIT_FX: Record<string, KitFx> = {
   'kit:espacial': { kind: 'meteor', icon: 'alien-skull', color: '#9fe8ff', scene: 'espacial', zapText: 'IMPACTO!', zapSound: 'meteor', shake: 2 },
   'kit:ninja': { kind: 'slash', icon: 'ninja-star', color: '#ff3b4a', scene: 'ninja', zapText: 'CORTE!', zapSound: 'katana', shake: 1 },
   'kit:pirata': { kind: 'coins', icon: 'pirate-skull', color: '#ffd27a', scene: 'pirata', zapText: 'ARRR!', zapSound: 'cannon', shake: 2 },
-  'kit:mitologia': { kind: 'bolt', icon: 'laurel-crown', color: '#ffe9a0', scene: 'mitologia', zapText: 'ZEUS!', zapSound: 'zeus', shake: 2 },
+  // pedido 55: Panteão da Lenda (mítico) ganhou cena épica própria
+  'kit:mitologia': { kind: 'bolt', icon: 'laurel-crown', color: '#ffe9a0', scene: 'olimpo', zapText: 'LENDA!', zapSound: 'zeus', shake: 2 },
+  'kit:cofre-magnata': { kind: 'coins', icon: 'gold-bar', color: '#ffd76a', scene: 'cofre', zapText: 'MAGNATA!', zapSound: 'cannon', shake: 2 },
   'kit:lobisomem': { kind: 'moon', icon: 'wolf-howl', color: '#c9d2ff', scene: 'lobisomem', zapText: 'AUUUU!', zapSound: 'howl', shake: 1 },
   'kit:realeza': { kind: 'gems', icon: 'imperial-crown', color: '#ffd98a', scene: 'realeza', zapText: 'REAL!', zapSound: 'royal', shake: 1 },
   'kit:natal': { kind: 'gems', icon: 'santa-hat', color: '#ff5a64', scene: 'natal', zapText: 'HO HO HO!', zapSound: 'sleigh', shake: 1 },
@@ -62,7 +66,7 @@ export const KIT_FX: Record<string, KitFx> = {
 
 const PADRAO: KitFx = { kind: 'gold', icon: 'star-medal', color: '#ffd77a', scene: 'padrao', zapText: 'ZAP!', zapSound: 'zapGold', shake: 2 };
 
-const TIER: Record<string, number> = { comum: 0, incomum: 1, raro: 2, epico: 3, lendario: 4 };
+const TIER: Record<string, number> = { comum: 0, incomum: 1, raro: 2, epico: 3, lendario: 4, mitico: 5 };
 
 export type ManilhaSuit = 'o' | 'e' | 'c';
 
@@ -321,6 +325,44 @@ export function ZapScene({ fx, x, y, reduced, card }: { fx: ManilhaFxDef; x: num
           <i className="zs-flash" />
           {icon('laurel-crown', 'zs-crown')}
           <i className="zs-shock" />
+        </>
+      );
+      break;
+    case 'olimpo':
+      // Panteão da Lenda: céu prismático, templo surgindo, 5 raios e a coroa de louros descendo
+      back = (
+        <>
+          <i className="zs-aurora" />
+          <i className="zs-godlight" />
+        </>
+      );
+      front = (
+        <>
+          {icon('greek-temple', 'zs-temple')}
+          {many(5, (i) => (
+            <svg key={i} className={`zs-bolt b${i} myth`} viewBox="0 0 60 300" preserveAspectRatio="none" style={{ ['--bx' as string]: `${8 + i * 21}%`, animationDelay: `${0.25 + i * 0.12}s` } as CSSProperties}>
+              <path d="M34 0 L14 120 L30 120 L8 300 L50 100 L32 100 L46 0 Z" />
+            </svg>
+          ))}
+          <i className="zs-flash" />
+          <i className="zs-shock myth" />
+          <i className="zs-shock myth d2" />
+          {many(24, (i) => <i key={i} className="zs-spark myth" style={{ ['--a' as string]: `${i * 15}deg`, ['--h' as string]: `${i * 15}deg`, animationDelay: `${0.9 + (i % 3) * 0.06}s` } as CSSProperties} />)}
+          {icon('laurel-crown', 'zs-crown myth')}
+        </>
+      );
+      break;
+    case 'cofre':
+      // Cofre do Magnata: o cofre treme e explode, barras de ouro chovem e as moedas voam
+      back = <i className="zs-spot gold" />;
+      front = (
+        <>
+          {icon('bank', 'zs-vault')}
+          <i className="zs-flash late" />
+          <i className="zs-shock late" />
+          <i className="zs-shock late d2" />
+          {many(18, (i) => icon('gold-bar', 'zs-goldbar', { left: pct(i, 41, 4), animationDelay: `${0.95 + (i % 6) * 0.09}s`, ['--r' as string]: `${(i * 47) % 80 - 40}deg` } as CSSProperties, i))}
+          {many(16, (i) => <i key={'c' + i} className="zs-coin" style={{ ['--a' as string]: `${-170 + i * 10}deg`, animationDelay: `${1 + (i % 4) * 0.05}s` } as CSSProperties} />)}
         </>
       );
       break;
