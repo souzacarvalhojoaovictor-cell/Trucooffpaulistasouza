@@ -6,7 +6,7 @@ import { DEFAULT_KIT_MAP, itemById, teamName, type ShopItem } from '../../state/
 import type { Equipped, SaveData } from '../../state/store';
 import { CardBack, CardView } from '../CardView';
 import { KitIcon, SuitShape } from '../cardArt';
-import { Avatar, Modal, PlayerName, TitleBadge } from '../common';
+import { Avatar, Modal, PlayerName, TitleBadge, teamCls } from '../common';
 import { TableFx } from '../themeArt';
 
 const C = (rank: Card['rank'], suit: Suit): Card => ({ rank, suit });
@@ -159,7 +159,7 @@ export function PreviewTable({ it, save }: { it: ShopItem; save: SaveData }) {
     case 'team':
       body = (
         <div className="pv-score big">
-          <span>{teamName(eq.teamUs, 'NÓS')}</span>
+          <span className={teamCls(eq.teamUs)}>{teamName(eq.teamUs, 'NÓS')}</span>
           <b>7 x 5</b>
           <span>{teamName(eq.teamThem === it.id ? 'team:eles' : eq.teamThem, 'ELES')}</span>
         </div>

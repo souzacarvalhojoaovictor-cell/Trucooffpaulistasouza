@@ -2,7 +2,7 @@
  * Arte das peças animadas das coleções temáticas (SVG + classes em theme.css).
  * Viking: verso "Drakkar na Tempestade" e anel de runas da mesa "Salão de Valhalla".
  */
-import { GaleriaFx, MythicDust, PantheonBack } from './mythicArt';
+import { GaleriaFx, PantheonBack, NaipesLendaBack, LendariosFx } from './mythicArt';
 import type React from 'react';
 import iconData from '../generated/icons.json';
 
@@ -360,13 +360,14 @@ export const THEME_BACKS: Record<string, () => React.ReactElement> = {
   'bk-natal': NatalBack,
   'bk-virada': ViradaBack,
   'bk-panteao': PantheonBack,
+  'bk-naipes': NaipesLendaBack,
 };
 
 /** Camada animada sobre o feltro das mesas lendárias das coleções. */
 export function TableFx({ fx }: { fx?: string }) {
   // pedido 55: mesas míticas
   if (fx === 'tb-galeria') return <GaleriaFx />;
-  if (fx === 'tb-estrelas') return <MythicDust />;
+  if (fx === 'tb-estrelas') return <LendariosFx />;
   if (fx === 'tb-viking') return <ValhallaRing />;
   if (fx === 'tb-ninja')
     return (

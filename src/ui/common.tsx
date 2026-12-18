@@ -11,13 +11,31 @@ export function Avatar({ id, size = 48, frame, className = '', style, team }: { 
   const f = it?.css;
   const fx = it?.fx;
   const mythic = it?.rarity === 'mitico';
+  const pad = f || fx ? Math.max(3, Math.round(size / 16)) : 0;
+  const lenda = id === 'jornada-lenda';
   return (
     <span
-      className={`avatar ${team ? 'team-' + team : ''} ${fx ? 'frame-fx ' + fx : ''} ${mythic ? 'frame-mythic' : ''} ${className}`}
-      style={{ width: size, height: size, ...(f || fx ? { background: f, padding: Math.max(3, Math.round(size / 16)) } : {}), ...style }}
+      className={`avatar ${team ? 'team-' + team : ''} ${fx ? 'frame-fx ' + fx : ''} ${mythic ? 'frame-mythic' : ''} ${lenda ? 'av-lenda' : ''} ${className}`}
+      style={{ width: size, height: size, ...(pad ? { background: f, padding: pad } : {}), ...({ ['--avpad' as string]: `${pad}px` } as CSSProperties), ...style }}
     >
+      {fx === 'fr-suprema' && <i className="suprema-burst" aria-hidden />}
       <img src={avatarUrl(id)} alt="" width={size} height={size} draggable={false} />
+      {/* pedido 56: avatar mítico Lenda do Truco — brilho passando e faíscas na coroa */}
+      {lenda && (
+        <i className="lenda-av-fx" aria-hidden>
+          <b />
+          <b />
+          <b />
+        </i>
+      )}
       {mythic && <i className="myth-aura" aria-hidden />}
+      {fx === 'fr-suprema' && (
+        <i className="suprema-stars" aria-hidden>
+          {Array.from({ length: 8 }, (_, k) => (
+            <b key={k} style={{ ['--k' as string]: k } as CSSProperties} />
+          ))}
+        </i>
+      )}
       {fx === 'fr-invicto' && (
         <i className="invicto-blades" aria-hidden>
           {Array.from({ length: 8 }, (_, k) => (
@@ -26,11 +44,19 @@ export function Avatar({ id, size = 48, frame, className = '', style, team }: { 
         </i>
       )}
       {fx === 'fr-cartas' && (
-        <i className="orbit" aria-hidden>
-          <b />
-          <b />
-          <b />
-        </i>
+        <>
+          <i className="orbit lenda" aria-hidden>
+            <b />
+            <b />
+            <b />
+            <b />
+          </i>
+          <i className="orbit lenda-sparks" aria-hidden>
+            {Array.from({ length: 6 }, (_, k) => (
+              <b key={k} style={{ ['--k' as string]: k } as CSSProperties} />
+            ))}
+          </i>
+        </>
       )}
     </span>
   );
@@ -118,10 +144,20 @@ export function PlayerName({ name, fx }: { name: string; fx?: string }) {
   return (
     <span className="pname" title={name}>
       <span className={`pname-text ${key} ${mythic ? 'nfx-mythic' : ''}`}>{name}</span>
+      {fx === 'name:fogo' && (
+        <i className="lenda-flames" aria-hidden>
+          {Array.from({ length: 9 }, (_, k) => (
+            <b key={k} style={{ ['--k' as string]: k } as CSSProperties} />
+          ))}
+        </i>
+      )}
       {fx === 'name:coroa-fogo' && <i className="fire-crown" aria-hidden />}
     </span>
   );
 }
+
+/** Classe do nome do time mítico (pedido 56): texto prismático animado no placar. */
+export const teamCls = (id?: string) => (id && itemById(id)?.rarity === 'mitico' ? 'team-mythic' : '');
 
 /** Título embaixo do nome (pedido 55). Os míticos têm texto animado. */
 export function TitleBadge({ id, small }: { id?: string; small?: boolean }) {

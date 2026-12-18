@@ -34,7 +34,7 @@ import { SignalChip, SignalIcon } from './SignalIcon';
 import { tableLayout } from './tableLayout';
 import { styleText } from '../state/ghost';
 import { ChipIcon } from './design';
-import { Avatar, Modal, PlayerName, RankBadge, TitleBadge } from './common';
+import { Avatar, Modal, PlayerName, RankBadge, teamCls, TitleBadge } from './common';
 import { rankedState } from '../state/ranked';
 import { SettingsPanel } from './screens/Settings';
 import { tutorialDeck } from './screens/Tutorial';
@@ -261,6 +261,15 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     mq.addEventListener('change', h);
     return () => mq.removeEventListener('change', h);
   }, []);
+  // entrada mítica (pedido 55): moldura mítica faz o avatar entrar com cena de ~1,5 s no início da partida
+  // (os hooks ficam antes do retorno antecipado; o relógio conta a partir de quando a mesa aparece)
+  const [entrance, setEntrance] = useState(true);
+  const ready = !!ui;
+  useEffect(() => {
+    if (!ready) return;
+    const t = window.setTimeout(() => setEntrance(false), 1700);
+    return () => window.clearTimeout(t);
+  }, [ready]);
   if (!ui)
     return setup.online ? (
       <div className="screen online-connecting">
@@ -319,12 +328,6 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const ownPhrases = PHRASES.filter((p) => !p.bot && (n > 2 || !p.team) && (!p.pack || save.owned.includes(`phrases:${p.pack}`)));
   const bubblesFor = (seat: Seat) => ui.bubbles.filter((b) => b.seat === seat);
   const lookOf = (p: PlayerInfo) => p.look;
-  // entrada mítica (pedido 55): moldura mítica faz o avatar entrar com cena de ~1,5 s no início da partida
-  const [entrance, setEntrance] = useState(true);
-  useEffect(() => {
-    const t = window.setTimeout(() => setEntrance(false), 1700);
-    return () => window.clearTimeout(t);
-  }, []);
   const enterCls = (frame?: string) => {
     const f = frame ? itemById(frame) : undefined;
     return entrance && f && isMythic(f) ? 'myth-entrance' : '';
@@ -341,7 +344,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const theirTeam = setup.ghost && setup.ghost.team !== 'team:nos' ? setup.ghost.team : save.equipped.teamThem;
   /** Selo fixo do time junto ao avatar (não depende da moldura). */
   const teamBadge = (t: 'us' | 'them') => (
-    <span className={`team-badge ${t}`} aria-hidden>
+    <span className={`team-badge ${t} ${teamCls(t === 'us' ? save.equipped.teamUs : theirTeam)}`} aria-hidden>
       <KitIcon name={itemById(t === 'us' ? save.equipped.teamUs : theirTeam)?.icon ?? 'person'} size={11} color="#fff" />
     </span>
   );
@@ -533,7 +536,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       )}
       <div className="scorebar">
         <div className="score us">
-          <small>{ourName}</small>
+          <small className={teamCls(save.equipped.teamUs)}>{ourName}</small>
           <b>{view.scores[view.team]}</b>
         </div>
         <div className="score-mid">
@@ -541,7 +544,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           <div className="round-dots" aria-label="Rodadas">{roundDots}</div>
         </div>
         <div className="score them">
-          <small>{theirName}</small>
+          <small className={teamCls(theirTeam)}>{theirName}</small>
           <b>{view.scores[1 - view.team]}</b>
         </div>
         <button className="btn icon pause-btn" aria-label="Pausa" onClick={() => setPanel('pause')}>
@@ -923,12 +926,12 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
         <aside className="side-panel" aria-label="Placar e chat">
           <div className="sp-score">
             <div className="us">
-              <small>{ourName}</small>
+              <small className={teamCls(save.equipped.teamUs)}>{ourName}</small>
               <b>{view.scores[view.team]}</b>
             </div>
             <span>x</span>
             <div className="them">
-              <small>{theirName}</small>
+              <small className={teamCls(theirTeam)}>{theirName}</small>
               <b>{view.scores[1 - view.team]}</b>
             </div>
           </div>

@@ -36,6 +36,8 @@ export interface KitStyle {
   scene?: KitScene;
   /** Mítico (pedido 55): borda carmim-ouro com brilho prismático na manilha. */
   mythic?: boolean;
+  /** Pedido 56: raios piscando na manilha (Panteão da Lenda). */
+  bolts?: boolean;
 }
 
 /** Visual de cada kit no novo padrão. */
@@ -59,7 +61,7 @@ export const KIT_STYLES: Record<string, KitStyle> = {
   'kit:realeza': { tier: 'lendario', ink: '#2a0610', accent: '#ffd98a', fill: ['#fff6d8', '#c0405a'], scene: 'velvet' },
   'kit:fichas': { tier: 'epico', ink: '#0b2a1c', accent: '#ffd76a', fill: ['#f2fff6', '#1f7a4a'], scene: 'velvet' },
   'kit:natal': { tier: 'lendario', ink: '#3a0a0e', accent: '#ffd76a', fill: ['#fff6f2', '#c8141e'], scene: 'snow' },
-  'kit:mitologia': { tier: 'lendario', ink: '#2a1606', accent: '#f3d98b', fill: ['#fff0b0', '#b0761a'], scene: 'olympus', mythic: true },
+  'kit:mitologia': { tier: 'lendario', ink: '#2a1606', accent: '#f3d98b', fill: ['#fff0b0', '#b0761a'], scene: 'olympus', mythic: true, bolts: true },
   // pedido 55
   'kit:cofre-magnata': { tier: 'lendario', ink: '#3a0610', accent: '#ffd76a', fill: ['#fff6d8', '#c0102e'], scene: 'velvet', mythic: true },
 };
@@ -200,7 +202,35 @@ export function KitFace({ card, design, style: k, front, suits, zap, animate = t
                 <stop offset="0.75" stopColor="#c08aff" />
                 <stop offset="1" stopColor="#ff3b5c" />
               </linearGradient>
+              <linearGradient id={id('mswp')} x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stopColor="#fff" stopOpacity="0" />
+                <stop offset="0.45" stopColor="#ffd76a" stopOpacity="0.15" />
+                <stop offset="0.5" stopColor="#fff" stopOpacity="0.55" />
+                <stop offset="0.55" stopColor="#ff9ab0" stopOpacity="0.15" />
+                <stop offset="1" stopColor="#fff" stopOpacity="0" />
+              </linearGradient>
+              <clipPath id={id('mclip')}>
+                <rect x="9" y="9" width="232" height="332" rx="16" />
+              </clipPath>
             </defs>
+            {/* pedido 56: faixa de luz prismática atravessando a carta */}
+            <g clipPath={`url(#${id('mclip')})`}>
+              <rect x="-120" y="-40" width="120" height="430" fill={`url(#${id('mswp')})`} className="kf-myth-sweep" style={{ mixBlendMode: 'screen' }} />
+            </g>
+            {k.bolts && (
+              <g className="kf-myth-bolts" fill="#fff6c8" stroke="#ffd76a" strokeWidth="2" strokeLinejoin="round">
+                <path d="M46 34 L30 74 L44 74 L34 108 L62 64 L48 64 L58 34 Z" />
+                <path d="M204 242 L188 282 L202 282 L192 316 L220 272 L206 272 L216 242 Z" />
+              </g>
+            )}
+            {[
+              [36, 160],
+              [214, 120],
+              [125, 30],
+              [125, 322],
+            ].map(([x, y], i) => (
+              <path key={i} className="kf-myth-spark" style={{ animationDelay: `${i * 0.55}s`, transformOrigin: `${x}px ${y}px` }} d={`M${x} ${y - 11} Q${x + 2} ${y - 2} ${x + 11} ${y} Q${x + 2} ${y + 2} ${x} ${y + 11} Q${x - 2} ${y + 2} ${x - 11} ${y} Q${x - 2} ${y - 2} ${x} ${y - 11} Z`} fill="#fff6d0" />
+            ))}
             <rect x="9" y="9" width="232" height="332" rx="16" fill="none" stroke={`url(#${id('myth')})`} strokeWidth="7" className="kf-myth-edge" />
             <rect x="17" y="17" width="216" height="316" rx="11" fill="none" stroke="#ffd76a" strokeOpacity="0.7" strokeWidth="2" />
           </g>
