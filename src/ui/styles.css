@@ -3126,3 +3126,332 @@ input[type='range'] {
   box-shadow: 0 0 0 2px rgba(255, 90, 90, 0.75), 0 0 14px rgba(255, 60, 60, 0.45);
   border-radius: 4px;
 }
+
+/* ------------------------------------------------------------------ online (pedido 54.4) */
+.where-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 2px 0 6px;
+  position: relative;
+  z-index: 1;
+}
+.where-seg {
+  display: flex;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(243, 217, 139, 0.35);
+  border-radius: 14px;
+  padding: 4px;
+  gap: 4px;
+  width: min(340px, 92%);
+}
+.where-seg .btn {
+  flex: 1;
+  min-height: 40px;
+  border-radius: 10px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.75);
+}
+.where-seg .btn.on {
+  background: linear-gradient(180deg, #f7d77a, #d9a632);
+  color: #2a1a00;
+}
+.where-seg .btn:disabled {
+  opacity: 0.45;
+}
+.where-note {
+  margin: 0;
+  min-height: 1.2em;
+}
+.online-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 6px 16px 20px;
+  max-width: 520px;
+  width: 100%;
+  margin: 0 auto;
+}
+.online-create {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  padding: 18px;
+}
+.online-create b {
+  display: block;
+  font-size: 1.25rem;
+  letter-spacing: 0.06em;
+}
+.online-create .desc {
+  font-size: 0.85rem;
+  font-weight: 500;
+  opacity: 0.85;
+}
+.online-join {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+}
+.online-join-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+.online-code-row {
+  display: flex;
+  gap: 8px;
+}
+.online-code-input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  text-align: center;
+  text-transform: uppercase;
+  padding: 8px;
+  border-radius: 12px;
+  border: 2px solid rgba(243, 217, 139, 0.45);
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+}
+.online-code-input:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+.online-err,
+.online-closed {
+  color: #ffb3a8;
+  font-weight: 700;
+  margin: 0;
+}
+.online-invites {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.online-invites p {
+  margin: 0;
+}
+.online-invite {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+.online-invite-go,
+.lobby-inv-tag {
+  font-weight: 800;
+  color: var(--gold);
+  white-space: nowrap;
+}
+.online-banner {
+  background: linear-gradient(90deg, #7fd6ff, #3a9cff);
+  color: #04203a;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.lobby-code {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px;
+}
+.lobby-code-text {
+  font-size: 2.6rem;
+  letter-spacing: 0.32em;
+  padding-left: 0.32em;
+  color: var(--gold);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
+  line-height: 1.1;
+}
+.lobby-code-btns {
+  display: flex;
+  gap: 8px;
+}
+.lobby-code-btns .btn,
+.lobby-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lobby-info {
+  font-size: 0.9rem;
+  opacity: 0.85;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.lobby-teams {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.lobby-team {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 8px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 2px solid var(--us);
+}
+.lobby-team.t1 {
+  border-color: var(--them);
+}
+.lobby-team-name {
+  text-align: center;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.lobby-seat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  min-height: 92px;
+  justify-content: center;
+}
+.lobby-seat.me {
+  background: rgba(243, 217, 139, 0.16);
+  box-shadow: inset 0 0 0 2px rgba(243, 217, 139, 0.7);
+}
+.lobby-seat.empty {
+  border: 2px dashed rgba(255, 255, 255, 0.25);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  background: rgba(0, 0, 0, 0.15);
+}
+.lobby-bot {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.12);
+}
+.lobby-name {
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  white-space: nowrap;
+}
+.lobby-sit {
+  font-size: 0.75rem;
+  color: var(--gold);
+  font-weight: 700;
+}
+.lobby-ready {
+  font-size: 0.75rem;
+  opacity: 0.75;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.lobby-ready.ok {
+  color: #8be39b;
+  opacity: 1;
+  font-weight: 700;
+}
+.lobby-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.lobby-wait {
+  margin: 0;
+  font-weight: 600;
+}
+.lobby-friends {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0;
+  max-height: 50vh;
+  overflow: auto;
+}
+.lobby-friends .btn {
+  display: flex;
+  justify-content: space-between;
+}
+.online-connecting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 100vh;
+  font-weight: 700;
+}
+.online-notice {
+  background: rgba(20, 60, 110, 0.95);
+  white-space: normal;
+  text-align: center;
+  font-size: 0.85rem;
+  width: max-content;
+  max-width: 86%;
+  z-index: 90;
+}
+.online-wait {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.55);
+}
+.online-wait-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 300px;
+  text-align: center;
+  padding: 20px;
+  border-radius: 16px;
+  background: #13261c;
+  border: 2px solid var(--gold);
+}
+.online-wait-box b {
+  font-size: 1.1rem;
+}
+.live-btn {
+  background: linear-gradient(180deg, #7fd6ff, #3a9cff);
+  color: #04203a;
+}
+.online-join,
+.lobby-code {
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid rgba(243, 217, 139, 0.35);
+  border-radius: 16px;
+}

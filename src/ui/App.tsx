@@ -26,6 +26,7 @@ import {
   UsersThree,
   GearSix,
   Gift,
+  Globe,
   GraduationCap,
   ShoppingBagOpen,
   Trophy,
@@ -66,6 +67,10 @@ import { DailyCard, DailyEnd } from './screens/Daily';
 import { dailyDone } from '../state/daily';
 import { TutorialIntro } from './screens/Tutorial';
 import { Table } from './Table';
+import { Lobby, onlineBlocked, onlineMe, OnlineHome, useInvites } from './screens/Online';
+import { connectOnline, onlineConfigured } from '../online/db';
+import { activeRoom, createRoom, joinRoom, RoomError, setActive, type RoomSession } from '../online/room';
+import { onlineCoinsDelta, onlinePayout } from '../online/settle';
 
 export type GameSetup = {
   mode: ModeKey;
@@ -89,6 +94,8 @@ export type GameSetup = {
   ghost?: Ghost;
   /** Série MELHOR_DE_3 em andamento (fase da Jornada). */
   series?: SeriesState;
+  /** Partida online (pedido 54.4): a sala já começou. */
+  online?: RoomSession;
   key: number;
 };
 
@@ -101,9 +108,11 @@ type Screen =
   | { id: 'seriesNext'; setup: GameSetup; summary: MatchSummary }
   | { id: 'journeyCredits'; setup: GameSetup; summary: MatchSummary; result: JourneyResult }
   | { id: 'dailyEnd'; setup: GameSetup; summary: MatchSummary; result: DailyResult }
-  | { id: 'mode'; apostado: boolean }
-  | { id: 'difficulty'; mode: ModeKey }
-  | { id: 'bet'; mode: ModeKey }
+  | { id: 'mode'; apostado: boolean; online?: boolean }
+  | { id: 'difficulty'; mode: ModeKey; online?: boolean }
+  | { id: 'bet'; mode: ModeKey; online?: boolean }
+  | { id: 'onlineHome'; apostado: boolean; mode: ModeKey }
+  | { id: 'lobby'; session: RoomSession }
   | { id: 'game'; setup: GameSetup }
   | { id: 'end'; duelInfo?: { score: number; vs: string; status: string }; setup: GameSetup; summary: MatchSummary; coinsDelta: number; unlocked: string[]; normal?: NormalInfo; trailStars?: [boolean, boolean, boolean]; ranked?: RankedResult }
   | { id: 'ranked' }
@@ -306,12 +315,73 @@ export function App() {
     // fase 100: o Rei sorteia 2 regras do Mundo 5 para cada partida da série
     startGame({ mode: l.mode, level: l.level, aggressive: false, stake: null, journey: id, series: hasKingDraw(l) ? { wins: [0, 0], mods: drawKingMods() } : undefined });
   };
+  // ------------------------------------------------------------------ online (pedido 54.4)
+  const [onlineBusy, setOnlineBusy] = useState(false);
+  const onlineErr = (e: unknown) => flash(e instanceof RoomError ? e.message : 'Sem conexão com o servidor. Tente de novo.');
+  const createOnline = async (o: { mode: ModeKey; level: Level; aggressive: boolean; stake: number | null }, invite?: string) => {
+    if (onlineBusy) return;
+    setOnlineBusy(true);
+    try {
+      const db = await connectOnline();
+      const ses = await createRoom(db, onlineMe(saveRef.current), { ...o, kind: o.stake !== null ? 'apostado' : 'normal' });
+      if (invite) await ses.invite(invite).catch(() => flash(`Não deu para convidar @${invite}; mande o código`));
+      setScreen({ id: 'lobby', session: ses });
+    } catch (e) {
+      onlineErr(e);
+    } finally {
+      setOnlineBusy(false);
+    }
+  };
+  /** A sala começou: debita a aposta (não de novo ao voltar para a partida) e abre a mesa. */
+  const startOnline = (ses: RoomSession, resumed = false) => {
+    const m = ses.meta;
+    const stake = m.kind === 'apostado' ? m.stake : null;
+    if (stake !== null && !resumed) {
+      const placed = placeBet(saveRef.current, stake);
+      update((s) => placed ?? { ...s, coins: Math.max(0, s.coins - stake) });
+    }
+    unlockedRef.current = [];
+    setScreen({ id: 'game', setup: { mode: m.mode, level: m.level, aggressive: m.aggressive, stake, online: ses, key: Date.now() } });
+  };
+  const resumeOnline = async () => {
+    const a = activeRoom();
+    if (!a || onlineBusy) return;
+    setOnlineBusy(true);
+    try {
+      const db = await connectOnline();
+      startOnline(await joinRoom(db, onlineMe(saveRef.current), a.code), true);
+    } catch (e) {
+      setActive(null);
+      onlineErr(e);
+      setScreen({ id: 'menu' });
+    } finally {
+      setOnlineBusy(false);
+    }
+  };
+  const joinInvite = async (code: string) => {
+    if (onlineBusy) return;
+    setOnlineBusy(true);
+    try {
+      const db = await connectOnline();
+      setScreen({ id: 'lobby', session: await joinRoom(db, onlineMe(saveRef.current), code) });
+    } catch (e) {
+      onlineErr(e);
+    } finally {
+      setOnlineBusy(false);
+    }
+  };
+  const [playOnline, setPlayOnline] = useState(false);
+
   // depuração (só no ambiente de desenvolvimento): iniciar partidas direto pelos testes de navegador
   if (import.meta.env.DEV && typeof location !== 'undefined' && location.search.includes('debug'))
     (window as unknown as { __start: unknown }).__start = { startGame, startJourney, startDaily, startRanked, startDuel, levelById, DAILY_ID };
 
 
   const finishGame = (setup: GameSetup, summary: MatchSummary) => {
+    if (setup.online) {
+      finishOnline(setup, summary);
+      return;
+    }
     if (setup.tutorial) {
       update((s) => ({ ...s, tutorialDone: true }));
       setScreen({ id: 'menu' });
@@ -513,9 +583,56 @@ export function App() {
     }, summary.aborted ? 0 : 1800);
   };
 
+  /** Online: aposta devolvida em falha técnica; abandonar = perder. Conta para estatísticas e missões. */
+  const finishOnline = (setup: GameSetup, summary: MatchSummary) => {
+    const technical = !!summary.online?.technical;
+    const stake = setup.stake;
+    let coinsDelta = stake !== null ? onlineCoinsDelta(stake, summary) : 0;
+    let normal: NormalInfo | undefined;
+    if (stake === null && !technical) {
+      const cur = saveRef.current;
+      const before = normalRemaining(cur);
+      const gained = summary.won && !summary.aborted ? awardNormalWin(cur, setup.level).gained : 0;
+      coinsDelta = gained;
+      normal = { gained, remaining: before - gained, capped: before - gained <= 0 };
+    }
+    if (!technical) onAchievement('online-1');
+    update((s) => {
+      let next: SaveData = { ...s };
+      if (stake !== null) next = { ...next, coins: next.coins + onlinePayout(stake, summary) };
+      else if (summary.won && !summary.aborted && !technical) next = awardNormalWin(next, setup.level).save;
+      if (technical) return next;
+      const st = { ...next.stats[setup.mode] };
+      st.games += 1;
+      if (summary.won) {
+        st.wins += 1;
+        st.streak += 1;
+        st.bestStreak = Math.max(st.bestStreak, st.streak);
+        if (stake !== null) st.apostadoWins += 1;
+      } else st.streak = 0;
+      for (const k of ['trucosAsked', 'trucosAskedWon', 'trucosAccepted', 'trucosRan', 'zapWins', 'mao11Played', 'mao11Won'] as const) {
+        st[k] += summary.stats[k] ?? 0;
+      }
+      if (stake !== null) st.coinsNet += coinsDelta;
+      next.stats = { ...next.stats, [setup.mode]: st };
+      next = applyMatch(next, { mode: setup.mode, level: setup.level, stake, summary });
+      const sync = syncAchievements(next);
+      for (const id of sync.unlocked) if (!unlockedRef.current.includes(id)) unlockedRef.current.push(id);
+      return sync.save;
+    });
+    if (technical) flash(stake !== null ? 'A partida caiu: aposta devolvida' : 'A partida foi encerrada');
+    window.setTimeout(() => {
+      setScreen({ id: 'end', setup, summary, coinsDelta, unlocked: unlockedRef.current.slice(), normal });
+    }, summary.aborted ? 0 : 1800);
+  };
+
   // presentes recebidos (pedido 32.9): lidos ao voltar para o menu
   const [gifts, setGifts] = useState<Present[]>([]);
   const onMenu = screen.id === 'menu';
+  // online: convite recebido e partida em andamento (Voltar para a partida)
+  const invites = useInvites(onMenu && onlineConfigured() && !onlineBlocked(), onlineConfigured() ? onlineMe(save).user : null);
+  const resumeCode = onMenu && onlineConfigured() ? activeRoom()?.code ?? null : null;
+
   useEffect(() => {
     if (!onMenu) return;
     const demo = import.meta.env.DEV && location.search.includes('amigosdemo');
@@ -591,6 +708,16 @@ export function App() {
                 <Gift size={20} weight="duotone" /> Presente de {[...new Set(giftsWaiting.map((g) => '@' + g.from))].join(', ')}! <b>Resgatar</b>
               </button>
             )}
+            {resumeCode && (
+              <button className="daily-banner online-banner" disabled={onlineBusy} onClick={() => void resumeOnline()}>
+                <Globe size={20} weight="duotone" /> Partida online em andamento (sala {resumeCode}) <b>Voltar para a partida</b>
+              </button>
+            )}
+            {invites.slice(0, 1).map((i) => (
+              <button key={i.code} className="daily-banner online-banner" disabled={onlineBusy} onClick={() => void joinInvite(i.code)}>
+                <Globe size={20} weight="duotone" /> {i.fromName} te chamou para jogar {i.mode} online <b>Entrar</b>
+              </button>
+            ))}
             <div className="menu-panel">
               <div className="logo-wrap">
                 {evPhase !== 'fora' && <LogoLights />}
@@ -745,7 +872,10 @@ export function App() {
             save={save}
             apostado={screen.apostado}
             onBack={() => setScreen({ id: 'play' })}
-            onPick={(m) => setScreen(screen.apostado ? { id: 'bet', mode: m } : { id: 'difficulty', mode: m })}
+            where={{ online: playOnline && !onlineBlocked(), setOnline: setPlayOnline, blocked: onlineBlocked() }}
+            onPick={(m) =>
+              setScreen(playOnline && !onlineBlocked() ? { id: 'onlineHome', apostado: screen.apostado, mode: m } : screen.apostado ? { id: 'bet', mode: m } : { id: 'difficulty', mode: m })
+            }
           />
         );
       case 'difficulty':
@@ -753,10 +883,12 @@ export function App() {
           <DifficultySelect
             save={save}
             mode={screen.mode}
-            onBack={() => setScreen({ id: 'mode', apostado: false })}
+            online={screen.online}
+            onBack={() => setScreen(screen.online ? { id: 'onlineHome', apostado: false, mode: screen.mode } : { id: 'mode', apostado: false })}
             onPick={(l) => {
               update((s) => ({ ...s, lastDifficulty: l }));
-              startGame({ mode: screen.mode, level: l, aggressive: false, stake: null });
+              if (screen.online) void createOnline({ mode: screen.mode, level: l, aggressive: false, stake: null });
+              else startGame({ mode: screen.mode, level: l, aggressive: false, stake: null });
             }}
           />
         );
@@ -765,13 +897,28 @@ export function App() {
           <BetSelect
             save={save}
             mode={screen.mode}
-            onBack={() => setScreen({ id: 'mode', apostado: true })}
+            online={screen.online}
+            onBack={() => setScreen(screen.online ? { id: 'onlineHome', apostado: true, mode: screen.mode } : { id: 'mode', apostado: true })}
             onPick={(stake) => {
               const b = BETS.find((x) => x.stake === stake)!;
-              startGame({ mode: screen.mode, level: b.level, aggressive: b.aggressive, stake });
+              if (screen.online) void createOnline({ mode: screen.mode, level: b.level, aggressive: b.aggressive, stake });
+              else startGame({ mode: screen.mode, level: b.level, aggressive: b.aggressive, stake });
             }}
           />
         );
+      case 'onlineHome':
+        return (
+          <OnlineHome
+            save={save}
+            apostado={screen.apostado}
+            mode={screen.mode}
+            onBack={() => setScreen({ id: 'mode', apostado: screen.apostado })}
+            onCreate={() => setScreen(screen.apostado ? { id: 'bet', mode: screen.mode, online: true } : { id: 'difficulty', mode: screen.mode, online: true })}
+            onJoined={(ses) => setScreen({ id: 'lobby', session: ses })}
+          />
+        );
+      case 'lobby':
+        return <Lobby session={screen.session} save={save} flash={flash} onLeave={() => setScreen({ id: 'menu' })} onStart={(ses) => startOnline(ses)} />;
       case 'game':
         return (
           <Table
@@ -805,7 +952,7 @@ export function App() {
             names={teamNames}
             onMissions={() => setScreen({ id: 'missions' })}
             reveillon={evPhase === 'reveillon'}
-            onAgain={() => (screen.setup.duel ? setScreen({ id: 'friends' }) : screen.setup.ranked ? startRanked(screen.setup.mode) : startGame({ ...screen.setup }))}
+            onAgain={() => (screen.setup.online ? setScreen({ id: 'mode', apostado: screen.setup.stake !== null }) : screen.setup.duel ? setScreen({ id: 'friends' }) : screen.setup.ranked ? startRanked(screen.setup.mode) : startGame({ ...screen.setup }))}
             onMenu={() => setScreen({ id: 'menu' })}
           />
         );
@@ -835,7 +982,7 @@ export function App() {
       case 'missions':
         return <MissionsScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} />;
       case 'friends':
-        return <FriendsScreen save={save} update={update} flash={flash} onDuel={(d, me) => void startDuel(d, me)} onBack={() => setScreen({ id: 'menu' })} onSettings={() => setScreen({ id: 'settings' })} />;
+        return <FriendsScreen save={save} update={update} flash={flash} onDuel={(d, me) => void startDuel(d, me)} onLive={onlineBlocked() ? undefined : (friend) => void createOnline({ mode: '1x1', level: 'medio', aggressive: false, stake: null }, friend)} onBack={() => setScreen({ id: 'menu' })} onSettings={() => setScreen({ id: 'settings' })} />;
       case 'rivals':
         return <RivalsScreen save={save} onBack={() => setScreen({ id: 'stats' })} />;
       case 'stats':
@@ -855,7 +1002,7 @@ export function App() {
         return <Credits onBack={() => setScreen({ id: 'menu' })} />;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [screen, save, daily, toClaim, gifts, giftMe]);
+  }, [screen, save, daily, toClaim, gifts, giftMe, playOnline, onlineBusy, invites, resumeCode]);
 
   return (
     <div className={`app ${save.settings.reducedEffects ? 'reduced-fx' : ''}`}>

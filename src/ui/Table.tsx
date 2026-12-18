@@ -23,7 +23,7 @@ import { isManilha, isZap, manilhaRank, manilhaRanks, strength, type Card } from
 import { sound } from '../audio/sound';
 import { DEFAULT_LADDER, nextValue, teamOf, valueName, type OpponentProfile, type Seat, type SignalType, type TrucoVote } from '../engine/types';
 import { itemById, teamName } from '../state/catalog';
-import { BOSS_INTRO_MS, EPIC_INTRO_MS, MatchController, SIGNAL_LABEL, signalHandText, type MatchSummary, type PlayerInfo, type UiState } from '../state/controller';
+import { BOSS_INTRO_MS, EPIC_INTRO_MS, MatchController, SIGNAL_LABEL, signalHandText, type MatchSummary, type OnlineCfg, type PlayerInfo, type UiState } from '../state/controller';
 import type { SaveData, Settings } from '../state/store';
 import { isComplete, missionDef } from '../state/missions';
 import type { GameSetup } from './App';
@@ -158,11 +158,12 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const [connErr, setConnErr] = useState<string | null>(null);
   useEffect(() => {
     const kit = save.equipped.kit;
     const rules = jLevel ? matchRules(jLevel) : undefined;
     const boss = jLevel?.boss ? BOSSES[jLevel.boss] : undefined;
-    const ctrl = new MatchController({
+    const make = (online?: OnlineCfg) => new MatchController({
       mode: setup.mode,
       level: setup.level,
       aggressive: setup.aggressive,
@@ -188,14 +189,34 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       onAchievement: (id) => cbRef.current.onAchievement(id),
       onProfile: (p) => cbRef.current.onProfile(p),
       onFinish: (s) => cbRef.current.onFinish(s),
+      online,
     });
-    ctrlRef.current = ctrl;
-    if (location.search.includes('debug')) (window as unknown as { __truco: MatchController }).__truco = ctrl;
-    const unsub = ctrl.subscribe(setUi);
-    ctrl.start();
+    let dead = false;
+    let cleanup = () => {};
+    const run = (ctrl: MatchController) => {
+      ctrlRef.current = ctrl;
+      if (location.search.includes('debug')) (window as unknown as { __truco: MatchController }).__truco = ctrl;
+      const unsub = ctrl.subscribe(setUi);
+      setup.online?.attach(ctrl);
+      ctrl.start();
+      cleanup = () => {
+        unsub();
+        ctrl.dispose();
+        setup.online?.close();
+      };
+    };
+    if (setup.online) {
+      // online: espera a sala (dono na hora; convidado quando chega a primeira visão da mesa)
+      setup.online
+        .ready()
+        .then((cfg) => {
+          if (!dead) run(make(cfg));
+        })
+        .catch((e: unknown) => !dead && setConnErr(e instanceof Error ? e.message : 'Sem conexão com a sala.'));
+    } else run(make());
     return () => {
-      unsub();
-      ctrl.dispose();
+      dead = true;
+      cleanup();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -240,7 +261,19 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     mq.addEventListener('change', h);
     return () => mq.removeEventListener('change', h);
   }, []);
-  if (!ui) return <div className="screen" />;
+  if (!ui)
+    return setup.online ? (
+      <div className="screen online-connecting">
+        <p>{connErr ?? 'Conectando à sala…'}</p>
+        {connErr && (
+          <button className="btn primary" onClick={onExit}>
+            Voltar ao menu
+          </button>
+        )}
+      </div>
+    ) : (
+      <div className="screen" />
+    );
   const ctrl = ctrlRef.current!;
   const { view, players } = ui;
   const LADDER = view.variant?.trucoLadder ?? DEFAULT_LADDER;
@@ -779,7 +812,11 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             </div>
           </div>
           {/* avisos ficam nesta faixa, fora da mesa, para não cobrir as cartas jogadas */}
-          {ui.toast ? (
+          {ui.notice ? (
+            <span key={ui.notice} className="table-toast online-notice">
+              {ui.notice}
+            </span>
+          ) : ui.toast ? (
             <span key={ui.toast.id} className="table-toast">
               {ui.toast.text}
             </span>
@@ -1176,6 +1213,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       {panel === 'pause' && (
         <Modal onClose={() => setPanel(null)} className="sheet">
           <h3>Pausa</h3>
+          {setup.online && <p className="small muted">Partida online: a mesa continua andando enquanto este menu está aberto.</p>}
           {jLevel && (
             <div className="pause-goals">
               <b>{jLevel.id === DAILY_ID ? 'Objetivos do desafio do dia' : isTrailLevel(jLevel.id) ? 'Biscoitos desta fase' : 'Estrelas desta fase'}</b>
@@ -1207,7 +1245,10 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           {setup.stake !== null ? (
             <p>
               Abandonar uma partida apostada conta como <b>derrota</b> (−{setup.stake} moedas).
+              {setup.online && setup.online.isHost && ' Você é o dono da sala: a partida acaba para todos.'}
             </p>
+          ) : setup.online ? (
+            <p>Sair conta como derrota.{setup.online.isHost ? ' Você é o dono da sala: a partida acaba para todos.' : ' Um bot assume o seu lugar.'}</p>
           ) : (
             <p>O progresso desta partida será perdido.</p>
           )}
@@ -1219,7 +1260,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               className="btn danger"
               onClick={() => {
                 setPanel(null);
-                if (setup.stake !== null || setup.tutorial) ctrl.quit();
+                if (setup.stake !== null || setup.tutorial || setup.online) ctrl.quit();
                 else onExit();
               }}
             >
@@ -1247,6 +1288,14 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
         />
       )}
       {doze && !reduced && <DozeEdges />}
+      {ui.waitingHost && !ui.summary && (
+        <div className="online-wait" role="status">
+          <div className="online-wait-box">
+            <b>Aguardando o dono da sala…</b>
+            <span>A conexão dele caiu. Se não voltar em 1 minuto, a partida é encerrada{setup.stake !== null ? ' e a aposta devolvida' : ''}.</span>
+          </div>
+        </div>
+      )}
       {ui.summary && !ui.summary.aborted && <div className={`final-flash ${ui.summary.won ? 'won' : 'lost'}`}>{ui.summary.won ? 'VITÓRIA!' : 'DERROTA'}</div>}
     </div>
   );

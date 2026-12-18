@@ -90,7 +90,7 @@ export function activeRoom(): { code: string; at: number } | null {
     return null;
   }
 }
-function setActive(code: string | null) {
+export function setActive(code: string | null) {
   try {
     if (code) localStorage.setItem(ACTIVE_KEY, JSON.stringify({ code, at: Date.now() }));
     else localStorage.removeItem(ACTIVE_KEY);

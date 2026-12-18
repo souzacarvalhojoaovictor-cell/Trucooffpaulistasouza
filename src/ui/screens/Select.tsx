@@ -4,7 +4,7 @@
  */
 import { rankedState, rankLabel } from '../../state/ranked';
 import { RankBadge } from '../common';
-import { ArrowClockwise, Club, Diamond, Heart, LockSimple, MapTrifold, Spade } from '@phosphor-icons/react';
+import { ArrowClockwise, Club, Diamond, Globe, Heart, LockSimple, MapTrifold, Robot, Spade } from '@phosphor-icons/react';
 import type { CSSProperties, ReactNode } from 'react';
 import type { Level } from '../../bots/ai';
 import { BETS, NORMAL_DAILY_CAP, NORMAL_REWARD, normalRemaining, type ModeKey, type SaveData } from '../../state/store';
@@ -74,9 +74,30 @@ function LastBadge({ text = 'Último jogado' }: { text?: string }) {
   return <span className="last-badge">{text}</span>;
 }
 
-export function ModeSelect({ save, apostado, onBack, onPick }: { save: SaveData; apostado: boolean; onBack: () => void; onPick: (m: ModeKey) => void }) {
+/** Offline (bots, como sempre) ou Online (sala com amigos). */
+export type WhereInfo = { online: boolean; setOnline: (on: boolean) => void; blocked: string | null };
+
+export function ModeSelect({ save, apostado, onBack, onPick, where }: { save: SaveData; apostado: boolean; onBack: () => void; onPick: (m: ModeKey) => void; where?: WhereInfo }) {
   return (
-    <SelectShell title={apostado ? 'Apostado: escolha o modo' : 'Escolha o modo'} onBack={onBack}>
+    <SelectShell
+      title={apostado ? 'Apostado: escolha o modo' : 'Escolha o modo'}
+      onBack={onBack}
+      top={
+        where && (
+          <div className="where-wrap">
+            <div className="seg where-seg" role="tablist">
+              <button role="tab" aria-selected={!where.online} className={`btn ${!where.online ? 'on' : ''}`} onClick={() => where.setOnline(false)}>
+                <Robot size={18} weight="fill" /> OFFLINE
+              </button>
+              <button role="tab" aria-selected={where.online} className={`btn ${where.online ? 'on' : ''}`} disabled={!!where.blocked} onClick={() => where.setOnline(true)}>
+                <Globe size={18} weight="fill" /> ONLINE
+              </button>
+            </div>
+            <p className="small muted center where-note">{where.blocked ?? (where.online ? 'Sala com amigos; lugares vazios viram bots' : 'Você contra os bots, sem internet')}</p>
+          </div>
+        )
+      }
+    >
       {MODES.map((m) => {
         const st = save.stats[m];
         const pct = st.games ? Math.round((st.wins / st.games) * 100) : 0;
@@ -116,11 +137,11 @@ const LEVEL_DESC: Record<Level, string> = {
   lenda: 'Mestre sem nenhum erro (Mundo 5 da Jornada)',
 };
 
-export function DifficultySelect({ save, mode, onBack, onPick }: { save: SaveData; mode: ModeKey; onBack: () => void; onPick: (l: Level) => void }) {
+export function DifficultySelect({ save, mode, onBack, onPick, online }: { save: SaveData; mode: ModeKey; onBack: () => void; onPick: (l: Level) => void; online?: boolean }) {
   const left = normalRemaining(save);
   return (
     <SelectShell
-      title={`${mode} · Dificuldade`}
+      title={online ? `Sala ${mode} · Nível dos bots` : `${mode} · Dificuldade`}
       onBack={onBack}
       top={
         <p className={`center small normal-cap ${left ? 'muted' : 'off'}`}>
@@ -153,10 +174,10 @@ export function DifficultySelect({ save, mode, onBack, onPick }: { save: SaveDat
   );
 }
 
-export function BetSelect({ save, mode, onBack, onPick }: { save: SaveData; mode: ModeKey; onBack: () => void; onPick: (stake: number) => void }) {
+export function BetSelect({ save, mode, onBack, onPick, online }: { save: SaveData; mode: ModeKey; onBack: () => void; onPick: (stake: number) => void; online?: boolean }) {
   return (
     <SelectShell
-      title={`${mode} · Aposta`}
+      title={online ? `Sala ${mode} · Aposta` : `${mode} · Aposta`}
       onBack={onBack}
       grid
       top={

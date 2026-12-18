@@ -33,7 +33,7 @@ function demoDuels(): Duel[] {
 }
 const DEMO = import.meta.env.DEV && typeof location !== 'undefined' && location.search.includes('amigosdemo');
 
-export function FriendsScreen({ save, update, onBack, onSettings, flash, onDuel }: { onDuel: (d: Duel, me: string) => void; save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onBack: () => void; onSettings: () => void; flash: (t: string) => void }) {
+export function FriendsScreen({ save, update, onBack, onSettings, flash, onDuel, onLive }: { onDuel: (d: Duel, me: string) => void; onLive?: (friend: string) => void; save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onBack: () => void; onSettings: () => void; flash: (t: string) => void }) {
   const ses = getSession();
   const online = DEMO || (cloudConfigured() && !!ses);
   const names = friendNames(save);
@@ -271,6 +271,11 @@ export function FriendsScreen({ save, update, onBack, onSettings, flash, onDuel 
           {!open.me && !pickMode && (
             <button className="btn primary" onClick={() => { setPickMode(true); setGiftMode(false); }}>
               Desafiar
+            </button>
+          )}
+          {!open.me && onLive && (
+            <button className="btn primary live-btn" onClick={() => onLive(open.username)}>
+              Desafiar ao vivo
             </button>
           )}
           {!open.me && pickMode && (

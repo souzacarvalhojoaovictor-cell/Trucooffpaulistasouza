@@ -25,6 +25,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'modo-1x1', name: 'Mano a mano', desc: 'Primeira vitória no 1x1', reward: 50, goal: modeWin('1x1') },
   { id: 'modo-2x2', name: 'Dupla afinada', desc: 'Primeira vitória no 2x2', reward: 50, goal: modeWin('2x2') },
   { id: 'modo-3x3', name: 'Trio de ferro', desc: 'Primeira vitória no 3x3', reward: 50, goal: modeWin('3x3') },
+  { id: 'online-1', name: 'Primeira partida online', desc: 'Jogue uma partida online com amigos', reward: 100 },
   { id: 'apostado', name: 'Valendo moeda', desc: 'Primeira vitória no Apostado', reward: 50, goal: (s) => [total(s, 'apostadoWins'), 1] },
   { id: 'jornada-5', name: 'Primeiros passos', desc: 'Conquiste 5 estrelas na Jornada', reward: 100, goal: (s) => [Math.min(5, totalStars(s)), 5] },
   { id: 'jornada-chefe', name: 'Derrubou o Zé', desc: 'Vença o primeiro chefão da Jornada', reward: 150, goal: (s) => [s.journey?.[10]?.[0] ? 1 : 0, 1] },
