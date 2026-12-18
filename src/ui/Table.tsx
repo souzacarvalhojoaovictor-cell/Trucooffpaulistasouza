@@ -914,7 +914,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       )}
 
       {/* voto do humano quando quem decide é um bot do time */}
-      {view.legal.canVote && pending && !ui.paused && !bannerOn && (
+      {view.legal.canVote && n > 2 && pending && !ui.paused && !bannerOn && (
         <div className="vote-panel" role="dialog" aria-label="Votação do truco">
           <div className="vote-title">
             {seatName(pending.bySeat)} pediu <b className="gold-text">{valueName(pending.value, LADDER)}!</b>
@@ -1005,9 +1005,12 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               </button>
             )}
           </div>
-          <button className="btn decide-auto" onClick={decideForMe}>
-            <MagicWand size={18} weight="duotone" /> Decide você
-          </button>
+          {/* pedido 54: no 1x1 não há votação nem "Decide você" */}
+          {n > 2 && (
+            <button className="btn decide-auto" onClick={decideForMe}>
+              <MagicWand size={18} weight="duotone" /> Decide você
+            </button>
+          )}
         </Modal>
       )}
 
@@ -1053,11 +1056,14 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               Jogar
             </button>
           </div>
-          <div className="modal-actions">
-            <button className="btn decide-auto" onClick={decideForMe}>
-              <MagicWand size={18} weight="duotone" /> Decide você
-            </button>
-          </div>
+          {/* "Decide você" só na mão de 11 em equipe */}
+          {n > 2 && (
+            <div className="modal-actions">
+              <button className="btn decide-auto" onClick={decideForMe}>
+                <MagicWand size={18} weight="duotone" /> Decide você
+              </button>
+            </div>
+          )}
         </Modal>
       )}
 

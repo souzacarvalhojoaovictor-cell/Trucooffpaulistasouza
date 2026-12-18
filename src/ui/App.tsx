@@ -306,6 +306,10 @@ export function App() {
     // fase 100: o Rei sorteia 2 regras do Mundo 5 para cada partida da série
     startGame({ mode: l.mode, level: l.level, aggressive: false, stake: null, journey: id, series: hasKingDraw(l) ? { wins: [0, 0], mods: drawKingMods() } : undefined });
   };
+  // depuração (só no ambiente de desenvolvimento): iniciar partidas direto pelos testes de navegador
+  if (import.meta.env.DEV && typeof location !== 'undefined' && location.search.includes('debug'))
+    (window as unknown as { __start: unknown }).__start = { startGame, startJourney, startDaily, startRanked, startDuel, levelById, DAILY_ID };
+
 
   const finishGame = (setup: GameSetup, summary: MatchSummary) => {
     if (setup.tutorial) {
