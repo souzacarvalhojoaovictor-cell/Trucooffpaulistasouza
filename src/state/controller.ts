@@ -27,6 +27,7 @@ import {
   type TrucoVote,
   type Variant,
 } from '../engine/types';
+import { RemoteEngine } from '../online/remoteEngine';
 import { botCosmetics, type BotLook } from './cosmetics';
 import { itemById } from './catalog';
 import { drawBotNames, type Gender } from './names';
@@ -53,7 +54,48 @@ export interface PlayerInfo {
   ghost?: string;
   /** Duelo: pontos de Ranqueado do amigo (selo da divisão). */
   rankPoints?: number;
+  /** Online: jogador de outro aparelho. */
+  remote?: boolean;
+  /** Online: caiu (bot joga por ele). */
+  away?: boolean;
+  /** Online: não volta mais (saiu ou passou dos 60 s). */
+  gone?: boolean;
 }
+
+/** Online (pedido 54): o que o dono da sala publica para cada jogador remoto. */
+export interface RemoteSnap {
+  v: PlayerView;
+  turn: { key: string; seat: Seat; start: number; duration: number } | null;
+  /** Relógio do dono no momento da publicação (para converter os tempos). */
+  now: number;
+  thinking: Seat | null;
+  hostAway: boolean;
+  notice: string | null;
+  away: Seat[];
+  /** Há quanto tempo começou a distribuição desta mão (ms). */
+  dealAge: number;
+}
+
+export type RemoteMsg =
+  | { t: 'act'; action: Action }
+  | { t: 'vote'; vote: TrucoVote }
+  | { t: 'chat'; id: string }
+  | { t: 'signal'; type: SignalType }
+  | { t: 'reveal' }
+  | { t: 'quit' };
+
+export interface OnlineSeat {
+  seat: Seat;
+  name: string;
+  avatar: string;
+  look: BotLook;
+}
+
+export type OnlineCfg =
+  | { role: 'host'; remote: OnlineSeat[]; publish: (seat: Seat, snap: RemoteSnap) => void }
+  | { role: 'client'; me: Seat; players: PlayerInfo[]; first: RemoteSnap; send: (m: RemoteMsg) => void };
+
+type EngineLike = Pick<GameEngine, 'numPlayers' | 'phase' | 'handNo' | 'actor' | 'getViewFor' | 'initialHandOf' | 'signalsLeft' | 'startNextHand' | 'act' | 'vote' | 'chat' | 'signal' | 'revealHand'>;
 
 export interface Bubble {
   id: number;
@@ -91,6 +133,8 @@ export interface MatchSummary {
   events: MatchEvents;
   /** MELHOR_DE_3: placar da série [nós, eles] (só no resumo final da série). */
   series?: [number, number];
+  /** Partida online; `technical` = encerrada por falha (aposta devolvida). */
+  online?: { technical: boolean };
 }
 
 export interface MatchEvents {
@@ -138,6 +182,11 @@ export interface UiState {
   revealWindow: boolean;
   summary: MatchSummary | null;
   toast: { id: number; text: string } | null;
+  /** Online: aviso fixo na mesa ("Fulano caiu, bot jogando por ele"). */
+  notice: string | null;
+  /** Online (convidado): o dono da sala sumiu; partida parada esperando. */
+  waitingHost: boolean;
+  online: boolean;
 }
 
 export interface MatchConfig {
@@ -170,6 +219,8 @@ export interface MatchConfig {
   bossLevel?: Level;
   /** Duelo da mesma mão (pedido 53): o adversário principal (cadeira 1) imita este amigo. */
   ghost?: Ghost;
+  /** Modo online: dono da sala (roda o motor) ou convidado (espelho). */
+  online?: OnlineCfg;
   onAchievement?: (id: string) => void;
   onProfile?: (p: OpponentProfile) => void;
   onFinish?: (s: MatchSummary) => void;
@@ -228,7 +279,14 @@ const REVEAL_EXTRA_MS = 2300;
 const revealMemory = new RevealMemory();
 
 export class MatchController {
-  readonly engine: GameEngine;
+  readonly engine: EngineLike;
+  /** Cadeira de quem está neste aparelho (0 offline e no dono da sala). */
+  readonly me: Seat;
+  private readonly role: 'local' | 'host' | 'client';
+  private notice: string | null = null;
+  private waitingHost = false;
+  private remoteSnap: RemoteSnap | null = null;
+  private lastHandSeen = -1;
   readonly cfg: MatchConfig;
   readonly players: PlayerInfo[];
   private rng: Rng;
@@ -246,14 +304,14 @@ export class MatchController {
   private revealOpen = false;
   private summary: MatchSummary | null = null;
   private toast: { id: number; text: string } | null = null;
-  private timers = new Set<number>();
-  private turnTimers: number[] = [];
+  private timers = new Set<ReturnType<typeof setTimeout>>();
+  private turnTimers: ReturnType<typeof setTimeout>[] = [];
   private sarcUsed = false;
   private lastSeq = 0;
   private lastSignalT = 0;
   private lastChatT = 0;
   private botBusyKey: string | null = null;
-  private handTimer: number | null = null;
+  private handTimer: ReturnType<typeof setTimeout> | null = null;
   private nextHandAt = 0;
   private disposed = false;
   private idc = 0;
@@ -278,6 +336,21 @@ export class MatchController {
     const seed = cfg.seed ?? randomSeed();
     this.rng = makeRng(seed ^ 0x9e3779b9);
     const n = cfg.mode === '1x1' ? 2 : cfg.mode === '2x2' ? 4 : 6;
+    const on = cfg.online;
+    this.role = on ? on.role : 'local';
+    this.me = on?.role === 'client' ? on.me : HUMAN;
+    if (on?.role === 'client') {
+      // convidado: só espelha o que o dono publica para esta cadeira
+      this.engine = new RemoteEngine(on.first.v);
+      this.players = on.players.map((p) => ({ ...p }));
+      this.remoteSnap = on.first;
+      const v = on.first.v;
+      // entra calado: o que já aconteceu antes não toca som nem conta estatística
+      this.lastSeq = v.log.length ? v.log[v.log.length - 1].seq : 0;
+      this.lastSignalT = Math.max(0, ...v.signals.map((x) => x.t));
+      this.lastChatT = Math.max(0, ...v.chat.map((x) => x.t));
+      return;
+    }
     const conf: GameConfig = {
       numPlayers: n as 2 | 4 | 6,
       rules: cfg.settings.rules,
@@ -332,6 +405,30 @@ export class MatchController {
         rankPoints: g.rankPoints,
       };
     }
+    // online: lugares de outros aparelhos
+    if (on?.role === 'host') {
+      for (const r of on.remote) {
+        if (r.seat <= 0 || r.seat >= n) continue;
+        this.players[r.seat] = { seat: r.seat, name: r.name, avatar: r.avatar, human: true, remote: true, team: teamOf(r.seat), look: r.look };
+      }
+    }
+  }
+
+  private get myTeam() {
+    return teamOf(this.me);
+  }
+  /** Quem decide por esta cadeira é um bot (inclui jogador online que caiu). */
+  private isBot(seat: Seat) {
+    const p = this.players[seat];
+    return !!p && (!p.human || (!!p.remote && !!p.away));
+  }
+  /** Jogador de outro aparelho, conectado. */
+  private isRemoteHuman(seat: Seat) {
+    const p = this.players[seat];
+    return this.role === 'host' && !!p?.remote && !p.away;
+  }
+  private botsOf(team: number) {
+    return this.players.filter((p) => p.team === team && this.isBot(p.seat));
   }
 
   /** Estilo próprio da cadeira (rival fixo ou fantasma do duelo). */
@@ -349,6 +446,10 @@ export class MatchController {
   }
 
   start() {
+    if (this.role === 'client') {
+      this.applyRemote(this.remoteSnap!);
+      return;
+    }
     // entrada do chefão: apresentação na tela e provocação no chat antes da primeira jogada
     if (this.cfg.boss && !this.cfg.tutorial) {
       const ms = this.cfg.boss.epic ? EPIC_INTRO_MS : BOSS_INTRO_MS;
@@ -377,10 +478,10 @@ export class MatchController {
 
   dispose() {
     this.disposed = true;
-    for (const t of this.timers) window.clearTimeout(t);
+    for (const t of this.timers) clearTimeout(t);
     this.timers.clear();
     this.clearTurnTimers();
-    if (this.handTimer) window.clearTimeout(this.handTimer);
+    if (this.handTimer) clearTimeout(this.handTimer);
     this.listeners.clear();
   }
 
@@ -391,7 +492,7 @@ export class MatchController {
   }
 
   private later(ms: number, fn: () => void) {
-    const t = window.setTimeout(() => {
+    const t = setTimeout(() => {
       this.timers.delete(t);
       if (!this.disposed) fn();
     }, Math.max(0, ms));
@@ -406,7 +507,7 @@ export class MatchController {
     const now = Date.now();
     this.bubbles = this.bubbles.filter((b) => b.until > now);
     if (this.banner && this.banner.until < now) this.banner = null;
-    const view = this.engine.getViewFor(HUMAN);
+    const view = this.engine.getViewFor(this.me);
     return {
       view,
       players: this.players,
@@ -423,6 +524,9 @@ export class MatchController {
       revealWindow: this.revealOpen && view.legal.canReveal,
       summary: this.summary,
       toast: this.toast,
+      notice: this.notice,
+      waitingHost: this.waitingHost,
+      online: this.role !== 'local',
     };
   }
 
@@ -430,6 +534,7 @@ export class MatchController {
     if (this.disposed) return;
     const s = this.snapshot();
     for (const l of this.listeners) l(s);
+    if (this.role === 'host') this.publishRemote();
   }
 
   private bubble(seat: Seat, text: string, kind: Bubble['kind'], ms = 3000, sig?: SignalType, sigCount?: number) {
@@ -453,6 +558,12 @@ export class MatchController {
   // ------------------------------------------------------------- pausa
 
   setPaused(p: boolean) {
+    // online: o menu de pausa não para a mesa dos outros
+    if (this.role !== 'local') return;
+    this.setPausedInternal(p);
+  }
+
+  private setPausedInternal(p: boolean) {
     if (this.paused === p || this.summary) return;
     this.paused = p;
     if (p) {
@@ -461,6 +572,8 @@ export class MatchController {
       this.thinking = null;
       this.botBusyKey = null;
     } else {
+      // online: o anel recomeça do zero ao voltar
+      if (this.role === 'host' && this.turn) this.turn = { ...this.turn, start: Date.now() };
       this.pump();
     }
     this.emit();
@@ -470,7 +583,7 @@ export class MatchController {
 
   private actorKey(): string {
     // votos e mãos mostradas não trocam a vez (nem reiniciam o anel)
-    const v = this.engine.getViewFor(HUMAN);
+    const v = this.engine.getViewFor(this.me);
     let seq = 0;
     for (let i = v.log.length - 1; i >= 0; i--) {
       const t = v.log[i].ev.type;
@@ -484,6 +597,10 @@ export class MatchController {
 
   private pump() {
     if (this.disposed) return;
+    if (this.role === 'client') {
+      this.emit();
+      return;
+    }
     this.emit();
     if (this.paused) return;
     const e = this.engine;
@@ -510,8 +627,13 @@ export class MatchController {
       this.emit();
       if (e.phase === 'truco') this.startVoting();
     }
-    if (actor === HUMAN) {
+    if (actor === this.me) {
       this.prepareHumanTurn(key);
+      return;
+    }
+    if (this.isRemoteHuman(actor)) {
+      // jogador de outro aparelho: o dono controla o tempo e joga por ele se esgotar
+      if (this.turnTimers.length === 0) this.setupHumanTimer(key, actor);
       return;
     }
     if (this.botBusyKey === key) return;
@@ -530,12 +652,12 @@ export class MatchController {
       this.handTimer = null;
       if (this.disposed) return;
       if (this.paused) {
-        this.handTimer = window.setTimeout(tick, 400);
+        this.handTimer = setTimeout(tick, 400);
         return;
       }
       const left = this.nextHandAt - Date.now();
       if (left > 0) {
-        this.handTimer = window.setTimeout(tick, left);
+        this.handTimer = setTimeout(tick, left);
         return;
       }
       this.revealOpen = false;
@@ -546,7 +668,7 @@ export class MatchController {
       this.processLog();
       this.pump();
     };
-    this.handTimer = window.setTimeout(tick, HAND_END_MS);
+    this.handTimer = setTimeout(tick, HAND_END_MS);
     this.emit();
   }
 
@@ -563,7 +685,7 @@ export class MatchController {
     const e = this.engine;
     // quem decide o truco espera os votos do time (o humano tem até perto do fim do anel)
     if (e.phase === 'truco') {
-      const humanVoter = this.engine.getViewFor(HUMAN).legal.canVote;
+      const humanVoter = this.players.some((p) => p.human && !this.isBot(p.seat) && this.engine.getViewFor(p.seat).legal.canVote);
       const limit = t0 + Math.min(this.turnMs - 2500, humanVoter ? this.turnMs - 2500 : 4300);
       while (Date.now() < limit) {
         await this.sleep(200);
@@ -581,7 +703,7 @@ export class MatchController {
         params: { level: this.cfg.bossLevel && teamOf(seat) === 1 ? this.cfg.bossLevel : this.cfg.level, aggressive: this.cfg.aggressive, style: this.styleOf(seat) },
         seed: Math.floor(this.rng() * 2 ** 31),
         profile: this.profile,
-        humanSeat: HUMAN,
+        humanSeat: this.me,
       });
     } catch {
       d = { action: fallbackAction(view), reason: '' };
@@ -633,8 +755,9 @@ export class MatchController {
     this.botBusyKey = null;
     this.afterAction();
 
+    const myTeam = this.myTeam;
     function players0Opp(s: Seat) {
-      return teamOf(s) !== teamOf(HUMAN);
+      return teamOf(s) !== myTeam;
     }
   }
 
@@ -660,19 +783,19 @@ export class MatchController {
 
   /** Bots do time trucado votam (com honestidade) logo que o pedido aparece. */
   private startVoting() {
-    const v = this.engine.getViewFor(HUMAN);
+    const v = this.engine.getViewFor(this.me);
     const pend = v.truco.pending;
     if (!pend || this.numPlayers === 2) return;
     const team = (1 - pend.byTeam) as 0 | 1;
     const vkey = `${v.handNo}:${pend.value}:${pend.bySeat}`;
     for (const seat of this.teamVoters(team, pend.responder)) {
-      if (seat === HUMAN) continue;
+      if (!this.isBot(seat)) continue;
       const k = `${vkey}:${seat}`;
       if (this.votedKey.has(k)) continue;
       this.votedKey.add(k);
       this.later(700 + this.rng() * 800, () => {
         const bv = this.engine.getViewFor(seat);
-        if (!bv.legal.canVote || bv.truco.pending?.value !== pend.value) return;
+        if (!this.isBot(seat) || !bv.legal.canVote || bv.truco.pending?.value !== pend.value) return;
         this.engine.vote(seat, botVote(bv));
         this.processLog();
         this.emit();
@@ -685,12 +808,13 @@ export class MatchController {
     this.pump();
   }
 
-  private onHandStart() {
-    const v = this.engine.getViewFor(HUMAN);
+  private onHandStart(skipAnim = false) {
+    const v = this.engine.getViewFor(this.me);
+    this.lastHandSeen = v.handNo;
     this.hint = null;
     this.handFlags = {
       humanAsked: false,
-      humanInitial: this.engine.initialHandOf(HUMAN),
+      humanInitial: this.engine.initialHandOf(this.me),
       ferro: v.ferro,
       mao11Played: false,
       finalized: false,
@@ -699,7 +823,7 @@ export class MatchController {
     const now = Date.now();
     const order: Seat[] = [];
     for (let c = 0; c < 3; c++) for (let i = 1; i <= n; i++) order.push((v.dealer + i) % n);
-    const fast = this.cfg.fastDeal;
+    const fast = this.cfg.fastDeal || skipAnim;
     const shuffleMs = fast ? 0 : SHUFFLE_MS;
     const perCardMs = fast ? 0 : DEAL_MS / order.length;
     const viraAt = now + shuffleMs + perCardMs * order.length;
@@ -712,7 +836,7 @@ export class MatchController {
       order.forEach((_, k) => this.later(shuffleMs + k * perCardMs, () => sound.play('deal')));
       this.later(viraAt - now, () => sound.play('card'));
       // kit lendário: som próprio quando a manilha chega na mão
-      if (this.legendKit(HUMAN) && v.hand.some((c) => c && isManilha(c, v.vira))) this.later(viraAt - now + 350, () => sound.play('legend'));
+      if (this.legendKit(this.me) && v.hand.some((c) => c && isManilha(c, v.vira))) this.later(viraAt - now + 350, () => sound.play('legend'));
     }
     this.later(end - now + 20, () => {
       this.emit();
@@ -722,16 +846,16 @@ export class MatchController {
       if (v.mao11Team === v.team && v.partnerHands.length) this.showPartnersUntil = Date.now() + 6000;
     });
     // bots sinalizam ao parceiro depois de ver as cartas
-    if (n > 2 && !v.ferro) {
+    if (n > 2 && !v.ferro && this.role !== 'client') {
       for (const p of this.players) {
-        if (p.human) continue;
+        if (!this.isBot(p.seat)) continue;
         let sigs = openingSignals(this.engine.getViewFor(p.seat), this.cfg.level, this.rng);
         // fantasma: sinaliza tanto quanto o amigo costuma sinalizar
         if (p.ghost && this.cfg.ghost && this.rng() > this.cfg.ghost.style.signals) sigs = [];
         sigs.forEach((sig, i) => {
           this.later(end - now + 500 + i * 500 + this.rng() * 800, () => {
             if (this.engine.handNo !== v.handNo || this.engine.phase === 'handEnd') return;
-            if (this.engine.signalsLeft(p.seat) <= 0) return;
+            if (this.engine.signalsLeft(p.seat) <= 0 || !this.isBot(p.seat)) return;
             this.engine.signal(p.seat, sig);
             this.processSocial();
             this.emit();
@@ -744,30 +868,33 @@ export class MatchController {
   // ------------------------------------------------------------- humano
 
   private prepareHumanTurn(key: string) {
-    const v = this.engine.getViewFor(HUMAN);
+    const v = this.engine.getViewFor(this.me);
     if (this.turnTimers.length === 0) this.setupHumanTimer(key);
     if (this.cfg.settings.hints && this.cfg.stake === null && !v.ferro && !this.hint) void this.computeHint(key);
   }
 
   private clearTurnTimers() {
-    for (const t of this.turnTimers) window.clearTimeout(t);
+    for (const t of this.turnTimers) clearTimeout(t);
     this.turnTimers = [];
   }
 
-  private setupHumanTimer(key: string) {
+  private setupHumanTimer(key: string, seat: Seat = this.me) {
     if (this.cfg.tutorial || !this.turn) return;
     const end = this.turn.start + this.turn.duration;
     const now = Date.now();
-    for (let s = 5; s >= 1; s--) {
-      const at = end - s * 1000;
-      if (at > now) this.turnTimers.push(window.setTimeout(() => sound.play('tick'), at - now));
-    }
+    if (seat === this.me)
+      for (let s = 5; s >= 1; s--) {
+        const at = end - s * 1000;
+        if (at > now) this.turnTimers.push(setTimeout(() => sound.play('tick'), at - now));
+      }
+    // convidado: quem joga no tempo esgotado é o dono da sala
+    if (this.role === 'client') return;
     this.turnTimers.push(
-      window.setTimeout(() => {
+      setTimeout(() => {
         this.turnTimers = [];
         if (!this.stillValid(key)) return;
-        this.autoAct();
-      }, end - now),
+        this.autoAct(seat);
+      }, Math.max(0, end - now)),
     );
   }
 
@@ -775,29 +902,45 @@ export class MatchController {
    * Tempo esgotado: jogada básica certa (parceiro vencendo → a mais fraca; carta que vence → a menor
    * que vence; nenhuma → a mais fraca). No truco: segue o voto do parceiro; sem voto, aceita com mão forte.
    */
-  private autoAct() {
-    const v = this.engine.getViewFor(HUMAN);
+  private autoAct(seat: Seat = this.me) {
+    const v = this.engine.getViewFor(seat);
+    const mine = seat === this.me;
+    const act = (a: Action) => (mine ? this.humanAct(a) : this.actAs(seat, a));
     if (v.legal.mustRespond) {
       const count: Record<TrucoVote, number> = { run: 0, accept: 0, raise: 0 };
-      for (const vt of v.votes) if (vt.seat !== HUMAN) count[vt.vote]++;
+      for (const vt of v.votes) if (vt.seat !== seat) count[vt.vote]++;
       let choice: TrucoVote;
       if (count.run + count.accept + count.raise > 0) {
         choice = count.accept + count.raise > count.run ? (count.raise > count.accept && v.legal.canRaise ? 'raise' : 'accept') : 'run';
       } else choice = quickStrength(v) >= 0.55 ? 'accept' : 'run';
       if (choice === 'run' && !v.legal.canRun) choice = 'accept';
-      this.showToast('Tempo esgotado');
-      this.humanAct({ type: choice });
+      if (mine) this.showToast('Tempo esgotado');
+      act({ type: choice });
     } else if (v.legal.mao11Decision) {
-      this.showToast('Tempo esgotado');
-      this.humanAct({ type: 'mao11', play: quickStrength(v) >= 0.6 });
+      if (mine) this.showToast('Tempo esgotado');
+      act({ type: 'mao11', play: quickStrength(v) >= 0.6 });
     } else if (v.legal.canPlay) {
-      this.showToast('Tempo esgotado: jogada automática');
-      this.humanAct({ type: 'play', index: basicPlay(blindView(v)) });
+      if (mine) this.showToast('Tempo esgotado: jogada automática');
+      act({ type: 'play', index: basicPlay(blindView(v)) });
     }
   }
 
+  /** Jogada por outra cadeira humana (dono da sala aplicando a ação de um convidado). */
+  private actAs(seat: Seat, action: Action) {
+    if (this.disposed || this.paused || this.engine.actor() !== seat) return;
+    if (this.deal && Date.now() < this.deal.end) return;
+    try {
+      this.engine.act(seat, action);
+    } catch {
+      return;
+    }
+    this.clearTurnTimers();
+    if (action.type === 'play') this.holdUntil = 0;
+    this.afterAction();
+  }
+
   private async computeHint(key: string) {
-    const v = this.engine.getViewFor(HUMAN);
+    const v = this.engine.getViewFor(this.me);
     const d = await botClient.decide({ view: v, params: { level: 'dificil' }, seed: 12345 });
     if (!this.stillValid(key)) return;
     let reason = d.reason;
@@ -811,10 +954,17 @@ export class MatchController {
   }
 
   humanAct(action: Action) {
-    if (this.disposed || this.paused || this.engine.actor() !== HUMAN) return;
+    if (this.disposed || this.paused || this.engine.actor() !== this.me) return;
     if (this.deal && Date.now() < this.deal.end) return;
+    if (this.role === 'client') {
+      this.send({ t: 'act', action });
+      this.clearTurnTimers();
+      this.hint = null;
+      this.emit();
+      return;
+    }
     try {
-      this.engine.act(HUMAN, action);
+      this.engine.act(this.me, action);
     } catch {
       return;
     }
@@ -826,10 +976,15 @@ export class MatchController {
 
   /** Voto do humano no truco (quando quem decide é um bot do time). */
   humanVote(vote: TrucoVote) {
-    const v = this.engine.getViewFor(HUMAN);
+    const v = this.engine.getViewFor(this.me);
     if (!v.legal.canVote) return;
+    if (this.role === 'client') {
+      this.send({ t: 'vote', vote });
+      sound.play('click');
+      return;
+    }
     try {
-      this.engine.vote(HUMAN, vote);
+      this.engine.vote(this.me, vote);
     } catch {
       return;
     }
@@ -841,12 +996,12 @@ export class MatchController {
   /** Bots mostram a mão às vezes (zoeira): depois de um blefe que fez o adversário correr, ou com manilha guardada. */
   private botReveals() {
     if (this.cfg.tutorial) return;
-    const log = this.engine.getViewFor(HUMAN).log;
+    const log = this.engine.getViewFor(this.me).log;
     const end = [...log].reverse().find((l) => l.ev.type === 'handEnd')?.ev;
     if (!end || end.type !== 'handEnd') return;
     const res = end.result as { winnerTeam?: number; reason?: string };
     for (const p of this.players) {
-      if (p.human || res.winnerTeam !== p.team) continue;
+      if (!this.isBot(p.seat) || res.winnerTeam !== p.team) continue;
       const v = this.engine.getViewFor(p.seat);
       if (!v.legal.canReveal) continue;
       // pedido 35: raro — 1 a cada 3 partidas por bot, nunca em mãos seguidas, chance baixa
@@ -868,10 +1023,15 @@ export class MatchController {
 
   /** "Mostrar a mão" no fim da mão: cartas que sobraram ficam públicas. */
   revealHand() {
-    const v = this.engine.getViewFor(HUMAN);
+    const v = this.engine.getViewFor(this.me);
     if (!v.legal.canReveal || !this.revealOpen) return;
-    this.engine.revealHand(HUMAN);
-    this.bubble(HUMAN, 'Olha o que eu tinha', 'action', REVEAL_EXTRA_MS);
+    if (this.role === 'client') {
+      this.send({ t: 'reveal' });
+      sound.play('card');
+      return;
+    }
+    this.engine.revealHand(this.me);
+    this.bubble(this.me, 'Olha o que eu tinha', 'action', REVEAL_EXTRA_MS);
     sound.play('card');
     this.nextHandAt = Math.max(this.nextHandAt, Date.now() + REVEAL_EXTRA_MS);
     this.processLog();
@@ -879,8 +1039,14 @@ export class MatchController {
   }
 
   sendSignal(type: SignalType) {
-    if (this.numPlayers === 2 || this.engine.signalsLeft(HUMAN) <= 0) return;
-    this.engine.signal(HUMAN, type);
+    if (this.numPlayers === 2 || this.engine.signalsLeft(this.me) <= 0) return;
+    if (this.role === 'client') {
+      this.send({ t: 'signal', type });
+      this.ev.signals++;
+      sound.play('signal');
+      return;
+    }
+    this.engine.signal(this.me, type);
     this.ev.signals++;
     sound.play('signal');
     this.processSocial();
@@ -888,37 +1054,49 @@ export class MatchController {
   }
 
   sendChat(id: string) {
-    this.engine.chat(HUMAN, id);
+    if (this.role === 'client') {
+      this.send({ t: 'chat', id });
+      sound.play('chat');
+      return;
+    }
+    this.chatFrom(this.me, id);
     sound.play('chat');
+  }
+
+  /** Mensagem de um humano (deste aparelho ou de um convidado): bots do time e adversários reagem. */
+  private chatFrom(from: Seat, id: string) {
+    this.engine.chat(from, id);
     this.processSocial();
     this.emit();
-    const v = this.engine.getViewFor(HUMAN);
-    const partners = this.players.filter((p) => !p.human && p.team === 0);
+    const v = this.engine.getViewFor(from);
+    const partners = this.botsOf(teamOf(from));
     if (id === 'tem' && partners.length) {
       for (const p of partners) {
         if (this.cfg.level === 'facil' && this.rng() < 0.4) continue;
         this.later(800 + this.rng() * 600, () => {
           if (this.engine.handNo !== v.handNo) return;
+          if (!this.isBot(p.seat)) return;
           for (const sig of bestSignals(this.engine.getViewFor(p.seat))) if (this.engine.signalsLeft(p.seat) > 0) this.engine.signal(p.seat, sig);
           this.processSocial();
           this.emit();
         });
       }
     }
-    this.reactToHuman(id);
+    this.reactToHuman(id, from);
   }
 
   /** Chat em tempo real: no máximo uma resposta de bot por mensagem, em 0,5–2 s. */
-  private reactToHuman(id: string) {
+  private reactToHuman(id: string, from: Seat = this.me) {
     if (this.cfg.tutorial) return;
     const hand = this.engine.handNo;
-    const partners = this.players.filter((p) => !p.human && p.team === 0);
-    const opp = this.players.filter((p) => p.team === 1);
+    const partners = this.botsOf(teamOf(from)).filter((p) => p.seat !== from);
+    const opp = this.botsOf(1 - teamOf(from));
     const strongOf = (seat: Seat) => quickStrength(this.engine.getViewFor(seat)) > 0.5;
     let who: Seat | undefined;
     let reply: string | undefined;
     const partner = partners.length ? pick(partners, this.rng).seat : undefined;
-    const enemy = pick(opp, this.rng).seat;
+    const enemy = opp.length ? pick(opp, this.rng).seat : partner;
+    if (enemy === undefined) return;
     const provoca = ['medo', 'desceAi', 'vemPau', 'trucoEtruco', 'ladrao', 'correNao'];
     const ph = PHRASE_BY_ID[id];
     switch (id) {
@@ -929,7 +1107,7 @@ export class MatchController {
         break;
       case 'faz': {
         // responde quem ainda joga nesta rodada; "Não dá" só se nenhuma carta vencer a mesa
-        const v0 = this.engine.getViewFor(HUMAN);
+        const v0 = this.engine.getViewFor(from);
         const played = new Set(v0.rounds[v0.rounds.length - 1]?.plays.map((p) => p.seat) ?? []);
         const yet = partners.filter((p) => !played.has(p.seat));
         const p2 = yet.length ? pick(yet, this.rng).seat : partner;
@@ -976,9 +1154,10 @@ export class MatchController {
   }
 
   /** Reação de um adversário quando você pede truco/seis/nove/doze. */
-  private reactToHumanTruco(value: number) {
+  private reactToHumanTruco(value: number, from: Seat = this.me) {
     if (this.cfg.tutorial || this.rng() > 0.65) return;
-    const opp = this.players.filter((p) => p.team === 1);
+    const opp = this.botsOf(1 - teamOf(from));
+    if (!opp.length) return;
     const seat = pick(opp, this.rng).seat;
     const strong = quickStrength(this.engine.getViewFor(seat)) > 0.55;
     const reply = strong ? pick(value >= 9 ? ['vemPau', 'rDesceEntao'] : ['vemPau', 'podePedir', 'rTremeu'], this.rng) : pick(['rBlefe', 'rCalma', 'rPensa'], this.rng);
@@ -987,12 +1166,15 @@ export class MatchController {
 
   /** Abandonar a partida (no Apostado conta como derrota). */
   quit() {
+    if (this.role === 'client') this.send({ t: 'quit' });
     this.finish(true);
   }
 
   // ------------------------------------------------------------- chat dos bots
 
   private botChat(seat: Seat, id: string, force = false, prob = 1) {
+    // nunca fala por um humano; no convidado quem faz os bots falarem é o dono
+    if (this.role === 'client' || !this.isBot(seat)) return;
     if (this.cfg.tutorial && !['naoDa'].includes(id)) return;
     const now = Date.now();
     const zoeira = !['naoDa', 'aceita', 'corre'].includes(id);
@@ -1009,14 +1191,14 @@ export class MatchController {
   }
 
   private processSocial() {
-    const v = this.engine.getViewFor(HUMAN);
+    const v = this.engine.getViewFor(this.me);
     const newSig: SignalEvent[] = v.signals.filter((s) => s.t > this.lastSignalT);
     const newChat: ChatEvent[] = v.chat.filter((c) => c.t > this.lastChatT);
     for (const s of newSig) {
       this.lastSignalT = Math.max(this.lastSignalT, s.t);
       const count = v.signals.filter((x) => x.seat === s.seat && x.type === s.type && x.handNo === s.handNo && x.t <= s.t).length;
       const combo = s.type === 'nada' && v.signals.some((x) => x.seat === s.seat && x.handNo === s.handNo && x.type !== 'nada');
-      if (s.seat !== HUMAN) {
+      if (s.seat !== this.me) {
         this.bubble(s.seat, combo ? 'Carta fraca' : SIGNAL_LABEL[s.type], 'signal', 3000, s.type, count);
         sound.play('signal');
       } else this.bubble(s.seat, combo ? 'Carta fraca' : SIGNAL_LABEL[s.type], 'signal', 1800, s.type, count);
@@ -1024,14 +1206,14 @@ export class MatchController {
     for (const c of newChat) {
       this.lastChatT = Math.max(this.lastChatT, c.t);
       this.bubble(c.seat, phraseText(c.phrase), 'chat', 3200);
-      if (c.seat !== HUMAN) sound.play('chat');
+      if (c.seat !== this.me) sound.play('chat');
     }
   }
 
   // ------------------------------------------------------------- eventos
 
   private processLog() {
-    const v = this.engine.getViewFor(HUMAN);
+    const v = this.engine.getViewFor(this.me);
     const fresh = v.log.filter((l) => l.seq > this.lastSeq);
     for (const le of fresh) {
       this.lastSeq = le.seq;
@@ -1061,13 +1243,13 @@ export class MatchController {
         sound.shout(word, ev.value);
         const vib = ev.value >= 12 ? [0, 1350, 80, 60, 80, 60, 300] : ev.value >= 9 ? [200, 80, 300] : ev.value >= 6 ? [120, 60, 120] : [0, 340, 70];
         sound.vibrate(vib);
-        if (ev.seat === HUMAN) {
-          this.reactToHumanTruco(ev.value);
+        if (ev.seat === this.me) {
           s.trucosAsked++;
           this.handFlags.humanAsked = true;
           this.profile.trucoCalls++;
         }
-        if (teamOf(ev.seat) !== teamOf(HUMAN)) this.profile.trucoFaced++;
+        if (this.players[ev.seat]?.human && !this.isBot(ev.seat)) this.reactToHumanTruco(ev.value, ev.seat);
+        if (teamOf(ev.seat) !== this.myTeam) this.profile.trucoFaced++;
         this.later(dur + 50, () => this.emit());
         break;
       }
@@ -1075,27 +1257,27 @@ export class MatchController {
         break;
       case 'accept':
         this.bubble(ev.seat, ev.value === 3 ? 'Desce!' : 'Aceito!', 'action', 1800);
-        if (ev.seat === HUMAN) s.trucosAccepted++;
-        else if (teamOf(ev.seat) === 1 && this.lastChatFromHuman(['medo', 'desceAi'])) this.botChat(ev.seat, 'desce', false, 0.9);
+        if (ev.seat === this.me) s.trucosAccepted++;
+        else if (teamOf(ev.seat) !== this.myTeam && this.lastChatFromHuman(['medo', 'desceAi'])) this.botChat(ev.seat, 'desce', false, 0.9);
         break;
       case 'run':
         this.bubble(ev.seat, 'Corri!', 'action', 1800);
-        if (teamOf(ev.seat) === teamOf(HUMAN)) {
-          if (ev.seat === HUMAN) s.trucosRan++;
+        if (teamOf(ev.seat) === this.myTeam) {
+          if (ev.seat === this.me) s.trucosRan++;
           this.profile.runs++;
-          const opp = this.players.filter((p) => p.team === 1);
-          this.later(600, () => this.botChat(pick(opp, this.rng).seat, pick(['correNao', 'medo', 'ladrao'], this.rng), false, 0.5));
+          const opp = this.botsOf(1 - this.myTeam);
+          if (opp.length) this.later(600, () => this.botChat(pick(opp, this.rng).seat, pick(['correNao', 'medo', 'ladrao'], this.rng), false, 0.5));
         }
         break;
       case 'fold':
         this.bubble(ev.seat, 'Fui ao baralho', 'action', 1800);
         break;
       case 'reveal':
-        if (ev.seat !== HUMAN) this.bubble(ev.seat, 'Olha o que eu tinha', 'action', REVEAL_EXTRA_MS);
+        if (ev.seat !== this.me) this.bubble(ev.seat, 'Olha o que eu tinha', 'action', REVEAL_EXTRA_MS);
         break;
       case 'mao11Decision':
         this.bubble(ev.seat, ev.play ? 'Vamos jogar!' : 'Corremos', 'action', 2000);
-        if (ev.team === 0 && ev.play) {
+        if (ev.team === this.myTeam && ev.play) {
           s.mao11Played++;
           this.handFlags.mao11Played = true;
         }
@@ -1108,14 +1290,14 @@ export class MatchController {
           this.emit();
         });
         if (ev.result === 'tie') sound.play('click');
-        else sound.play(ev.result === 0 ? 'roundWin' : 'roundLose');
+        else sound.play(ev.result === this.myTeam ? 'roundWin' : 'roundLose');
         const r = v.rounds[ev.round];
-        const humanPlay = r?.plays.find((p) => p.seat === HUMAN);
-        if (ev.winnerSeat === HUMAN && humanPlay?.card && isZap(humanPlay.card, v.vira)) {
+        const humanPlay = r?.plays.find((p) => p.seat === this.me);
+        if (ev.winnerSeat === this.me && humanPlay?.card && isZap(humanPlay.card, v.vira)) {
           s.zapWins++;
           if (ev.round === 2) this.unlock('zapHora');
         }
-        if (ev.winnerSeat !== null && ev.winnerSeat !== HUMAN) {
+        if (ev.winnerSeat !== null && ev.winnerSeat !== this.me) {
           const bp = r?.plays.find((p) => p.seat === ev.winnerSeat);
           if (bp?.card && isZap(bp.card, v.vira)) this.botChat(ev.winnerSeat, 'deZap', false, 0.5);
         }
@@ -1123,7 +1305,7 @@ export class MatchController {
       }
       case 'handEnd': {
         const res = ev.result;
-        const humanWon = res.winnerTeam === 0;
+        const humanWon = res.winnerTeam === this.myTeam;
         this.holdRound = v.rounds.length - 1;
         let text: string;
         if (res.winnerTeam === null) text = 'Empate! Ninguém pontua';
@@ -1144,9 +1326,9 @@ export class MatchController {
         if (humanWon && res.points === 12) this.unlock('doze');
         if (humanWon && this.handFlags.ferro) this.unlock('sobrevivente');
         if (humanWon && this.handFlags.mao11Played) s.mao11Won++;
-        if (res.winnerTeam === 1 && v.truco.value >= 3 && res.reason === 'rounds') {
-          const opp = this.players.filter((p) => p.team === 1);
-          this.botChat(pick(opp, this.rng).seat, pick(['trucoEtruco', 'sorte', 'vemPau'], this.rng), false, 0.4);
+        if (res.winnerTeam !== null && res.winnerTeam !== this.myTeam && v.truco.value >= 3 && res.reason === 'rounds') {
+          const opp = this.botsOf(1 - this.myTeam);
+          if (opp.length) this.botChat(pick(opp, this.rng).seat, pick(['trucoEtruco', 'sorte', 'vemPau'], this.rng), false, 0.4);
         }
         break;
       }
@@ -1162,10 +1344,10 @@ export class MatchController {
   private finalizeHand() {
     if (this.handFlags.finalized) return;
     this.handFlags.finalized = true;
-    const v = this.engine.getViewFor(HUMAN);
+    const v = this.engine.getViewFor(this.me);
     const known: Card[] = [];
-    for (const r of v.rounds) for (const p of r.plays) if (p.seat === HUMAN && p.card) known.push(p.card);
-    const rev = v.revealed.find((r) => r.seat === HUMAN);
+    for (const r of v.rounds) for (const p of r.plays) if (p.seat === this.me && p.card) known.push(p.card);
+    const rev = v.revealed.find((r) => r.seat === this.me);
     if (rev) known.push(...rev.cards);
     const complete = known.length === 3;
     const m = (c: Card) => isManilha(c, v.vira);
@@ -1173,7 +1355,7 @@ export class MatchController {
     pr.hands++;
     if (this.numPlayers > 2 && !v.variant?.noSignals) {
       pr.sigHands = (pr.sigHands ?? 0) + 1;
-      pr.sigSent = (pr.sigSent ?? 0) + v.signals.filter((x) => x.seat === HUMAN && x.handNo === v.handNo).length;
+      pr.sigSent = (pr.sigSent ?? 0) + v.signals.filter((x) => x.seat === this.me && x.handNo === v.handNo).length;
     }
     if (complete) {
       const strong = known.some((c) => m(c) || c.rank === '3');
@@ -1181,15 +1363,15 @@ export class MatchController {
         pr.knownCalls++;
         if (!strong) pr.weakTrucoCalls++;
       }
-      const said = v.chat.filter((c) => c.seat === HUMAN && c.handNo === v.handNo).map((c) => c.phrase);
+      const said = v.chat.filter((c) => c.seat === this.me && c.handNo === v.handNo).map((c) => c.phrase);
       if (said.includes('nada')) {
         pr.chatClaims++;
         if (strong) pr.chatLies++;
       }
       // leitura do descarte: queimou alto e depois mostrou carta mais fraca = blefe pelo descarte
-      const rest = new Map<number, Card[]>([[HUMAN, rev ? rev.cards : []]]);
+      const rest = new Map<number, Card[]>([[this.me, rev ? rev.cards : []]]);
       for (const r of readPlays(v, rest)) {
-        if (r.seat !== HUMAN || r.kind !== 'above') continue;
+        if (r.seat !== this.me || r.kind !== 'above') continue;
         pr.burnObs = (pr.burnObs ?? 0) + 1;
         if (r.contradicted) pr.burnBluffs = (pr.burnBluffs ?? 0) + 1;
       }
@@ -1202,8 +1384,8 @@ export class MatchController {
   }
 
   private lastChatFromHuman(ids: string[]): boolean {
-    const v = this.engine.getViewFor(HUMAN);
-    const mine = v.chat.filter((c) => c.seat === HUMAN && c.handNo === v.handNo);
+    const v = this.engine.getViewFor(this.me);
+    const mine = v.chat.filter((c) => c.seat === this.me && c.handNo === v.handNo);
     return mine.length > 0 && ids.includes(mine[mine.length - 1].phrase);
   }
 
@@ -1217,12 +1399,170 @@ export class MatchController {
     this.cfg.onAchievement?.(id);
   }
 
-  private finish(aborted: boolean) {
+  // ------------------------------------------------------------- online (pedido 54)
+
+  private send(m: RemoteMsg) {
+    const on = this.cfg.online;
+    if (on?.role === 'client') on.send(m);
+  }
+
+  /** Dono da sala: publica para cada convidado só a visão da cadeira dele. */
+  private publishRemote() {
+    const on = this.cfg.online;
+    if (on?.role !== 'host') return;
+    const now = Date.now();
+    const away = this.players.filter((p) => p.remote && p.away).map((p) => p.seat);
+    for (const p of this.players) {
+      if (!p.remote || p.gone) continue;
+      const v = this.engine.getViewFor(p.seat);
+      const snap: RemoteSnap = {
+        v: { ...v, log: v.log.slice(-40) },
+        turn: this.turn ? { key: this.turn.key, seat: this.turn.seat, start: this.turn.start, duration: this.turn.duration } : null,
+        now,
+        thinking: this.thinking,
+        hostAway: this.paused,
+        notice: this.notice,
+        away,
+        dealAge: this.deal ? now - this.deal.start : 99999,
+      };
+      on.publish(p.seat, snap);
+    }
+  }
+
+  /** Dono da sala: mensagem de um convidado. */
+  remoteMsg(seat: Seat, m: RemoteMsg) {
+    if (this.role !== 'host' || this.disposed || this.summary) return;
+    const p = this.players[seat];
+    if (!p?.remote || p.gone) return;
+    switch (m.t) {
+      case 'act':
+        if (p.away) return;
+        this.actAs(seat, m.action);
+        break;
+      case 'vote': {
+        if (!this.engine.getViewFor(seat).legal.canVote) return;
+        try {
+          this.engine.vote(seat, m.vote);
+        } catch {
+          return;
+        }
+        this.processLog();
+        this.emit();
+        break;
+      }
+      case 'chat':
+        if (typeof m.id === 'string' && PHRASE_BY_ID[m.id]) this.chatFrom(seat, m.id);
+        break;
+      case 'signal':
+        if (this.numPlayers === 2 || this.engine.signalsLeft(seat) <= 0) return;
+        try {
+          this.engine.signal(seat, m.type);
+        } catch {
+          return;
+        }
+        this.processSocial();
+        this.emit();
+        break;
+      case 'reveal': {
+        if (!this.revealOpen || !this.engine.getViewFor(seat).legal.canReveal) return;
+        this.engine.revealHand(seat);
+        this.nextHandAt = Math.max(this.nextHandAt, Date.now() + REVEAL_EXTRA_MS);
+        this.processLog();
+        this.emit();
+        break;
+      }
+      case 'quit':
+        this.setRemoteAway(seat, true, true);
+        break;
+    }
+  }
+
+  /** Dono da sala: um convidado caiu (bot joga por ele) ou voltou. `gone` = não volta mais. */
+  setRemoteAway(seat: Seat, away: boolean, gone = false) {
+    const p = this.players[seat];
+    if (this.role !== 'host' || !p?.remote || p.gone || this.summary) return;
+    if (p.away === away && !gone) return;
+    p.away = away || gone;
+    if (gone) p.gone = true;
+    const out = this.players.filter((x) => x.remote && x.away);
+    this.notice = out.length ? `${out.map((x) => x.name).join(', ')} ${out.length > 1 ? 'caíram' : 'caiu'}, bot jogando por ${out.length > 1 ? 'eles' : 'ele'}` : null;
+    if (!away && !gone) this.showToast(`${p.name} voltou`);
+    if (gone && !away) this.showToast(`${p.name} saiu da partida`);
+    if (p.away && this.engine.actor() === seat) {
+      // a vez era dele: o bot assume na hora
+      this.clearTurnTimers();
+      this.botBusyKey = null;
+      this.turn = null;
+    }
+    this.pump();
+  }
+
+  /** Dono da sala minimizou/voltou: a mesa fica parada esperando. */
+  setHostAway(away: boolean) {
+    if (this.role !== 'host') return;
+    this.setPausedInternal(away);
+  }
+
+  /** Convidado: o dono sumiu (sem sinal de vida). */
+  setWaitingHost(w: boolean) {
+    if (this.role !== 'client' || this.waitingHost === w) return;
+    this.waitingHost = w;
+    this.emit();
+  }
+
+  /** Convidado: nova visão publicada pelo dono. */
+  applyRemote(snap: RemoteSnap) {
+    if (this.role !== 'client' || this.disposed || this.summary) return;
+    const re = this.engine as unknown as RemoteEngine;
+    const first = this.lastHandSeen < 0;
+    if (!first && snap.v.handNo !== re.view.handNo) {
+      // fecha a mão anterior com a visão antiga
+      this.finalizeHand();
+      this.revealOpen = false;
+      this.holdRound = null;
+    }
+    re.setView(snap.v);
+    this.remoteSnap = snap;
+    for (const p of this.players) if (p.remote !== undefined || p.human) p.away = snap.away.includes(p.seat);
+    this.notice = snap.notice;
+    this.waitingHost = snap.hostAway;
+    if (first || snap.v.handNo !== this.lastHandSeen) {
+      this.onHandStart(first && snap.dealAge > SHUFFLE_MS + DEAL_MS);
+    }
+    this.processLog();
+    if (snap.v.phase === 'handEnd') this.revealOpen = true;
+    this.thinking = snap.thinking;
+    const t = snap.turn;
+    if (!t) {
+      if (this.turn) this.clearTurnTimers();
+      this.turn = null;
+    } else if (!this.turn || this.turn.key !== t.key) {
+      this.clearTurnTimers();
+      this.turn = { key: t.key, seat: t.seat, start: Date.now() - (snap.now - t.start), duration: t.duration };
+      if (t.seat === this.me && snap.v.phase !== 'handEnd') this.prepareHumanTurn(t.key);
+    }
+    if (snap.v.phase === 'gameOver') {
+      this.finalizeHand();
+      this.finish(false);
+      return;
+    }
+    this.emit();
+  }
+
+  /** Convidado: a sala acabou sem resultado (dono caiu de vez): fim técnico, aposta devolvida. */
+  endTechnical() {
+    if (this.summary) return;
+    this.finish(true, true);
+  }
+
+  private finish(aborted: boolean, technical = false) {
     if (this.summary) return;
     this.clearTurnTimers();
     this.turn = null;
-    const v = this.engine.getViewFor(HUMAN);
-    const won = !aborted && v.winnerTeam === 0;
+    const v = this.engine.getViewFor(this.me);
+    const won = !aborted && v.winnerTeam === this.myTeam;
+    // placar sempre [nós, eles]
+    const scores: [number, number] = this.myTeam === 0 ? v.scores : [v.scores[1], v.scores[0]];
     const s = this.st as Required<typeof this.st>;
     const highlights: string[] = [];
     if (s.trucosAsked) highlights.push(`Você trucou ${s.trucosAsked} ${s.trucosAsked === 1 ? 'vez' : 'vezes'} e ganhou ${s.trucosAskedWon}`);
@@ -1230,11 +1570,11 @@ export class MatchController {
     if (s.trucosRan) highlights.push(`Correu ${s.trucosRan} ${s.trucosRan === 1 ? 'vez' : 'vezes'}`);
     if (s.zapWins) highlights.push(`Ganhou ${s.zapWins} rodada${s.zapWins > 1 ? 's' : ''} com o Zap`);
     if (s.mao11Played) highlights.push(`Mãos de 11: jogou ${s.mao11Played}, venceu ${s.mao11Won}`);
-    this.summary = { won, scores: v.scores, highlights, stats: { ...this.st }, aborted, events: { ...this.ev } };
+    this.summary = { won, scores, highlights, stats: { ...this.st }, aborted, events: { ...this.ev }, ...(this.role !== 'local' ? { online: { technical } } : {}) };
     if (!aborted) {
       sound.play(won ? 'win' : 'lose');
       sound.vibrate(won ? [80, 60, 80] : 200);
-      const winners = this.players.filter((p) => !p.human && p.team === v.winnerTeam);
+      const winners = this.players.filter((p) => this.isBot(p.seat) && p.team === v.winnerTeam);
       if (this.cfg.rival && !this.cfg.boss) this.rivalSay(teamOf(1) === v.winnerTeam ? 'win' : 'lose', 300);
       else if (winners.length && !this.cfg.tutorial) this.botChat(winners[0].seat, 'gg', true);
     }
