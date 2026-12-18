@@ -65,6 +65,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `56-refazer-animacoes-miticas.md` | Refazer as animações dos 9 itens que já existiam e viraram míticos (conjunto Lenda do Truco e Estrela Suprema). |
 | `57-codigo-mitico-unico.md` | Código com todos os itens míticos que vale uma vez só no jogo inteiro (trava na nuvem). |
 | `58-evento-ver-recompensas.md` | Evento: tocar nas recompensas (trilha dos bonequinhos e caminho de partidas) e ver a prévia do item antes de ganhar. |
+| `59-regras-de-economia.md` | Regras de economia no CLAUDE.md: sem narrar, sem prints salvo pedido, relatório curto no fim. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

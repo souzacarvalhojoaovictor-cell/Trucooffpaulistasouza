@@ -21,3 +21,13 @@
 - Juntar vários ajustes pequenos numa única publicação.
 - Se o usuário pedir explicitamente "com prints" ou "teste a fundo", aí sim.
 - Responder de forma curta: o que mudou e a versão publicada.
+
+## Economia (vale sempre)
+- Não narrar o passo a passo ("vou ver", "agora faço"). Trabalhar em silêncio e, no fim,
+  mandar um relatório curto em português: o que mudou (em tópicos) e a versão publicada.
+  Detalhes só se o usuário pedir.
+- PRINTS: não tirar print nem abrir imagens, a menos que o usuário peça "com prints".
+  Não reiniciar servidor só para tirar print.
+- Testes: seguir a regra de esforço acima (mudança pequena: só testes dos arquivos afetados).
+- Não reler arquivos grandes inteiros quando bastar um trecho.
+- Se algo der erro, tentar resolver; só escrever ao usuário se precisar de uma decisão dele.
