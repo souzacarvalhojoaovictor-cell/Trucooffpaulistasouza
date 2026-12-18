@@ -4235,3 +4235,12 @@ button.jportal { font: inherit; color: inherit; cursor: pointer; }
 .cg-card { width: 70px; }
 .cg-row { margin-bottom: 8px; }
 .cg-row b { font-size: 11px; }
+
+/* pedido 58: prêmios do evento clicáveis, com prévia */
+.tp { cursor: pointer; }
+.trail-node .tn-prize { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 3px 8px; margin: 2px 0; border-radius: 8px; border: 1px solid rgba(255, 215, 106, 0.4); background: rgba(255, 215, 106, 0.08); color: inherit; font: inherit; font-size: 0.75rem; text-align: left; cursor: pointer; }
+.trail-node .tn-prize .tn-see { margin-left: 2px; padding: 0 6px; border-radius: 6px; background: #ffd76a; color: #2a1a04; font-weight: 800; font-size: 0.7rem; }
+.prize-peek .peek-status { text-align: center; font-weight: 700; color: #ffd76a; margin: 6px 0 0; }
+.prize-peek .peek-odds { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 0.85rem; }
+.prize-peek .peek-odds li { display: flex; justify-content: space-between; }
+.prize-peek .peek-chest { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 0.85rem; }

@@ -7,14 +7,15 @@ import { createPortal } from 'react-dom';
 import { CheckCircle, Coins, Crown, Gift, LockSimple, Snowflake, Sparkle } from '@phosphor-icons/react';
 import { ChestArt } from '../chestArt';
 import { LEVEL_LABEL } from '../App';
-import { itemById, themeItems, isOwned } from '../../state/catalog';
+import { itemById, themeItems, isOwned, RARITY, ALL_RARITIES } from '../../state/catalog';
+import { CHEST_COINS, CHEST_LABEL, CHEST_ODDS, type ChestTier } from '../../state/chests';
 import { claimTrailLevel, claimTrailPrize, EVENT_BOSS_ID, trailLevelPrizeClaimed, trailLevelPrizeReady, TRAIL_LEVELS, TRAIL_PRIZES, trailPrizeClaimed, trailStars, trailTotal, trailUnlocked, eventEnds, eventPhase, eventState, type EventPhase } from '../../state/event';
 import type { SaveData } from '../../state/store';
 import { BOSSES, starText } from '../../state/journey';
-import { Avatar, Modal, TopBar } from '../common';
+import { Avatar, Modal, RarityTag, TopBar } from '../common';
 import { Header } from '../App';
 import { countdown } from './Shop';
-import { ItemThumb } from './ItemPreview';
+import { ItemThumb, PreviewTable } from './ItemPreview';
 import { ModifierBadges } from './Journey';
 import { sound } from '../../audio/sound';
 
@@ -112,6 +113,8 @@ export function EventScreen({ save, update, flash, onBack, onPlay }: { save: Sav
     setReveal({ name: TRAIL_LEVELS.find((l) => l.id === id)!.name, coins: r.coins, item: r.item, dup: r.dup });
   };
   const have = themeItems('natal').filter((i) => isOwned(save.owned, i.id)).length;
+  // pedido 58: tocar num prêmio mostra a prévia (mesa, kit, nome…) antes de ganhar
+  const [peek, setPeek] = useState<Peek | null>(null);
 
   return (
     <div className={`screen event-screen ev-${phase}`}>
@@ -153,7 +156,23 @@ export function EventScreen({ save, update, flash, onBack, onPlay }: { save: Sav
               const ready = !got && total >= p.stars;
               const it = p.item ? itemById(p.item) : undefined;
               return (
-                <button key={p.stars} role="listitem" className={`tp ${got ? 'got' : ready ? 'ready' : ''}`} disabled={!ready} onClick={() => claimPrize(p.stars)} title={p.label}>
+                <button
+                  key={p.stars}
+                  role="listitem"
+                  className={`tp ${got ? 'got' : ready ? 'ready' : ''}`}
+                  onClick={() =>
+                    setPeek({
+                      from: `Trilha · ${p.stars} biscoitos`,
+                      item: p.item,
+                      chest: p.chest,
+                      coins: p.coins,
+                      label: p.label,
+                      status: got ? 'Você já resgatou este prêmio.' : ready ? 'Liberado! Toque em Resgatar.' : `Faltam ${p.stars - total} biscoitos.`,
+                      action: ready ? () => claimPrize(p.stars) : undefined,
+                    })
+                  }
+                  title={p.label}
+                >
                   <span className="tp-icon">
                     {it ? <ItemThumb it={it} save={save} /> : p.chest ? <ChestArt tier={p.chest} size={34} /> : <Coins size={26} weight="duotone" />}
                   </span>
@@ -181,10 +200,22 @@ export function EventScreen({ save, update, flash, onBack, onPlay }: { save: Sav
                       {b.name} · {l.mode} · {LEVEL_LABEL[l.bossLevel ?? l.level]}
                     </small>
                     {l.reward.item && (
-                      <small className="tn-prize">
+                      <button
+                        type="button"
+                        className="tn-prize"
+                        onClick={() =>
+                          setPeek({
+                            from: `Prêmio da fase · ${l.name}`,
+                            item: l.reward.item,
+                            coins: l.reward.coins,
+                            status: trailLevelPrizeClaimed(save, l.id) ? 'Você já ganhou este prêmio.' : trailLevelPrizeReady(save, l.id) ? 'Liberado! Toque em Resgatar.' : 'Vença esta fase para ganhar.',
+                            action: trailLevelPrizeReady(save, l.id) ? () => claimLevel(l.id) : undefined,
+                          })
+                        }
+                      >
                         <Gift size={12} weight="duotone" /> Vencendo: <b>{itemById(l.reward.item)?.name}</b> + {l.reward.coins} moedas
-                        {trailLevelPrizeClaimed(save, l.id) && <CheckCircle size={12} weight="fill" />}
-                      </small>
+                        {trailLevelPrizeClaimed(save, l.id) ? <CheckCircle size={12} weight="fill" /> : <span className="tn-see">Ver</span>}
+                      </button>
                     )}
                     <ModifierBadges mods={l.modifiers} compact />
                     {/* pedido 44: os objetivos de cada biscoito aparecem antes de jogar */}
@@ -214,6 +245,7 @@ export function EventScreen({ save, update, flash, onBack, onPlay }: { save: Sav
               );
             })}
           </ol>
+          {peek && createPortal(<PrizePeek peek={peek} save={save} onClose={() => setPeek(null)} />, document.body)}
           {reveal && createPortal(
             <Modal onClose={() => setReveal(null)} className="trail-reveal">
               <Fireworks n={5} />
@@ -241,5 +273,85 @@ export function EventScreen({ save, update, flash, onBack, onPlay }: { save: Sav
         </>
       )}
     </div>
+  );
+}
+
+interface Peek {
+  from: string;
+  item?: string;
+  chest?: ChestTier;
+  coins?: number;
+  label?: string;
+  status: string;
+  action?: () => void;
+}
+
+/** Prévia de um prêmio do evento (pedido 58): o item na mesa, o baú com as chances ou as moedas. */
+function PrizePeek({ peek, save, onClose }: { peek: Peek; save: SaveData; onClose: () => void }) {
+  const it = peek.item ? itemById(peek.item) : undefined;
+  return (
+    <Modal onClose={onClose} className="sheet item-detail prize-peek">
+      <small className="muted">{peek.from}</small>
+      {it ? (
+        <>
+          <div className="detail-head">
+            <h3>{it.name}</h3>
+            <RarityTag rarity={it.rarity} />
+          </div>
+          <PreviewTable it={it} save={save} />
+          {it.desc && <p className="small muted">{it.desc}</p>}
+          {isOwned(save.owned, it.id) && <p className="small">Você já tem esta peça: se ganhar de novo, vira moedas.</p>}
+          {peek.chest && (
+            <p className="peek-chest">
+              <ChestArt tier={peek.chest} size={40} /> + {CHEST_LABEL[peek.chest]} (1 item sorteado + {CHEST_COINS[peek.chest]} moedas)
+            </p>
+          )}
+          {!!peek.coins && (
+            <p className="tr-coins">
+              <Coins size={20} weight="fill" /> + {peek.coins} moedas
+            </p>
+          )}
+        </>
+      ) : peek.chest ? (
+        <>
+          <h3>{CHEST_LABEL[peek.chest]}</h3>
+          <div className="center">
+            <ChestArt tier={peek.chest} size={110} />
+          </div>
+          <p className="small muted">Abre com 1 item sorteado + {CHEST_COINS[peek.chest]} moedas. Chances de cada raridade:</p>
+          <ul className="peek-odds">
+            {ALL_RARITIES.filter((r) => CHEST_ODDS[peek.chest!][r] > 0).map((r) => (
+              <li key={r} style={{ color: RARITY[r].color }}>
+                {RARITY[r].label} <b>{CHEST_ODDS[peek.chest!][r]}%</b>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <>
+          <h3>{peek.label ?? `${peek.coins} moedas`}</h3>
+          <p className="tr-coins">
+            <Coins size={26} weight="fill" /> + {peek.coins} moedas
+          </p>
+        </>
+      )}
+      <p className="peek-status">{peek.status}</p>
+      <div className="modal-actions">
+        <button className="btn secondary" onClick={onClose}>
+          Fechar
+        </button>
+        {peek.action && (
+          <button
+            className="btn gold shine"
+            onClick={() => {
+              peek.action!();
+              onClose();
+            }}
+          >
+            <Gift size={16} weight="fill" /> Resgatar
+          </button>
+        )}
+      </div>
+    </Modal>
   );
 }
