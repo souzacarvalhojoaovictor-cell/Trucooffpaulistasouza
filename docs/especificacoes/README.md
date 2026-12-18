@@ -60,6 +60,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `51-icone-de-natal.md` | Versão de Natal do ícone atual (ficha): 3 opções em docs/prints/icone-natal. |
 | `52-modo-online-v1.md` | Modo online v1 (Normal e Apostado) com salas, Firebase e queda de conexão (com a continuação: progresso, testes e entrega v1.17). |
 | `53-duelo-fantasma.md` | Duelo da mesma mão: o adversário principal é o "fantasma" do amigo (identidade e estilo dele). Feito antes do online. |
+| `54-pidao-bordas-truco-1x1-online.md` | Código de presente "Pidão" (2 itens Comuns/Incomuns + 100 moedas, mensagem engraçada), bordas finas em versos e frentes, truco recebido no 1x1 sem "Decide você", e o modo online v1 atualizado (com "Desafiar ao vivo"). |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

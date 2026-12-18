@@ -1,4 +1,4 @@
-import { Gift } from '@phosphor-icons/react';
+import { Coins, Gift } from '@phosphor-icons/react';
 import { useState, type CSSProperties } from 'react';
 import { sound } from '../../audio/sound';
 import { CATEGORIES, RARITY, type ShopItem } from '../../state/catalog';
@@ -14,6 +14,9 @@ export function RedeemModal({ save, update, onClose }: { save: SaveData; update:
   const [busy, setBusy] = useState(false);
   const [items, setItems] = useState<ShopItem[] | null>(null);
   const [opened, setOpened] = useState(false);
+  const [coins, setCoins] = useState(0);
+  /** Mensagem engraçada do "Pidão", mostrada antes do presente. */
+  const [joke, setJoke] = useState<string | null>(null);
   const submit = async () => {
     setBusy(true);
     setError('');
@@ -25,6 +28,8 @@ export function RedeemModal({ save, update, onClose }: { save: SaveData; update:
     }
     update((s) => applyGift(s, r));
     setItems(r.items);
+    setCoins(r.coins);
+    if (r.message) setJoke(r.message);
   };
   const open = () => {
     if (opened) return;
@@ -34,7 +39,19 @@ export function RedeemModal({ save, update, onClose }: { save: SaveData; update:
   const label = (it: ShopItem) => CATEGORIES.find((c) => c.kind === it.kind)?.label ?? '';
   return (
     <Modal onClose={onClose} className="sheet redeem">
-      {!items ? (
+      {items && joke ? (
+        <div className="pidao-joke">
+          <span className="pidao-stamp">
+            PIDÃO<small>CERTIFICADO</small>
+          </span>
+          <p>{joke}</p>
+          <div className="modal-actions">
+            <button className="btn gold" onClick={() => setJoke(null)}>
+              Abrir o presente
+            </button>
+          </div>
+        </div>
+      ) : !items ? (
         <>
           <h3>
             <Gift size={22} weight="duotone" /> Resgatar código
@@ -53,7 +70,7 @@ export function RedeemModal({ save, update, onClose }: { save: SaveData; update:
         </>
       ) : (
         <>
-          <h3>{opened ? `Você ganhou ${items.length} itens!` : 'Um presente para você!'}</h3>
+          <h3>{opened ? `Você ganhou ${items.length} itens${coins ? ` e ${coins} moedas` : ''}!` : 'Um presente para você!'}</h3>
           <button className={`gift-box ${opened ? 'open' : ''}`} onClick={open} aria-label="Abrir presente">
             <span className="gift-lid" />
             <span className="gift-body" />
@@ -73,6 +90,15 @@ export function RedeemModal({ save, update, onClose }: { save: SaveData; update:
                   <RarityTag rarity={it.rarity} />
                 </div>
               ))}
+              {coins > 0 && (
+                <div className="gift-item gift-coins" style={{ ['--rar' as string]: '#f2c14e', ['--k' as string]: items.length } as CSSProperties}>
+                  <span className="shelf-preview gift-coin-icon">
+                    <Coins size={40} weight="duotone" />
+                  </span>
+                  <small className="muted">Moedas</small>
+                  <b>+{coins}</b>
+                </div>
+              )}
             </div>
           )}
           {opened && (
