@@ -7,6 +7,7 @@ import { claimGlobalCode, cloudConfigured, getSession } from '../../state/cloud'
 import type { SaveData } from '../../state/store';
 import { Modal, RarityTag } from '../common';
 import { ItemThumb } from './ItemPreview';
+import { DamaGift, equipAll } from './DamaGift';
 
 /** "Resgatar código": campo do código e, se válido, o presente abrindo com os itens. */
 export function RedeemModal({ save, update, onClose }: { save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onClose: () => void }) {
@@ -19,6 +20,8 @@ export function RedeemModal({ save, update, onClose }: { save: SaveData; update:
   /** Mensagem engraçada do "Pidão", mostrada antes do presente. */
   const [joke, setJoke] = useState<string | null>(null);
   const [stamp, setStamp] = useState<[string, string]>(['PIDÃO', 'CERTIFICADO']);
+  /** Pedido 70: presente Primeira Dama (envelope em tela cheia). */
+  const [dama, setDama] = useState<{ items: ShopItem[]; message: string } | null>(null);
   const submit = async () => {
     setBusy(true);
     setError('');
@@ -35,6 +38,10 @@ export function RedeemModal({ save, update, onClose }: { save: SaveData; update:
       return;
     }
     update((s) => applyGift(s, r));
+    if (r.dama) {
+      setDama({ items: r.items, message: r.message ?? '' });
+      return;
+    }
     setItems(r.items);
     setCoins(r.coins);
     if (r.message) setJoke(r.message);
@@ -46,6 +53,19 @@ export function RedeemModal({ save, update, onClose }: { save: SaveData; update:
     sound.play('legend');
   };
   const label = (it: ShopItem) => CATEGORIES.find((c) => c.kind === it.kind)?.label ?? '';
+  if (dama)
+    return (
+      <DamaGift
+        items={dama.items}
+        message={dama.message}
+        save={save}
+        onEquipAll={() => {
+          update((s) => equipAll(s, dama.items));
+          onClose();
+        }}
+        onClose={onClose}
+      />
+    );
   return (
     <Modal onClose={onClose} className="sheet redeem">
       {items && joke ? (

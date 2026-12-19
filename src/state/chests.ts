@@ -12,16 +12,17 @@ export type ChestTier = Rarity;
 
 /** Chances (%) de cada raridade do item, por tipo de baú. */
 export const CHEST_ODDS: Record<ChestTier, Record<Rarity, number>> = {
-  comum: { comum: 60, incomum: 30, raro: 9, epico: 1, lendario: 0, mitico: 0 },
-  incomum: { comum: 35, incomum: 40, raro: 18, epico: 6, lendario: 1, mitico: 0 },
-  raro: { comum: 10, incomum: 30, raro: 40, epico: 16, lendario: 4, mitico: 0 },
-  epico: { comum: 0, incomum: 10, raro: 30, epico: 50, lendario: 10, mitico: 0 },
-  lendario: { comum: 0, incomum: 1, raro: 9, epico: 30, lendario: 60, mitico: 0 },
+  comum: { comum: 60, incomum: 30, raro: 9, epico: 1, lendario: 0, mitico: 0, dama: 0 },
+  incomum: { comum: 35, incomum: 40, raro: 18, epico: 6, lendario: 1, mitico: 0, dama: 0 },
+  raro: { comum: 10, incomum: 30, raro: 40, epico: 16, lendario: 4, mitico: 0, dama: 0 },
+  epico: { comum: 0, incomum: 10, raro: 30, epico: 50, lendario: 10, mitico: 0, dama: 0 },
+  lendario: { comum: 0, incomum: 1, raro: 9, epico: 30, lendario: 60, mitico: 0, dama: 0 },
   // não existe baú mítico; só para completar a tabela
-  mitico: { comum: 0, incomum: 1, raro: 9, epico: 30, lendario: 60, mitico: 0 },
+  mitico: { comum: 0, incomum: 1, raro: 9, epico: 30, lendario: 60, mitico: 0, dama: 0 },
+  dama: { comum: 0, incomum: 1, raro: 9, epico: 30, lendario: 60, mitico: 0, dama: 0 },
 };
-export const CHEST_COINS: Record<ChestTier, number> = { comum: 20, incomum: 50, raro: 100, epico: 200, lendario: 400, mitico: 0 };
-export const CHEST_LABEL: Record<ChestTier, string> = { comum: 'Baú Comum', incomum: 'Baú Incomum', raro: 'Baú Raro', epico: 'Baú Épico', lendario: 'Baú Lendário', mitico: 'Baú Lendário' };
+export const CHEST_COINS: Record<ChestTier, number> = { comum: 20, incomum: 50, raro: 100, epico: 200, lendario: 400, mitico: 0, dama: 0 };
+export const CHEST_LABEL: Record<ChestTier, string> = { comum: 'Baú Comum', incomum: 'Baú Incomum', raro: 'Baú Raro', epico: 'Baú Épico', lendario: 'Baú Lendário', mitico: 'Baú Lendário', dama: 'Baú Lendário' };
 
 export interface OwnedChest {
   id: string;
@@ -98,4 +99,4 @@ export function openChest(save: SaveData, chestId: string, rand: () => number = 
   return { result, save: applyChestResult(save, chestId, result) };
 }
 
-export const CHEST_COLOR: Record<ChestTier, string> = { comum: '#b9bec4', incomum: '#3fb96b', raro: '#4a8ef0', epico: '#b066ff', lendario: '#ffc94a', mitico: '#ff3b5c' };
+export const CHEST_COLOR: Record<ChestTier, string> = { comum: '#b9bec4', incomum: '#3fb96b', raro: '#4a8ef0', epico: '#b066ff', lendario: '#ffc94a', mitico: '#ff3b5c', dama: '#ff8fbf' };

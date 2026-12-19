@@ -305,7 +305,25 @@ const NOEL_GEAR = `
   <rect x="200" y="950" width="740" height="40" fill="#1a1a1a"/><rect x="540" y="940" width="100" height="56" rx="8" fill="none" stroke="#ffd27a" stroke-width="14"/>
   ${SANTA_HAT}
 </g>`;
+// pedido 70: Primeira Dama — vestido vinho com detalhes dourados e tiara delicada
+const DAMA_GEAR = `
+<g id="dama-gear">
+  <path d="M190 990 C210 900 300 850 410 838 C470 880 530 900 588 900 C646 900 706 880 766 838 C876 850 950 900 970 990 Z" fill="#7a1035" stroke="#3a0618" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M410 838 C470 880 530 900 588 900 C646 900 706 880 766 838" fill="none" stroke="#e8b84a" stroke-width="14" stroke-linecap="round"/>
+  <path d="M300 900 C330 930 350 960 360 990 M876 900 C846 930 826 960 816 990" fill="none" stroke="#e8b84a" stroke-width="8" stroke-linecap="round" opacity=".8"/>
+  <path d="M588 918 C572 902 552 912 560 932 L588 958 L616 932 C624 912 604 902 588 918 Z" fill="#ffd76a" stroke="#9a6a1a" stroke-width="5"/>
+  <circle cx="588" cy="852" r="0" fill="none"/>
+  <g transform="translate(565 255) rotate(-4)">
+    <path d="M-150 34 C-80 6 80 6 150 34" fill="none" stroke="#e8b84a" stroke-width="14" stroke-linecap="round"/>
+    <path d="M-120 24 L-104 -10 L-88 18 M-58 12 L-40 -28 L-22 8 M22 8 L40 -28 L58 12 M88 18 L104 -10 L120 24" fill="none" stroke="#f3d07a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M0 8 C-14 -10 -36 -4 -30 16 L0 44 L30 16 C36 -4 14 -10 0 8 Z" transform="translate(0 -38)" fill="#ff5a8a" stroke="#e8b84a" stroke-width="7"/>
+    <circle cx="-104" cy="-14" r="8" fill="#fff4d0"/><circle cx="104" cy="-14" r="8" fill="#fff4d0"/>
+    <circle cx="-40" cy="-32" r="9" fill="#ffc0d6"/><circle cx="40" cy="-32" r="9" fill="#ffc0d6"/>
+  </g>
+  <circle cx="440" cy="620" r="28" fill="#ff7a9a" opacity=".35"/><circle cx="690" cy="640" r="24" fill="#ff7a9a" opacity=".3"/>
+</g>`;
 const EVENT_AVATARS: { id: string; seed: string; opts: Record<string, unknown>; overlay: string }[] = [
+  { id: 'primeira-dama', seed: 'dama', opts: { hair: ['variant35'], hairColor: ['0b0b0d'], mouthColor: ['b02a55'], eyesColor: ['5a3214'], beardProbability: 0, glassesProbability: 0, earringsProbability: 100, earringsColor: ['e8b84a'], hairAccessoriesProbability: 0, frecklesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: ['5a0d28', 'e07aa0'] }, overlay: DAMA_GEAR },
   { id: 'natal-gorro', seed: 'natal', opts: { hair: ['variant21'], beardProbability: 0, glassesProbability: 0, earringsProbability: 0, hairAccessoriesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: ['0f3420', '3a8a50'] }, overlay: NATAL_GEAR },
   { id: 'evento-noel', seed: 'noel', opts: { hair: ['variant04'], beardProbability: 0, mouth: ['happy03'], glassesProbability: 0, earringsProbability: 0, hairAccessoriesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: ['5a0a0e', 'e0424a'] }, overlay: NOEL_GEAR },
 ];
@@ -484,7 +502,8 @@ laurel-crown star-formation star-medal locked-chest open-chest wooden-door porta
 lion rooster frog bee penguin monkey eagle-head shark-jaws bull-horns horse-head scorpion gorilla ghost wizard-face vampire-dracula cyborg-face unicorn dinosaur-rex volcano
 santa-hat present snowman gingerbread-man candy-canes deer-head snowflake-1 elf-helmet pine-tree ringing-bell firework-rocket champagne-cork party-popper polar-star
 gold-bar bank diamond-ring crown-coin cash laurels-trophy greek-temple fire-ring checked-shield flame black-belt
-sparkles smoke-bomb tornado lightning-storm boxing-glove trophy eight-ball electric thunderball fire`
+sparkles smoke-bomb tornado lightning-storm boxing-glove trophy eight-ball electric thunderball fire
+hearts heart-wings love-letter heart-key rose cupidon-arrow lovers tiara shining-heart candles`
   .split(/\s+/)
   .filter(Boolean);
 const require = createRequire(import.meta.url);

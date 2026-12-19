@@ -16,6 +16,8 @@ interface SuitStyle {
   mode: 'classic' | 'outline' | 'geo' | 'rune';
   gold?: boolean;
   glow?: boolean;
+  /** Pedido 70: só as copas brilham (versão romântica). */
+  heartGlow?: boolean;
 }
 export const SUIT_STYLES: Record<string, SuitStyle> = {
   'suits:classicos': { red: '#c8102e', dark: '#111418', mode: 'classic' },
@@ -32,6 +34,8 @@ export const SUIT_STYLES: Record<string, SuitStyle> = {
   'suits:natal': { red: '#d0141e', dark: '#145a30', mode: 'classic', gold: true },
   // pedido 55: mítico da Lenda do Truco
   'suits:lenda': { red: '#c0102e', dark: '#2a0610', mode: 'geo', gold: true, glow: true },
+  // pedido 70: Primeira Dama, copas em destaque
+  'suits:dama': { red: '#d0124f', dark: '#3a0d1f', mode: 'classic', gold: true, heartGlow: true },
 };
 
 export function suitColor(suit: Suit, set = 'suits:classicos'): string {
@@ -101,7 +105,7 @@ export function SuitShape({ suit, set = 'suits:classicos', size = 1 }: { suit: S
       );
   }
   return (
-    <g transform={`scale(${size})`} className={st.glow ? 'suit-glow' : undefined} style={st.glow ? { filter: `drop-shadow(0 0 6px ${color})` } : undefined}>
+    <g transform={`scale(${size})`} className={st.glow ? 'suit-glow' : undefined} style={st.glow ? { filter: `drop-shadow(0 0 6px ${color})` } : st.heartGlow && suit === 'c' ? { filter: 'drop-shadow(0 0 5px #ff7aa8)' } : undefined}>
       {body}
     </g>
   );
@@ -133,6 +137,7 @@ export const FRONT_STYLES: Record<string, FrontStyle> = {
   'front:lobisomem': { paper: '#e8e8f0', border: '#2b2d4a', double: true, theme: 'lobisomem', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['werewolf', 'ALFA'], Q: ['wolf-howl', 'LUA'], J: ['claw-slashes', 'CAÇADOR'] } },
   'front:pirata': { paper: '#f1e3c2', border: '#5a3a1a', double: true, theme: 'pirata', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['pirate-captain', 'CAPITÃO'], Q: ['parrot-head', 'IMEDIATA'], J: ['pirate-hook', 'GRUMETE'] } },
   'front:natal': { paper: '#fffaf2', border: '#c8141e', double: true, theme: 'natal', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['santa-hat', 'NOEL'], Q: ['present', 'MAMÃE NOEL'], J: ['elf-helmet', 'DUENDE'] } },
+  'front:dama': { paper: '#fff6f8', border: '#a0163f', double: true, theme: 'dama', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['crowned-heart', 'REI'], Q: ['tiara', 'PRIMEIRA DAMA'], J: ['lovers', 'NAMORADO'] } },
   'front:realeza': { paper: '#fffaf0', border: '#c9a04a', double: true, theme: 'realeza', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['imperial-crown', 'REI'], Q: ['queen-crown', 'RAINHA'], J: ['cut-diamond', 'VALETE'] } },
 };
 
@@ -187,7 +192,7 @@ export function CustomFace({ card, front = 'front:classica', suits = 'suits:clas
         <rect x="56" y="48" width="138" height="254" rx="10" fill={color} fillOpacity="0.08" stroke={f.border} strokeWidth="3" />
         <path d="M56 92 L194 92 M56 262 L194 262" stroke={f.border} strokeWidth="2" strokeDasharray="6 4" />
         <svg x="60" y="96" width="130" height="130" viewBox="0 0 512 512" style={{ color }} dangerouslySetInnerHTML={{ __html: ICONS[icon] ?? '' }} />
-        <text x="125" y="82" textAnchor="middle" fontFamily={f.font} fontWeight={f.weight} fontSize={title.length > 6 ? 22 : 30} fill={f.border} letterSpacing="2">
+        <text x="125" y="82" textAnchor="middle" fontFamily={f.font} fontWeight={f.weight} fontSize={title.length > 10 ? 15 : title.length > 7 ? 19 : title.length > 6 ? 22 : 30} fill={f.border} letterSpacing="2">
           {title}
         </text>
         <text x="125" y="294" textAnchor="middle" fontFamily={f.font} fontWeight={f.weight} fontSize="40" fill={color}>
@@ -223,6 +228,13 @@ export function CustomFace({ card, front = 'front:classica', suits = 'suits:clas
       {f.border && <rect x="5" y="5" width="240" height="340" rx="13" fill="none" stroke={f.border} strokeWidth={f.double ? 3 : 2} />}
       {f.double && <rect x="10" y="10" width="230" height="330" rx="10" fill="none" stroke={f.border} strokeWidth="1.2" />}
       {f.theme === 'viking' && <VikingBorder />}
+      {f.theme === 'dama' && (
+        <g fill="#d4a24a">
+          {[[22, 22], [228, 22], [22, 328], [228, 328]].map(([x, y]) => (
+            <path key={`${x}-${y}`} transform={`translate(${x} ${y}) scale(.5)`} d="M0 8 C-14 -6 -10 -16 0 -9 C10 -16 14 -6 0 8 Z" />
+          ))}
+        </g>
+      )}
       {f.theme === 'natal' && <rect x="6" y="6" width="238" height="338" rx="12" fill="none" stroke="#c8141e" strokeWidth="5" strokeDasharray="10 8" />}
       {f.deco && (
         <g fill="none" stroke={f.border} strokeWidth="3">

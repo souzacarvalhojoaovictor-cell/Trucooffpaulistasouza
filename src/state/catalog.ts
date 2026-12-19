@@ -5,7 +5,7 @@ import { makeRng } from '../engine/rng';
  */
 import avatarData from '../generated/avatars.json';
 
-export type Rarity = 'comum' | 'incomum' | 'raro' | 'epico' | 'lendario' | 'mitico';
+export type Rarity = 'comum' | 'incomum' | 'raro' | 'epico' | 'lendario' | 'mitico' | 'dama';
 export type ItemKind = 'avatar' | 'frame' | 'name' | 'back' | 'front' | 'suits' | 'table' | 'team' | 'phrases' | 'kit' | 'title' | 'shout' | 'board';
 
 export const RARITY: Record<Rarity, { label: string; color: string; min: number; max: number }> = {
@@ -16,12 +16,15 @@ export const RARITY: Record<Rarity, { label: string; color: string; min: number;
   lendario: { label: 'Lendário', color: '#e8b931', min: 2000, max: 5000 },
   // pedido 55: acima do Lendário; nunca à venda, em baú ou em código de presente
   mitico: { label: 'Mítico', color: '#ff3b5c', min: 0, max: 0 },
+  // pedido 70: raridade exclusiva e invisível para quem não tem (só pelo código Primeira Dama)
+  dama: { label: 'Primeira Dama', color: '#ff8fbf', min: 0, max: 0 },
 };
 /** Raridades da loja, dos baús e dos filtros (o Mítico fica de fora: só Jornada e conquistas). */
-export type ShopRarity = Exclude<Rarity, 'mitico'>;
+export type ShopRarity = Exclude<Rarity, 'mitico' | 'dama'>;
 export const RARITY_ORDER: Rarity[] = ['comum', 'incomum', 'raro', 'epico', 'lendario'];
 export const ALL_RARITIES: Rarity[] = [...RARITY_ORDER, 'mitico'];
 export const isMythic = (it: { rarity: Rarity } | undefined) => it?.rarity === 'mitico';
+export const isDama = (it: { rarity: Rarity } | undefined) => it?.rarity === 'dama';
 
 export const CATEGORIES: { kind: ItemKind; label: string }[] = [
   { kind: 'avatar', label: 'Avatares' },
@@ -575,7 +578,34 @@ export const BOSS_ITEMS: ShopItem[] = [
   { id: 'frame:chefe-ze', kind: 'frame', name: 'Moldura do Zé do Zap', rarity: 'lendario', price: 0, fx: 'fr-chefe-ze', animated: true },
   { id: 'frame:chefe-valdir', kind: 'frame', name: 'Moldura do Seu Valdir', rarity: 'lendario', price: 0, fx: 'fr-chefe-valdir', animated: true },
 ];
-const BY_ID = new Map([...ALL_ITEMS, ...BOSS_ITEMS].map((i) => [i.id, i]));
+// ------------------------------------------------------------- Primeira Dama (pedido 70)
+const DAMA = { rarity: 'dama' as const, price: 0, exclusive: 'Presente exclusivo · Primeira Dama' };
+/**
+ * Kit Primeira Dama: fora de ALL_ITEMS de propósito. Só existe para quem resgatou o código:
+ * não aparece na coleção, na loja, nos baús, em outros códigos, nos pacotes nem nos bots.
+ */
+export const DAMA_ITEMS: ShopItem[] = [
+  { id: 'avatar:primeira-dama', kind: 'avatar', name: 'Primeira Dama', ...DAMA, avatar: 'primeira-dama', desc: 'Cabelo preto ondulado, olhos castanhos, vestido vinho com detalhes dourados e tiara delicada.' },
+  { id: 'frame:dama', kind: 'frame', name: 'Laço de Corações', ...DAMA, fx: 'fr-dama', animated: true, desc: 'Corações e pétalas girando devagar, com um laço dourado.' },
+  { id: 'name:dama', kind: 'name', name: 'Chuva de Pétalas', ...DAMA, fx: 'nfx-dama', animated: true, desc: 'Pétalas de rosa caindo sobre o nome, com brilho rosé.' },
+  { id: 'title:primeira-dama', kind: 'title', name: 'Primeira Dama', ...DAMA, fx: 'tt-dama', animated: true },
+  { id: 'back:dama', kind: 'back', name: 'Corações Entrelaçados', ...DAMA, fx: 'bk-dama', animated: true, desc: 'Corações dourados entrelaçados sobre vinho, com brilho passando.' },
+  { id: 'front:dama', kind: 'front', name: 'Corte dos Namorados', ...DAMA, desc: 'Rei, Dama e Valete apaixonados: a realeza do casal.' },
+  { id: 'suits:dama', kind: 'suits', name: 'Naipes Apaixonados', ...DAMA, desc: 'Copas em destaque com brilho rosé e filete dourado.' },
+  { id: 'table:dama', kind: 'table', name: 'Jantar à Luz de Velas', ...DAMA, fx: 'tb-dama', animated: true, css: 'radial-gradient(ellipse at 50% 50%,rgba(255,200,170,.16),transparent 58%),radial-gradient(ellipse at 50% 120%,rgba(255,150,120,.22),transparent 55%),linear-gradient(160deg,#5a1730,#3a0d1f 55%,#22060f)', desc: 'Luz de velas, pétalas na borda e o centro livre para as cartas.' },
+  { id: 'kit:dama', kind: 'kit', name: 'Flecha do Cupido', ...DAMA, animated: true, designs: ['cupidon-arrow', 'heart-wings', 'love-letter', 'rose', 'heart-key', 'diamond-ring'], theme: { bg: 'linear-gradient(160deg,#fff0f5,#f6c6d8)', ring: '#8a1538' }, desc: 'Zap: flechada do cupido e chuva de corações.' },
+  { id: 'shout:dama', kind: 'shout', name: 'Grito Apaixonado', ...DAMA, animated: true, sfx: 'party', desc: 'Corações que crescem do truco ao doze.' },
+  { id: 'board:dama', kind: 'board', name: 'Placar de Corações', ...DAMA, animated: true, fx: 'bd-dama', desc: 'Moldura de corações com os números em dourado.' },
+  { id: 'team:casal-20', kind: 'team', name: 'Casal 20', ...DAMA, icon: 'hearts' },
+  { id: 'phrases:dama', kind: 'phrases', name: 'Coração na Mesa', ...DAMA, desc: '"Tá comigo, amor", "Fofinha não corre"…' },
+];
+AVATAR_GENDER['primeira-dama'] = 'f';
+
+const BY_ID = new Map([...ALL_ITEMS, ...BOSS_ITEMS, ...DAMA_ITEMS].map((i) => [i.id, i]));
+/** Itens Primeira Dama que a conta tem, de uma categoria (só eles podem vê-los). */
+export function ownedDama(owned: string[], kind?: ItemKind): ShopItem[] {
+  return DAMA_ITEMS.filter((i) => owned.includes(i.id) && (!kind || i.kind === kind));
+}
 
 export function itemById(id: string): ShopItem | undefined {
   return BY_ID.get(id);
@@ -593,7 +623,7 @@ export function isOwned(owned: string[], id: string): boolean {
 }
 
 export function ownedAvatars(owned: string[]): string[] {
-  return [...SHOP_AVATARS, ...JOURNEY_AVATARS].filter((a) => owned.includes(`avatar:${a}`));
+  return [...SHOP_AVATARS, ...JOURNEY_AVATARS, 'primeira-dama'].filter((a) => owned.includes(`avatar:${a}`));
 }
 
 /** Progresso da coleção: por categoria e total (todos os itens do jogo). */
@@ -617,7 +647,7 @@ export const DEFAULT_KIT_MAP: [number, number, number, number] = [0, 1, 2, 3];
 // ------------------------------------------------------------- loja rotativa
 
 /** Chance relativa de cada raridade no sorteio (quanto mais raro, menor). */
-export const RARITY_WEIGHT: Record<Rarity, number> = { comum: 50, incomum: 28, raro: 14, epico: 6, lendario: 2, mitico: 0 };
+export const RARITY_WEIGHT: Record<Rarity, number> = { comum: 50, incomum: 28, raro: 14, epico: 6, lendario: 2, mitico: 0, dama: 0 };
 export type ShopRotation = 'dia' | 'semana';
 /** Quantidade de itens: diária 4–6, semanal 8–10 (sorteada junto com os itens). */
 export const ROTATION_SIZE: Record<ShopRotation, [number, number]> = { dia: [4, 6], semana: [8, 10] };

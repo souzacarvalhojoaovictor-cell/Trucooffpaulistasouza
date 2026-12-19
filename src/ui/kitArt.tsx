@@ -60,6 +60,7 @@ export const KIT_STYLES: Record<string, KitStyle> = {
   'kit:lobisomem': { tier: 'lendario', ink: '#0b0e22', accent: '#c9d2ff', fill: ['#f4f6ff', '#6a76b0'], scene: 'moon' },
   'kit:realeza': { tier: 'lendario', ink: '#2a0610', accent: '#ffd98a', fill: ['#fff6d8', '#c0405a'], scene: 'velvet' },
   'kit:fichas': { tier: 'epico', ink: '#0b2a1c', accent: '#ffd76a', fill: ['#f2fff6', '#1f7a4a'], scene: 'velvet' },
+  'kit:dama': { tier: 'lendario', ink: '#3a0d1f', accent: '#ffd76a', fill: ['#fff0f5', '#d0124f'], scene: 'velvet', mythic: true },
   'kit:natal': { tier: 'lendario', ink: '#3a0a0e', accent: '#ffd76a', fill: ['#fff6f2', '#c8141e'], scene: 'snow' },
   'kit:mitologia': { tier: 'lendario', ink: '#2a1606', accent: '#f3d98b', fill: ['#fff0b0', '#b0761a'], scene: 'olympus', mythic: true, bolts: true },
   // pedido 55

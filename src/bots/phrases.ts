@@ -8,7 +8,7 @@ export interface Phrase {
   /** Pertence ao pacote extra da loja. */
   /** Só bots usam (respostas do chat em tempo real); não aparece no seu menu. */
   bot?: boolean;
-  pack?: 'extra' | 'boteco' | 'provocacao' | 'viking' | 'ninja' | 'lobisomem' | 'pirata' | 'realeza' | 'natal' | 'lenda';
+  pack?: 'extra' | 'boteco' | 'provocacao' | 'viking' | 'ninja' | 'lobisomem' | 'pirata' | 'realeza' | 'natal' | 'lenda' | 'dama';
 }
 
 export const PHRASES: Phrase[] = [
@@ -107,6 +107,14 @@ export const PHRASES: Phrase[] = [
   { id: 'lHistoria', text: 'Isso aqui vai pra história', kind: 'jogo', pack: 'lenda' },
   { id: 'lTrono', text: 'Sobe no trono quem tem coragem', kind: 'jogo', pack: 'lenda' },
   { id: 'lAplausos', text: 'Pode aplaudir', kind: 'zoeira', pack: 'lenda' },
+  // pedido 70: Primeira Dama (só quem tem o kit)
+  { id: 'dComigo', text: 'Tá comigo, amor', kind: 'jogo', pack: 'dama' },
+  { id: 'dConfia', text: 'Confia no pai', kind: 'jogo', pack: 'dama' },
+  { id: 'dPorVoce', text: 'Esse eu faço por você', kind: 'jogo', pack: 'dama' },
+  { id: 'dApaixonada', text: 'Desce, que eu tô apaixonada', kind: 'zoeira', pack: 'dama' },
+  { id: 'dFofinha', text: 'Fofinha não corre', kind: 'zoeira', pack: 'dama' },
+  { id: 'dCoracao', text: 'Roubei seu coração e a rodada', kind: 'zoeira', pack: 'dama' },
+  { id: 'dBeijo', text: 'Manda um beijo pro perdedor', kind: 'zoeira', pack: 'dama' },
 ];
 
 // respostas dos bots no chat em tempo real

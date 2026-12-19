@@ -19,7 +19,7 @@ interface Props {
   children?: ReactNode;
 }
 
-const RANK: Record<string, number> = { comum: 0, incomum: 1, raro: 2, epico: 3, lendario: 4, mitico: 5 };
+const RANK: Record<string, number> = { comum: 0, incomum: 1, raro: 2, epico: 3, lendario: 4, mitico: 5, dama: 5 };
 
 export function boardLevel(board?: string): number {
   const it = board ? itemById(board) : undefined;

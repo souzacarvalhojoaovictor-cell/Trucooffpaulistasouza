@@ -332,8 +332,18 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const lookOf = (p: PlayerInfo) => p.look;
   const enterCls = (frame?: string) => {
     const f = frame ? itemById(frame) : undefined;
+    if (entrance && frame === 'frame:dama') return 'dama-entrance';
     return entrance && f && isMythic(f) ? 'myth-entrance' : '';
   };
+  /** Pedido 70: pétalas e corações saindo do avatar por ~1,5 s ao entrar na mesa. */
+  const damaBurst = (frame?: string) =>
+    entrance && frame === 'frame:dama' ? (
+      <i className="dama-burst" aria-hidden>
+        {Array.from({ length: 14 }, (_, k) => (
+          <b key={k} className={k % 2 ? 'petal' : 'heart'} style={{ ['--a' as string]: `${k * 25.7}deg`, ['--d' as string]: `${(k % 3) * 0.08}s` } as CSSProperties} />
+        ))}
+      </i>
+    ) : null;
   /** Cada jogador tem o seu verso; o monte da mesa usa o verso fixo da casa. */
   const backOf = (seat: Seat) => (seat === me ? back : players[seat]?.look?.back ?? 'back:classico');
   const kitFor = (seat: Seat) => {
@@ -577,6 +587,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             >
               <button className={`seat-avatar ${enterCls(lookOf(p).frame)}`} onClick={() => setPeek(peek === p.seat ? null : p.seat)} aria-label={`${p.name}${partner ? ', parceiro' : ', adversário'}`}>
                 <Avatar id={p.avatar} size={avatarSize} frame={lookOf(p).frame} team={partner ? 'us' : 'them'} />
+                {damaBurst(lookOf(p).frame)}
                 {ringFor(p.seat, avatarSize + 14)}
                 {teamBadge(partner ? 'us' : 'them')}
                 {p.ghost && (
@@ -815,6 +826,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           <div className={`me-tag ${actor === me ? 'turn' : ''}`}>
             <span className={`me-avatar ${enterCls(save.equipped.frame)}`}>
               <Avatar id={players[me].avatar} size={40} frame={save.equipped.frame} team="us" className={setBonus ? `set-bonus set-${setBonus.id}` : ''} />
+              {damaBurst(save.equipped.frame)}
               {ringFor(me, 54)}
               {teamBadge('us')}
             </span>

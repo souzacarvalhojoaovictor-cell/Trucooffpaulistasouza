@@ -393,7 +393,51 @@ export function ViradaBack() {
   );
 }
 
+
+/** Pedido 70: verso Primeira Dama — corações dourados entrelaçados sobre vinho, brilho passando. */
+export function DamaBack() {
+  const heart = 'M0 9 C-16 -4 -11 -16 0 -8 C11 -16 16 -4 0 9 Z';
+  return (
+    <svg className="vk-back th-back dama-back" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden>
+      <defs>
+        <radialGradient id="dmb-bg" cx="0.5" cy="0.45" r="0.75">
+          <stop offset="0" stopColor="#8a1a40" />
+          <stop offset="0.6" stopColor="#5a0d28" />
+          <stop offset="1" stopColor="#2a0512" />
+        </radialGradient>
+        <linearGradient id="dmb-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fff2c0" />
+          <stop offset="0.5" stopColor="#e0b04a" />
+          <stop offset="1" stopColor="#9a6a1a" />
+        </linearGradient>
+        <pattern id="dmb-pat" width="14" height="14" patternUnits="userSpaceOnUse">
+          <path d="M7 10 C2 6 3 2 7 4.5 C11 2 12 6 7 10 Z" fill="#ff8fbf" fillOpacity="0.12" />
+        </pattern>
+        <linearGradient id="dmb-shine" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#fff" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#fff" stopOpacity="0.35" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <rect width="100" height="140" fill="url(#dmb-bg)" />
+      <rect width="100" height="140" fill="url(#dmb-pat)" />
+      <g transform="translate(50 70)" fill="none" stroke="url(#dmb-gold)" strokeWidth="2.6" strokeLinejoin="round">
+        <path d={heart} transform="translate(-8 -2) scale(1.6) rotate(-12)" />
+        <path d={heart} transform="translate(8 2) scale(1.6) rotate(12)" />
+      </g>
+      <g fill="url(#dmb-gold)">
+        {[[50, 22], [50, 118], [18, 70], [82, 70]].map(([x, y], i) => (
+          <path key={i} d={heart} transform={`translate(${x} ${y}) scale(.32)`} />
+        ))}
+      </g>
+      <rect className="dmb-shine" x="-60" y="-10" width="40" height="160" fill="url(#dmb-shine)" transform="rotate(18 50 70)" />
+      {frame('#e0b04a')}
+    </svg>
+  );
+}
+
 export const THEME_BACKS: Record<string, () => React.ReactElement> = {
+  'bk-dama': DamaBack,
   'bk-viking': VikingBack,
   'bk-ninja': NinjaBack,
   'bk-lobisomem': WolfBack,
@@ -417,6 +461,20 @@ export function TableFx({ fx }: { fx?: string }) {
       <div className="tbfx petals" aria-hidden>
         {Array.from({ length: 12 }, (_, i) => (
           <i key={i} style={{ left: `${(i * 31) % 100}%`, animationDelay: `${-(i * 1.7) % 9}s`, animationDuration: `${8 + (i % 4)}s` }} />
+        ))}
+      </div>
+    );
+  // pedido 70: luz de velas e pétalas só na borda (centro limpo)
+  if (fx === 'tb-dama')
+    return (
+      <div className="tbfx dama-table" aria-hidden>
+        {['tl', 'tr', 'bl', 'br'].map((c) => (
+          <i key={c} className={`dama-candle ${c}`}>
+            <b />
+          </i>
+        ))}
+        {Array.from({ length: 14 }, (_, i) => (
+          <i key={'p' + i} className={`dama-edge-petal ${i % 2 ? 'r' : 'l'}`} style={{ top: `${(i * 37) % 100}%`, animationDelay: `${-(i * 1.1) % 7}s`, animationDuration: `${6 + (i % 4)}s` }} />
         ))}
       </div>
     );

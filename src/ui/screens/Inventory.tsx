@@ -2,7 +2,7 @@ import { eventPhase } from '../../state/event';
 import { CheckCircle, Clock, Funnel, LockSimple, Sparkle, Star, Storefront } from '@phosphor-icons/react';
 import { activeFilters, applyFilter, DEFAULT_FILTER, GROUPS, SORTS, type InvFilter } from '../../state/invFilter';
 import { useEffect, useRef, useState } from 'react';
-import { shopAvailability, collectionProgress, isMythic, isOwned, itemById, itemsOf, RARITY, RARITY_ORDER, THEMES, TITLES, type ItemKind, type Rarity, type ShopItem } from '../../state/catalog';
+import { shopAvailability, collectionProgress, isMythic, ownedDama, isOwned, itemById, itemsOf, RARITY, RARITY_ORDER, THEMES, TITLES, type ItemKind, type Rarity, type ShopItem } from '../../state/catalog';
 import { MYTHICS, mythicOfItem, mythicProgress, mythicUnlocked, type MythicDef } from '../../state/mythic';
 import { activeSetBonus, equipTheme, isEquipped, themeProgress } from '../../state/themes';
 import { KitIcon } from '../cardArt';
@@ -39,7 +39,8 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
     }
   };
   // míticos que você não tem ficam só na aba Míticos (com o requisito)
-  const allOfKind = tab === 'colecoes' || tab === 'miticos' || tab === 'title' ? [] : itemsOf(tab).filter((i) => !isMythic(i) || has(i));
+  // pedido 70: itens Primeira Dama só aparecem para quem os tem (e não contam na coleção)
+  const allOfKind = tab === 'colecoes' || tab === 'miticos' || tab === 'title' ? [] : [...ownedDama(save.owned, tab), ...itemsOf(tab).filter((i) => !isMythic(i) || has(i))];
   const grid = tab !== 'colecoes' && tab !== 'miticos' && tab !== 'title';
   const items = applyFilter(allOfKind, filter, has);
   const nActive = activeFilters(filter);
@@ -121,7 +122,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
       {tab === 'title' && (
         <div className="title-list">
           <p className="small muted center">O título aparece embaixo do seu nome na mesa, no perfil e para os amigos.</p>
-          {TITLES.map((t) => {
+          {[...ownedDama(save.owned, 'title'), ...TITLES].map((t) => {
             const own = has(t);
             const on = eq.title === t.id;
             return (

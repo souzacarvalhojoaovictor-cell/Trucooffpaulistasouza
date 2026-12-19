@@ -36,6 +36,17 @@ export function Avatar({ id, size = 48, frame, className = '', style, team }: { 
           ))}
         </i>
       )}
+      {/* pedido 70: Primeira Dama — corações e pétalas girando devagar e laço dourado */}
+      {fx === 'fr-dama' && (
+        <>
+          <i className="dama-orbit" aria-hidden>
+            {Array.from({ length: 10 }, (_, k) => (
+              <b key={k} className={k % 2 ? 'petal' : 'heart'} style={{ ['--k' as string]: k } as CSSProperties} />
+            ))}
+          </i>
+          <i className="dama-bow" aria-hidden />
+        </>
+      )}
       {fx === 'fr-invicto' && (
         <i className="invicto-blades" aria-hidden>
           {Array.from({ length: 8 }, (_, k) => (
@@ -152,6 +163,13 @@ export function PlayerName({ name, fx }: { name: string; fx?: string }) {
         </i>
       )}
       {fx === 'name:coroa-fogo' && <i className="fire-crown" aria-hidden />}
+      {fx === 'name:dama' && (
+        <i className="dama-petals" aria-hidden>
+          {Array.from({ length: 6 }, (_, k) => (
+            <b key={k} style={{ ['--k' as string]: k } as CSSProperties} />
+          ))}
+        </i>
+      )}
     </span>
   );
 }

@@ -31,6 +31,7 @@ export type ZapSceneId =
   | 'realeza'
   | 'fichas'
   | 'natal'
+  | 'dama'
   | 'olimpo'
   | 'cofre';
 
@@ -61,12 +62,13 @@ export const KIT_FX: Record<string, KitFx> = {
   'kit:lobisomem': { kind: 'moon', icon: 'wolf-howl', color: '#c9d2ff', scene: 'lobisomem', zapText: 'AUUUU!', zapSound: 'howl', shake: 1 },
   'kit:realeza': { kind: 'gems', icon: 'imperial-crown', color: '#ffd98a', scene: 'realeza', zapText: 'REAL!', zapSound: 'royal', shake: 1 },
   'kit:natal': { kind: 'gems', icon: 'santa-hat', color: '#ff5a64', scene: 'natal', zapText: 'HO HO HO!', zapSound: 'sleigh', shake: 1 },
+  'kit:dama': { kind: 'gems', icon: 'cupidon-arrow', color: '#ff7aa8', scene: 'dama', zapText: 'FLECHADA!', zapSound: 'royal', shake: 1 },
   'kit:fichas': { kind: 'chips', icon: 'poker-hand', color: '#7dffb0', scene: 'fichas', zapText: 'ALL-IN!', zapSound: 'allin', shake: 1 },
 };
 
 const PADRAO: KitFx = { kind: 'gold', icon: 'star-medal', color: '#ffd77a', scene: 'padrao', zapText: 'ZAP!', zapSound: 'zapGold', shake: 2 };
 
-const TIER: Record<string, number> = { comum: 0, incomum: 1, raro: 2, epico: 3, lendario: 4, mitico: 5 };
+const TIER: Record<string, number> = { comum: 0, incomum: 1, raro: 2, epico: 3, lendario: 4, mitico: 5, dama: 5 };
 
 export type ManilhaSuit = 'o' | 'e' | 'c';
 
@@ -388,6 +390,27 @@ export function ZapScene({ fx, x, y, reduced, card }: { fx: ManilhaFxDef; x: num
             <i key={i} className={`zs-rain ${i % 3 === 0 ? 'gem' : 'chip'} c${i % 4}`} style={{ left: pct(i, 41, 3), animationDelay: `${(i % 7) * 0.1}s` }} />
           ))}
           {icon('imperial-crown', 'zs-crown drop')}
+        </>
+      );
+      break;
+    case 'dama':
+      back = <i className="zs-spot dama" />;
+      front = (
+        <>
+          <svg className="zs-cupid-arrow" viewBox="0 0 200 24" aria-hidden>
+            <path d="M0 12 L170 12" stroke="#ffd76a" strokeWidth="4" strokeLinecap="round" />
+            <path d="M4 12 L-8 2 M4 12 L-8 22 M18 12 L6 2 M18 12 L6 22" stroke="#ff9ec4" strokeWidth="4" strokeLinecap="round" transform="translate(10 0)" />
+            <path d="M170 2 C162 -6 150 2 160 12 C150 22 162 30 170 22 L198 12 Z" fill="#e0245e" stroke="#ffd76a" strokeWidth="2" />
+          </svg>
+          <i className="zs-shock" />
+          <i className="zs-shock d2" />
+          {many(26, (i) => (
+            <b key={i} className={`zs-heart h${i % 3}`} style={{ left: pct(i, 37, 3), animationDelay: `${0.45 + (i % 8) * 0.11}s`, ['--s' as string]: `${0.7 + (i % 4) * 0.25}` } as CSSProperties}>
+              ♥
+            </b>
+          ))}
+          {many(10, (i) => <b key={'b' + i} className="zs-heart-burst" style={{ ['--a' as string]: `${i * 36}deg`, animationDelay: `${0.5 + (i % 3) * 0.05}s` } as CSSProperties}>♥</b>)}
+          {icon('heart-wings', 'zs-emblem dama')}
         </>
       );
       break;
