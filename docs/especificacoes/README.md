@@ -74,6 +74,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `65-tela-como-quer-jogar.md` | Repaginar "Como você quer jogar?": pílula de repetir, carrossel Evento/Desafio, grade 2x2 dos modos, sem rolar. |
 | `66-parar-desempenho.md` | Parar o trabalho de desempenho; regra no CLAUDE.md: basta não travar visivelmente. |
 | `67-bug-bot-travado.md` | BUG: bot sem jogar no Apostado 1000; jogada automática do bot, erro capturado, vigia de 10 s com "Destravar partida", aposta devolvida. |
+| `68-galeria-escolha.md` | Galeria das Lendas: escolhida a versão 1. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.
