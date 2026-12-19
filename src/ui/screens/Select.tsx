@@ -6,6 +6,7 @@ import { rankedState, rankLabel } from '../../state/ranked';
 import { RankBadge } from '../common';
 import { ArrowClockwise, Club, Diamond, Globe, Heart, LockSimple, MapTrifold, Robot, Spade } from '@phosphor-icons/react';
 import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Level } from '../../bots/ai';
 import { BETS, NORMAL_DAILY_CAP, NORMAL_REWARD, normalRemaining, type ModeKey, type SaveData } from '../../state/store';
 import { Header, LEVEL_LABEL } from '../App';
@@ -227,7 +228,60 @@ export function BetSelect({ save, mode, onBack, onPick, online }: { save: SaveDa
   );
 }
 
-/** "Como você quer jogar?": Jornada, Normal e Apostado, com atalho para repetir a última partida. */
+/** Carrossel de destaques (pedido 65): Evento e Desafio do dia; troca a cada ~5 s até a pessoa tocar. */
+function HighlightCarousel({ slides }: { slides: ReactNode[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [i, setI] = useState(0);
+  const [auto, setAuto] = useState(true);
+  const n = slides.length;
+  useEffect(() => {
+    if (!auto || n < 2) return;
+    const t = window.setTimeout(() => {
+      const next = (i + 1) % n;
+      const el = ref.current;
+      if (el) el.scrollTo({ left: next * el.clientWidth, behavior: 'smooth' });
+      setI(next);
+    }, 5000);
+    return () => window.clearTimeout(t);
+  }, [i, auto, n]);
+  const onScroll = () => {
+    const el = ref.current;
+    if (!el) return;
+    const k = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+    if (k !== i) setI(k);
+  };
+  return (
+    <div className="hl-carousel">
+      <div className="hl-track" ref={ref} onScroll={onScroll} onPointerDown={() => setAuto(false)} onTouchStart={() => setAuto(false)}>
+        {slides.map((s, k) => (
+          <div className="hl-slide" key={k}>
+            {s}
+          </div>
+        ))}
+      </div>
+      {n > 1 && (
+        <div className="hl-dots" role="tablist">
+          {slides.map((_, k) => (
+            <button
+              key={k}
+              role="tab"
+              aria-selected={k === i}
+              aria-label={`Destaque ${k + 1}`}
+              className={k === i ? 'on' : ''}
+              onClick={() => {
+                setAuto(false);
+                setI(k);
+                ref.current?.scrollTo({ left: k * ref.current.clientWidth, behavior: 'smooth' });
+              }}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** "Como você quer jogar?" (pedido 65): tudo numa tela, sem rolar. */
 export function PlayChoice({
   save,
   journeyLine,
@@ -238,9 +292,11 @@ export function PlayChoice({
   onRanked,
   onRepeat,
   repeatLabel,
-  dailySlot,
+  slides,
+  dots = {},
 }: {
-  dailySlot?: React.ReactNode;
+  slides: ReactNode[];
+  dots?: { journey?: boolean; normal?: boolean; apostado?: boolean; ranked?: boolean };
   save: SaveData;
   journeyLine: string;
   onBack: () => void;
@@ -251,59 +307,40 @@ export function PlayChoice({
   onRepeat: (() => void) | null;
   repeatLabel: string;
 }) {
+  const rs = rankedState(save);
+  const card = (cls: string, art: ReactNode, name: string, line: ReactNode, onClick: () => void, dot?: boolean) => (
+    <button className={`btn mode-tile ${cls}`} onClick={onClick}>
+      {dot && <span className="dot-new" aria-label="Novidade" />}
+      <span className="mt-art">{art}</span>
+      <b>{name}</b>
+      <small className="mt-line">{line}</small>
+    </button>
+  );
   return (
-    <SelectShell
-      title="Como você quer jogar?"
-      onBack={onBack}
-      top={
-        onRepeat ? (
-          <button className="btn repeat-btn" onClick={onRepeat}>
-            <ArrowClockwise size={18} weight="bold" />
-            <span>
-              Repetir última partida
-              <small>{repeatLabel}</small>
-            </span>
-          </button>
-        ) : undefined
-      }
-    >
-      {dailySlot}
-      <button className="btn big choice rich play-card journey-card" onClick={onJourney}>
-        <span className="choice-art">
-          <MapTrifold size={44} weight="duotone" />
-        </span>
-        <b>JORNADA</b>
-        <span className="desc">Fases com regras especiais, estrelas e chefões</span>
-        <span className="choice-stat">{journeyLine}</span>
-      </button>
-      <button className="btn big choice rich play-card normal-card" onClick={onNormal}>
-        <span className="choice-art">
-          <MiniTable players={4} />
-        </span>
-        <b>NORMAL</b>
-        <span className="desc">Jogue sem apostar · 1x1, 2x2 ou 3x3</span>
-        <span className="choice-stat">Vitória dá moedas (até {NORMAL_DAILY_CAP} por dia)</span>
-      </button>
-      <button className="btn big choice rich play-card bet-card" onClick={onApostado}>
-        <span className="choice-art stack-art">
-          <ChipStack stake={50} />
-        </span>
-        <b>APOSTADO</b>
-        <span className="desc">Aposte moedas contra bots mais fortes</span>
-        <span className="choice-stat">
-          Saldo <Coins n={save.coins} animate={false} />
-        </span>
-      </button>
-      <button className="btn big choice rich play-card ranked-card" onClick={onRanked}>
-        <span className="choice-art">
-          <RankBadge points={rankedState(save).points} size={50} />
-        </span>
-        <b>RANQUEADO</b>
-        <span className="desc">Suba de Bronze até Lenda · sem apostas</span>
-        <span className="choice-stat">
-          {rankLabel(rankedState(save).points)} · {rankedState(save).points} PR
-        </span>
-      </button>
-    </SelectShell>
+    <div className="screen select menu play-choice">
+      <FloatingDecor />
+      <Header title="Como você quer jogar?" onBack={onBack} />
+      {onRepeat && (
+        <button className="repeat-pill" onClick={onRepeat}>
+          <ArrowClockwise size={14} weight="bold" /> Repetir: <b>{repeatLabel}</b>
+        </button>
+      )}
+      <HighlightCarousel slides={slides} />
+      <div className="mode-grid">
+        {card('journey-card', <MapTrifold size={46} weight="duotone" />, 'JORNADA', journeyLine, onJourney, dots.journey)}
+        {card('normal-card', <MiniTable players={4} />, 'NORMAL', `até ${NORMAL_DAILY_CAP} moedas/dia`, onNormal, dots.normal)}
+        {card(
+          'bet-card',
+          <ChipStack stake={50} />,
+          'APOSTADO',
+          <>
+            Saldo <Coins n={save.coins} animate={false} />
+          </>,
+          onApostado,
+          dots.apostado,
+        )}
+        {card('ranked-card', <RankBadge points={rs.points} size={48} />, 'RANQUEADO', `${rankLabel(rs.points)} · ${rs.points} PR`, onRanked, dots.ranked)}
+      </div>
+    </div>
   );
 }

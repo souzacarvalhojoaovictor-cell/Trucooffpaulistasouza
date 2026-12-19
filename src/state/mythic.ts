@@ -49,7 +49,7 @@ export const MYTHICS: MythicDef[] = [
     name: 'Lenda do Truco',
     desc: 'Vença O Rei do Truco, a fase 100 da Jornada',
     source: 'jornada',
-    items: [...themeItems('lenda').map((i) => i.id), 'title:lenda-do-truco'],
+    items: [...themeItems('lenda').map((i) => i.id), 'board:lenda', 'title:lenda-do-truco'],
     goal: (s) => [s.journey?.[100]?.[0] ? 100 : Math.min(99, bestWonLevel(s)), 100],
     unit: 'fases da Jornada',
     reward: 0,

@@ -10,6 +10,7 @@ import { Avatar, Modal, PlayerName, TitleBadge, teamCls } from '../common';
 import { TableFx } from '../themeArt';
 import { TrucoBanner } from '../TrucoBanner';
 import { shoutCls } from '../ShoutBanner';
+import { Scoreboard } from '../Scoreboard';
 
 const C = (rank: Card['rank'], suit: Suit): Card => ({ rank, suit });
 /** Vira J → manilhas são os Reis. */
@@ -35,6 +36,8 @@ export function withItem(eq: Equipped, it: ShopItem): Equipped {
       return { ...eq, title: it.id };
     case 'shout':
       return { ...eq, shout: it.id };
+    case 'board':
+      return { ...eq, board: it.id };
     default:
       return eq;
   }
@@ -92,6 +95,12 @@ export function ItemThumb({ it, save }: { it: ShopItem; save: SaveData }) {
     }
     case 'title':
       return <TitleBadge id={it.id} />;
+    case 'board':
+      return (
+        <span className="board-thumb">
+          <Scoreboard board={it.id} us={7} them={5} usName={teamName(eq.teamUs, 'NÓS')} themName={teamName(eq.teamThem, 'ELES')} mid={<div className="hand-value v3">Vale 3</div>} />
+        </span>
+      );
     case 'shout':
       return (
         <span className={`shout-thumb ${shoutCls(it.id) || 'classic'}`}>
@@ -117,6 +126,22 @@ const SHOUT_STEPS: [number, string, number][] = [
   [9, 'NOVE!', 2300],
   [12, 'DOZE!', 2900],
 ];
+
+/** Prévia do placar: pontua dos dois lados, chega na mão de 11 e fecha com a vitória. */
+function BoardPreview({ id, us, them }: { id: string; us: string; them: string }) {
+  const STEPS: [number, number][] = [[6, 5], [9, 5], [9, 8], [11, 8], [11, 10], [12, 10]];
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const t = window.setTimeout(() => setI((x) => (x + 1) % STEPS.length), i === STEPS.length - 1 ? 2600 : 1500);
+    return () => window.clearTimeout(t);
+  }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [a, b] = STEPS[i];
+  return (
+    <div className="pv-board">
+      <Scoreboard key={id} board={id} us={a} them={b} usName={us} themName={them} won={a >= 12} mid={<div className={`hand-value v${a === 11 || b === 11 ? 1 : 3}`}>{a === 11 || b === 11 ? 'Mão de 11' : 'Vale 3'}</div>} />
+    </div>
+  );
+}
 
 /** Prévia do grito: toca truco → seis → nove → doze, em ciclo. */
 function ShoutPreview({ id, reduced }: { id: string; reduced: boolean }) {
@@ -197,6 +222,9 @@ export function PreviewTable({ it, save }: { it: ShopItem; save: SaveData }) {
           <span>{teamName(eq.teamThem === it.id ? 'team:eles' : eq.teamThem, 'ELES')}</span>
         </div>
       );
+      break;
+    case 'board':
+      body = <BoardPreview id={it.id} us={teamName(eq.teamUs, 'NÓS')} them={teamName(eq.teamThem, 'ELES')} />;
       break;
     case 'shout':
       body = <ShoutPreview id={it.id} reduced={!!save.settings.reducedEffects} />;

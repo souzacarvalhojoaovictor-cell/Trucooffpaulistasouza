@@ -91,6 +91,37 @@ export function EventBanner({ save, phase, onOpen }: { save: SaveData; phase: Ev
   );
 }
 
+/** Slide do evento no carrossel de "Como você quer jogar?" (pedido 65). */
+export function EventSlide({ save, phase, onOpen, pending }: { save: SaveData; phase: EventPhase; onOpen: () => void; pending?: boolean }) {
+  const now = useNow();
+  const ends = eventEnds(now);
+  const st = eventState(save, now);
+  const rv = phase === 'reveillon';
+  const have = rv ? REVEILLON_PRIZES.filter((_, k) => reveillonClaimed(save, k, now)).length : trailTotal(st);
+  const total = rv ? 3 : TRAIL_LEVELS.length * 3;
+  return (
+    <div className={`hl-card hl-event ev-${phase}`}>
+      {pending && <span className="dot-new" aria-label="Prêmios do evento para resgatar" />}
+      <span className="hl-art big" aria-hidden>
+        {rv ? <Sparkle size={64} weight="fill" /> : <Snowflake size={64} weight="duotone" />}
+      </span>
+      <span className="hl-body">
+        <small className="hl-kicker">EVENTO</small>
+        <b>{rv ? 'Réveillon no Boteco' : 'Natal no Boteco'}</b>
+        <span className="hl-progress">
+          <i style={{ width: `${(have / total) * 100}%` }} />
+        </span>
+        <small>
+          {rv ? `${have}/3 peças de Ano Novo` : `${have}/${total} biscoitos`} · {rv ? `acaba em ${countdown(ends.fim, now)}` : `Réveillon em ${countdown(ends.natal, now)}`}
+        </small>
+      </span>
+      <button className="btn small primary hl-go" onClick={onOpen}>
+        Ver evento
+      </button>
+    </div>
+  );
+}
+
 export function EventScreen({ save, update, flash, onBack, onPlay }: { save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; flash: (t: string) => void; onBack: () => void; onPlay: (id: number) => void }) {
   const now = useNow();
   const phase = eventPhase(now);

@@ -30,6 +30,7 @@ import type { GameSetup } from './App';
 import { LEVEL_LABEL } from './App';
 import { CardBack, CardView } from './CardView';
 import { DozeEdges, TrucoBanner } from './TrucoBanner';
+import { Scoreboard } from './Scoreboard';
 import { SignalChip, SignalIcon } from './SignalIcon';
 import { tableLayout } from './tableLayout';
 import { styleText } from '../state/ghost';
@@ -536,23 +537,26 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           <ModifierBadges mods={jLevel.modifiers} compact />
         </div>
       )}
-      <div className="scorebar">
-        <div className="score us">
-          <small className={teamCls(save.equipped.teamUs)}>{ourName}</small>
-          <b>{view.scores[view.team]}</b>
-        </div>
-        <div className="score-mid">
-          <div className={`hand-value v${view.truco.value}`}>{view.truco.value === 1 ? 'Vale 1' : `Vale ${view.truco.value}`}</div>
-          <div className="round-dots" aria-label="Rodadas">{roundDots}</div>
-        </div>
-        <div className="score them">
-          <small className={teamCls(theirTeam)}>{theirName}</small>
-          <b>{view.scores[1 - view.team]}</b>
-        </div>
+      <Scoreboard
+        board={save.equipped.board}
+        us={view.scores[view.team]}
+        them={view.scores[1 - view.team]}
+        usName={ourName}
+        themName={theirName}
+        usCls={teamCls(save.equipped.teamUs)}
+        themCls={teamCls(theirTeam)}
+        won={!!ui.summary?.won}
+        mid={
+          <>
+            <div className={`hand-value v${view.truco.value}`}>{view.truco.value === 1 ? 'Vale 1' : `Vale ${view.truco.value}`}</div>
+            <div className="round-dots" aria-label="Rodadas">{roundDots}</div>
+          </>
+        }
+      >
         <button className="btn icon pause-btn" aria-label="Pausa" onClick={() => setPanel('pause')}>
           <Pause size={20} weight="fill" />
         </button>
-      </div>
+      </Scoreboard>
 
       {/* mesa */}
       <div ref={feltRef} className={`felt ${feltShake ? `mfx-shake-${feltShake}` : ''} ${tableItem?.fx ?? ''} ${lay.compact ? 'compact' : ''}`}>

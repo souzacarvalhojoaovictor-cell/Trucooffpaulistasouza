@@ -6,7 +6,7 @@ import { makeRng } from '../engine/rng';
 import avatarData from '../generated/avatars.json';
 
 export type Rarity = 'comum' | 'incomum' | 'raro' | 'epico' | 'lendario' | 'mitico';
-export type ItemKind = 'avatar' | 'frame' | 'name' | 'back' | 'front' | 'suits' | 'table' | 'team' | 'phrases' | 'kit' | 'title' | 'shout';
+export type ItemKind = 'avatar' | 'frame' | 'name' | 'back' | 'front' | 'suits' | 'table' | 'team' | 'phrases' | 'kit' | 'title' | 'shout' | 'board';
 
 export const RARITY: Record<Rarity, { label: string; color: string; min: number; max: number }> = {
   comum: { label: 'Comum', color: '#9aa0a6', min: 50, max: 150 },
@@ -35,6 +35,7 @@ export const CATEGORIES: { kind: ItemKind; label: string }[] = [
   { kind: 'phrases', label: 'Frases' },
   { kind: 'kit', label: 'Kits de manilha' },
   { kind: 'shout', label: 'Gritos de truco' },
+  { kind: 'board', label: 'Placares' },
 ];
 
 export interface ShopItem {
@@ -365,6 +366,24 @@ export const SHOUTS: ShopItem[] = [
   { id: 'shout:realeza', kind: 'shout', name: 'Decreto Real', rarity: 'lendario', price: 4200, animated: true, sfx: 'royal', collection: 'realeza', desc: 'Trombetas, diamantes e a coroa descendo sobre a mesa no doze.' },
 ];
 
+// ------------------------------------------------------------- placares (pedido 63)
+/** Visual do placar de cima (fundo, números, moldura) e animação ao pontuar. Os nomes vêm dos Times. */
+export const BOARDS: ShopItem[] = [
+  { id: 'board:madeira', kind: 'board', name: 'Letreiro de Madeira', rarity: 'comum', price: 0, fx: 'bd-madeira', desc: 'O letreiro de madeira com números dourados de sempre.' },
+  { id: 'board:lousa', kind: 'board', name: 'Lousa de Giz de Boteco', rarity: 'incomum', price: 240, fx: 'bd-lousa', desc: 'Quadro-negro com moldura de madeira e números a giz.' },
+  { id: 'board:metal', kind: 'board', name: 'Placa de Metal', rarity: 'incomum', price: 300, fx: 'bd-metal', desc: 'Chapa escovada com rebites e números estampados.' },
+  { id: 'board:neon', kind: 'board', name: 'Neon do Bar', rarity: 'raro', price: 560, fx: 'bd-neon', desc: 'Números em neon que piscam quando o time pontua.' },
+  { id: 'board:bilhar', kind: 'board', name: 'Placar de Bilhar', rarity: 'raro', price: 640, fx: 'bd-bilhar', desc: 'Feltro verde e bolas numeradas que rolam a cada ponto.' },
+  { id: 'board:led', kind: 'board', name: 'Painel de Estádio LED', rarity: 'epico', price: 1400, animated: true, fx: 'bd-led', desc: 'Telão de LED: números viram a cada ponto e o painel pisca na mão de 11.' },
+  { id: 'board:cassino', kind: 'board', name: 'Cassino', rarity: 'epico', price: 1600, animated: true, fx: 'bd-cassino', desc: 'Roleta gira a cada ponto; fichas acendem na mão de 11.' },
+  { id: 'board:vegas', kind: 'board', name: 'Letreiro de Las Vegas', rarity: 'lendario', price: 3600, animated: true, fx: 'bd-vegas', desc: 'Lâmpadas correndo em volta o tempo todo e show de luzes na vitória.' },
+  { id: 'board:viking', kind: 'board', name: 'Pergaminho Viking', rarity: 'lendario', price: 3800, animated: true, fx: 'bd-viking', collection: 'viking', desc: 'Pergaminho com runas que brilham; a vitória abre o céu de Valhalla.' },
+  { id: 'board:ninja', kind: 'board', name: 'Placar Ninja', rarity: 'lendario', price: 3800, animated: true, fx: 'bd-ninja', collection: 'ninja', desc: 'Pergaminho laqueado com pétalas caindo; corte de katana na vitória.' },
+  { id: 'board:lobisomem', kind: 'board', name: 'Placar da Lua Cheia', rarity: 'lendario', price: 3900, animated: true, fx: 'bd-lobisomem', collection: 'lobisomem', desc: 'A lua passa atrás dos números; uivo de luz na vitória.' },
+  { id: 'board:pirata', kind: 'board', name: 'Mapa do Tesouro', rarity: 'lendario', price: 3900, animated: true, fx: 'bd-pirata', collection: 'pirata', desc: 'Mapa antigo com bússola girando; baú de moedas na vitória.' },
+  { id: 'board:realeza', kind: 'board', name: 'Placar Real', rarity: 'lendario', price: 4200, animated: true, fx: 'bd-realeza', collection: 'realeza', desc: 'Veludo vinho, ouro e brilho de diamante; coroa na vitória.' },
+];
+
 export const ALL_ITEMS: ShopItem[] = [
   ...avatarItems,
   ...FRAMES,
@@ -377,6 +396,7 @@ export const ALL_ITEMS: ShopItem[] = [
   ...PHRASE_PACKS,
   ...KITS,
   ...SHOUTS,
+  ...BOARDS,
 ];
 
 // ------------------------------------------------------------- prêmios exclusivos da Jornada
@@ -401,8 +421,9 @@ export const MYTHIC_NEW: ShopItem[] = [
   { id: 'kit:cofre-magnata', kind: 'kit', name: 'Cofre do Magnata', ...MYTH('mitico-magnata'), exclusive: 'Conquista mítica O Magnata', designs: ['gold-bar', 'bank', 'money-stack', 'diamond-ring', 'two-coins', 'cash'], theme: { bg: 'linear-gradient(160deg,#fff8e0,#e8c870)', ring: '#7a0a1e' }, desc: 'Zap: chuva de barras de ouro e o cofre explodindo no meio da mesa.' },
   { id: 'frame:invicto', kind: 'frame', name: 'Invicto', ...MYTH('mitico-invicto'), fx: 'fr-invicto', exclusive: 'Conquista mítica Invicto', desc: 'Anel de lâminas carmim e ouro girando em volta de um escudo de luz.' },
   { id: 'name:coroa-fogo', kind: 'name', name: 'Coroa de Fogo', ...MYTH('mitico-topo'), fx: 'nfx-coroa-fogo', exclusive: 'Conquista mítica Topo da Tabela', desc: 'Letras em brasa carmim e ouro com uma coroa de chamas por cima.' },
-  { id: 'table:galeria-lendas', kind: 'table', name: 'Galeria das Lendas', ...MYTH('mitico-colecionador'), fx: 'tb-galeria', exclusive: 'Conquista mítica Colecionador Supremo', css: 'radial-gradient(ellipse at 50% 42%,rgba(255,215,140,.22),transparent 58%),repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 2px,transparent 2px 64px),linear-gradient(160deg,#4a0a18,#1e040a)', desc: 'Salão de museu: quadros dourados nas paredes, holofote passando e piso de mármore carmim.' },
+  { id: 'table:galeria-lendas', kind: 'table', name: 'Galeria das Lendas', ...MYTH('mitico-colecionador'), fx: 'tb-galeria', exclusive: 'Conquista mítica Colecionador Supremo', css: 'radial-gradient(ellipse at 50% 0%,rgba(255,236,190,.10),transparent 55%),radial-gradient(ellipse at 30% 70%,rgba(60,52,44,.35),transparent 60%),radial-gradient(ellipse at 75% 30%,rgba(48,42,36,.4),transparent 55%),linear-gradient(160deg,#16130f,#0a0908 55%,#030303)', desc: 'Mármore negro com veios de ouro, moldura dourada com friso de naipes, brasão da Lenda apagado no centro e facho de luz de cima.' },
   { id: 'back:panteao-rivais', kind: 'back', name: 'Panteão dos Rivais', ...MYTH('mitico-rivais'), fx: 'bk-panteao', exclusive: 'Conquista mítica Senhor dos Rivais', desc: 'Os 10 rivais derrotados em medalhões girando em volta de uma coroa de louros.' },
+  { id: 'board:lenda', kind: 'board', name: 'Placar da Lenda', rarity: 'mitico', price: 0, animated: true, fx: 'bd-lenda', collection: 'lenda', desc: 'Mármore negro e ouro, louros em volta e coroa acesa na vitória.' },
   { id: 'shout:rei', kind: 'shout', name: 'Grito do Rei', ...MYTH('mitico-rei-doze'), sfx: 'king', exclusive: 'Conquista mítica Rei do Doze', desc: 'Trono de ouro, coroa carmim e o salão inteiro se curvando no doze.' },
   { id: 'avatar:mitico-disciplinado', kind: 'avatar', name: 'O Disciplinado', ...MYTH('mitico-disciplina'), avatar: 'mitico-disciplinado', exclusive: 'Conquista mítica Disciplina de Ferro', desc: 'Faixa carmim na testa, quimono negro e faixa dourada de quem nunca falta.' },
 ];
@@ -486,6 +507,7 @@ export const JOURNEY_PRIZES: { id: string; level?: number; stars?: number; name?
   { id: 'team:lendas', level: 100, set: 'lenda', rarity: 'mitico' },
   { id: 'phrases:lenda', level: 100, set: 'lenda', rarity: 'mitico' },
   { id: 'kit:mitologia', level: 100, name: 'Panteão da Lenda', set: 'lenda', rarity: 'mitico' },
+  { id: 'board:lenda', level: 100, rarity: 'mitico' },
   // marcos de estrelas
   { id: 'team:estrela-boteco', stars: 30 },
   { id: 'frame:estrela-suprema', stars: 300, rarity: 'mitico' },

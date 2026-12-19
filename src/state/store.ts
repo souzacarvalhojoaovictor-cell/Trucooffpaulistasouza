@@ -139,6 +139,8 @@ export interface Equipped {
   title: string;
   /** Grito de truco (pedido 61). */
   shout: string;
+  /** Placar de cima (pedido 63). */
+  board: string;
 }
 
 export const DEFAULT_EQUIPPED: Equipped = {
@@ -153,6 +155,7 @@ export const DEFAULT_EQUIPPED: Equipped = {
   teamThem: 'team:eles',
   title: 'title:nenhum',
   shout: 'shout:classico',
+  board: 'board:madeira',
 };
 
 export function emptyStats(): ModeStats {

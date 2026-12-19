@@ -59,11 +59,11 @@ import { applyRanked, rankedLevel, rankedState, settleSeason, type RankedResult 
 import { activeSetBonus, equipItems } from '../state/themes';
 import { JourneyCredits, JourneyEnd, JourneyMap, ModifierBadges } from './screens/Journey';
 import { MissionsScreen } from './screens/Missions';
-import { EventBanner, EventScreen, LogoLights, Snow } from './screens/Event';
+import { EventScreen, EventSlide, LogoLights, Snow } from './screens/Event';
 import { applyEventMatch, applyTrail, claimableEvent, EVENT_BOSS_ID, eventPhase } from '../state/event';
 import { isEventLevel } from '../state/journey';
 import { applyDaily, dailyChallenge, DAILY_ID, type DailyResult } from '../state/daily';
-import { DailyCard, DailyEnd } from './screens/Daily';
+import { DailyEnd, DailySlide } from './screens/Daily';
 import { dailyDone } from '../state/daily';
 import { TutorialIntro } from './screens/Tutorial';
 import { Table } from './Table';
@@ -789,18 +789,11 @@ export function App() {
         return (
           <PlayChoice
             save={save}
-            dailySlot={
-              <>
-                {evPhase !== 'fora' && (
-                  <div className="event-banner-wrap">
-                    <EventBanner save={save} phase={evPhase} onOpen={() => setScreen({ id: 'event' })} />
-                    {claimableEvent(save) > 0 && <span className="dot-new" aria-label="Prêmios do evento para resgatar" />}
-                  </div>
-                )}
-                <DailyCard save={save} onPlay={startDaily} />
-              </>
-            }
-            journeyLine={`Fase ${unlockedUpTo(save)} · ${totalStars(save)} ${totalStars(save) === 1 ? 'estrela' : 'estrelas'}`}
+            slides={[
+              ...(evPhase !== 'fora' ? [<EventSlide key="ev" save={save} phase={evPhase} pending={claimableEvent(save) > 0} onOpen={() => setScreen({ id: 'event' })} />] : []),
+              <DailySlide key="daily" save={save} onPlay={startDaily} />,
+            ]}
+            journeyLine={`Fase ${unlockedUpTo(save)} · ${totalStars(save)}★`}
             onBack={() => setScreen({ id: 'menu' })}
             onJourney={() => setScreen({ id: 'journey' })}
             onNormal={() => setScreen({ id: 'mode', apostado: false })}

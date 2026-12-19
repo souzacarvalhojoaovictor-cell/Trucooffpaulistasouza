@@ -50,6 +50,46 @@ export function DailyCard({ save, onPlay, compact }: { save: SaveData; onPlay: (
   );
 }
 
+/** Slide do Desafio do dia no carrossel de "Como você quer jogar?" (pedido 65). */
+export function DailySlide({ save, onPlay }: { save: SaveData; onPlay: () => void }) {
+  const c = dailyChallenge();
+  const done = dailyDone(save);
+  const tomorrow = new Date();
+  tomorrow.setHours(24, 0, 0, 0);
+  return (
+    <div className={`hl-card hl-daily ${done ? 'done' : ''}`}>
+      <span className="hl-art" aria-hidden>
+        <CalendarCheck size={54} weight="duotone" />
+      </span>
+      <span className="hl-body">
+        <small className="hl-kicker">DESAFIO DO DIA</small>
+        <b>
+          {c.level.mode} · {LEVEL_LABEL[c.level.level]}
+        </b>
+        <small className="hl-rules">{c.level.modifiers.map((m) => MODIFIERS[m.id].label).join(' + ')}</small>
+        <small className="hl-goals">
+          {c.level.stars.map((g, k) => (
+            <span key={k}>
+              <b className="pg-n">{k + 1}</b> {starText(g)}
+            </span>
+          ))}
+        </small>
+        <small className="muted">novo em {countdown(tomorrow)}</small>
+      </span>
+      <button className={`btn small ${done ? '' : 'primary shine'} hl-go`} onClick={onPlay}>
+        {done ? (
+          <>
+            Feito: {save.daily?.score} pts
+            <em>Treinar</em>
+          </>
+        ) : (
+          'Jogar'
+        )}
+      </button>
+    </div>
+  );
+}
+
 /** Ranking do dia entre as contas (lido dos saves na nuvem). */
 export function DailyRanking({ date = localDate() }: { date?: string }) {
   const [rows, setRows] = useState<RankRow[] | null>(null);

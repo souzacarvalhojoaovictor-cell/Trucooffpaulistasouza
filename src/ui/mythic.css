@@ -896,3 +896,79 @@
 .reduced-fx .pidao-stamp.stamp-mythic {
   animation: none;
 }
+
+/* ---------------------------------------------------------- Galeria das Lendas (pedido 62) */
+.tbfx.galeria2 { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; z-index: 0; }
+.gl2-frieze-defs { position: absolute; }
+.gl2-veins { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gl2-veins.shine { opacity: 0; animation: gl2-breathe 7s ease-in-out infinite; }
+@keyframes gl2-breathe { 0%, 100% { opacity: 0; } 50% { opacity: 0.55; } }
+.gv2 .gl2-veins.shine { animation-duration: 9s; }
+/* facho de luz de cima (estático, respirando devagar) */
+.gl2-beam {
+  position: absolute;
+  left: 50%;
+  top: -10%;
+  width: 70%;
+  height: 80%;
+  margin-left: -35%;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 240, 205, 0.16), rgba(255, 240, 205, 0.05) 45%, transparent 70%);
+  clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%);
+  opacity: 0.7;
+  animation: gl2-beam 8s ease-in-out infinite alternate;
+}
+@keyframes gl2-beam { from { opacity: 0.45; } to { opacity: 0.85; } }
+.gv2 .gl2-beam { clip-path: polygon(30% 0, 44% 0, 70% 100%, 10% 100%); }
+.gv2 .gl2-beam::after { content: ''; position: absolute; inset: 0; background: inherit; clip-path: polygon(56% 0, 70% 0, 90% 100%, 30% 100%); }
+/* brasão da Lenda: marca d'água bem apagada */
+.gl2-crest-wrap { position: absolute; left: 50%; top: 50%; width: 46%; max-width: 260px; aspect-ratio: 5 / 4; transform: translate(-50%, -50%); opacity: 0.07; }
+.gl2-crest { width: 100%; height: 100%; }
+/* moldura dourada esculpida (só na borda) */
+.gl2-frame {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 9px solid transparent;
+  background: linear-gradient(145deg, #fff1b8, #c9a04a 22%, #7a5a10 45%, #e8c870 62%, #8a6418 80%, #f3d98b) border-box;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  box-shadow: inset 0 0 0 1px rgba(60, 35, 5, 0.8);
+}
+.gl2-band { position: absolute; left: 12px; right: 12px; height: 9px; width: calc(100% - 24px); }
+.gl2-band.top { top: -9px; }
+.gl2-band.bottom { bottom: -9px; }
+/* brilho correndo pela moldura de vez em quando */
+.gl2-sweep { position: absolute; background: linear-gradient(90deg, transparent, rgba(255, 252, 230, 0.95), transparent); opacity: 0.9; }
+.gl2-sweep.h { top: -9px; left: 0; width: 30%; height: 9px; transform: translateX(-120%); animation: gl2-sweep-h 11s ease-in-out infinite; }
+.gl2-sweep.v { right: -9px; top: 0; width: 9px; height: 30%; background: linear-gradient(180deg, transparent, rgba(255, 252, 230, 0.95), transparent); transform: translateY(-120%); animation: gl2-sweep-v 11s ease-in-out infinite; }
+@keyframes gl2-sweep-h { 0% { transform: translateX(-120%); } 22%, 100% { transform: translateX(380%); } }
+@keyframes gl2-sweep-v { 0%, 20% { transform: translateY(-120%); } 40%, 100% { transform: translateY(380%); } }
+.gv2 .gl2-frame { border-width: 7px; box-shadow: inset 0 0 0 1px rgba(60, 35, 5, 0.8), inset 0 0 0 4px rgba(10, 9, 8, 0.9), inset 0 0 0 5px rgba(232, 200, 112, 0.7); }
+.gv2 .gl2-band { height: 7px; }
+.gv2 .gl2-band.top { top: -7px; }
+.gv2 .gl2-band.bottom { bottom: -7px; }
+.gl2-corner { position: absolute; font-style: normal; font-size: 15px; line-height: 1; color: #ffe39a; text-shadow: 0 0 6px rgba(255, 215, 106, 0.7), 0 1px 0 #5a3a08; opacity: 0.9; }
+.gl2-corner.tl { left: 2px; top: 1px; }
+.gl2-corner.tr { right: 2px; top: 1px; }
+.gl2-corner.bl { left: 2px; bottom: 1px; }
+.gl2-corner.br { right: 2px; bottom: 1px; }
+/* poeira dourada: só nos cantos de baixo, sobe pouco */
+.gl2-dust { position: absolute; bottom: 10px; width: 16%; height: 34%; }
+.gl2-dust.l { left: 10px; }
+.gl2-dust.r { right: 10px; }
+.gl2-dust i { position: absolute; bottom: 0; width: 3px; height: 3px; border-radius: 50%; background: #ffe39a; box-shadow: 0 0 5px rgba(255, 215, 106, 0.9); opacity: 0; animation: gl2-rise linear infinite; }
+@keyframes gl2-rise {
+  0% { opacity: 0; transform: translateY(0); }
+  20% { opacity: 0.8; }
+  100% { opacity: 0; transform: translateY(-120px) translateX(6px); }
+}
+.gv2 .gl2-dust i { width: 4px; height: 4px; border-radius: 0; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+.reduced-fx .gl2-veins.shine,
+.reduced-fx .gl2-beam,
+.reduced-fx .gl2-sweep,
+.reduced-fx .gl2-dust i { animation: none; }
+.reduced-fx .gl2-sweep,
+.reduced-fx .gl2-dust { display: none; }
+.inventory .shelf-preview .gl2-dust,
+.inventory .shelf-preview .gl2-sweep { display: none; }

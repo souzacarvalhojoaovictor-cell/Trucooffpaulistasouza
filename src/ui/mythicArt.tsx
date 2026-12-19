@@ -80,23 +80,119 @@ export function PantheonBack() {
 }
 
 /** Mesa mítica "Galeria das Lendas": quadros dourados nas bordas e holofote passando. */
-export function GaleriaFx() {
-  const frames = [
-    [8, 10, 'crown'],
-    [38, 6, 'laurel-crown'],
-    [70, 10, 'imperial-crown'],
-    [6, 74, 'laurels-trophy'],
-    [80, 76, 'cut-diamond'],
-  ] as const;
+/**
+ * Mesa mítica "Galeria das Lendas" (pedido 62). Regras de toda mesa: nada sobre a área de jogo,
+ * nada atrás/na frente de avatares, monte ou cartas; decoração só nas bordas e no fundo, sutil.
+ * Mármore negro com veios de ouro que brilham devagar, moldura dourada esculpida com friso de naipes,
+ * brilho correndo pela moldura de vez em quando, brasão da Lenda bem apagado no centro, facho de luz
+ * de cima e poeira dourada subindo só nos cantos de baixo. Duas versões para o jogador escolher.
+ */
+export function galeriaVariant(): 1 | 2 {
+  if (typeof location !== 'undefined') {
+    const v = new URLSearchParams(location.search).get('galeria');
+    if (v === '1' || v === '2') return Number(v) as 1 | 2;
+  }
+  return GALERIA_VARIANT;
+}
+/** Versão escolhida (pedido 62: o jogador escolhe entre as duas). */
+export const GALERIA_VARIANT: 1 | 2 = 1;
+
+const VEINS_A = [
+  'M-5 18 C14 24 22 12 38 20 S62 34 78 26 S96 14 106 22',
+  'M-5 64 C10 58 24 70 40 62 S64 52 80 60 S98 72 106 66',
+  'M12 -5 C16 14 8 30 18 46 S30 76 22 105',
+  'M86 -5 C80 18 92 36 84 56 S74 82 88 105',
+  'M-5 88 C20 82 34 94 52 86 S80 78 106 90',
+];
+const VEINS_B = [
+  'M-5 30 C20 40 30 20 50 32 S80 44 106 30',
+  'M-5 76 C18 70 30 84 52 74 S84 66 106 80',
+  'M30 -5 C26 20 40 34 30 56 S24 84 34 105',
+  'M72 -5 C76 22 62 40 72 60 S80 86 68 105',
+];
+
+function Crest({ v }: { v: 1 | 2 }) {
+  // coroa + louros, traço fino (marca d'água)
   return (
-    <div className="tbfx galeria" aria-hidden>
-      <i className="gl-spot" />
-      {frames.map(([x, y, ic], i) => (
-        <span key={i} className="gl-frame" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${-i * 0.9}s` } as CSSProperties}>
-          <span dangerouslySetInnerHTML={{ __html: `<svg viewBox="0 0 512 512">${ICONS[ic] ?? ICONS['laurel-crown'] ?? ''}</svg>` }} />
-        </span>
-      ))}
-      <MythicDust n={14} />
+    <svg className="gl2-crest" viewBox="0 0 200 160" aria-hidden>
+      <g fill="none" stroke="#ffd76a" strokeWidth="3" strokeLinecap="round">
+        <path d="M100 150 C60 140 34 110 30 70" />
+        <path d="M100 150 C140 140 166 110 170 70" />
+        {[0, 1, 2, 3, 4].map((i) => (
+          <g key={i}>
+            <path d={`M${38 + i * 6} ${128 - i * 14} q-14 -4 -18 -16 q14 2 18 16`} />
+            <path d={`M${162 - i * 6} ${128 - i * 14} q14 -4 18 -16 q-14 2 -18 16`} />
+          </g>
+        ))}
+        <path d="M66 78 L74 40 L88 62 L100 30 L112 62 L126 40 L134 78 Z" />
+        <path d="M68 90 H132" />
+        {v === 2 && <path d="M84 112 L100 98 L116 112 L100 126 Z" />}
+      </g>
+    </svg>
+  );
+}
+
+/** Friso de naipes gravado na moldura (padrão que se repete pela borda). */
+function Frieze() {
+  return (
+    <svg className="gl2-frieze-defs" width="0" height="0" aria-hidden>
+      <defs>
+        <pattern id="gl2-suits" width="28" height="10" patternUnits="userSpaceOnUse">
+          <text x="2" y="8.5" fontSize="8" fill="rgba(70,40,5,0.75)">♠</text>
+          <text x="9" y="8.5" fontSize="8" fill="rgba(70,40,5,0.75)">♥</text>
+          <text x="16" y="8.5" fontSize="8" fill="rgba(70,40,5,0.75)">♦</text>
+          <text x="23" y="8.5" fontSize="8" fill="rgba(70,40,5,0.75)">♣</text>
+        </pattern>
+      </defs>
+    </svg>
+  );
+}
+
+export function GaleriaFx() {
+  const v = galeriaVariant();
+  const veins = v === 1 ? VEINS_A : VEINS_B;
+  return (
+    <div className={`tbfx galeria2 gv${v}`} aria-hidden>
+      <Frieze />
+      {/* veios de ouro: camada base e a mesma camada mais clara respirando por cima */}
+      <svg className="gl2-veins" viewBox="0 0 100 100" preserveAspectRatio="none">
+        {veins.map((d, i) => (
+          <path key={i} d={d} fill="none" stroke="rgba(201,160,74,0.32)" strokeWidth={i % 2 ? 0.35 : 0.6} vectorEffect="non-scaling-stroke" />
+        ))}
+      </svg>
+      <svg className="gl2-veins shine" viewBox="0 0 100 100" preserveAspectRatio="none">
+        {veins.map((d, i) => (
+          <path key={i} d={d} fill="none" stroke="rgba(255,226,150,0.85)" strokeWidth={i % 2 ? 0.8 : 1.3} vectorEffect="non-scaling-stroke" />
+        ))}
+      </svg>
+      <i className="gl2-beam" />
+      <span className="gl2-crest-wrap">
+        <Crest v={v} />
+      </span>
+      {/* moldura dourada esculpida com friso de naipes */}
+      <span className="gl2-frame">
+        <svg className="gl2-band top" preserveAspectRatio="none"><rect width="100%" height="100%" fill="url(#gl2-suits)" /></svg>
+        <svg className="gl2-band bottom" preserveAspectRatio="none"><rect width="100%" height="100%" fill="url(#gl2-suits)" /></svg>
+        <i className="gl2-sweep h" />
+        <i className="gl2-sweep v" />
+      </span>
+      {v === 2 &&
+        ['tl', 'tr', 'bl', 'br'].map((c) => (
+          <i key={c} className={`gl2-corner ${c}`}>
+            ♛
+          </i>
+        ))}
+      {/* poeira dourada só nos cantos de baixo, longe das cartas */}
+      <span className="gl2-dust l">
+        {Array.from({ length: 5 }, (_, i) => (
+          <i key={i} style={{ left: `${10 + i * 16}%`, animationDelay: `${-i * 1.4}s`, animationDuration: `${6 + (i % 3)}s` } as CSSProperties} />
+        ))}
+      </span>
+      <span className="gl2-dust r">
+        {Array.from({ length: 5 }, (_, i) => (
+          <i key={i} style={{ left: `${10 + i * 16}%`, animationDelay: `${-i * 1.7 - 0.6}s`, animationDuration: `${6 + ((i + 1) % 3)}s` } as CSSProperties} />
+        ))}
+      </span>
     </div>
   );
 }

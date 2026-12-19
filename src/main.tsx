@@ -6,6 +6,7 @@ import './ui/theme.css';
 import './ui/mythic.css';
 import './ui/mythic-lenda.css';
 import './ui/shouts.css';
+import './ui/boards.css';
 
 createRoot(document.getElementById('root')!).render(<App />);
 

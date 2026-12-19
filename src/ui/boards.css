@@ -1,0 +1,201 @@
+/* Placares (pedido 63). Legibilidade primeiro: números sempre com contraste alto. Só transform/opacity animados. */
+.scorebar { position: relative; overflow: hidden; isolation: isolate; }
+.scorebar > .score,
+.scorebar > .score-mid,
+.scorebar > .pause-btn { position: relative; z-index: 2; }
+.score { position: relative; overflow: hidden; }
+.score small,
+.score b { position: relative; z-index: 1; }
+.bd-deco { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.bd-fx { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+
+/* --------------------------------------------------------------- Incomum: material e cores */
+.scorebar.bd-lousa {
+  background: radial-gradient(ellipse at 30% 30%, rgba(255, 255, 255, 0.06), transparent 60%), linear-gradient(180deg, #24302a, #18211c);
+  border: 5px solid #7a4a22;
+  box-shadow: inset 0 0 0 1px #3a2210, 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+.bd-lousa .score { background: transparent; box-shadow: none; }
+.bd-lousa .score b {
+  background: none;
+  color: #f6f8f2;
+  font-family: 'Chalkboard SE', 'Comic Sans MS', 'Marker Felt', cursive;
+  text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.25), 0 0 6px rgba(255, 255, 255, 0.2);
+}
+.bd-lousa .score small { color: #d8e6d0; }
+.bd-lousa .hand-value { background: rgba(255, 255, 255, 0.08); color: #f6f8f2; border-color: rgba(255, 255, 255, 0.35); }
+
+.scorebar.bd-metal {
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px), linear-gradient(180deg, #b9c0c8, #7d8690 55%, #5a626b);
+  border: 1px solid #3a4048;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+.bd-metal .score { background: #1c2026; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8); }
+.bd-metal .score b { background: none; color: #ffcf3a; font-family: Impact, 'Arial Black', sans-serif; letter-spacing: 1px; }
+.bd-metal .score small { color: #d9dee4; }
+.bd-metal::before,
+.bd-metal::after { content: ''; position: absolute; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, #6a727b); }
+.bd-metal::before { left: 3px; }
+.bd-metal::after { right: 3px; }
+
+/* --------------------------------------------------------------- Raro: efeito no número ao pontuar */
+.scorebar.bd-neon { background: linear-gradient(180deg, #120818, #07030c); border: 1px solid #ff2fb4; box-shadow: 0 0 10px rgba(255, 47, 180, 0.5), inset 0 0 12px rgba(111, 243, 255, 0.15); }
+.bd-neon .score { background: rgba(0, 0, 0, 0.4); box-shadow: none; }
+.bd-neon .score b { background: none; color: #fff0fb; text-shadow: 0 0 4px #ff2fb4, 0 0 12px #ff2fb4; }
+.bd-neon .score.them b { text-shadow: 0 0 4px #6ff3ff, 0 0 12px #6ff3ff; }
+.bd-neon .score small { color: #ffd6f5; }
+.bd-neon .hand-value { background: transparent; color: #6ff3ff; border-color: #6ff3ff; }
+.bd-neon .score b.pop { animation: bd-flicker 0.9s steps(1) both; }
+@keyframes bd-flicker { 0%, 20%, 40% { opacity: 1; } 10%, 30% { opacity: 0.25; } 100% { opacity: 1; } }
+
+.scorebar.bd-bilhar { background: radial-gradient(ellipse at 50% 40%, #2f8a4a, #155a2c 70%); border: 5px solid #5a3214; box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5), 0 4px 10px rgba(0, 0, 0, 0.5); }
+.bd-bilhar .score { background: transparent; box-shadow: none; }
+.bd-bilhar .score b {
+  background: radial-gradient(circle at 35% 30%, #fff, #f2f2f2 40%, #cfcfcf);
+  color: #111;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  font-family: system-ui, sans-serif;
+  font-weight: 800;
+  box-shadow: 0 0 0 5px #e8b931 inset, 0 2px 3px rgba(0, 0, 0, 0.5);
+}
+.bd-bilhar .score.them b { box-shadow: 0 0 0 5px #c8141e inset, 0 2px 3px rgba(0, 0, 0, 0.5); }
+.bd-bilhar .score small { color: #e6f4e8; }
+.bd-bilhar .score b.pop { animation: bd-roll 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+@keyframes bd-roll { from { transform: translateX(-40px) rotate(-300deg); } }
+
+/* --------------------------------------------------------------- Épico: animação própria ao pontuar e na mão de 11 */
+.scorebar.bd-led {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 1px, transparent 1.5px) 0 0 / 4px 4px, linear-gradient(180deg, #0b0f14, #05070a);
+  border: 2px solid #2a3340;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+}
+.bd-led .score { background: #020304; box-shadow: inset 0 0 0 1px #1c2430; }
+.bd-led .score b { background: none; color: #ffb12a; font-family: 'Courier New', monospace; font-weight: 900; text-shadow: 0 0 6px rgba(255, 177, 42, 0.8); }
+.bd-led .score.them b { color: #ff4a3a; text-shadow: 0 0 6px rgba(255, 74, 58, 0.8); }
+.bd-led .score small { color: #9fd6ff; font-family: 'Courier New', monospace; }
+.bd-led .hand-value { background: #020304; color: #9fd6ff; border-color: #2a3340; }
+.bd-led .score b.pop { animation: bd-flip 0.5s ease-out both; }
+@keyframes bd-flip { 0% { transform: scaleY(0); } 60% { transform: scaleY(1.15); } 100% { transform: scaleY(1); } }
+.bd-led .score.scored .bd-deco { background: linear-gradient(90deg, transparent, rgba(255, 177, 42, 0.45), transparent); transform: translateX(-100%); animation: bd-sweep 0.8s ease-out both; }
+@keyframes bd-sweep { to { transform: translateX(100%); } }
+.bd-led.at11::after,
+.bd-cassino.at11::after { content: ''; position: absolute; inset: 0; z-index: 1; border: 2px solid #ffb12a; border-radius: inherit; pointer-events: none; animation: bd-at11 0.9s ease-in-out infinite alternate; }
+@keyframes bd-at11 { from { opacity: 0.15; } to { opacity: 0.9; } }
+
+.scorebar.bd-cassino { background: radial-gradient(ellipse at 50% 30%, #16733e, #0a3d20 75%); border: 2px solid #e8b931; box-shadow: inset 0 0 0 3px #0a3d20, inset 0 0 0 4px rgba(232, 185, 49, 0.6), 0 4px 10px rgba(0, 0, 0, 0.5); }
+.bd-cassino .score { background: rgba(0, 0, 0, 0.45); }
+.bd-cassino .score b { background: linear-gradient(180deg, #fff6d0, #e8b931); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bd-cassino .score small { color: #f5ebd7; }
+.bd-cassino .bd-deco::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 54px;
+  height: 54px;
+  margin: -27px 0 0 -27px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#b3122a 0 10deg, #111 10deg 20deg);
+  opacity: 0;
+}
+.bd-cassino .score.scored .bd-deco::before { animation: bd-wheel 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+@keyframes bd-wheel {
+  0% { opacity: 0.55; transform: rotate(0deg) scale(0.6); }
+  80% { opacity: 0.4; }
+  100% { opacity: 0; transform: rotate(720deg) scale(1); }
+}
+.bd-cassino .score b.pop { animation: bd-bounce 0.5s 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+@keyframes bd-bounce { from { transform: scale(0.3); opacity: 0; } }
+.bd-cassino.at11::after { border-color: #ff3b48; }
+
+/* --------------------------------------------------------------- Lendário: efeito contínuo + cena de vitória */
+.bd-l4 .score b.pop,
+.bd-l5 .score b.pop { animation: bd-bounce 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+.bd-l4.at11::after,
+.bd-l5.at11::after { content: ''; position: absolute; inset: 0; z-index: 1; border: 2px solid var(--bd-acc, #ffd76a); border-radius: inherit; pointer-events: none; animation: bd-at11 0.9s ease-in-out infinite alternate; }
+.bd-fx::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; background: linear-gradient(100deg, transparent, var(--bd-glow, rgba(255, 255, 255, 0.18)), transparent); transform: translateX(-120%); animation: bd-glide 4.5s ease-in-out infinite; }
+@keyframes bd-glide { 60%, 100% { transform: translateX(320%); } }
+.bd-win { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.bd-win i {
+  position: absolute;
+  left: calc(var(--k) * 10% + 3%);
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--bd-acc, #ffd76a);
+  box-shadow: 0 0 8px var(--bd-acc, #ffd76a);
+  opacity: 0;
+  animation: bd-pop-win 1.4s calc(var(--k) * 0.08s) ease-out 2 both;
+}
+@keyframes bd-pop-win {
+  0% { opacity: 1; transform: translateY(0) scale(0.4); }
+  100% { opacity: 0; transform: translateY(-34px) scale(1.4); }
+}
+.scorebar.won { animation: bd-won 0.6s ease-out 2 alternate; }
+@keyframes bd-won { to { transform: scale(1.03); } }
+
+.scorebar.bd-vegas { --bd-acc: #ffe14a; --bd-glow: rgba(255, 225, 74, 0.25); background: linear-gradient(180deg, #5a0a2a, #2a0414); border: 3px solid #ffcf3a; }
+.bd-vegas .score { background: rgba(0, 0, 0, 0.45); }
+.bd-vegas .score b { background: linear-gradient(180deg, #fffbe0, #ffcf3a); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 4px rgba(255, 207, 58, 0.6)); }
+.bd-vegas .score small { color: #ffe8f0; }
+.bd-vegas .bd-fx::after { content: ''; position: absolute; inset: 2px; border-radius: 10px; background: radial-gradient(circle, #fff3a0 1.5px, transparent 2px) 0 0 / 12px 12px; -webkit-mask: linear-gradient(#000, #000) top / 100% 4px no-repeat, linear-gradient(#000, #000) bottom / 100% 4px no-repeat; mask: linear-gradient(#000, #000) top / 100% 4px no-repeat, linear-gradient(#000, #000) bottom / 100% 4px no-repeat; animation: bd-bulbs 0.8s steps(2) infinite; }
+@keyframes bd-bulbs { 50% { opacity: 0.35; } }
+
+.scorebar.bd-viking { --bd-acc: #8cd2ff; --bd-glow: rgba(140, 210, 255, 0.25); background: linear-gradient(180deg, #e9dcb8, #cdb98a); border: 2px solid #5a4020; }
+.bd-viking .score { background: rgba(60, 40, 15, 0.82); }
+.bd-viking .score b { background: none; color: #e6f6ff; font-family: 'Times New Roman', Georgia, serif; text-shadow: 0 0 6px rgba(140, 210, 255, 0.7); }
+.bd-viking .score small { color: #f0e4c8; }
+.bd-viking .hand-value { background: rgba(60, 40, 15, 0.82); color: #e6f6ff; }
+.bd-viking .round-dots { filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.6)); }
+
+.scorebar.bd-ninja { --bd-acc: #ff3b48; --bd-glow: rgba(255, 120, 140, 0.25); background: linear-gradient(180deg, #2a0306, #120102); border: 2px solid #b0302a; }
+.bd-ninja .score { background: rgba(0, 0, 0, 0.55); }
+.bd-ninja .score b { background: none; color: #fff; font-style: italic; text-shadow: 2px 2px 0 #b0302a; }
+.bd-ninja .score small { color: #ffd0d4; }
+.bd-ninja .bd-fx::after { content: ''; position: absolute; left: 20%; top: -10px; width: 8px; height: 8px; border-radius: 50% 0; background: #ff9aa8; opacity: 0.8; animation: bd-petal 3.2s linear infinite; }
+@keyframes bd-petal { to { transform: translate(120px, 70px) rotate(260deg); opacity: 0; } }
+
+.scorebar.bd-lobisomem { --bd-acc: #c9d2ff; --bd-glow: rgba(201, 210, 255, 0.22); background: linear-gradient(180deg, #1b1d38, #090a18); border: 2px solid #5a628a; }
+.bd-lobisomem .score { background: rgba(0, 0, 0, 0.45); }
+.bd-lobisomem .score b { background: none; color: #f4f6ff; text-shadow: 0 0 8px rgba(201, 210, 255, 0.7); }
+.bd-lobisomem .score small { color: #d8ddff; }
+.bd-lobisomem .bd-fx::after { content: ''; position: absolute; top: 4px; left: 0; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #fffbe6, #d8dcff 70%); opacity: 0.35; animation: bd-moon 14s linear infinite; }
+@keyframes bd-moon { from { transform: translateX(-30px); } to { transform: translateX(420px); } }
+
+.scorebar.bd-pirata { --bd-acc: #ffd27a; --bd-glow: rgba(255, 210, 122, 0.22); background: linear-gradient(180deg, #e8cf98, #c9a463); border: 2px solid #5a3a1a; }
+.bd-pirata .score { background: rgba(58, 30, 6, 0.85); }
+.bd-pirata .score b { background: none; color: #ffe08a; font-family: Georgia, serif; }
+.bd-pirata .score small { color: #f6e6c2; }
+.bd-pirata .hand-value { background: rgba(58, 30, 6, 0.85); color: #ffe08a; }
+.bd-pirata .bd-fx::after { content: ''; position: absolute; right: 54px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; border: 2px solid rgba(90, 58, 26, 0.6); background: conic-gradient(from 0deg, transparent 0 40deg, rgba(179, 18, 42, 0.6) 40deg 50deg, transparent 50deg); animation: sx-spin 6s linear infinite; }
+
+.scorebar.bd-realeza { --bd-acc: #ffd98a; --bd-glow: rgba(255, 220, 160, 0.25); background: linear-gradient(180deg, #6a0a1c, #3a0410); border: 2px solid #ffd98a; }
+.bd-realeza .score { background: rgba(0, 0, 0, 0.4); }
+.bd-realeza .score b { background: linear-gradient(180deg, #fff6d8, #ffd98a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bd-realeza .score small { color: #ffe6ea; }
+
+/* --------------------------------------------------------------- Mítico: Placar da Lenda */
+.scorebar.bd-lenda { --bd-acc: #ffd76a; --bd-glow: rgba(255, 220, 140, 0.3); background: radial-gradient(ellipse at 30% 20%, rgba(255, 215, 106, 0.12), transparent 55%), linear-gradient(160deg, #14100a, #050403); border: 2px solid #ffd76a; box-shadow: inset 0 0 0 3px #14100a, inset 0 0 0 4px rgba(255, 215, 106, 0.5), 0 4px 12px rgba(0, 0, 0, 0.6); }
+.bd-lenda .score { background: rgba(90, 0, 18, 0.55); }
+.bd-lenda .score b { background: linear-gradient(180deg, #fffbe8, #ffd76a 60%, #c9962a); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 4px rgba(255, 215, 106, 0.6)); }
+.bd-lenda .score small { color: #fff3d0; }
+.bd-lenda .score-mid::before { content: '♛'; position: absolute; top: -9px; left: 50%; transform: translateX(-50%); font-size: 0.8rem; color: #ffd76a; opacity: 0.85; }
+
+/* miniatura e prévia */
+.board-thumb { width: 100%; pointer-events: none; }
+.board-thumb .scorebar { margin: 0; padding: 4px 6px; gap: 4px; transform: scale(0.82); transform-origin: center; }
+.board-thumb .score { min-width: 40px; padding: 1px 6px; }
+.board-thumb .score b { font-size: 1.1rem; }
+.board-thumb .score small { font-size: 0.5rem; }
+.pv-board { width: 100%; align-self: stretch; padding: 8px 6px; }
+.pv-board .scorebar { margin: 0; }
+.reduced-fx .bd-fx,
+.reduced-fx .bd-win { display: none; }
