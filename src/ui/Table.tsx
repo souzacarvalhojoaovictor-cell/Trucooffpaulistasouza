@@ -139,6 +139,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     });
   });
   const ctrlRef = useRef<MatchController | null>(null);
+  const dozeShout = useRef<string | undefined>(undefined);
   const dealMount = useRef<{ handNo: number; t: number }>({ handNo: -1, t: 0 });
   const cbRef = useRef({ onAchievement, onProfile, onFinish });
   cbRef.current = { onAchievement, onProfile, onFinish };
@@ -170,7 +171,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       stake: setup.stake,
       playerName: save.profile?.name ?? 'Você',
       playerAvatar: save.profile?.avatar ?? 'av01',
-      playerLook: { frame: save.equipped.frame, nameFx: save.equipped.nameFx, title: save.equipped.title, kit, kitMap: save.kitMaps[kit] ?? null },
+      playerLook: { frame: save.equipped.frame, nameFx: save.equipped.nameFx, title: save.equipped.title, shout: save.equipped.shout, kit, kitMap: save.kitMaps[kit] ?? null },
       settings: { ...save.settings, hints: save.settings.hints && setup.stake === null },
       humanProfile: save.humanProfile,
       seed: setup.seed,
@@ -353,6 +354,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const teach = !!setup.tutorial; // explicações só no tutorial e na mão guiada
   const shake = banner && !reduced ? `shake-${banner.value >= 12 ? 4 : banner.value >= 9 ? 3 : banner.value >= 6 ? 2 : 1}` : '';
   const doze = view.truco.value === 12 || view.truco.pending?.value === 12;
+  if (banner && banner.value >= 12) dozeShout.current = banner.shout;
   const ourName = teamName(save.equipped.teamUs, 'NÓS');
   const theirName = setup.ghost ? teamName(theirTeam, setup.ghost.name.toUpperCase().slice(0, 10)) : teamName(save.equipped.teamThem, 'ELES');
 
@@ -516,7 +518,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       {bossIntro && bossDef && !bossDef.epic && (
         <div className="boss-entrance" aria-live="polite">
           <div className="be-rays" aria-hidden />
-          <small className="be-kicker">{jLevel?.boss === 'noel' ? 'Chefão de Natal' : jLevel && isTrailLevel(jLevel.id) ? `Trilha de Natal · ${jLevel.name}` : jLevel && jLevel.id % 20 === 0 ? 'Chefão do mundo' : 'Chefão'}</small>
+          <small className="be-kicker">{jLevel?.boss === 'noel' ? 'Chefão de Natal' : jLevel?.boss === 'champanhe' ? 'Réveillon · Contagem Regressiva' : jLevel && isTrailLevel(jLevel.id) ? `Trilha de Natal · ${jLevel.name}` : jLevel && jLevel.id % 20 === 0 ? 'Chefão do mundo' : 'Chefão'}</small>
           <Avatar id={bossDef.avatar} size={120} frame={bossDef.frame} />
           <b className="be-name">{bossDef.name}</b>
           {bossDef.title && <span className="be-title">{bossDef.title}</span>}
@@ -525,7 +527,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       {/* placar */}
       {jLevel && (
         <div className="mod-strip" aria-label={`Fase ${jLevel.id}: ${jLevel.name}`}>
-          <span className="mod-level" role="button" tabIndex={0} title="Ver os objetivos desta fase" onClick={() => setPanel('pause')}>{jLevel.id === DAILY_ID ? 'Desafio do dia' : jLevel.boss === 'noel' ? 'Evento de Natal' : isTrailLevel(jLevel.id) ? `Natal · ${jLevel.name}` : `Fase ${jLevel.id}`}</span>
+          <span className="mod-level" role="button" tabIndex={0} title="Ver os objetivos desta fase" onClick={() => setPanel('pause')}>{jLevel.id === DAILY_ID ? 'Desafio do dia' : jLevel.boss === 'noel' ? 'Evento de Natal' : jLevel.boss === 'champanhe' ? 'Réveillon' : isTrailLevel(jLevel.id) ? `Natal · ${jLevel.name}` : `Fase ${jLevel.id}`}</span>
           {jLevel && isSeries(jLevel) && (
             <span className="series-score" title="Placar da série (melhor de 3)">
               Série {seriesWins?.[0] ?? 0} x {seriesWins?.[1] ?? 0} · partida {(seriesWins?.[0] ?? 0) + (seriesWins?.[1] ?? 0) + 1}/3
@@ -1232,7 +1234,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           {setup.online && <p className="small muted">Partida online: a mesa continua andando enquanto este menu está aberto.</p>}
           {jLevel && (
             <div className="pause-goals">
-              <b>{jLevel.id === DAILY_ID ? 'Objetivos do desafio do dia' : isTrailLevel(jLevel.id) ? 'Biscoitos desta fase' : 'Estrelas desta fase'}</b>
+              <b>{jLevel.id === DAILY_ID ? 'Objetivos do desafio do dia' : isTrailLevel(jLevel.id) ? 'Biscoitos desta fase' : jLevel.boss === 'champanhe' ? 'Objetivos (cada um libera uma peça de Ano Novo)' : 'Estrelas desta fase'}</b>
               <ul>
                 {jLevel.stars.map((g, k) => (
                   <li key={k}>
@@ -1301,9 +1303,21 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           who={seatName(banner.seat)}
           ours={players[banner.seat].team === view.team}
           reduced={reduced}
+          shout={banner.shout}
         />
       )}
-      {doze && !reduced && <DozeEdges />}
+      {doze && !reduced && <DozeEdges shout={dozeShout.current} />}
+      {ui.stuck && !ui.summary && (
+        <div className="online-wait unstick" role="alert">
+          <div className="online-wait-box">
+            <b>A mesa parou de responder</b>
+            <span>Toque para voltar ao último lance válido e continuar.</span>
+            <button className="btn primary" onClick={() => ctrlRef.current?.unstick()}>
+              Destravar partida
+            </button>
+          </div>
+        </div>
+      )}
       {ui.waitingHost && !ui.summary && (
         <div className="online-wait" role="status">
           <div className="online-wait-box">

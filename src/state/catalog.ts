@@ -6,7 +6,7 @@ import { makeRng } from '../engine/rng';
 import avatarData from '../generated/avatars.json';
 
 export type Rarity = 'comum' | 'incomum' | 'raro' | 'epico' | 'lendario' | 'mitico';
-export type ItemKind = 'avatar' | 'frame' | 'name' | 'back' | 'front' | 'suits' | 'table' | 'team' | 'phrases' | 'kit' | 'title';
+export type ItemKind = 'avatar' | 'frame' | 'name' | 'back' | 'front' | 'suits' | 'table' | 'team' | 'phrases' | 'kit' | 'title' | 'shout';
 
 export const RARITY: Record<Rarity, { label: string; color: string; min: number; max: number }> = {
   comum: { label: 'Comum', color: '#9aa0a6', min: 50, max: 150 },
@@ -34,6 +34,7 @@ export const CATEGORIES: { kind: ItemKind; label: string }[] = [
   { kind: 'team', label: 'Times' },
   { kind: 'phrases', label: 'Frases' },
   { kind: 'kit', label: 'Kits de manilha' },
+  { kind: 'shout', label: 'Gritos de truco' },
 ];
 
 export interface ShopItem {
@@ -65,6 +66,10 @@ export interface ShopItem {
   event?: 'natal' | 'reveillon';
   /** Mítico/título: conquista (ou prêmio da Jornada) que dá o item; ver state/mythic.ts. */
   from?: string;
+  /** Grito de truco: som próprio (raro ou acima). */
+  sfx?: string;
+  /** Peça avulsa ligada a uma coleção temática (não conta nas 10 peças do conjunto). */
+  collection?: string;
 }
 
 // ------------------------------------------------------------- avatares
@@ -338,6 +343,28 @@ export const KITS: ShopItem[] = [
   { id: 'kit:realeza', kind: 'kit', name: 'Cassino Real', rarity: 'lendario', price: 4600, animated: true, set: 'realeza', designs: ['imperial-crown', 'cut-diamond', 'queen-crown', 'crowned-heart', 'poker-hand', 'gem-necklace'], theme: { bg: 'linear-gradient(160deg,#fffaf0,#f0dfb0)', ring: '#8a1a2a' } },
 ];
 
+// ------------------------------------------------------------- gritos de truco (pedido 61)
+/** Mudam a animação do TRUCO/SEIS/NOVE/DOZE de quem pede. Incomum: fonte e cores; Raro: + efeito e som;
+ *  Épico: animação própria nos 4 níveis; Lendário: + cena de DOZE em tela cheia e efeito na mesa. */
+export const SHOUTS: ShopItem[] = [
+  { id: 'shout:classico', kind: 'shout', name: 'Truco Clássico', rarity: 'comum', price: 0, desc: 'O tapa na mesa, as fichas, a tempestade e a loucura do doze.' },
+  { id: 'shout:boteco', kind: 'shout', name: 'Letreiro de Boteco', rarity: 'incomum', price: 220, desc: 'Letras de placa pintada à mão, vermelho e amarelo de boteco.' },
+  { id: 'shout:neon', kind: 'shout', name: 'Neon da Madrugada', rarity: 'incomum', price: 300, desc: 'Tubo de neon rosa e azul de bar aberto até tarde.' },
+  { id: 'shout:giz', kind: 'shout', name: 'Giz de Bilhar', rarity: 'incomum', price: 260, desc: 'Escrito a giz azul, do jeito do placar da mesa de sinuca.' },
+  { id: 'shout:faisca', kind: 'shout', name: 'Faísca', rarity: 'raro', price: 520, sfx: 'spark', desc: 'Faíscas elétricas saltando das letras, com estalo próprio.' },
+  { id: 'shout:fumaca', kind: 'shout', name: 'Fumaça de Bar', rarity: 'raro', price: 600, sfx: 'smoke', desc: 'O grito sai de uma nuvem de fumaça subindo devagar.' },
+  { id: 'shout:quermesse', kind: 'shout', name: 'Confete de Quermesse', rarity: 'raro', price: 680, sfx: 'party', desc: 'Bandeirinhas e confete colorido com apito de festa.' },
+  { id: 'shout:tempestade', kind: 'shout', name: 'Tempestade', rarity: 'epico', price: 1300, animated: true, sfx: 'thunder', desc: 'Vento, chuva e raios que crescem do truco ao doze.' },
+  { id: 'shout:fichas', kind: 'shout', name: 'Fichas Voando', rarity: 'epico', price: 1500, animated: true, sfx: 'allin', desc: 'Fichas de cassino em pilhas, cascatas e explosão no doze.' },
+  { id: 'shout:arena', kind: 'shout', name: 'Arena', rarity: 'epico', price: 1700, animated: true, sfx: 'arena', desc: 'Gongo, holofotes e torcida: cada pedido é um round.' },
+  { id: 'shout:vulcao', kind: 'shout', name: 'Vulcão', rarity: 'lendario', price: 3600, animated: true, sfx: 'meteor', desc: 'Lava subindo a cada pedido até a erupção do doze em tela cheia.' },
+  { id: 'shout:viking', kind: 'shout', name: 'Trovão Viking', rarity: 'lendario', price: 3800, animated: true, sfx: 'zeus', collection: 'viking', desc: 'Martelo de Thor, runas e o céu de Valhalla se abrindo no doze.' },
+  { id: 'shout:ninja', kind: 'shout', name: 'Golpe Ninja', rarity: 'lendario', price: 3800, animated: true, sfx: 'katana', collection: 'ninja', desc: 'Cortes de katana, shurikens e a lua vermelha no doze.' },
+  { id: 'shout:lobisomem', kind: 'shout', name: 'Uivo da Lua', rarity: 'lendario', price: 4000, animated: true, sfx: 'howl', collection: 'lobisomem', desc: 'Garras, lua cheia e o uivo da alcateia tomando a tela no doze.' },
+  { id: 'shout:pirata', kind: 'shout', name: 'Bala de Canhão', rarity: 'lendario', price: 3900, animated: true, sfx: 'cannon', collection: 'pirata', desc: 'Tiros de canhão, dobrões e o galeão cruzando a tela no doze.' },
+  { id: 'shout:realeza', kind: 'shout', name: 'Decreto Real', rarity: 'lendario', price: 4200, animated: true, sfx: 'royal', collection: 'realeza', desc: 'Trombetas, diamantes e a coroa descendo sobre a mesa no doze.' },
+];
+
 export const ALL_ITEMS: ShopItem[] = [
   ...avatarItems,
   ...FRAMES,
@@ -349,6 +376,7 @@ export const ALL_ITEMS: ShopItem[] = [
   ...TEAMS,
   ...PHRASE_PACKS,
   ...KITS,
+  ...SHOUTS,
 ];
 
 // ------------------------------------------------------------- prêmios exclusivos da Jornada
@@ -375,6 +403,7 @@ export const MYTHIC_NEW: ShopItem[] = [
   { id: 'name:coroa-fogo', kind: 'name', name: 'Coroa de Fogo', ...MYTH('mitico-topo'), fx: 'nfx-coroa-fogo', exclusive: 'Conquista mítica Topo da Tabela', desc: 'Letras em brasa carmim e ouro com uma coroa de chamas por cima.' },
   { id: 'table:galeria-lendas', kind: 'table', name: 'Galeria das Lendas', ...MYTH('mitico-colecionador'), fx: 'tb-galeria', exclusive: 'Conquista mítica Colecionador Supremo', css: 'radial-gradient(ellipse at 50% 42%,rgba(255,215,140,.22),transparent 58%),repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 2px,transparent 2px 64px),linear-gradient(160deg,#4a0a18,#1e040a)', desc: 'Salão de museu: quadros dourados nas paredes, holofote passando e piso de mármore carmim.' },
   { id: 'back:panteao-rivais', kind: 'back', name: 'Panteão dos Rivais', ...MYTH('mitico-rivais'), fx: 'bk-panteao', exclusive: 'Conquista mítica Senhor dos Rivais', desc: 'Os 10 rivais derrotados em medalhões girando em volta de uma coroa de louros.' },
+  { id: 'shout:rei', kind: 'shout', name: 'Grito do Rei', ...MYTH('mitico-rei-doze'), sfx: 'king', exclusive: 'Conquista mítica Rei do Doze', desc: 'Trono de ouro, coroa carmim e o salão inteiro se curvando no doze.' },
   { id: 'avatar:mitico-disciplinado', kind: 'avatar', name: 'O Disciplinado', ...MYTH('mitico-disciplina'), avatar: 'mitico-disciplinado', exclusive: 'Conquista mítica Disciplina de Ferro', desc: 'Faixa carmim na testa, quimono negro e faixa dourada de quem nunca falta.' },
 ];
 /** Títulos (embaixo do nome na mesa, no perfil e para os amigos). */
@@ -392,6 +421,7 @@ export const TITLES: ShopItem[] = [
   { id: 'title:lenda-ranqueado', kind: 'title', name: 'Lenda do Ranqueado', ...MYTH('mitico-topo'), fx: 'tt-ranqueado', exclusive: 'Conquista mítica Topo da Tabela' },
   { id: 'title:colecionador', kind: 'title', name: 'Colecionador Supremo', ...MYTH('mitico-colecionador'), fx: 'tt-colecionador', exclusive: 'Conquista mítica Colecionador Supremo' },
   { id: 'title:senhor-rivais', kind: 'title', name: 'Senhor dos Rivais', ...MYTH('mitico-rivais'), fx: 'tt-rivais', exclusive: 'Conquista mítica Senhor dos Rivais' },
+  { id: 'title:rei-doze', kind: 'title', name: 'Rei do Doze', ...MYTH('mitico-rei-doze'), fx: 'tt-rei-doze', exclusive: 'Conquista mítica Rei do Doze' },
   { id: 'title:disciplina', kind: 'title', name: 'Disciplina de Ferro', ...MYTH('mitico-disciplina'), fx: 'tt-disciplina', exclusive: 'Conquista mítica Disciplina de Ferro' },
 ];
 ALL_ITEMS.push(...MYTHIC_NEW, ...TITLES);
@@ -402,7 +432,7 @@ AVATAR_GENDER['jornada-lenda'] = 'u';
 
 // ------------------------------------------------------------- evento de Natal e Réveillon (pedido 32.1)
 const EV_NATAL = 'Evento de Natal · missão do evento';
-const EV_REV = 'Evento de Réveillon · missão do evento';
+const EV_REV = 'Réveillon · fase Contagem Regressiva';
 /** Coleção "Natal no Boteco" (10 peças) e peças do Réveillon: nunca na loja nem nos baús. */
 export const EVENT_ITEMS: ShopItem[] = [
   { id: 'avatar:natal-gorro', kind: 'avatar', name: 'Gorro de Noel', rarity: 'epico', price: 0, avatar: 'natal-gorro', set: 'natal', event: 'natal', exclusive: EV_NATAL, desc: 'Gorro vermelho de pompom, cachecol listrado e bochecha corada.' },
@@ -414,8 +444,12 @@ export const EVENT_ITEMS: ShopItem[] = [
   { id: 'table:natal', kind: 'table', name: 'Mesa de Natal', rarity: 'lendario', price: 0, fx: 'tb-natal', animated: true, set: 'natal', event: 'natal', exclusive: 'Evento de Natal · Trilha de Natal, 15 biscoitos', css: 'radial-gradient(ellipse at 50% 45%,rgba(255,220,140,.2),transparent 60%),repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 2px,transparent 2px 26px),repeating-linear-gradient(-45deg,rgba(200,30,40,.18) 0 10px,transparent 10px 52px),linear-gradient(160deg,#1f5a34,#0f3420)', desc: 'Toalha xadrez verde e vermelha, luz de vela e neve caindo sobre a mesa.' },
   { id: 'team:duendes', kind: 'team', name: 'Duendes', rarity: 'raro', price: 0, icon: 'elf-helmet', set: 'natal', event: 'natal', exclusive: EV_NATAL },
   { id: 'phrases:natal', kind: 'phrases', name: 'Feliz Natal', rarity: 'comum', price: 0, set: 'natal', event: 'natal', exclusive: EV_NATAL, desc: '"Ho ho ho!", "Presente pra mim?"…' },
+  { id: 'shout:natal', kind: 'shout', name: 'Sino de Natal', rarity: 'lendario', price: 0, animated: true, sfx: 'sleigh', collection: 'natal', event: 'natal', exclusive: 'Evento de Natal · Trilha de Natal, 15 biscoitos', desc: 'Sinos, neve e o trenó do Noel cruzando o céu no doze.' },
   { id: 'kit:natal', kind: 'kit', name: 'Natal do Zap', rarity: 'lendario', price: 0, animated: true, set: 'natal', event: 'natal', exclusive: 'Prêmio do Chefão de Natal: Noel do Zap', designs: ['santa-hat', 'present', 'snowman', 'gingerbread-man', 'candy-canes', 'deer-head'], theme: { bg: 'linear-gradient(160deg,#fff6f2,#f2d0c8)', ring: '#b3141e' }, desc: 'Zap do Papai Noel: o trenó cruza a mesa puxado pelas renas.' },
-  // Réveillon (31/12 a 06/01)
+  // pedido 64: peças de Natal no lugar das de Ano Novo na Trilha de Natal
+  { id: 'title:ajudante-noel', kind: 'title', name: 'Ajudante do Noel', rarity: 'raro', price: 0, fx: 'tt-natal', collection: 'natal', event: 'natal', exclusive: 'Evento de Natal · Trilha de Natal, 9 biscoitos' },
+  { id: 'back:natal-treno', kind: 'back', name: 'Trenó na Lua', rarity: 'lendario', price: 0, fx: 'bk-treno', animated: true, collection: 'natal', event: 'natal', exclusive: 'Evento de Natal · Trilha de Natal, 18 biscoitos', desc: 'O trenó do Noel cruzando a lua cheia sobre a neve.' },
+  // Réveillon (31/12 a 06/01): saem da fase especial Contagem Regressiva
   { id: 'frame:fogos', kind: 'frame', name: 'Fogos da Virada', rarity: 'epico', price: 0, fx: 'fr-fogos', animated: true, event: 'reveillon', exclusive: EV_REV, desc: 'Fogos de artifício estourando em volta do avatar.' },
   { id: 'back:virada', kind: 'back', name: 'Virada', rarity: 'lendario', price: 0, fx: 'bk-virada', animated: true, event: 'reveillon', exclusive: EV_REV, desc: 'Meia-noite na praia: relógio no 12, taças e fogos no céu.' },
   { id: 'name:reveillon', kind: 'name', name: 'Dourado da Virada', rarity: 'epico', price: 0, fx: 'nfx-reveillon', animated: true, event: 'reveillon', exclusive: EV_REV, desc: 'Ouro brilhante com faíscas de fogos.' },

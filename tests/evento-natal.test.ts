@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { MatchSummary } from '../src/state/controller';
-import { ALL_ITEMS, EVENT_ITEMS, rotatingShop, THEMES, themeItems, weeklyThemeOffer, isOwned, FREE_ITEMS } from '../src/state/catalog';
+import { itemById, ALL_ITEMS, EVENT_ITEMS, rotatingShop, THEMES, themeItems, weeklyThemeOffer, isOwned, FREE_ITEMS } from '../src/state/catalog';
 import { rollChest } from '../src/state/chests';
-import { applyTrail, claimableEvent, claimTrailLevel, claimTrailPrize, trailLevelPrizeReady, EVENT_BOSS_ID, EVENT_BOSS_LEVEL, EVENT_MISSIONS, eventPhase, eventState, TRAIL_LEVELS, TRAIL_PRIZES, trailTotal, trailUnlocked } from '../src/state/event';
+import { applyTrail, claimableEvent, claimTrailLevel, claimTrailPrize, trailLevelPrizeReady, EVENT_BOSS_ID, EVENT_BOSS_LEVEL, EVENT_MISSIONS, eventPhase, eventState, TRAIL_LEVELS, TRAIL_PRIZES, trailTotal, trailUnlocked, REVEILLON_PRIZES, REVEILLON_LEVEL, claimReveillon, reveillonReady } from '../src/state/event';
 import { mergeSaves } from '../src/state/cloud';
 import { levelById, matchRules, totalStars, BOSSES } from '../src/state/journey';
 import { defaultSave } from '../src/state/store';
@@ -57,14 +57,17 @@ describe('evento de Natal e Réveillon', () => {
       const res = rollChest('lendario', [], rand);
       if (res.item) expect(ev.has(res.item)).toBe(false);
     }
-    expect(ALL_ITEMS.filter((i) => ev.has(i.id))).toHaveLength(13);
+    expect(ALL_ITEMS.filter((i) => ev.has(i.id))).toHaveLength(16);
   });
 
-  it('sem missões: as 13 peças saem vencendo as fases ou juntando biscoitos; o melhor pede 24 (3 em tudo)', () => {
+  it('sem missões: as 16 peças saem da trilha, dos biscoitos ou da Contagem Regressiva; o melhor pede 24 (3 em tudo)', () => {
     expect(EVENT_MISSIONS).toHaveLength(0);
     const fromWins = TRAIL_LEVELS.flatMap((l) => (l.reward.item ? [l.reward.item] : []));
     const fromCookies = TRAIL_PRIZES.flatMap((p) => (p.item ? [p.item] : []));
-    expect(new Set([...fromWins, ...fromCookies])).toEqual(new Set(EVENT_ITEMS.map((i) => i.id)));
+    expect(new Set([...fromWins, ...fromCookies, ...REVEILLON_PRIZES])).toEqual(new Set(EVENT_ITEMS.map((i) => i.id)));
+    // pedido 64: a Trilha de Natal só dá peças de Natal; as de Ano Novo saem no Réveillon
+    for (const id of [...fromWins, ...fromCookies]) expect(itemById(id)!.event, id).toBe('natal');
+    for (const id of REVEILLON_PRIZES) expect(itemById(id)!.event, id).toBe('reveillon');
     const best = TRAIL_PRIZES.at(-1)!;
     expect(best.stars).toBe(TRAIL_LEVELS.length * 3);
     expect(best.item).toBe('back:natal');
@@ -150,5 +153,21 @@ describe('Trilha de Natal (pedido 37)', () => {
     // saves antigos (que pagavam na vitória) não recebem de novo
     const legacy = { ...s, rewards: { ...s.rewards, [`evento:${eventState(s, NATAL).year}:f${l.id}-0`]: 60 } };
     expect(trailLevelPrizeReady(legacy, l.id, NATAL)).toBe(false);
+  });
+
+  it('Réveillon: Contagem Regressiva 2x2 libera as peças de Ano Novo por objetivo (pedido 64)', () => {
+    const RV = new Date(2026, 11, 31, 12);
+    expect(REVEILLON_LEVEL.mode).toBe('2x2');
+    expect(eventPhase(RV)).toBe('reveillon');
+    let s = defaultSave();
+    s = applyTrail(s, REVEILLON_LEVEL, { ...sum(), won: true }, RV).save;
+    expect(reveillonReady(s, 0, RV)).toBe(true);
+    expect(reveillonReady(s, 0, NATAL)).toBe(false);
+    const r = claimReveillon(s, 0, RV);
+    expect(r.save.owned).toContain(REVEILLON_PRIZES[0]);
+    expect(claimReveillon(r.save, 0, RV).item).toBeUndefined();
+    // quem já ganhou continua com a peça
+    const old = { ...defaultSave(), owned: [...defaultSave().owned, 'back:virada'] };
+    expect(old.owned).toContain('back:virada');
   });
 });

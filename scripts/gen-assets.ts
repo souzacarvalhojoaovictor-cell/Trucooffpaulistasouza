@@ -483,7 +483,8 @@ pirate-captain pirate-hook galleon two-coins compass imperial-crown cut-diamond 
 laurel-crown star-formation star-medal locked-chest open-chest wooden-door portal top-hat bow-tie
 lion rooster frog bee penguin monkey eagle-head shark-jaws bull-horns horse-head scorpion gorilla ghost wizard-face vampire-dracula cyborg-face unicorn dinosaur-rex volcano
 santa-hat present snowman gingerbread-man candy-canes deer-head snowflake-1 elf-helmet pine-tree ringing-bell firework-rocket champagne-cork party-popper polar-star
-gold-bar bank diamond-ring crown-coin cash laurels-trophy greek-temple fire-ring checked-shield flame black-belt`
+gold-bar bank diamond-ring crown-coin cash laurels-trophy greek-temple fire-ring checked-shield flame black-belt
+sparkles smoke-bomb tornado lightning-storm boxing-glove trophy eight-ball electric thunderball fire`
   .split(/\s+/)
   .filter(Boolean);
 const require = createRequire(import.meta.url);

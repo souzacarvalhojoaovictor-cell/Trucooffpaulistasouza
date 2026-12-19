@@ -4,6 +4,7 @@
  * Segurança: no máximo 3 clarões por segundo. Efeitos reduzidos: versão curta e estática.
  */
 import type { CSSProperties } from 'react';
+import { shoutCls, ShoutEdges, ShoutSprinkle, shoutStyle, ThemedShout } from './ShoutBanner';
 
 interface Props {
   value: number;
@@ -11,23 +12,32 @@ interface Props {
   who: string;
   ours: boolean;
   reduced: boolean;
+  /** Grito de truco de quem pediu (pedido 61). */
+  shout?: string;
 }
 
 const n = (k: number) => Array.from({ length: k }, (_, i) => i);
 
-export function TrucoBanner({ value, text, who, ours, reduced }: Props) {
+export function TrucoBanner({ value, text, who, ours, reduced, shout }: Props) {
   const lvl = value >= 12 ? 12 : value >= 9 ? 9 : value >= 6 ? 6 : 3;
+  const tier = shoutStyle(shout).tier;
+  const sh = shoutCls(shout);
   if (reduced) {
     return (
-      <div className={`tb tb-static tb${lvl} ${ours ? 'ours' : 'theirs'}`} role="alert">
+      <div className={`tb tb-static tb${lvl} ${sh} ${ours ? 'ours' : 'theirs'}`} role="alert">
         <span className="tb-word">{text}</span>
         <small className="tb-who">{who}</small>
       </div>
     );
   }
+  if (shout && (tier === 'epico' || tier === 'lendario' || tier === 'mitico')) {
+    return <ThemedShout id={shout} lvl={lvl} text={text} who={who} ours={ours} />;
+  }
+  const fx = <ShoutSprinkle id={shout} lvl={lvl} />;
   if (lvl === 3) {
     return (
-      <div className={`tb tb3 ${ours ? 'ours' : 'theirs'}`} role="alert">
+      <div className={`tb tb3 ${sh} ${ours ? 'ours' : 'theirs'}`} role="alert">
+        {fx}
         <i className="tb3-dust" aria-hidden />
         <i className="tb3-dust two" aria-hidden />
         <span className="tb-word">{text}</span>
@@ -37,7 +47,8 @@ export function TrucoBanner({ value, text, who, ours, reduced }: Props) {
   }
   if (lvl === 6) {
     return (
-      <div className={`tb tb6 ${ours ? 'ours' : 'theirs'}`} role="alert">
+      <div className={`tb tb6 ${sh} ${ours ? 'ours' : 'theirs'}`} role="alert">
+        {fx}
         <i className="tb-dim" aria-hidden />
         <div className="tb6-stack" aria-hidden>
           {n(10).map((i) => (
@@ -54,7 +65,8 @@ export function TrucoBanner({ value, text, who, ours, reduced }: Props) {
   }
   if (lvl === 9) {
     return (
-      <div className={`tb tb9 ${ours ? 'ours' : 'theirs'}`} role="alert">
+      <div className={`tb tb9 ${sh} ${ours ? 'ours' : 'theirs'}`} role="alert">
+        {fx}
         <i className="tb-dim strong" aria-hidden />
         <i className="tb9-vignette" aria-hidden />
         <svg className="tb9-bolt" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
@@ -78,7 +90,8 @@ export function TrucoBanner({ value, text, who, ours, reduced }: Props) {
   }
   // DOZE: congela → 3… 6… 9… → explosão
   return (
-    <div className={`tb tb12 ${ours ? 'ours' : 'theirs'}`} role="alert">
+    <div className={`tb tb12 ${sh} ${ours ? 'ours' : 'theirs'}`} role="alert">
+        {fx}
       <i className="tb12-freeze" aria-hidden />
       <div className="tb12-count" aria-hidden>
         <b className="c1">3…</b>
@@ -103,7 +116,9 @@ export function TrucoBanner({ value, text, who, ours, reduced }: Props) {
   );
 }
 
-/** Bordas da tela em chamas enquanto a mão vale 12. */
-export function DozeEdges() {
+/** Bordas da tela em chamas enquanto a mão vale 12 (no tom do grito lendário/mítico de quem pediu). */
+export function DozeEdges({ shout }: { shout?: string }) {
+  const tier = shoutStyle(shout).tier;
+  if (shout && (tier === 'lendario' || tier === 'mitico')) return <ShoutEdges id={shout} />;
   return <div className="doze-edges" aria-hidden />;
 }

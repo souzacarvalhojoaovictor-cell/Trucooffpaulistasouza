@@ -3,6 +3,11 @@
  * nenhuma licença de terceiros, funciona 100% offline).
  */
 export type Sfx =
+  | 'spark'
+  | 'smoke'
+  | 'party'
+  | 'arena'
+  | 'king'
   | 'shuffle'
   | 'deal'
   | 'card'
@@ -287,6 +292,28 @@ class SoundEngine {
         [1046, 1318, 1568, 2093, 2637].forEach((f, i) => this.tone(f, 0.5, 'sine', 0.1, i * 0.05));
         this.tone(523, 0.6, 'triangle', 0.08, 0, 1046);
         break;
+      case 'spark': // estalos elétricos
+        for (let i = 0; i < 6; i++) this.noise(0.03, 0.3, i * 0.06 + (i % 2) * 0.02, 6000);
+        this.tone(1900, 0.25, 'square', 0.06, 0, 900);
+        break;
+      case 'smoke': // sopro de fumaça
+        this.noise(0.9, 0.3, 0, 350, 'lowpass');
+        this.tone(160, 0.6, 'sine', 0.12, 0.05, 90);
+        break;
+      case 'party': // apito de festa + confete
+        this.tone(900, 0.35, 'square', 0.08, 0, 1600);
+        for (let i = 0; i < 8; i++) this.noise(0.02, 0.12, 0.3 + i * 0.04, 5000);
+        break;
+      case 'arena': // gongo + torcida
+        this.tone(196, 1.4, 'triangle', 0.3, 0, 180);
+        this.tone(392, 1.0, 'sine', 0.12);
+        this.noise(1.3, 0.25, 0.2, 900, 'bandpass');
+        break;
+      case 'king': // trombetas da coroação
+        [392, 523, 659, 784].forEach((f, i) => this.tone(f, 0.35, 'sawtooth', 0.1, i * 0.12));
+        this.tone(1046, 1.0, 'sawtooth', 0.12, 0.5);
+        [1318, 1568, 2093].forEach((f, i) => this.tone(f, 0.8, 'sine', 0.06, 0.6 + i * 0.05));
+        break;
       case 'epic':
         [110, 147, 196, 262].forEach((f, i) => this.tone(f, 0.9, 'sawtooth', 0.14, i * 0.06, f * 2));
         this.noise(0.9, 0.25, 0.05, 200);
@@ -296,9 +323,25 @@ class SoundEngine {
   }
 
   /** Som de cada pedido: TRUCO tapa, SEIS fichas, NOVE trovão, DOZE silêncio → contagem → explosão. */
-  shout(word: string, value = 3) {
+  shout(word: string, value = 3, sfx?: string) {
     if (!this.sfxOn) return;
     const later = (ms: number, fn: () => void) => window.setTimeout(fn, ms);
+    if (sfx) {
+      // grito de truco com som próprio (pedido 61): o som do tema no lugar do tapa/fichas/trovão
+      const own = sfx as Sfx;
+      if (value >= 12) {
+        [450, 750, 1050].forEach((ms) => later(ms, () => this.play('count')));
+        later(1350, () => {
+          this.play(own);
+          this.play('epic');
+          this.speak(word, value);
+        });
+      } else {
+        this.play(own);
+        later(value >= 9 ? 250 : 220, () => this.speak(word, value));
+      }
+      return;
+    }
     if (value >= 12) {
       // a) silêncio  b) 3… 6… 9…  c) explosão
       [450, 750, 1050].forEach((ms) => later(ms, () => this.play('count')));

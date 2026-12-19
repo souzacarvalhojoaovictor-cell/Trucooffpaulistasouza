@@ -5,6 +5,7 @@ import './ui/styles.css';
 import './ui/theme.css';
 import './ui/mythic.css';
 import './ui/mythic-lenda.css';
+import './ui/shouts.css';
 
 createRoot(document.getElementById('root')!).render(<App />);
 

@@ -4305,3 +4305,27 @@ button.jportal { font: inherit; color: inherit; cursor: pointer; }
 .screen:has(> .modal-backdrop) > :not(.modal-backdrop) *::after {
   animation-play-state: paused !important;
 }
+
+/* Réveillon: fase Contagem Regressiva (pedido 64) */
+.rv-stage {
+  margin: 10px 0 14px;
+  padding: 12px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(40, 30, 90, 0.85), rgba(10, 8, 30, 0.9));
+  border: 1px solid rgba(255, 215, 106, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rv-head { display: flex; align-items: center; gap: 10px; }
+.rv-head > span { flex: 1; display: flex; flex-direction: column; }
+.rv-head small { opacity: 0.8; }
+.rv-goals { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.rv-goals li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); }
+.rv-goals li.ready { background: rgba(255, 215, 106, 0.16); }
+.rv-goals li.got { opacity: 0.75; }
+.rv-prize { width: 64px; height: 64px; flex: none; padding: 0; border: 0; background: none; display: grid; place-items: center; overflow: hidden; border-radius: 10px; }
+.rv-prize > * { transform: scale(0.8); }
+.rv-text { flex: 1; display: flex; flex-direction: column; font-size: 0.85rem; }
+.rv-text small { opacity: 0.8; }
+.card-css-inner.bk-treno { background: #060d2a; }

@@ -11,7 +11,7 @@ import type { MatchSummary } from './controller';
 import { journeyPrizesOf } from './catalog';
 import { CHEST_LABEL, grantChest, type ChestTier } from './chests';
 import type { ModeKey, SaveData } from './store';
-import { TRAIL_LEVELS } from './event';
+import { EVENT_LEVELS } from './event';
 import { claimed, record, rid } from './rewards';
 
 export type ModifierId =
@@ -127,6 +127,7 @@ export const BOSSES: Record<string, BossDef> = {
   mamae: { name: 'Mamãe Noel', title: 'a dona dos biscoitos', avatar: 'natal-mamae', frame: 'frame:natal', nameFx: 'name:natal', gender: 'f', taunt: 'Quem perder lava a louça dos biscoitos, querido.' },
   coral: { name: 'Coral da Praça', title: 'afinado só no truco', avatar: 'natal-coral', frame: 'frame:natal', nameFx: 'name:natal', gender: 'm', taunt: 'Laaa-la-la... não ouvi seu sinal!' },
   'chefe-duende': { name: 'Chefe dos Duendes', title: 'o capataz da oficina', avatar: 'natal-chefe-duende', frame: 'frame:natal', nameFx: 'name:natal', gender: 'm', taunt: 'Brinquedo bom é truco valendo seis.' },
+  champanhe: { name: 'Seu Champanhe', title: 'o rei da virada', avatar: 'jornada-banqueiro', frame: 'frame:fogos', nameFx: 'name:reveillon', gender: 'm', taunt: 'Pop! Faltam 10 pontos pra meia-noite e quem brinda sou eu!' },
   noel: { name: 'Noel do Zap', title: 'o Papai Noel do boteco', avatar: 'evento-noel', frame: 'frame:natal', nameFx: 'name:natal', gender: 'm', taunt: 'Ho ho ho! Este ano todo mundo ganhou Zap de presente!' },
 };
 export const MILESTONES = (data as unknown as { milestones: MilestoneDef[] }).milestones ?? [];
@@ -136,12 +137,12 @@ export const PLANNED_LEVELS = 100;
 export const STAR_COINS = 10;
 
 export function levelById(id: number): JourneyLevel | undefined {
-  return LEVELS.find((l) => l.id === id) ?? TRAIL_LEVELS.find((l) => l.id === id);
+  return LEVELS.find((l) => l.id === id) ?? EVENT_LEVELS.find((l) => l.id === id);
 }
 
 /** Fase do evento sazonal (não é da Jornada: sem estrelas, mapa ou desbloqueio). */
 export function isEventLevel(id: number | undefined): boolean {
-  return id !== undefined && TRAIL_LEVELS.some((l) => l.id === id);
+  return id !== undefined && EVENT_LEVELS.some((l) => l.id === id);
 }
 
 export function worldOf(id: number): World | undefined {

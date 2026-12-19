@@ -114,7 +114,7 @@ export function claimableEvent(s: SaveData, now = new Date()): number {
   const phase = eventPhase(now);
   if (phase === 'fora') return 0;
   const st = eventState(s, now);
-  return claimableTrail(s, now) + TRAIL_LEVELS.filter((l) => trailLevelPrizeReady(s, l.id, now)).length + EVENT_MISSIONS.filter((m) => (m.phase === 'natal' || phase === 'reveillon') && !st.claimed.includes(m.id) && missionDone(st, m)).length;
+  return claimableTrail(s, now) + [0, 1, 2].filter((k) => reveillonReady(s, k, now)).length + TRAIL_LEVELS.filter((l) => trailLevelPrizeReady(s, l.id, now)).length + EVENT_MISSIONS.filter((m) => (m.phase === 'natal' || phase === 'reveillon') && !st.claimed.includes(m.id) && missionDone(st, m)).length;
 }
 
 /** Fase especial do evento (fora da Jornada: não conta estrelas nem libera fases). */
@@ -168,6 +168,51 @@ export const TRAIL_LEVELS: JourneyLevel[] = [
 ];
 export const isTrailLevel = (id: number | undefined) => TRAIL_LEVELS.some((l) => l.id === id);
 
+// ---------------------------------------------------------------- Réveillon (pedido 64)
+/**
+ * Fase especial do Réveillon (31/12 a 06/01): 2x2 contra o Seu Champanhe. Cada objetivo cumprido
+ * libera uma peça de Ano Novo (fica esperando o resgate na tela do evento). Não conta biscoitos.
+ */
+export const REVEILLON_ID = 9201;
+export const REVEILLON_LEVEL: JourneyLevel = {
+  id: REVEILLON_ID,
+  name: 'Contagem Regressiva',
+  mode: '2x2',
+  level: 'dificil',
+  bossLevel: 'dificil',
+  target: 12,
+  boss: 'champanhe',
+  modifiers: [{ id: 'PARTIDA_CURTA', points: 10 }, { id: 'TRUCO_DOBRADO' }],
+  intro: 'Faltam 10 pontos para a meia-noite! O Seu Champanhe estoura a rolha: partida até 10 e truco valendo 6.',
+  stars: [{ goal: 'win' }, { goal: 'trucadaWon', n: 2 }, { goal: 'oppBelow', n: 5 }],
+  reward: { coins: 150 },
+};
+/** Peça de cada objetivo da Contagem Regressiva (o melhor prêmio no objetivo mais difícil). */
+export const REVEILLON_PRIZES: string[] = ['name:reveillon', 'frame:fogos', 'back:virada'];
+/** Todas as fases do evento (trilha + Réveillon). */
+export const EVENT_LEVELS: JourneyLevel[] = [...TRAIL_LEVELS, REVEILLON_LEVEL];
+
+const rvKey = (k: number) => `rv${k}`;
+export const reveillonClaimed = (s: SaveData, k: number, now = new Date()) => {
+  const st = eventState(s, now);
+  return st.claimed.includes(rvKey(k)) || isClaimed(s, rid.event(st.year, rvKey(k)));
+};
+/** Objetivo k cumprido e peça ainda não resgatada (só no Réveillon). */
+export function reveillonReady(s: SaveData, k: number, now = new Date()): boolean {
+  if (eventPhase(now) !== 'reveillon') return false;
+  return trailStars(eventState(s, now), REVEILLON_ID)[k] && !reveillonClaimed(s, k, now);
+}
+/** Resgata a peça de Ano Novo do objetivo k (se já tiver a peça, vira 200 moedas). */
+export function claimReveillon(s: SaveData, k: number, now = new Date()): { save: SaveData; item?: string; coins: number; dup: boolean } {
+  if (!reveillonReady(s, k, now)) return { save: s, coins: 0, dup: false };
+  const st = eventState(s, now);
+  const item = REVEILLON_PRIZES[k];
+  const dup = s.owned.includes(item);
+  const coins = dup ? 200 : 0;
+  const next = record({ ...s, owned: dup ? s.owned : [...s.owned, item], coins: s.coins + coins, event: { ...st, claimed: [...st.claimed, rvKey(k)] } }, rid.event(st.year, rvKey(k)), coins);
+  return { save: next, item, coins, dup };
+}
+
 const starKey = (id: number, k: number) => `f${id}-${k}`;
 
 /** Estrelas de cada fase da trilha (lidas do registro do evento). */
@@ -194,10 +239,10 @@ export interface TrailPrize {
 export const TRAIL_PRIZES: TrailPrize[] = [
   { stars: 3, coins: 150, label: '150 moedas' },
   { stars: 6, chest: 'incomum', label: 'Baú Incomum' },
-  { stars: 9, item: 'name:reveillon', label: 'Nome Dourado da Virada' },
+  { stars: 9, item: 'title:ajudante-noel', label: 'Título Ajudante do Noel' },
   { stars: 12, chest: 'raro', label: 'Baú Raro' },
-  { stars: 15, item: 'frame:fogos', label: 'Moldura Fogos da Virada' },
-  { stars: 18, item: 'back:virada', label: 'Verso Virada' },
+  { stars: 15, item: 'shout:natal', label: 'Grito Sino de Natal' },
+  { stars: 18, item: 'back:natal-treno', label: 'Verso Trenó na Lua' },
   { stars: 21, item: 'table:natal', label: 'Mesa de Natal' },
   { stars: 24, item: 'back:natal', chest: 'lendario', label: 'Noite Feliz + Baú Lendário' },
 ];

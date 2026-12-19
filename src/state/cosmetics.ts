@@ -14,6 +14,8 @@ export interface BotLook {
   back?: string;
   /** Título equipado (pedido 55), mostrado embaixo do nome. */
   title?: string;
+  /** Grito de truco (pedido 61): animação dos pedidos deste jogador. */
+  shout?: string;
 }
 
 /** Raridades sorteadas para os bots em cada lobby (com peso). */
@@ -75,5 +77,7 @@ export function botCosmetics(stake: number | null, rng: Rng, used: Set<string>, 
   for (const ch of avatar + kit + frame) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   const r2 = makeRng(h >>> 0);
   const back = (stake === null || stake === 5) && r2() < 0.4 ? 'back:classico' : (pickOf('back', drawRarity(stake, r2), r2)?.id ?? 'back:classico');
-  return { avatar, frame, nameFx, kit, kitMap, back };
+  // grito pela raridade do lobby; no lobby comum, metade fica no Clássico
+  const shout = (stake === null || stake === 5) && r2() < 0.5 ? 'shout:classico' : (pickOf('shout', drawRarity(stake, r2), r2)?.id ?? 'shout:classico');
+  return { avatar, frame, nameFx, kit, kitMap, back, shout };
 }

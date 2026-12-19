@@ -34,12 +34,42 @@ class BotClient {
     return this.worker;
   }
 
+  /** Tempo máximo de resposta do worker (pedido 67): o celular pode matar o worker em segundo plano
+   *  sem avisar; aí a resposta nunca chega e o bot ficava parado para sempre. */
+  timeoutMs = 3500;
+
+  /** Descarta um worker que parou de responder (o próximo pedido cria outro). */
+  private dropWorker() {
+    try {
+      this.worker?.terminate();
+    } catch {
+      /* já morto */
+    }
+    this.worker = null;
+    for (const p of this.pending.values()) p.reject(new Error('worker sem resposta'));
+    this.pending.clear();
+  }
+
   decide(input: BotInput): Promise<BotDecision> {
     const w = this.getWorker();
-    if (!w) return Promise.resolve(decide(input));
+    if (!w) return Promise.resolve().then(() => decide(input));
     const id = ++this.seq;
     return new Promise<BotDecision>((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
+      const timer = setTimeout(() => {
+        if (!this.pending.has(id)) return;
+        console.warn('[bots] worker sem resposta; decidindo aqui mesmo');
+        this.dropWorker();
+      }, this.timeoutMs);
+      this.pending.set(id, {
+        resolve: (d) => {
+          clearTimeout(timer);
+          resolve(d);
+        },
+        reject: (e) => {
+          clearTimeout(timer);
+          reject(e);
+        },
+      });
       w.postMessage({ id, input });
     }).catch(() => decide(input));
   }

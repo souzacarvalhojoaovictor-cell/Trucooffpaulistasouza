@@ -172,7 +172,7 @@ function advance(set: MissionSet, ev: Record<MissionEvent, number>): MissionSet 
 
 /** Soma a partida no progresso das missões do período atual. */
 export function applyMatch(s: SaveData, ctx: MatchContext, now = new Date()): SaveData {
-  const r = countMythic(refreshMissions(s, now), { level: ctx.level, stake: ctx.stake, won: ctx.summary.won, aborted: ctx.summary.aborted });
+  const r = countMythic(refreshMissions(s, now), { level: ctx.level, stake: ctx.stake, won: ctx.summary.won, aborted: ctx.summary.aborted, doze12: ctx.summary.events?.doze12Won ?? 0 });
   const ev = matchEvents(ctx);
   return { ...r, missions: { daily: advance(r.missions.daily, ev), weekly: advance(r.missions.weekly, ev) } };
 }

@@ -384,6 +384,14 @@ export function App() {
       finishOnline(setup, summary);
       return;
     }
+    if (summary.technical) {
+      // pedido 67: erro do jogo nunca conta como derrota; a aposta volta inteira
+      const stake = setup.stake;
+      if (stake !== null && stake > 0) update((s) => ({ ...s, coins: s.coins + stake }));
+      flash(stake ? `A partida travou por erro do jogo: aposta de ${stake} devolvida` : 'A partida travou por erro do jogo e foi encerrada');
+      setScreen({ id: 'menu' });
+      return;
+    }
     if (setup.tutorial) {
       update((s) => ({ ...s, tutorialDone: true }));
       setScreen({ id: 'menu' });

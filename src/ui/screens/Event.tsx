@@ -7,9 +7,9 @@ import { createPortal } from 'react-dom';
 import { CheckCircle, Coins, Crown, Gift, LockSimple, Snowflake, Sparkle } from '@phosphor-icons/react';
 import { ChestArt } from '../chestArt';
 import { LEVEL_LABEL } from '../App';
-import { itemById, themeItems, isOwned, RARITY, ALL_RARITIES } from '../../state/catalog';
+import { itemById, EVENT_ITEMS, isOwned, RARITY, ALL_RARITIES } from '../../state/catalog';
 import { CHEST_COINS, CHEST_LABEL, CHEST_ODDS, type ChestTier } from '../../state/chests';
-import { claimTrailLevel, claimTrailPrize, EVENT_BOSS_ID, trailLevelPrizeClaimed, trailLevelPrizeReady, TRAIL_LEVELS, TRAIL_PRIZES, trailPrizeClaimed, trailStars, trailTotal, trailUnlocked, eventEnds, eventPhase, eventState, type EventPhase } from '../../state/event';
+import { claimReveillon, REVEILLON_LEVEL, REVEILLON_PRIZES, reveillonClaimed, reveillonReady, claimTrailLevel, claimTrailPrize, EVENT_BOSS_ID, trailLevelPrizeClaimed, trailLevelPrizeReady, TRAIL_LEVELS, TRAIL_PRIZES, trailPrizeClaimed, trailStars, trailTotal, trailUnlocked, eventEnds, eventPhase, eventState, type EventPhase } from '../../state/event';
 import type { SaveData } from '../../state/store';
 import { BOSSES, starText } from '../../state/journey';
 import { Avatar, Modal, RarityTag, TopBar } from '../common';
@@ -76,13 +76,14 @@ export function EventBanner({ save, phase, onOpen }: { save: SaveData; phase: Ev
   const ends = eventEnds(now);
   const st = eventState(save, now);
   const done = trailTotal(st);
+  const rv = REVEILLON_PRIZES.filter((_, k) => reveillonClaimed(save, k, now)).length;
   return (
     <button className={`event-banner ev-${phase}`} onClick={onOpen}>
       <span className="eb-icon" aria-hidden>{phase === 'reveillon' ? <Sparkle size={26} weight="fill" /> : <Snowflake size={26} weight="bold" />}</span>
       <span className="eb-text">
         <b>{phase === 'reveillon' ? 'Réveillon no Boteco' : 'Natal no Boteco'}</b>
         <small>
-          {done}/{TRAIL_LEVELS.length * 3} biscoitos · {phase === 'natal' ? `Réveillon em ${countdown(ends.natal, now)}` : `acaba em ${countdown(ends.fim, now)}`}
+          {phase === 'natal' ? `${done}/${TRAIL_LEVELS.length * 3} biscoitos · Réveillon em ${countdown(ends.natal, now)}` : `Contagem Regressiva · ${rv}/3 peças · acaba em ${countdown(ends.fim, now)}`}
         </small>
       </span>
       <span className="eb-go">Ver evento</span>
@@ -112,7 +113,16 @@ export function EventScreen({ save, update, flash, onBack, onPlay }: { save: Sav
     sound.play(r.item && !r.dup ? 'legend' : 'coins');
     setReveal({ name: TRAIL_LEVELS.find((l) => l.id === id)!.name, coins: r.coins, item: r.item, dup: r.dup });
   };
-  const have = themeItems('natal').filter((i) => isOwned(save.owned, i.id)).length;
+  const claimRv = (k: number) => {
+    const r = claimReveillon(save, k);
+    if (!r.item) return;
+    update((s) => claimReveillon(s, k).save);
+    sound.play(r.dup ? 'coins' : 'legend');
+    setReveal({ name: REVEILLON_LEVEL.name, coins: r.coins, item: r.item, dup: r.dup });
+  };
+  const rvStars = trailStars(st, REVEILLON_LEVEL.id);
+  const natalOver = phase !== 'natal';
+  const have = EVENT_ITEMS.filter((i) => isOwned(save.owned, i.id)).length;
   // pedido 58: tocar num prêmio mostra a prévia (mesa, kit, nome…) antes de ganhar
   const [peek, setPeek] = useState<Peek | null>(null);
 
@@ -138,6 +148,62 @@ export function EventScreen({ save, update, flash, onBack, onPlay }: { save: Sav
               </>
             )}
           </p>
+          {phase === 'reveillon' && (
+            <section className="rv-stage">
+              <div className="rv-head">
+                <Avatar id={BOSSES.champanhe.avatar} size={64} frame={BOSSES.champanhe.frame} />
+                <span>
+                  <b>{REVEILLON_LEVEL.name}</b>
+                  <small>
+                    {BOSSES.champanhe.name} · {REVEILLON_LEVEL.mode} · {LEVEL_LABEL[REVEILLON_LEVEL.bossLevel ?? REVEILLON_LEVEL.level]}
+                  </small>
+                </span>
+                <button className={`btn small ${rvStars[0] ? '' : 'primary shine'}`} onClick={() => onPlay(REVEILLON_LEVEL.id)}>
+                  {rvStars[0] ? 'Jogar de novo' : 'Jogar'}
+                </button>
+              </div>
+              <ModifierBadges mods={REVEILLON_LEVEL.modifiers} compact />
+              <p className="small muted">Cada objetivo cumprido libera uma peça de Ano Novo.</p>
+              <ul className="rv-goals">
+                {REVEILLON_LEVEL.stars.map((g, k) => {
+                  const it = itemById(REVEILLON_PRIZES[k])!;
+                  const got = reveillonClaimed(save, k);
+                  const ready = reveillonReady(save, k);
+                  return (
+                    <li key={k} className={got ? 'got' : ready ? 'ready' : ''}>
+                      <button
+                        type="button"
+                        className="rv-prize"
+                        onClick={() =>
+                          setPeek({
+                            from: `Réveillon · ${starText(g)}`,
+                            item: it.id,
+                            status: got ? 'Você já resgatou esta peça.' : ready ? 'Liberado! Toque em Resgatar.' : 'Cumpra este objetivo na Contagem Regressiva.',
+                            action: ready ? () => claimRv(k) : undefined,
+                          })
+                        }
+                      >
+                        <ItemThumb it={it} save={save} />
+                      </button>
+                      <span className="rv-text">
+                        <b>{it.name}</b>
+                        <small>{starText(g)}</small>
+                      </span>
+                      {got ? (
+                        <CheckCircle size={20} weight="fill" />
+                      ) : ready ? (
+                        <button className="btn small primary shine" onClick={() => claimRv(k)}>
+                          <Gift size={14} weight="fill" /> Resgatar
+                        </button>
+                      ) : (
+                        <LockSimple size={16} />
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
           <h3 className="ev-sub">
             <span className="trail-title">
               Trilha de Natal
@@ -232,6 +298,10 @@ export function EventScreen({ save, update, flash, onBack, onPlay }: { save: Sav
                     <button className="btn small primary shine tn-claim" onClick={() => claimLevel(l.id)}>
                       <Gift size={16} weight="fill" /> Resgatar
                     </button>
+                  ) : natalOver ? (
+                    <span className="evm-lock">
+                      <LockSimple size={16} /> Trilha encerrada
+                    </span>
                   ) : open ? (
                     <button className={`btn small ${stars[0] ? '' : 'primary'} ${final && !stars[0] ? 'shine' : ''}`} onClick={() => onPlay(l.id)}>
                       {stars[0] ? 'Jogar de novo' : final ? 'Enfrentar' : 'Jogar'}
@@ -268,7 +338,7 @@ export function EventScreen({ save, update, flash, onBack, onPlay }: { save: Sav
             document.body,
           )}
           <p className="small muted">
-            <Gift size={14} weight="duotone" /> Coleção do evento: {have}/{themeItems('natal').length + 3} peças. Elas não aparecem na loja nem nos baús. O que você ganhar é seu para sempre.
+            <Gift size={14} weight="duotone" /> Coleção do evento: {have}/{EVENT_ITEMS.length} peças. Elas não aparecem na loja nem nos baús. O que você ganhar é seu para sempre.
           </p>
         </>
       )}

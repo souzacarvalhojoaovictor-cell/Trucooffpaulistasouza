@@ -144,6 +144,19 @@ export class GameEngine {
     return this.config.numPlayers;
   }
 
+  /** Cópia do estado (para o "Destravar partida" voltar ao último estado válido). */
+  exportState(): { s: FullState; seq: number; clock: number; viraRule: ViraRule | null } {
+    return structuredClone({ s: this.s, seq: this.seq, clock: this.clock, viraRule: this.viraRule });
+  }
+
+  importState(st: { s: FullState; seq: number; clock: number; viraRule: ViraRule | null }) {
+    const c = structuredClone(st);
+    this.s = c.s;
+    this.seq = c.seq;
+    this.clock = c.clock;
+    this.viraRule = c.viraRule;
+  }
+
   get phase(): Phase {
     return this.s.phase;
   }

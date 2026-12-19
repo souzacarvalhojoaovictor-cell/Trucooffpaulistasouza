@@ -313,6 +313,48 @@ export function NatalBack() {
   );
 }
 
+/** Verso de Natal "Trenó na Lua" (pedido 64): o trenó do Noel cruzando a lua cheia, neve caindo. */
+export function TrenoBack() {
+  return (
+    <svg className="vk-back th-back" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden>
+      <defs>
+        <linearGradient id="trb-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#060d2a" />
+          <stop offset="1" stopColor="#24326a" />
+        </linearGradient>
+        <radialGradient id="trb-moon" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#fffbe6" />
+          <stop offset="0.8" stopColor="#ffe9a8" />
+          <stop offset="1" stopColor="#ffe9a8" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="100" height="140" fill="url(#trb-sky)" />
+      <circle cx="58" cy="52" r="30" fill="url(#trb-moon)" />
+      <g fill="#0a1022">
+        {/* renas e trenó em silhueta */}
+        <path d="M22 60 q3 -6 8 -4 l2 -5 l1 5 l2 -4 l0 5 q4 1 4 5 l-3 1 l-1 5 h-2 l0 -4 h-6 l-1 4 h-2 l0 -5 q-3 -1 -2 -3 z" />
+        <path d="M40 56 q3 -6 8 -4 l2 -5 l1 5 l2 -4 l0 5 q4 1 4 5 l-3 1 l-1 5 h-2 l0 -4 h-6 l-1 4 h-2 l0 -5 q-3 -1 -2 -3 z" />
+        <path d="M62 52 h14 q4 0 6 -6 l2 1 q-1 9 -8 11 h-16 q-3 0 -4 -3 z" />
+        <circle cx="70" cy="45" r="4" />
+        <path d="M32 60 L62 55" stroke="#0a1022" strokeWidth="0.8" />
+      </g>
+      <path d="M0 116 Q30 104 56 114 T100 108 V140 H0 Z" fill="#eef4ff" />
+      <path d="M0 126 Q40 118 100 124 V140 H0 Z" fill="#d8e6ff" />
+      <g fill="#ffd76a">
+        {[[10, 16], [86, 22], [24, 34], [90, 80], [8, 92], [44, 18]].map(([x, y], i) => (
+          <circle key={i} className="ntb-bulb" cx={x} cy={y} r="1.1" style={{ animationDelay: `${(i % 3) * 0.5}s` }} />
+        ))}
+      </g>
+      <g className="ntb-snow" fill="#fff">
+        {Array.from({ length: 16 }, (_, i) => (
+          <circle key={i} cx={(i * 29) % 100} cy={(i * 37) % 140} r={0.6 + (i % 3) * 0.4} opacity={0.7} />
+        ))}
+      </g>
+      {frame('#e0424a')}
+    </svg>
+  );
+}
+
 /** Verso do Réveillon "Virada": relógio no 12, taças brindando e fogos no céu. */
 export function ViradaBack() {
   return (
@@ -358,6 +400,7 @@ export const THEME_BACKS: Record<string, () => React.ReactElement> = {
   'bk-pirata': PirateBack,
   'bk-realeza': RoyalBack,
   'bk-natal': NatalBack,
+  'bk-treno': TrenoBack,
   'bk-virada': ViradaBack,
   'bk-panteao': PantheonBack,
   'bk-naipes': NaipesLendaBack,

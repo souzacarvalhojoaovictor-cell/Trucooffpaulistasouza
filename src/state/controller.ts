@@ -95,7 +95,7 @@ export type OnlineCfg =
   | { role: 'host'; remote: OnlineSeat[]; publish: (seat: Seat, snap: RemoteSnap) => void }
   | { role: 'client'; me: Seat; players: PlayerInfo[]; first: RemoteSnap; send: (m: RemoteMsg) => void };
 
-type EngineLike = Pick<GameEngine, 'numPlayers' | 'phase' | 'handNo' | 'actor' | 'getViewFor' | 'initialHandOf' | 'signalsLeft' | 'startNextHand' | 'act' | 'vote' | 'chat' | 'signal' | 'revealHand'>;
+type EngineLike = Pick<GameEngine, 'numPlayers' | 'phase' | 'handNo' | 'actor' | 'getViewFor' | 'initialHandOf' | 'signalsLeft' | 'startNextHand' | 'act' | 'vote' | 'chat' | 'signal' | 'revealHand'> & Partial<Pick<GameEngine, 'exportState' | 'importState'>>;
 
 export interface Bubble {
   id: number;
@@ -115,6 +115,8 @@ export interface Banner {
   text: string;
   seat: Seat;
   until: number;
+  /** Grito de truco de quem pediu (pedido 61). */
+  shout?: string;
 }
 
 export interface Hint {
@@ -129,6 +131,8 @@ export interface MatchSummary {
   highlights: string[];
   stats: Partial<ModeStats>;
   aborted: boolean;
+  /** Partida encerrada por erro do jogo (pedido 67): aposta devolvida, não conta como derrota. */
+  technical?: boolean;
   /** Contagens da partida usadas pelas missões. */
   events: MatchEvents;
   /** MELHOR_DE_3: placar da série [nós, eles] (só no resumo final da série). */
@@ -144,6 +148,8 @@ export interface MatchEvents {
   /** Maior valor de mão ganha. */
   bestHandWon: number;
   signals: number;
+  /** Mãos valendo 12 vencidas (conquista mítica Rei do Doze). */
+  doze12Won?: number;
 }
 
 /** Animação de início de mão: embaralhar → distribuir (uma carta por vez) → vira. */
@@ -186,6 +192,8 @@ export interface UiState {
   notice: string | null;
   /** Online (convidado): o dono da sala sumiu; partida parada esperando. */
   waitingHost: boolean;
+  /** Mesa parada há muito tempo: mostra o botão "Destravar partida" (pedido 67). */
+  stuck?: boolean;
   online: boolean;
 }
 
@@ -311,6 +319,14 @@ export class MatchController {
   private lastSignalT = 0;
   private lastChatT = 0;
   private botBusyKey: string | null = null;
+  // vigia da mesa (pedido 67)
+  private stuck = false;
+  private watchdog: ReturnType<typeof setInterval> | null = null;
+  private progressSig = '';
+  private progressAt = Date.now();
+  private resumeTried = false;
+  private lastValid: ReturnType<GameEngine['exportState']> | null = null;
+  private unstickAt = 0;
   private handTimer: ReturnType<typeof setTimeout> | null = null;
   private nextHandAt = 0;
   private disposed = false;
@@ -462,6 +478,171 @@ export class MatchController {
     this.onHandStart();
     this.processLog();
     this.pump();
+    if (!this.cfg.tutorial) this.watchdog = setInterval(() => this.watch(), 1000);
+  }
+
+  // ------------------------------------------------------------- vigia (pedido 67)
+
+  /** Registra um erro da partida (console + últimos 30 no aparelho, para diagnóstico). */
+  private logError(what: string, err?: unknown) {
+    const msg = `${new Date().toISOString()} ${what}${err ? `: ${err instanceof Error ? err.message : String(err)}` : ''}`;
+    console.error('[partida]', msg, err ?? '');
+    try {
+      const k = 'truco-offline:errlog';
+      const list = JSON.parse(localStorage.getItem(k) ?? '[]') as string[];
+      list.push(msg);
+      localStorage.setItem(k, JSON.stringify(list.slice(-30)));
+    } catch {
+      /* sem armazenamento */
+    }
+  }
+
+  private progressKey(): string {
+    try {
+      return `${this.actorKey()}|${this.engine.phase}|${this.engine.handNo}`;
+    } catch {
+      return 'erro';
+    }
+  }
+
+  /** Quanto tempo a mesa pode ficar parada sem ser travamento (vez do humano com tempo correndo). */
+  private allowedIdle(now: number): number {
+    const actor = this.engine.actor();
+    let allowed = 10000;
+    const humanTurn = actor !== null && (actor === this.me || this.isRemoteHuman(actor));
+    if (humanTurn && this.turn) allowed = Math.max(allowed, this.turn.start + this.turn.duration + 4000 - this.progressAt);
+    if (this.holdUntil > now) allowed = Math.max(allowed, this.holdUntil + 4000 - this.progressAt);
+    if (this.engine.phase === 'handEnd') allowed = Math.max(allowed, HAND_END_MS + 6000);
+    return allowed;
+  }
+
+  /** Roda a cada 1 s: guarda o último estado válido e destrava a mesa se nada avançar por ~10 s. */
+  watch(now = Date.now()) {
+    if (this.disposed || this.summary || this.role === 'client') return;
+    if (this.paused) {
+      this.progressAt = now;
+      return;
+    }
+    const sig = this.progressKey();
+    if (sig !== this.progressSig) {
+      this.progressSig = sig;
+      this.progressAt = now;
+      this.resumeTried = false;
+      this.unstickAt = 0;
+      if (this.stuck) {
+        this.stuck = false;
+        this.emit();
+      }
+      try {
+        this.lastValid = this.engine.exportState?.() ?? null;
+      } catch (err) {
+        this.logError('não deu para guardar o estado', err);
+      }
+      return;
+    }
+    // destravar não resolveu em 8 s: encerra sem perder a aposta
+    if (this.unstickAt && now - this.unstickAt > 8000) {
+      this.logError('destravar não resolveu: partida encerrada, aposta devolvida');
+      this.finish(true, true);
+      this.emit();
+      return;
+    }
+    const idle = now - this.progressAt;
+    if (idle < this.allowedIdle(now)) return;
+    if (!this.resumeTried) {
+      this.resumeTried = true;
+      this.logError(`mesa parada há ${Math.round(idle / 1000)} s (${sig}); retomando o turno`);
+      this.resumeTurn();
+      return;
+    }
+    if (idle >= this.allowedIdle(now) + 5000 && !this.stuck) {
+      this.stuck = true;
+      this.logError('a mesa continuou parada: botão Destravar partida');
+      this.emit();
+    }
+  }
+
+  /** Solta tudo que pode estar segurando a vez e chama o fluxo de novo. */
+  private resumeTurn() {
+    this.clearTurnTimers();
+    this.botBusyKey = null;
+    this.thinking = null;
+    this.turn = null;
+    this.holdUntil = 0;
+    if (this.deal && Date.now() >= this.deal.end) this.deal = null;
+    if (this.engine.phase === 'handEnd' && this.handTimer) {
+      clearTimeout(this.handTimer);
+      this.handTimer = null;
+      this.nextHandAt = 0;
+    }
+    try {
+      this.pump();
+    } catch (err) {
+      this.logError('erro ao retomar o turno', err);
+    }
+    // vez de um bot: se ele não agir logo, a jogada básica entra por ele
+    const actor = this.engine.actor();
+    if (actor !== null && this.isBot(actor)) {
+      const key = this.actorKey();
+      this.later(1500, () => {
+        if (this.actorKey() === key) this.forceBotAct(actor, key, 'retomada');
+      });
+    }
+  }
+
+  /** Botão "Destravar partida": volta ao último estado válido e continua. */
+  unstick() {
+    if (this.summary || this.role === 'client') return;
+    this.unstickAt = Date.now();
+    try {
+      if (this.lastValid) {
+        this.engine.importState?.(this.lastValid);
+        const log = this.engine.getViewFor(this.me).log;
+        this.lastSeq = log.length ? log[log.length - 1].seq : 0;
+        this.banner = null;
+      }
+    } catch (err) {
+      this.logError('não deu para restaurar o estado', err);
+      this.finish(true, true);
+      return;
+    }
+    this.resumeTried = true;
+    this.resumeTurn();
+    this.emit();
+  }
+
+  /** Jogada automática básica de um bot (a mesma regra do tempo esgotado do jogador). */
+  private forceBotAct(seat: Seat, key: string, why: string) {
+    if (this.disposed || this.paused || this.summary || this.actorKey() !== key) return;
+    this.logError(`bot ${seat} sem jogar (${why}); jogada automática`);
+    this.botBusyKey = null;
+    this.thinking = null;
+    if (this.deal && Date.now() < this.deal.end) this.deal = null;
+    try {
+      this.autoAct(seat);
+    } catch (err) {
+      this.logError('jogada automática falhou', err);
+    }
+    if (this.actorKey() !== key) return;
+    try {
+      this.engine.act(seat, fallbackAction(this.engine.getViewFor(seat)));
+      this.clearTurnTimers();
+      this.afterAction();
+    } catch (err) {
+      this.logError('jogada básica falhou', err);
+    }
+  }
+
+  /** Prazo do bot: se o anel acabar sem ação, a jogada automática entra por ele. */
+  private setupBotTimer(key: string, seat: Seat) {
+    if (!this.turn) return;
+    const end = this.turn.start + this.turn.duration + 600;
+    this.turnTimers.push(
+      setTimeout(() => {
+        this.turnTimers = [];
+        if (this.actorKey() === key) this.forceBotAct(seat, key, 'tempo esgotado');
+      }, Math.max(0, end - Date.now())),
+    );
   }
 
   /** Fala própria do rival (cadeira 1). */
@@ -478,6 +659,7 @@ export class MatchController {
 
   dispose() {
     this.disposed = true;
+    if (this.watchdog) clearInterval(this.watchdog);
     for (const t of this.timers) clearTimeout(t);
     this.timers.clear();
     this.clearTurnTimers();
@@ -526,6 +708,7 @@ export class MatchController {
       toast: this.toast,
       notice: this.notice,
       waitingHost: this.waitingHost,
+      stuck: this.stuck,
       online: this.role !== 'local',
     };
   }
@@ -636,6 +819,7 @@ export class MatchController {
       if (this.turnTimers.length === 0) this.setupHumanTimer(key, actor);
       return;
     }
+    if (this.turnTimers.length === 0 && !this.cfg.tutorial) this.setupBotTimer(key, actor);
     if (this.botBusyKey === key) return;
     this.botBusyKey = key;
     void this.botTurn(actor, key);
@@ -680,7 +864,19 @@ export class MatchController {
     return !this.disposed && !this.paused && this.actorKey() === key;
   }
 
+  /** Vez do bot com proteção: erro na decisão → registra e faz a jogada automática básica. */
   private async botTurn(seat: Seat, key: string) {
+    try {
+      await this.botTurnInner(seat, key);
+    } catch (err) {
+      this.logError(`erro na vez do bot ${seat}`, err);
+      if (this.botBusyKey === key) this.botBusyKey = null;
+      this.thinking = null;
+      this.forceBotAct(seat, key, 'erro');
+    }
+  }
+
+  private async botTurnInner(seat: Seat, key: string) {
     const t0 = this.turn?.start ?? Date.now();
     const e = this.engine;
     // quem decide o truco espera os votos do time (o humano tem até perto do fim do anel)
@@ -705,7 +901,8 @@ export class MatchController {
         profile: this.profile,
         humanSeat: this.me,
       });
-    } catch {
+    } catch (err) {
+      this.logError(`decisão do bot ${seat} falhou`, err);
       d = { action: fallbackAction(view), reason: '' };
     }
     if (!this.stillValid(key)) return this.releaseBot(key);
@@ -745,11 +942,12 @@ export class MatchController {
     for (const c of d.chat ?? []) this.botChat(seat, c, true);
     try {
       this.engine.act(seat, d.action);
-    } catch {
+    } catch (err) {
+      this.logError(`jogada inválida do bot ${seat} (${JSON.stringify(d.action)})`, err);
       try {
         this.engine.act(seat, fallbackAction(this.engine.getViewFor(seat)));
-      } catch {
-        /* nada */
+      } catch (err2) {
+        this.logError('jogada básica do bot também falhou', err2);
       }
     }
     this.botBusyKey = null;
@@ -1238,9 +1436,10 @@ export class MatchController {
         // a animação toca primeiro, sozinha; só depois corre o tempo e aparece a resposta
         const reduced = this.cfg.settings.reducedEffects;
         const dur = reduced ? 1000 : ev.value >= 12 ? 2500 : ev.value >= 9 ? 2100 : ev.value >= 6 ? 1900 : 1500;
-        this.banner = { id: ++this.idc, value: ev.value, text: `${word}!`, seat: ev.seat, until: Date.now() + dur };
+        const shout = this.players[ev.seat]?.look?.shout ?? 'shout:classico';
+        this.banner = { id: ++this.idc, value: ev.value, text: `${word}!`, seat: ev.seat, until: Date.now() + dur, shout };
         this.holdUntil = Math.max(this.holdUntil, Date.now() + dur);
-        sound.shout(word, ev.value);
+        sound.shout(word, ev.value, itemById(shout)?.sfx);
         const vib = ev.value >= 12 ? [0, 1350, 80, 60, 80, 60, 300] : ev.value >= 9 ? [200, 80, 300] : ev.value >= 6 ? [120, 60, 120] : [0, 340, 70];
         sound.vibrate(vib);
         if (ev.seat === this.me) {
@@ -1318,6 +1517,7 @@ export class MatchController {
           this.ev.handsWon++;
           if (res.points >= 3) this.ev.trucadaWon++;
           this.ev.bestHandWon = Math.max(this.ev.bestHandWon, res.points);
+          if (res.points === 12) this.ev.doze12Won = (this.ev.doze12Won ?? 0) + 1;
         }
         if (humanWon && res.reason === 'rounds' && v.truco.value >= 3) {
           const weak = !this.handFlags.humanInitial.some((c) => isManilha(c, v.vira) || c.rank === '3');
@@ -1557,6 +1757,8 @@ export class MatchController {
 
   private finish(aborted: boolean, technical = false) {
     if (this.summary) return;
+    this.stuck = false;
+    if (this.watchdog) clearInterval(this.watchdog);
     this.clearTurnTimers();
     this.turn = null;
     const v = this.engine.getViewFor(this.me);
@@ -1570,7 +1772,7 @@ export class MatchController {
     if (s.trucosRan) highlights.push(`Correu ${s.trucosRan} ${s.trucosRan === 1 ? 'vez' : 'vezes'}`);
     if (s.zapWins) highlights.push(`Ganhou ${s.zapWins} rodada${s.zapWins > 1 ? 's' : ''} com o Zap`);
     if (s.mao11Played) highlights.push(`Mãos de 11: jogou ${s.mao11Played}, venceu ${s.mao11Won}`);
-    this.summary = { won, scores, highlights, stats: { ...this.st }, aborted, events: { ...this.ev }, ...(this.role !== 'local' ? { online: { technical } } : {}) };
+    this.summary = { won, scores, highlights, stats: { ...this.st }, aborted, events: { ...this.ev }, ...(technical ? { technical: true } : {}), ...(this.role !== 'local' ? { online: { technical } } : {}) };
     if (!aborted) {
       sound.play(won ? 'win' : 'lose');
       sound.vibrate(won ? [80, 60, 80] : 200);

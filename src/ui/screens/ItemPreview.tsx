@@ -1,5 +1,5 @@
 import type React from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PHRASES } from '../../bots/phrases';
 import type { Card, Suit } from '../../engine/cards';
 import { DEFAULT_KIT_MAP, itemById, teamName, type ShopItem } from '../../state/catalog';
@@ -8,6 +8,8 @@ import { CardBack, CardView } from '../CardView';
 import { KitIcon, SuitShape } from '../cardArt';
 import { Avatar, Modal, PlayerName, TitleBadge, teamCls } from '../common';
 import { TableFx } from '../themeArt';
+import { TrucoBanner } from '../TrucoBanner';
+import { shoutCls } from '../ShoutBanner';
 
 const C = (rank: Card['rank'], suit: Suit): Card => ({ rank, suit });
 /** Vira J → manilhas são os Reis. */
@@ -31,6 +33,8 @@ export function withItem(eq: Equipped, it: ShopItem): Equipped {
       return { ...eq, teamUs: it.id };
     case 'title':
       return { ...eq, title: it.id };
+    case 'shout':
+      return { ...eq, shout: it.id };
     default:
       return eq;
   }
@@ -88,6 +92,12 @@ export function ItemThumb({ it, save }: { it: ShopItem; save: SaveData }) {
     }
     case 'title':
       return <TitleBadge id={it.id} />;
+    case 'shout':
+      return (
+        <span className={`shout-thumb ${shoutCls(it.id) || 'classic'}`}>
+          <span className="tb-word">TRUCO!</span>
+        </span>
+      );
     case 'kit':
       return it.designs ? (
         <span className="thumb-cards">
@@ -99,6 +109,29 @@ export function ItemThumb({ it, save }: { it: ShopItem; save: SaveData }) {
         </span>
       );
   }
+}
+
+const SHOUT_STEPS: [number, string, number][] = [
+  [3, 'TRUCO!', 1700],
+  [6, 'SEIS!', 2100],
+  [9, 'NOVE!', 2300],
+  [12, 'DOZE!', 2900],
+];
+
+/** Prévia do grito: toca truco → seis → nove → doze, em ciclo. */
+function ShoutPreview({ id, reduced }: { id: string; reduced: boolean }) {
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    const t = window.setTimeout(() => setStep((s) => (s + 1) % SHOUT_STEPS.length), SHOUT_STEPS[step][2]);
+    return () => window.clearTimeout(t);
+  }, [step]);
+  const [value, text] = SHOUT_STEPS[step];
+  return (
+    <div className="pv-shout">
+      <small className="pv-level">{step + 1}/4</small>
+      <TrucoBanner key={`${id}-${step}`} value={value} text={text} who="Você" ours reduced={reduced} shout={id} />
+    </div>
+  );
 }
 
 /**
@@ -164,6 +197,9 @@ export function PreviewTable({ it, save }: { it: ShopItem; save: SaveData }) {
           <span>{teamName(eq.teamThem === it.id ? 'team:eles' : eq.teamThem, 'ELES')}</span>
         </div>
       );
+      break;
+    case 'shout':
+      body = <ShoutPreview id={it.id} reduced={!!save.settings.reducedEffects} />;
       break;
     case 'phrases': {
       const phrase = PHRASES.filter((p) => `phrases:${p.pack}` === it.id).slice(0, 3);

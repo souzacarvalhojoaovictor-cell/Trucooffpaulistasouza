@@ -17,6 +17,8 @@ export interface MythicSave {
   /** Vitórias seguidas no Mestre ou acima (qualquer modo) e o recorde. */
   mestreStreak: number;
   mestreBest: number;
+  /** Mãos valendo 12 vencidas (pedido 61, offline + online). */
+  doze12?: number;
 }
 export const EMPTY_MYTHIC: MythicSave = { bets1000: 0, mestreStreak: 0, mestreBest: 0 };
 export const mythicOf = (s: SaveData): MythicSave => ({ ...EMPTY_MYTHIC, ...(s.mythic ?? {}) });
@@ -131,6 +133,16 @@ export const MYTHICS: MythicDef[] = [
     unit: 'dias seguidos no Desafio do dia',
     reward: 3000,
   },
+  {
+    id: 'mitico-rei-doze',
+    name: 'Rei do Doze',
+    desc: 'Vença 50 mãos valendo 12 (offline e online)',
+    source: 'conquista',
+    items: ['shout:rei', 'title:rei-doze'],
+    goal: (s) => [Math.min(50, mythicOf(s).doze12 ?? 0), 50],
+    unit: 'mãos de 12 vencidas',
+    reward: 3000,
+  },
 ];
 
 export const mythicById = (id: string) => MYTHICS.find((m) => m.id === id);
@@ -189,11 +201,12 @@ export function pendingMythicScenes(s: SaveData): string[] {
 }
 
 /** Contagem de cada partida (offline e online): apostas de 1000 e sequência no Mestre. */
-export function countMythic(s: SaveData, ctx: { level: Level; stake: number | null; won: boolean; aborted: boolean }): SaveData {
+export function countMythic(s: SaveData, ctx: { level: Level; stake: number | null; won: boolean; aborted: boolean; doze12?: number }): SaveData {
   const m = mythicOf(s);
   const win = ctx.won && !ctx.aborted;
   const next: MythicSave = { ...m };
   if (win && ctx.stake === 1000) next.bets1000 += 1;
+  if (ctx.doze12 && !ctx.aborted) next.doze12 = (m.doze12 ?? 0) + ctx.doze12;
   if (ctx.level === 'mestre' || ctx.level === 'lenda') {
     next.mestreStreak = win ? m.mestreStreak + 1 : 0;
     next.mestreBest = Math.max(m.mestreBest, next.mestreStreak);

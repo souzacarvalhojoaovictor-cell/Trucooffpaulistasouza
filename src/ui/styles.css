@@ -3423,7 +3423,8 @@ input[type='range'] {
   max-width: 86%;
   z-index: 90;
 }
-.online-wait {
+.online-wait,
+.unstick {
   position: fixed;
   inset: 0;
   z-index: 300;
