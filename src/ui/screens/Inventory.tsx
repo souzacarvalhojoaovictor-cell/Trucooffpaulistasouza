@@ -1,7 +1,7 @@
 import { eventPhase } from '../../state/event';
 import { CheckCircle, Clock, Funnel, LockSimple, Sparkle, Star, Storefront } from '@phosphor-icons/react';
 import { activeFilters, applyFilter, DEFAULT_FILTER, GROUPS, SORTS, type InvFilter } from '../../state/invFilter';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { shopAvailability, collectionProgress, isMythic, isOwned, itemById, itemsOf, RARITY, RARITY_ORDER, THEMES, TITLES, type ItemKind, type Rarity, type ShopItem } from '../../state/catalog';
 import { MYTHICS, mythicOfItem, mythicProgress, mythicUnlocked, type MythicDef } from '../../state/mythic';
 import { activeSetBonus, equipTheme, isEquipped, themeProgress } from '../../state/themes';
@@ -63,6 +63,14 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
     }
   };
 
+  // pedido 60: sem etiqueta "Seu"/"Usar"; equipado ganha o selo "Equipado"
+  const isEq = (it: ShopItem) => {
+    const l = equippedLabel(it);
+    return !!l && l !== 'Liberado';
+  };
+  const rootRef = useRef<HTMLDivElement>(null);
+  usePauseOffscreen(rootRef);
+
   const equip = (it: ShopItem, side?: 'us' | 'them') => {
     update((s) => {
       const e = { ...s.equipped };
@@ -80,7 +88,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
 
   // avatares gratuitos não são itens da loja: mostra os liberados também
   return (
-    <div className="screen inventory">
+    <div className="screen inventory" ref={rootRef}>
       <Header title="Inventário" onBack={onBack} />
       <div className="collection-total">
         <div className="coll-line">
@@ -119,7 +127,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
             return (
               <button key={t.id} className={`title-row ${own ? '' : 'locked'}`} onClick={() => (own ? equip(t) : setOpen(t))}>
                 {t.id === 'title:nenhum' ? <span className="muted">Sem título</span> : <TitleBadge id={t.id} />}
-                <span className={`tr-how ${on ? 'ok' : ''}`}>{on ? 'Em uso' : own ? 'Usar' : t.exclusive}</span>
+                {on ? <span className="equipped-badge inline">Equipado</span> : !own && <span className="tr-how">{t.exclusive}</span>}
               </button>
             );
           })}
@@ -158,6 +166,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
                         it={it}
                         save={save}
                         locked={!own}
+                        equipped={own && isEquipped(save, it)}
                         wish={!own && save.wishlist.includes(it.id)}
                         onOpen={() => setOpen(it)}
                         footer={
@@ -165,13 +174,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
                             <span className="small muted">
                               <LockSimple size={12} weight="bold" /> Não tem
                             </span>
-                          ) : isEquipped(save, it) ? (
-                            <span className="small ok">
-                              <CheckCircle size={12} weight="fill" /> Em uso
-                            </span>
-                          ) : (
-                            <span className="small">Usar</span>
-                          )
+                          ) : null
                         }
                       />
                     );
@@ -231,8 +234,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
                 }
               />
             );
-          const lab = equippedLabel(it);
-          return <ShelfItem key={it.id} it={it} save={save} onOpen={() => setOpen(it)} footer={lab ? <span className="small ok">{lab}</span> : <span className="small">Usar</span>} />;
+          return <ShelfItem key={it.id} it={it} save={save} equipped={isEq(it)} onOpen={() => setOpen(it)} footer={null} />;
         })}
       </div>
 
@@ -347,11 +349,10 @@ function MythicCard({ m, save, onOpen }: { m: MythicDef; save: SaveData; onOpen:
               it={it}
               save={save}
               locked={!own}
+              equipped={own && isEquipped(save, it)}
               onOpen={() => onOpen(it)}
               footer={
-                own ? (
-                  <span className="small ok">Seu</span>
-                ) : (
+                own ? null : (
                   <span className="small muted">
                     <LockSimple size={12} weight="bold" /> Bloqueado
                   </span>
@@ -543,4 +544,30 @@ function LockedInfo({ it, save, onShop, onWish }: { it: ShopItem; save: SaveData
       </div>
     </div>
   );
+}
+
+/** Pedido 60: pausa as animações dos cartões que estão fora da tela (economiza GPU e bateria). */
+function usePauseOffscreen(root: { current: HTMLElement | null }) {
+  const io = useRef<IntersectionObserver | null>(null);
+  const seen = useRef(new WeakSet<Element>());
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    io.current = new IntersectionObserver(
+      (es) => {
+        for (const e of es) e.target.classList.toggle('off', !e.isIntersecting);
+      },
+      { rootMargin: '80px' },
+    );
+    return () => io.current?.disconnect();
+  }, []);
+  // a cada renderização, observa os cartões novos (trocar de aba cria outros)
+  useEffect(() => {
+    const el = root.current;
+    if (!el || !io.current) return;
+    el.querySelectorAll('.shelf-item, .myth-card').forEach((c) => {
+      if (seen.current.has(c)) return;
+      seen.current.add(c);
+      io.current!.observe(c);
+    });
+  });
 }

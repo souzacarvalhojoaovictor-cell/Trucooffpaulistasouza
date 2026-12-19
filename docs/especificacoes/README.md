@@ -66,6 +66,13 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `57-codigo-mitico-unico.md` | Código com todos os itens míticos que vale uma vez só no jogo inteiro (trava na nuvem). |
 | `58-evento-ver-recompensas.md` | Evento: tocar nas recompensas (trilha dos bonequinhos e caminho de partidas) e ver a prévia do item antes de ganhar. |
 | `59-regras-de-economia.md` | Regras de economia no CLAUDE.md: sem narrar, sem prints salvo pedido, relatório curto no fim. |
+| `60-miticos-fluidos-e-etiquetas.md` | Animações míticas fluidas (só transform/opacity, versão leve na grade, pausa fora da tela) e etiquetas: sem "Seu", selo "Equipado". |
+| `61-grito-de-truco.md` | Nova categoria Grito de Truco: animação do TRUCO/SEIS/NOVE/DOZE de quem pede, por raridade, ~15 itens, conquista mítica "Rei do Doze". |
+| `62-galeria-das-lendas-refazer.md` | Refazer a mesa "Galeria das Lendas" (mármore preto e ouro) e regra: decoração só nas bordas/fundo, centro limpo. 2 versões para escolher. |
+| `63-placar.md` | Nova categoria Placar: visual do placar e animação ao marcar ponto, por raridade, ~12 itens. |
+| `64-evento-natal-e-reveillon.md` | Separar Natal e Réveillon: trilha só natalina; fase "Contagem Regressiva" libera as peças de Ano Novo. |
+| `65-tela-como-quer-jogar.md` | Repaginar "Como você quer jogar?": pílula de repetir, carrossel Evento/Desafio, grade 2x2 dos modos, sem rolar. |
+| `66-parar-desempenho.md` | Parar o trabalho de desempenho; regra no CLAUDE.md: basta não travar visivelmente. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

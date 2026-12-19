@@ -3,22 +3,20 @@
 
 /* ---------------------------------------------------------- moldura Aura da Lenda */
 .avatar.fr-cartas::before {
-  background: conic-gradient(from var(--myth-a), #7a0a1e, #ffd76a, #ff3b5c, #fff3cf, #c0102e, #ffd76a, #7a0a1e);
-  box-shadow: 0 0 10px rgba(255, 59, 92, 0.85), 0 0 20px rgba(255, 215, 106, 0.5);
-  animation: myth-spin 2.4s linear infinite, lenda-pulse 1.8s ease-in-out infinite alternate;
-}
-@keyframes lenda-pulse {
-  to { box-shadow: 0 0 16px rgba(255, 59, 92, 1), 0 0 30px rgba(255, 215, 106, 0.75); }
+  background: conic-gradient(from 0deg, #7a0a1e, #ffd76a, #ff3b5c, #fff3cf, #c0102e, #ffd76a, #7a0a1e);
+  box-shadow: 0 0 12px rgba(255, 59, 92, 0.9), 0 0 24px rgba(255, 215, 106, 0.55);
+  animation: myth-rot 2.4s linear infinite;
+  will-change: transform;
 }
 .avatar .orbit.lenda {
   inset: -20%;
   animation: spin 3.2s linear infinite;
+  will-change: transform;
 }
 .avatar .orbit.lenda b {
   background: linear-gradient(160deg, #fffaf0, #f3e3c0);
   border: 1px solid #ffd76a;
-  box-shadow: 0 0 3px rgba(255, 215, 106, 0.8), 0 0 1px #ff3b5c;
-  animation: lenda-card 1.6s ease-in-out infinite alternate;
+  box-shadow: 0 0 4px rgba(255, 215, 106, 0.85), 0 0 1px #ff3b5c;
 }
 .avatar .orbit.lenda b:nth-child(1) { transform: translateY(-150%); }
 .avatar .orbit.lenda b:nth-child(2) { transform: rotate(90deg) translateY(-150%); }
@@ -29,9 +27,6 @@
 .avatar .orbit.lenda b:nth-child(2)::after { content: '♥'; color: #c8102e; }
 .avatar .orbit.lenda b:nth-child(3)::after { content: '♣'; color: #1a0a0a; }
 .avatar .orbit.lenda b:nth-child(4)::after { content: '♦'; color: #c8102e; }
-@keyframes lenda-card {
-  to { box-shadow: 0 0 6px rgba(255, 215, 106, 0.9), 0 0 3px #ff3b5c; }
-}
 /* anel de faíscas girando ao contrário */
 .avatar .orbit.lenda-sparks {
   inset: -30%;
@@ -67,8 +62,9 @@
 
 /* ---------------------------------------------------------- moldura Estrela Suprema */
 .avatar.fr-suprema::before {
-  background: conic-gradient(from var(--myth-a), #fff3cf, #ffd76a 15%, #ff3b5c 25%, #fff3cf 40%, #ffd76a 55%, #c0102e 68%, #b8860b 80%, #fff3cf);
-  animation: myth-spin 3.4s linear infinite, lenda-pulse 2s ease-in-out infinite alternate;
+  background: conic-gradient(from 0deg, #fff3cf, #ffd76a 15%, #ff3b5c 25%, #fff3cf 40%, #ffd76a 55%, #c0102e 68%, #b8860b 80%, #fff3cf);
+  animation: myth-rot 3.4s linear infinite;
+  will-change: transform;
 }
 .suprema-burst {
   position: absolute;
@@ -122,24 +118,20 @@
   overflow: hidden;
   z-index: 2;
   pointer-events: none;
-  box-shadow: inset 0 0 6px 1px rgba(255, 59, 92, 0.45);
-  animation: lenda-rim 2s ease-in-out infinite alternate;
-}
-@keyframes lenda-rim {
-  to { box-shadow: inset 0 0 10px 2px rgba(255, 215, 106, 0.7); }
+  box-shadow: inset 0 0 8px 1px rgba(255, 59, 92, 0.5);
 }
 .lenda-av-fx::before {
   content: '';
   position: absolute;
-  inset: 0;
-  background: linear-gradient(115deg, transparent 38%, rgba(255, 246, 200, 0.8) 48%, rgba(255, 59, 92, 0.35) 54%, transparent 62%);
-  background-size: 300% 100%;
-  animation: lenda-sweep 3.4s ease-in-out infinite;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  width: 60%;
+  background: linear-gradient(90deg, transparent, rgba(255, 246, 200, 0.8) 45%, rgba(255, 59, 92, 0.35) 60%, transparent);
   mix-blend-mode: screen;
-}
-@keyframes lenda-sweep {
-  0% { background-position: 120% 0; }
-  55%, 100% { background-position: -40% 0; }
+  transform: translateX(-100%) skewX(-14deg);
+  animation: myth-glide 3.4s ease-in-out infinite;
+  will-change: transform;
 }
 .lenda-av-fx b {
   position: absolute;
@@ -159,13 +151,8 @@
   position: relative;
   z-index: 1;
   background-image: linear-gradient(0deg, #c0102e, #ff5a1f 25%, #ffb300 45%, #fff3b0 60%, #ffb300 75%, #ff3b5c 100%);
-  background-size: 100% 300%;
-  animation: lenda-fire 1.6s linear infinite;
+  background-size: 100% 100%;
   filter: drop-shadow(0 0 3px rgba(255, 90, 0, 0.95)) drop-shadow(0 0 7px rgba(255, 59, 92, 0.6));
-}
-@keyframes lenda-fire {
-  from { background-position: 0 0; }
-  to { background-position: 0 -300%; }
 }
 .lenda-flames {
   position: absolute;
@@ -184,9 +171,9 @@
   height: 55%;
   border-radius: 50% 50% 40% 40% / 65% 65% 35% 35%;
   background: radial-gradient(ellipse at 50% 90%, #fff3b0 0, #ff9100 35%, #ff3b5c 65%, transparent 72%);
-  filter: blur(0.6px);
   mix-blend-mode: screen;
   opacity: 0;
+  will-change: transform, opacity;
   animation: lenda-flame 1.15s ease-in infinite;
   animation-delay: calc(var(--k) * -0.137s);
 }
@@ -213,67 +200,83 @@
   -webkit-text-fill-color: transparent;
   font-weight: 900;
   filter: drop-shadow(0 0 4px rgba(255, 59, 92, 0.7));
-  animation: myth-pan 2.4s linear infinite;
 }
 .team-badge.team-mythic {
-  background: conic-gradient(from var(--myth-a), #c0102e, #ffd76a, #ff3b5c, #fff3cf, #c0102e) !important;
-  border-color: #ffd76a;
+  background: #7a0a1e !important;
+  border-color: transparent;
   box-shadow: 0 0 8px rgba(255, 59, 92, 0.9);
-  animation: myth-spin 2.4s linear infinite;
+  isolation: isolate;
+}
+/* anel prismático girando atrás do brasão (camada própria, só transform) */
+.team-badge.team-mythic::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  z-index: -1;
+  background: conic-gradient(from 0deg, #c0102e, #ffd76a, #ff3b5c, #fff3cf, #c0102e);
+  animation: myth-rot 2.4s linear infinite;
+  will-change: transform;
 }
 .team-thumb.r-mitico .team-crest {
-  background: conic-gradient(from var(--myth-a), #7a0a1e, #ffd76a, #ff3b5c, #fff3cf, #c0102e, #7a0a1e);
-  filter: drop-shadow(0 0 8px rgba(255, 59, 92, 0.8));
-  animation: myth-spin 2.6s linear infinite, crestShine 1.8s ease-in-out infinite;
+  position: relative;
+  overflow: hidden;
+  background: conic-gradient(from 20deg, #7a0a1e, #ffd76a, #ff3b5c, #fff3cf, #c0102e, #7a0a1e);
+  filter: none;
+  animation: none;
+}
+.team-thumb.r-mitico .team-crest::after {
+  content: '';
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  width: 70%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: translateX(-100%) skewX(-14deg);
+  animation: myth-glide 2.8s ease-in-out infinite;
+  will-change: transform;
+}
+.team-thumb.r-mitico .team-crest > * {
+  position: relative;
+  z-index: 1;
 }
 
 /* ---------------------------------------------------------- verso Chuva de Naipes da Lenda */
 .card-css-inner.bk-viking.bk-naipes::before {
   display: none;
 }
-.nl-rain {
-  animation: nl-fall linear infinite;
-}
-.nl-rain.near { animation-duration: 4.2s; }
-.nl-rain.far { animation-duration: 7.5s; }
-@keyframes nl-fall {
-  from { transform: translateY(0); }
-  to { transform: translateY(var(--step)); }
-}
-.nl-halo { animation: myth-rot 14s linear infinite; }
-.nl-orbit { animation: myth-rot 7s linear infinite reverse; }
-.nl-medal { animation: nl-medal 1.8s ease-in-out infinite alternate; }
-@keyframes nl-medal {
-  from { filter: drop-shadow(0 0 1px #ffd76a); }
-  to { filter: drop-shadow(0 0 4px #ff3b5c) drop-shadow(0 0 2px #ffd76a); }
-}
-.nl-crown { animation: nl-crown 2.2s ease-in-out infinite alternate; }
-@keyframes nl-crown {
-  to { filter: drop-shadow(0 0 2px #fff6c8) brightness(1.25); }
-}
-.nl-dash { animation: nl-dash 6s linear infinite; }
-@keyframes nl-dash { to { stroke-dashoffset: -30; } }
-
 /* ---------------------------------------------------------- frente Corte Lendária */
+.card.holo {
+  overflow: hidden;
+}
 .card.holo::after {
-  background:
-    linear-gradient(115deg, transparent 18%, rgba(255, 59, 92, 0.3) 32%, rgba(255, 215, 106, 0.38) 42%, rgba(122, 224, 255, 0.28) 51%, rgba(192, 138, 255, 0.26) 59%, transparent 72%),
-    radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.9) 0 0.8%, transparent 1.6%),
-    radial-gradient(circle at 78% 34%, rgba(255, 246, 200, 0.9) 0 0.7%, transparent 1.5%),
-    radial-gradient(circle at 34% 78%, rgba(255, 255, 255, 0.85) 0 0.7%, transparent 1.5%),
-    radial-gradient(circle at 70% 82%, rgba(255, 215, 106, 0.9) 0 0.8%, transparent 1.6%);
-  background-size: 260% 260%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  inset: auto;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 70%;
+  border-radius: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 59, 92, 0.32) 22%, rgba(255, 215, 106, 0.42) 40%, rgba(122, 224, 255, 0.3) 58%, rgba(192, 138, 255, 0.28) 74%, transparent);
   mix-blend-mode: hard-light;
   opacity: 0.85;
-  animation: lenda-holo 3s linear infinite, lenda-glint 2.4s ease-in-out infinite alternate;
+  transform: translateX(-100%) skewX(-16deg);
+  animation: myth-glide 3s ease-in-out infinite;
+  will-change: transform;
 }
-@keyframes lenda-holo {
-  from { background-position: 100% 100%, 0 0, 0 0, 0 0, 0 0; }
-  to { background-position: -160% -160%, 0 0, 0 0, 0 0, 0 0; }
-}
-@keyframes lenda-glint {
-  from { filter: hue-rotate(0deg); }
-  to { filter: hue-rotate(-25deg) brightness(1.15); }
+.card.holo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.95) 0 1%, transparent 2%),
+    radial-gradient(circle at 78% 34%, rgba(255, 246, 200, 0.95) 0 0.9%, transparent 1.8%),
+    radial-gradient(circle at 34% 78%, rgba(255, 255, 255, 0.9) 0 0.9%, transparent 1.8%),
+    radial-gradient(circle at 70% 82%, rgba(255, 215, 106, 0.95) 0 1%, transparent 2%);
+  animation: myth-breathe 1.2s ease-in-out infinite alternate;
+  will-change: opacity;
 }
 .card.holo:not(.manilha) {
   box-shadow: 0 0 0 1px rgba(255, 215, 106, 0.85), 0 0 7px rgba(255, 59, 92, 0.45);
@@ -282,6 +285,7 @@
 /* ---------------------------------------------------------- mesa Mesa dos Lendários */
 .tbfx.lendarios .ld-neb {
   position: absolute;
+  will-change: transform;
   width: 70%;
   aspect-ratio: 1;
   border-radius: 50%;
@@ -328,26 +332,42 @@
   opacity: 0.6;
   overflow: visible;
 }
+.tbfx.lendarios .ld-crown {
+  aspect-ratio: 1;
+}
+.tbfx.lendarios .ld-crown svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: ld-draw 9s ease-in-out infinite;
+  will-change: opacity;
+}
 .tbfx.lendarios .ld-line {
   fill: rgba(255, 215, 106, 0.05);
   stroke: #ffd76a;
   stroke-width: 0.7;
   stroke-linejoin: round;
-  stroke-dasharray: 100;
   filter: drop-shadow(0 0 2px #ff3b5c);
-  animation: ld-draw 9s ease-in-out infinite;
 }
 @keyframes ld-draw {
-  0% { stroke-dashoffset: 100; opacity: 0.2; }
-  45%, 80% { stroke-dashoffset: 0; opacity: 1; }
-  100% { stroke-dashoffset: 0; opacity: 0.2; }
+  0%, 100% { opacity: 0.15; }
+  45%, 80% { opacity: 1; }
 }
 .tbfx.lendarios .ld-star {
-  fill: #fff6d0;
-  filter: drop-shadow(0 0 2px #ffd76a);
-  transform-box: fill-box;
-  transform-origin: center;
+  position: absolute;
+  width: 4%;
+  aspect-ratio: 1;
+  margin: -2% 0 0 -2%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 30%, #ffd76a 45%, transparent 70%);
   animation: ld-star 1.8s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+.tbfx.lendarios .ld-star.big {
+  width: 6%;
+  margin: -3% 0 0 -3%;
 }
 @keyframes ld-star {
   from { opacity: 0.4; transform: scale(0.7); }
@@ -355,26 +375,52 @@
 }
 
 /* ---------------------------------------------------------- kit Panteão da Lenda (manilha) */
-.kf-myth-sweep {
-  animation: kf-sweep 3.4s ease-in-out infinite;
+.kf-myth-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 6% / 4.3%;
+  z-index: 3;
 }
-@keyframes kf-sweep {
-  0% { transform: translateX(0) skewX(-12deg); }
-  60%, 100% { transform: translateX(520px) skewX(-12deg); }
+.kf-myth-fx .kf-sweep {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  width: 55%;
+  background: linear-gradient(90deg, transparent, rgba(255, 215, 106, 0.18) 35%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 154, 176, 0.18) 65%, transparent);
+  mix-blend-mode: screen;
+  transform: translateX(-100%) skewX(-14deg);
+  animation: myth-glide 3.4s ease-in-out infinite;
+  will-change: transform;
 }
-.kf-myth-bolts {
+.kf-myth-fx svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.kf-myth-fx .kf-myth-bolts {
   opacity: 0;
-  filter: drop-shadow(0 0 6px #ffd76a);
   animation: kf-bolt 3.2s linear infinite;
+  will-change: opacity;
+}
+.kf-myth-fx .kf-spark {
+  position: absolute;
+  width: 10%;
+  aspect-ratio: 1;
+  margin: -5% 0 0 -5%;
+  background: #fff6d0;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation: kf-spark 2.2s ease-in-out infinite;
+  will-change: transform, opacity;
 }
 @keyframes kf-bolt {
   0%, 62%, 66%, 69%, 100% { opacity: 0; }
   63%, 65%, 67.5% { opacity: 1; }
 }
-.kf-myth-spark {
-  animation: kf-spark 2.2s ease-in-out infinite;
-  filter: drop-shadow(0 0 4px #ffd76a);
-}
+
 @keyframes kf-spark {
   0%, 100% { transform: scale(0.2) rotate(0deg); opacity: 0; }
   50% { transform: scale(1) rotate(45deg); opacity: 1; }
@@ -395,9 +441,8 @@
 .reduced-fx .team-mythic,
 .reduced-fx .team-thumb.r-mitico .team-crest,
 .reduced-fx .tbfx.lendarios *,
-.reduced-fx .kf-myth-sweep,
-.reduced-fx .kf-myth-bolts,
-.reduced-fx .kf-myth-spark,
+.reduced-fx .kf-myth-fx *,
+.reduced-fx .card.holo::before,
 .reduced-fx .card.holo::after {
   animation: none !important;
 }

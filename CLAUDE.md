@@ -31,3 +31,4 @@
 - Testes: seguir a regra de esforço acima (mudança pequena: só testes dos arquivos afetados).
 - Não reler arquivos grandes inteiros quando bastar um trecho.
 - Se algo der erro, tentar resolver; só escrever ao usuário se precisar de uma decisão dele.
+- Desempenho: basta não travar visivelmente; não otimizar além disso sem o usuário pedir.

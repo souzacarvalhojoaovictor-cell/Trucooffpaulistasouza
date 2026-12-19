@@ -4244,3 +4244,64 @@ button.jportal { font: inherit; color: inherit; cursor: pointer; }
 .prize-peek .peek-odds { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 0.85rem; }
 .prize-peek .peek-odds li { display: flex; justify-content: space-between; }
 .prize-peek .peek-chest { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 0.85rem; }
+
+/* pedido 60: selo "Equipado" (sem etiquetas "Seu"/"Usar") */
+.equipped-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 4;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.6rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #10301c;
+  background: linear-gradient(180deg, #9cf5b8, #3fcf75);
+  box-shadow: 0 0 0 1.5px #0d4a26, 0 2px 6px rgba(0, 0, 0, 0.45), 0 0 10px rgba(63, 207, 117, 0.55);
+}
+.equipped-badge.inline {
+  position: static;
+}
+.shelf-item.is-equipped {
+  outline: 2px solid #3fcf75;
+  outline-offset: -2px;
+}
+.shelf-item .shelf-foot:empty {
+  display: none;
+}
+
+/* pedido 60: na grade do inventário roda a versão leve; o completo fica na prévia e na mesa */
+.inventory .shelf-preview *,
+.inventory .shelf-preview *::before,
+.inventory .shelf-preview *::after {
+  animation-play-state: paused !important;
+}
+.inventory .shelf-preview .myth-aura,
+.inventory .shelf-preview .myth-aura::after,
+.inventory .shelf-preview .orbit,
+.inventory .shelf-preview .invicto-blades,
+.inventory .shelf-preview .suprema-stars,
+.inventory .shelf-preview .kf-sweep,
+.inventory .shelf-preview .myth-sheen::before,
+.inventory .shelf-preview .card.holo::after {
+  animation-play-state: running !important;
+}
+/* fora da tela: tudo parado */
+.shelf-item.off,
+.shelf-item.off *,
+.shelf-item.off::before,
+.shelf-item.off *::before,
+.shelf-item.off *::after,
+.myth-card.off::before {
+  animation-play-state: paused !important;
+}
+/* com uma janela aberta, o que fica atrás (desfocado) para de animar: o desfoque não é refeito a cada quadro */
+.screen:has(> .modal-backdrop) > :not(.modal-backdrop),
+.screen:has(> .modal-backdrop) > :not(.modal-backdrop) *,
+.screen:has(> .modal-backdrop) > :not(.modal-backdrop)::before,
+.screen:has(> .modal-backdrop) > :not(.modal-backdrop) *::before,
+.screen:has(> .modal-backdrop) > :not(.modal-backdrop) *::after {
+  animation-play-state: paused !important;
+}

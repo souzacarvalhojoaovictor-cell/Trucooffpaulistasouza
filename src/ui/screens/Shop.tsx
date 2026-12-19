@@ -27,6 +27,7 @@ export function ShelfItem({
   sold,
   locked,
   wish,
+  equipped,
 }: {
   it: ShopItem;
   save: SaveData;
@@ -35,15 +36,18 @@ export function ShelfItem({
   sold?: boolean;
   locked?: boolean;
   wish?: boolean;
+  /** Pedido 60: selo "Equipado" no cartão. */
+  equipped?: boolean;
 }) {
   return (
     <button
-      className={`shelf-item r-${it.rarity} ${it.animated ? 'is-animated' : ''} ${sold ? 'sold' : ''} ${locked ? 'locked' : ''}`}
+      className={`shelf-item r-${it.rarity} ${it.animated ? 'is-animated' : ''} ${sold ? 'sold' : ''} ${locked ? 'locked' : ''} ${equipped ? 'is-equipped' : ''}`}
       style={{ ['--rar' as string]: RARITY[it.rarity].color }}
       onClick={onOpen}
       data-item={it.id}
     >
       {sold && <span className="sold-stamp">COMPRADO</span>}
+      {equipped && <span className="equipped-badge">Equipado</span>}
       {wish && (
         <span className="wish-star" aria-label="Na sua lista de desejos">
           <Star size={13} weight="fill" />

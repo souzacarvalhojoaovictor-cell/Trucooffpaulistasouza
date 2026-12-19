@@ -10,7 +10,7 @@ import type { ComponentType, CSSProperties } from 'react';
 import { isManilha, isZap, strength, SUIT_NAME, type Card } from '../engine/cards';
 import { itemById } from '../state/catalog';
 import { CustomFace, needsCustomFace, SUIT_INDEX } from './cardArt';
-import { KitFace, kitStyleOf } from './kitArt';
+import { KitFace, kitStyleOf, MythicKitFx } from './kitArt';
 
 type Svg = ComponentType<{ style?: CSSProperties; title?: string }>;
 const FACES: Record<string, Svg> = {
@@ -159,7 +159,13 @@ function KitLayer({ card, kit, front, suits, zap, still }: { card: Card; kit: { 
   if (!it?.designs) return null;
   const map = kit.map ?? [0, 1, 2, 3];
   const design = it.designs[map[SUIT_INDEX[card.suit]]] ?? it.designs[0];
-  return <KitFace card={card} design={design} style={kitStyleOf(it.id, it.rarity, it.theme?.ring)} front={front} suits={suits} zap={zap} animate={!still} />;
+  const ks = kitStyleOf(it.id, it.rarity, it.theme?.ring);
+  return (
+    <>
+      <KitFace card={card} design={design} style={ks} front={front} suits={suits} zap={zap} animate={!still} />
+      {ks.mythic && !still && <MythicKitFx bolts={ks.bolts} />}
+    </>
+  );
 }
 
 export function CardView({ card, vira, highlight, back, className = '', style, onClick, selected, disabled, label, front, suits, kit, still }: Props) {
