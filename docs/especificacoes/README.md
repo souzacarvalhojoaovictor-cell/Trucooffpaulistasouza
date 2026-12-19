@@ -77,6 +77,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `68-galeria-escolha.md` | Galeria das Lendas: escolhida a versão 1. |
 | `69-codigo-mitico-por-categoria.md` | Código de presente: 1 item mítico aleatório de cada categoria, uso único por conta. |
 | `70-primeira-dama.md` | Raridade exclusiva e invisível "Primeira Dama", kit romântico completo e código de uso único global com animação de envelope. |
+| `71-mesa-primeira-dama.md` | Mesa Primeira Dama mais rica: estampa de corações, moldura dourada, rosas e candelabros nos cantos, medalhão no centro e luzes. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

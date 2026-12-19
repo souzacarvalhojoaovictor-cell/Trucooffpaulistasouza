@@ -450,6 +450,123 @@ export const THEME_BACKS: Record<string, () => React.ReactElement> = {
   'bk-naipes': NaipesLendaBack,
 };
 
+
+/** Pedido 70/71: mesa "Jantar à Luz de Velas" — estampa adamascada de corações, moldura dourada,
+ *  rosas e candelabros nos cantos, medalhão bem suave no centro, luzes e pétalas passando. */
+const DAMA_HEART = 'M0 8 C-13 -3 -9 -14 0 -7 C9 -14 13 -3 0 8 Z';
+function DamaCorner({ cls }: { cls: string }) {
+  return (
+    <svg className={`dama-corner ${cls}`} viewBox="0 0 120 120" aria-hidden>
+      <defs>
+        <radialGradient id="dmc-rose" cx="0.45" cy="0.4" r="0.6">
+          <stop offset="0" stopColor="#ff9ab8" />
+          <stop offset="0.6" stopColor="#d81b55" />
+          <stop offset="1" stopColor="#7a0a2a" />
+        </radialGradient>
+        <linearGradient id="dmc-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fff2c0" />
+          <stop offset="0.5" stopColor="#e0b04a" />
+          <stop offset="1" stopColor="#9a6a1a" />
+        </linearGradient>
+      </defs>
+      {/* filigrana dourada */}
+      <g fill="none" stroke="url(#dmc-gold)" strokeWidth="1.6" strokeLinecap="round" opacity="0.85">
+        <path d="M6 70 C6 30 30 6 70 6" />
+        <path d="M14 96 C16 60 30 40 50 34 C40 46 40 58 52 62" />
+        <path d="M96 14 C60 16 40 30 34 50 C46 40 58 40 62 52" />
+        <path d="M6 110 C10 100 4 90 10 84 M110 6 C100 10 90 4 84 10" />
+      </g>
+      {/* folhas */}
+      <g fill="#2f5a3a" stroke="#1a3a24" strokeWidth="0.8">
+        <path d="M30 58 C20 52 16 44 18 38 C26 40 32 48 30 58 Z" />
+        <path d="M58 30 C52 20 44 16 38 18 C40 26 48 32 58 30 Z" />
+        <path d="M44 62 C42 72 46 78 52 80 C54 72 50 66 44 62 Z" />
+      </g>
+      {/* rosa */}
+      <g transform="translate(40 40)">
+        <circle r="15" fill="url(#dmc-rose)" />
+        <path d="M-9 -2 C-8 -10 2 -12 7 -6 C11 -1 7 7 0 7 C-5 7 -7 2 -3 -1 C0 -3 3 -1 2 2" fill="none" stroke="#5a0620" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M-13 4 C-10 12 4 15 11 8" fill="none" stroke="#ffb3c9" strokeWidth="1.2" opacity="0.7" />
+      </g>
+      {/* botões de rosa menores */}
+      <circle cx="66" cy="24" r="6" fill="url(#dmc-rose)" />
+      <circle cx="24" cy="66" r="6" fill="url(#dmc-rose)" />
+    </svg>
+  );
+}
+function DamaTableFx() {
+  return (
+    <div className="tbfx dama-table" aria-hidden>
+      <svg className="dama-damask" width="100%" height="100%" aria-hidden>
+        <defs>
+          <pattern id="dm-damask" width="44" height="44" patternUnits="userSpaceOnUse">
+            <path d={DAMA_HEART} transform="translate(22 22) scale(.55)" fill="#ffb3c9" />
+            <path d="M0 0 C6 6 6 16 0 22 M44 0 C38 6 38 16 44 22 M0 44 C6 38 6 28 0 22 M44 44 C38 38 38 28 44 22" fill="none" stroke="#ffd76a" strokeWidth="0.7" />
+            <circle cx="22" cy="2" r="1" fill="#ffd76a" />
+            <circle cx="22" cy="42" r="1" fill="#ffd76a" />
+          </pattern>
+          <radialGradient id="dm-fade" cx="0.5" cy="0.5" r="0.6">
+            <stop offset="0" stopColor="#000" />
+            <stop offset="0.45" stopColor="#000" />
+            <stop offset="1" stopColor="#fff" />
+          </radialGradient>
+          <mask id="dm-edge">
+            <rect width="100%" height="100%" fill="url(#dm-fade)" />
+          </mask>
+        </defs>
+        {/* estampa só perto das bordas: o centro fica limpo para as cartas */}
+        <rect width="100%" height="100%" fill="url(#dm-damask)" mask="url(#dm-edge)" opacity="0.22" />
+      </svg>
+      <i className="dama-frame" />
+      <svg className="dama-medallion" viewBox="-60 -60 120 120" aria-hidden>
+        <g fill="none" stroke="#ffd76a" strokeLinecap="round">
+          <circle r="54" strokeWidth="0.8" strokeDasharray="2 4" />
+          <circle r="47" strokeWidth="0.5" />
+          <path d={DAMA_HEART} transform="translate(-7 2) scale(2.6) rotate(-12)" strokeWidth="0.5" />
+          <path d={DAMA_HEART} transform="translate(7 -2) scale(2.6) rotate(12)" strokeWidth="0.5" />
+          {Array.from({ length: 12 }, (_, i) => (
+            <path key={i} d="M0 -50 C4 -46 4 -42 0 -40 C-4 -42 -4 -46 0 -50 Z" transform={`rotate(${i * 30})`} strokeWidth="0.6" />
+          ))}
+        </g>
+      </svg>
+      {['tl', 'tr', 'bl', 'br'].map((c) => (
+        <DamaCorner key={c} cls={c} />
+      ))}
+      {['tl', 'tr', 'bl', 'br'].map((c) => (
+        <i key={'g' + c} className={`dama-candle ${c}`}>
+          <svg viewBox="-14 -30 28 56" aria-hidden>
+            <defs>
+              <linearGradient id="dmk-gold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#fff2c0" />
+                <stop offset="0.5" stopColor="#e0b04a" />
+                <stop offset="1" stopColor="#9a6a1a" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="0" cy="22" rx="11" ry="3" fill="url(#dmk-gold)" />
+            <path d="M-2 22 L-3 8 C-8 7 -8 4 -6 4 L6 4 C8 4 8 7 3 8 L2 22 Z" fill="url(#dmk-gold)" />
+            <rect x="-4" y="-14" width="8" height="18" rx="1.5" fill="#fff6ea" stroke="#e8d0b0" strokeWidth="0.6" />
+            <path d="M-4 -12 C-2 -10 -3 -6 -4 -5" stroke="#f0dcc0" strokeWidth="1" fill="none" />
+            <path d="M0 -14 L0 -17" stroke="#3a2010" strokeWidth="0.8" />
+            <g className="dama-flame-svg">
+              <ellipse cx="0" cy="-22" rx="3.2" ry="6" fill="#ffb84a" />
+              <ellipse cx="0" cy="-21" rx="1.6" ry="3.4" fill="#fff6d0" />
+            </g>
+          </svg>
+        </i>
+      ))}
+      {Array.from({ length: 12 }, (_, i) => (
+        <i key={'b' + i} className="dama-bokeh" style={{ left: `${(i * 41 + 9) % 100}%`, top: `${(i * 23 + 5) % 100}%`, animationDelay: `${-(i * 0.9) % 6}s`, ['--s' as string]: `${0.6 + (i % 4) * 0.3}` } as React.CSSProperties} />
+      ))}
+      {Array.from({ length: 14 }, (_, i) => (
+        <i key={'p' + i} className={`dama-edge-petal ${i % 2 ? 'r' : 'l'}`} style={{ top: `${(i * 37) % 100}%`, animationDelay: `${-(i * 1.1) % 7}s`, animationDuration: `${6 + (i % 4)}s` }} />
+      ))}
+      {Array.from({ length: 6 }, (_, i) => (
+        <i key={'d' + i} className="dama-drift" style={{ top: `${12 + i * 14}%`, animationDelay: `${-i * 2.7}s`, animationDuration: `${14 + (i % 3) * 3}s` }} />
+      ))}
+    </div>
+  );
+}
+
 /** Camada animada sobre o feltro das mesas lendárias das coleções. */
 export function TableFx({ fx }: { fx?: string }) {
   // pedido 55: mesas míticas
@@ -465,19 +582,7 @@ export function TableFx({ fx }: { fx?: string }) {
       </div>
     );
   // pedido 70: luz de velas e pétalas só na borda (centro limpo)
-  if (fx === 'tb-dama')
-    return (
-      <div className="tbfx dama-table" aria-hidden>
-        {['tl', 'tr', 'bl', 'br'].map((c) => (
-          <i key={c} className={`dama-candle ${c}`}>
-            <b />
-          </i>
-        ))}
-        {Array.from({ length: 14 }, (_, i) => (
-          <i key={'p' + i} className={`dama-edge-petal ${i % 2 ? 'r' : 'l'}`} style={{ top: `${(i * 37) % 100}%`, animationDelay: `${-(i * 1.1) % 7}s`, animationDuration: `${6 + (i % 4)}s` }} />
-        ))}
-      </div>
-    );
+  if (fx === 'tb-dama') return <DamaTableFx />;
   if (fx === 'tb-natal')
     return (
       <div className="tbfx snowfx" aria-hidden>

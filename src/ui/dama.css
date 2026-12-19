@@ -170,35 +170,103 @@
 .dama-back .dmb-shine { animation: dmb-shine 4.5s ease-in-out infinite; }
 @keyframes dmb-shine { 0% { transform: rotate(18deg) translateX(0); } 60%, 100% { transform: rotate(18deg) translateX(190px); } }
 
-/* ------------------------------------------------------------ mesa: velas e pétalas na borda */
-.dama-candle {
+/* ------------------------------------------------------------ mesa: estampa, moldura, rosas, candelabros (pedido 71) */
+.dama-damask { position: absolute; inset: 0; }
+.dama-frame {
   position: absolute;
-  width: 120px;
-  height: 120px;
-  margin: -60px 0 0 -60px;
+  inset: 10px;
+  border-radius: 18px;
+  border: 1.5px solid rgba(255, 215, 106, 0.55);
+  box-shadow: inset 0 0 0 4px rgba(90, 13, 40, 0.6), inset 0 0 0 5px rgba(255, 143, 191, 0.35), inset 0 0 40px rgba(0, 0, 0, 0.35);
+}
+.dama-frame::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: 13px;
+  border: 1px dashed rgba(255, 215, 106, 0.3);
+}
+.dama-frame::after {
+  content: '♥';
+  position: absolute;
+  left: 50%;
+  top: -9px;
+  transform: translateX(-50%);
+  font-size: 14px;
+  line-height: 1;
+  color: #ff5a8a;
+  text-shadow: 0 0 6px #ffd76a;
+  box-shadow: 0 0 0 0 transparent;
+}
+.dama-medallion {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(62%, 260px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  opacity: 0.16;
+  animation: dama-spin 90s linear infinite;
+}
+@keyframes dama-med { from { transform: translate(-50%, -50%) rotate(0); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+.dama-medallion { animation-name: dama-med; }
+.dama-corner { position: absolute; width: 92px; height: 92px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)); }
+.dama-corner.tl { left: 2px; top: 2px; }
+.dama-corner.tr { right: 2px; top: 2px; transform: scaleX(-1); }
+.dama-corner.bl { left: 2px; bottom: 2px; transform: scaleY(-1); }
+.dama-corner.br { right: 2px; bottom: 2px; transform: scale(-1, -1); }
+/* chama da vela (nos cantos de baixo o desenho está espelhado, a chama continua subindo para o centro) */
+.dama-flame-svg { transform-box: fill-box; transform-origin: 50% 100%; animation: dama-flame 0.9s ease-in-out infinite alternate; }
+.dama-candle { position: absolute; width: 22px; height: 44px; }
+.dama-candle svg { position: relative; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5)); }
+.dama-candle::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  width: 150px;
+  height: 150px;
+  margin: -75px 0 0 -75px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 214, 150, 0.42), rgba(255, 140, 100, 0.12) 45%, transparent 70%);
   animation: dama-flicker 2.4s ease-in-out infinite alternate;
 }
-.dama-candle.tl { left: 6%; top: 6%; }
-.dama-candle.tr { left: 94%; top: 6%; animation-delay: -0.8s; }
-.dama-candle.bl { left: 6%; top: 94%; animation-delay: -1.3s; }
-.dama-candle.br { left: 94%; top: 94%; animation-delay: -0.4s; }
-.dama-candle b {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 8px;
-  height: 14px;
-  margin: -10px 0 0 -4px;
-  border-radius: 50% 50% 45% 45%;
-  background: radial-gradient(ellipse at 50% 70%, #fff6d0, #ffc04a 55%, #ff7a2a);
-  box-shadow: 0 0 8px #ffb04a;
-  transform-origin: 50% 100%;
-  animation: dama-flame 0.9s ease-in-out infinite alternate;
-}
+.dama-candle.tl { left: 62px; top: 46px; }
+.dama-candle.tr { right: 62px; top: 46px; }
+.dama-candle.bl { left: 62px; bottom: 34px; }
+.dama-candle.br { right: 62px; bottom: 34px; }
+.dama-candle.tr::before { animation-delay: -0.8s; }
+.dama-candle.bl::before { animation-delay: -1.3s; }
+.dama-candle.br::before { animation-delay: -0.4s; }
 @keyframes dama-flicker { from { opacity: 0.7; transform: scale(0.95); } to { opacity: 1; transform: scale(1.05); } }
 @keyframes dama-flame { from { transform: scaleY(1) skewX(-4deg); } to { transform: scaleY(1.2) skewX(4deg); } }
+.dama-bokeh {
+  position: absolute;
+  width: calc(10px * var(--s));
+  height: calc(10px * var(--s));
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 236, 190, 0.7), rgba(255, 180, 200, 0.2) 60%, transparent 70%);
+  animation: dama-bokeh 6s ease-in-out infinite;
+}
+@keyframes dama-bokeh { 0%, 100% { opacity: 0.15; transform: translateY(0) scale(0.8); } 50% { opacity: 0.75; transform: translateY(-8px) scale(1.1); } }
+/* pétalas que atravessam a mesa devagar, poucas e por cima de tudo só de leve */
+.dama-drift {
+  position: absolute;
+  left: -14px;
+  width: 11px;
+  height: 11px;
+  border-radius: 80% 0 80% 0;
+  background: linear-gradient(135deg, #ffc0d6, #e0245e);
+  opacity: 0.55;
+  animation: dama-drift 15s linear infinite;
+}
+@keyframes dama-drift {
+  0% { transform: translate(0, 0) rotate(0); }
+  25% { transform: translate(28vw, 18px) rotate(120deg); }
+  50% { transform: translate(55vw, -6px) rotate(240deg); }
+  75% { transform: translate(80vw, 16px) rotate(330deg); }
+  100% { transform: translate(110vw, 0) rotate(420deg); }
+}
 .dama-edge-petal {
   position: absolute;
   width: 9px;
@@ -457,7 +525,7 @@
 .btn.dg-equip { background: linear-gradient(180deg, #ff8fbf, #d0124f); color: #fff; border: 1.5px solid #ffd76a; box-shadow: 0 0 14px rgba(255, 90, 138, 0.7); font-weight: 900; }
 
 .reduced-fx .dama-orbit, .reduced-fx .fr-dama::before, .reduced-fx .dama-petals b, .reduced-fx .dama-back .dmb-shine,
-.reduced-fx .dama-candle, .reduced-fx .dama-candle b, .reduced-fx .dama-edge-petal, .reduced-fx .shelf-item.r-dama::before { animation: none; }
+.reduced-fx .dama-candle::before, .reduced-fx .dama-flame-svg, .reduced-fx .dama-medallion, .reduced-fx .dama-bokeh, .reduced-fx .dama-drift, .reduced-fx .dama-edge-petal, .reduced-fx .shelf-item.r-dama::before { animation: none; }
 .reduced-fx .dama-burst { display: none; }
 .team-plate .pname-text.nfx-dama,
 .pname-text.nfx-dama { background-image: linear-gradient(100deg, #ff9ec4, #fff0f5 35%, #ffd76a 55%, #ff9ec4); filter: drop-shadow(0 0 1px #3a0618) drop-shadow(0 0 4px rgba(255, 90, 138, 0.95)) !important; }
