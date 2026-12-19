@@ -294,20 +294,22 @@
 .dama-burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 6; }
 .dama-burst b {
   position: absolute;
-  left: -6px;
-  top: -6px;
-  width: 12px;
-  height: 12px;
+  left: -8px;
+  top: -8px;
+  width: 16px;
+  height: 16px;
   opacity: 0;
+  filter: drop-shadow(0 0 4px rgba(255, 143, 191, 0.9));
   animation: dama-burst 1.5s ease-out both;
   animation-delay: var(--d);
 }
-.dama-burst b.heart::before { content: '♥'; position: absolute; inset: 0; font-size: 13px; line-height: 12px; text-align: center; color: #ff4f86; text-shadow: 0 0 6px #ffd76a; }
+.dama-burst b.heart::before { content: '♥'; position: absolute; inset: 0; font-size: 18px; line-height: 16px; text-align: center; color: #ff4f86; text-shadow: 0 0 6px #ffd76a; }
 .dama-burst b.petal { border-radius: 80% 0 80% 0; background: linear-gradient(135deg, #ffc0d6, #ff5a8a); }
 @keyframes dama-burst {
   0% { transform: rotate(var(--a)) translateY(0) scale(0.3); opacity: 0; }
   15% { opacity: 1; }
-  100% { transform: rotate(var(--a)) translateY(-54px) rotate(200deg) scale(1); opacity: 0; }
+  70% { opacity: 1; }
+  100% { transform: rotate(var(--a)) translateY(-90px) rotate(200deg) scale(1.1); opacity: 0; }
 }
 
 /* ------------------------------------------------------------ presente: envelope */
@@ -364,7 +366,7 @@
   background:
     linear-gradient(to top right, #9a1f4a 49.5%, transparent 50%) left bottom / 50.5% 100% no-repeat,
     linear-gradient(to top left, #9a1f4a 49.5%, transparent 50%) right bottom / 50.5% 100% no-repeat,
-    linear-gradient(transparent 52%, #8a1a40 52%);
+    #8a1a40;
   clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
   border-bottom: 2px solid #ffd76a;
 }
@@ -397,7 +399,7 @@
   animation: dama-breathe 1s ease-in-out infinite alternate;
   transition: transform 0.5s ease, opacity 0.5s ease;
 }
-.dama-gift.open .dg-seal { transform: scale(1.6); opacity: 0; }
+.dama-gift.open .dg-seal { transform: scale(1.6); opacity: 0; animation: none; }
 .dg-letter {
   position: absolute;
   left: 6%;
@@ -423,7 +425,7 @@
 .dg-hint { margin-top: 18px; color: #ffc0d6; font-size: 0.85rem; animation: dama-breathe 1.2s ease-in-out infinite alternate; }
 .dg-items {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   width: min(360px, 100%);
   margin-top: 22px;
@@ -444,7 +446,9 @@
   animation: dg-item 0.55s cubic-bezier(.3, 1.5, .5, 1) both;
   animation-delay: calc(1.8s + var(--k) * 0.26s);
 }
-.dg-item .shelf-preview { height: 48px; width: 100%; display: grid; place-items: center; overflow: hidden; }
+.dg-item { min-width: 0; }
+.dg-item .shelf-preview { height: 52px; width: 100%; display: grid; place-items: center; overflow: hidden; font-size: 0.6rem; }
+.dg-item .shelf-preview > * { max-width: 100%; max-height: 52px; }
 .dg-item small { color: #ffc0d6; opacity: 0.8; }
 .dg-item b { color: #ffe6a0; line-height: 1.15; }
 @keyframes dg-item { from { opacity: 0; transform: translateY(14px) scale(0.6); } to { opacity: 1; transform: none; } }

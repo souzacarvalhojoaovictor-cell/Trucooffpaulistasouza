@@ -339,8 +339,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const damaBurst = (frame?: string) =>
     entrance && frame === 'frame:dama' ? (
       <i className="dama-burst" aria-hidden>
-        {Array.from({ length: 14 }, (_, k) => (
-          <b key={k} className={k % 2 ? 'petal' : 'heart'} style={{ ['--a' as string]: `${k * 25.7}deg`, ['--d' as string]: `${(k % 3) * 0.08}s` } as CSSProperties} />
+        {Array.from({ length: 18 }, (_, k) => (
+          <b key={k} className={k % 2 ? 'petal' : 'heart'} style={{ ['--a' as string]: `${k * 20}deg`, ['--d' as string]: `${(k % 3) * 0.08}s` } as CSSProperties} />
         ))}
       </i>
     ) : null;
