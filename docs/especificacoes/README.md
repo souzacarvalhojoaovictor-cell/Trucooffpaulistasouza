@@ -75,6 +75,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `66-parar-desempenho.md` | Parar o trabalho de desempenho; regra no CLAUDE.md: basta não travar visivelmente. |
 | `67-bug-bot-travado.md` | BUG: bot sem jogar no Apostado 1000; jogada automática do bot, erro capturado, vigia de 10 s com "Destravar partida", aposta devolvida. |
 | `68-galeria-escolha.md` | Galeria das Lendas: escolhida a versão 1. |
+| `69-codigo-mitico-por-categoria.md` | Código de presente: 1 item mítico aleatório de cada categoria, uso único por conta. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

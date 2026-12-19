@@ -15,7 +15,7 @@ export interface GiftDef {
    * 'cat-each': 1 item aleatório de cada categoria da loja, de qualquer raridade.
    * 'pidao': 1 item Épico + 1 Raro de outra categoria + 100 moedas (pedido 54).
    */
-  reward: 'cat-each' | 'pidao' | 'mythic-all';
+  reward: 'cat-each' | 'pidao' | 'mythic-all' | 'mythic-each';
   /** Vale uma vez só no jogo inteiro (todas as contas). */
   global?: boolean;
 }
@@ -25,6 +25,8 @@ export const GIFT_CODES: GiftDef[] = [
   { hash: 'bd59a41dce5ea27067fdd9ac5536c510aa86dbeec5f44bdec9760ebe2c810a35', reward: 'pidao' },
   // pedido 57: todos os itens míticos, uma vez só no jogo inteiro
   { hash: '363c9e436a29712f465cdd335466bbbfef97b0e78ebcc8d643453e660dc66153', reward: 'mythic-all', global: true },
+  // pedido 69: 1 item mítico aleatório de cada categoria (uso único por conta)
+  { hash: 'a31843bb00bac3009480bbb731bd67a31e51107bac10354c9ca9a47a61feb2bd', reward: 'mythic-each' },
 ];
 
 /** Trava global do código: 'ok' (é seu), 'taken' (outra conta já usou), 'offline' (sem conta ou sem internet). */
@@ -57,6 +59,16 @@ export function rollCategoryGift(owned: string[], rand: () => number = Math.rand
   const out: ShopItem[] = [];
   for (const c of CATEGORIES) {
     const pool = itemsOf(c.kind).filter((i) => i.price > 0 && !owned.includes(i.id));
+    if (pool.length) out.push(pool[Math.floor(rand() * pool.length)]);
+  }
+  return out;
+}
+
+/** 1 item mítico aleatório de cada categoria que tem mítico, entre os que o jogador ainda não tem (pedido 69). */
+export function rollMythicEachGift(owned: string[], rand: () => number = Math.random): ShopItem[] {
+  const out: ShopItem[] = [];
+  for (const c of CATEGORIES) {
+    const pool = ALL_ITEMS.filter((i) => i.kind === c.kind && i.rarity === 'mitico' && !owned.includes(i.id));
     if (pool.length) out.push(pool[Math.floor(rand() * pool.length)]);
   }
   return out;
@@ -101,6 +113,9 @@ export async function checkGiftHash(save: SaveData, hash: string, rand?: () => n
       stamp: ['MÍTICO', 'ÚNICO NO JOGO'],
       message: 'Você é a única pessoa do jogo com este código: todos os itens míticos são seus.',
     };
+  }
+  if (gift.reward === 'mythic-each') {
+    return { ok: true, items: rollMythicEachGift(save.owned, rand), hash, coins: 0, stamp: ['MÍTICO', 'PRESENTE ESPECIAL'], message: 'Um presente lendário: um item mítico de cada categoria, só pra você.' };
   }
   if (gift.reward === 'pidao') {
     const r = rand ?? Math.random;
