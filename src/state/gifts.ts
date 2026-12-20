@@ -5,7 +5,7 @@
  * Códigos "global" (pedido 57) valem UMA vez no jogo inteiro: a primeira conta trava o código na nuvem.
  */
 import { claimed, record, rid } from './rewards';
-import { ALL_ITEMS, CATEGORIES, DAMA_ITEMS, itemsOf, type ShopItem } from './catalog';
+import { ALL_ITEMS, CATEGORIES, DAMA_ITEMS, isDama, itemsOf, type ShopItem } from './catalog';
 import { MYTHICS } from './mythic';
 import type { SaveData } from './store';
 
@@ -15,7 +15,8 @@ export interface GiftDef {
    * 'cat-each': 1 item aleatório de cada categoria da loja, de qualquer raridade.
    * 'pidao': 1 item Épico + 1 Raro de outra categoria + 100 moedas (pedido 54).
    */
-  reward: 'cat-each' | 'pidao' | 'mythic-all' | 'mythic-each' | 'dama';
+  reward: 'cat-each' | 'pidao' | 'mythic-all' | 'mythic-each' | 'dama' | 'dono';
+  /* 'dono': todos os itens do jogo, menos os da Primeira Dama (pedido 76). */
   /** Vale uma vez só no jogo inteiro (todas as contas). */
   global?: boolean;
 }
@@ -29,6 +30,8 @@ export const GIFT_CODES: GiftDef[] = [
   { hash: 'a31843bb00bac3009480bbb731bd67a31e51107bac10354c9ca9a47a61feb2bd', reward: 'mythic-each' },
   // pedido 70: kit Primeira Dama, uma vez só no jogo inteiro
   { hash: 'dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655', reward: 'dama', global: true },
+  // código dono (pedido 76): todos os itens menos os da Primeira Dama, uma vez no jogo inteiro
+  { hash: '17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c', reward: 'dono', global: true },
 ];
 /** Mensagem do envelope do kit Primeira Dama (pedido 70). */
 export const DAMA_MESSAGE = 'Pra minha Primeira Dama, Chocofofa, Ni. Um kit que só você tem no jogo inteiro, porque você é única. Te amo. — Souza';
@@ -109,6 +112,15 @@ export async function checkGiftHash(save: SaveData, hash: string, rand?: () => n
     if (c === 'offline') return { ok: false, error: 'Este código vale uma vez só no jogo inteiro. Entre na sua conta (Perfil) e conecte-se à internet para resgatar.' };
     if (c === 'taken') return { ok: false, error: 'Este código já foi usado por outro jogador. Ele valia uma vez só no jogo inteiro.' };
     if (gift.reward === 'dama') return { ok: true, items: [...DAMA_ITEMS], hash, coins: 0, dama: true, stamp: ['PRIMEIRA DAMA', 'ÚNICO NO JOGO'], message: DAMA_MESSAGE };
+    if (gift.reward === 'dono') return {
+      ok: true,
+      items: ALL_ITEMS.filter((i) => !isDama(i) && !save.owned.includes(i.id)),
+      hash,
+      coins: 0,
+      mythicAll: true,
+      stamp: ['DONO', 'ÚNICO NO JOGO'],
+      message: 'Código do dono: todos os itens do jogo agora são seus.',
+    };
     return {
       ok: true,
       items: mythicAllGift(save.owned),
