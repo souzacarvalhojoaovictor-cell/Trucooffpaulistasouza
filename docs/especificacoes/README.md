@@ -84,6 +84,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `75-v1-29-menu-limpo.md` | v1.29: menu limpo (faixa fina no topo, JOGAR + 4 botões, faixa do evento), Inventário vira Coleção, Dias seguidos em janela automática 1x/dia, bolinhas só onde há algo, trilha de Natal (neve atrás, próximo prêmio brilhando, miniaturas), auto-fit sem quebrar palavra, animações da rodada por cima, Loja com ✓ dourado e ícones de modo padronizados. |
 | `76-codigo-dono.md` | v1.29.1: código dono — todos os itens do jogo menos os da Primeira Dama, uma vez só no jogo inteiro (qualquer conta). |
 | `77-filtro-raridade-mitico-dama.md` | v1.29.2: filtro de Raridade da Coleção com Mítico e Primeira Dama (só para quem tem item dela). |
+| `78-cabecalho-equipado-nomes.md` | v1.29.3: cabeçalho em linha própria (Coleção encolhia), selo Equipado no canto esquerdo, nomes dos cards com margem; item 4 já feito na v1.29.2. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

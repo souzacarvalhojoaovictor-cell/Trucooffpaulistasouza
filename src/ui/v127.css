@@ -960,3 +960,13 @@
 /* pedido 75: ícones dos modos no mesmo estilo (dourado, mesmo traço dos ícones do menu) */
 .mode-ic { color: #f3d98b; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .5)); }
 .mode-tile .mt-art { display: grid; place-items: center; height: 54px; }
+
+/* pedido 78: cabeçalho (seta + título) sempre em linha própria, nunca encolhido nem coberto */
+.screen > .header { flex: none; min-height: 40px; position: relative; z-index: 2; }
+.screen.inventory > .header { min-height: 40px; }
+
+/* pedido 78: Equipado no canto superior esquerdo (a estrela do desejo fica à direita; a raridade fica embaixo do nome) */
+.shelf-item .gold-check.equipped { left: 5px; right: auto; top: 5px; max-width: calc(100% - 34px); }
+/* nomes dos cards com margem interna: o auto-fit mede dentro dela */
+.shelf-item .shelf-name { width: 100%; padding: 0 8px; box-sizing: border-box; justify-content: center; }
+.shelf-item .shelf-name .fit-text { padding: 0; max-width: 100%; }
