@@ -1,5 +1,5 @@
 import { FitText } from '../FitText';
-import { Backpack, CalendarBlank, Clock, Sparkle, Star } from '@phosphor-icons/react';
+import { Backpack, CalendarBlank, Clock, Sparkle, Star, CheckCircle } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { sound } from '../../audio/sound';
 import { isOwned, nextRotation, packPrice, RARITY, rotatingShop, weeklyThemeOffer, type ShopItem, type ShopRotation } from '../../state/catalog';
@@ -47,8 +47,17 @@ export function ShelfItem({
       onClick={onOpen}
       data-item={it.id}
     >
-      {sold && <span className="sold-stamp">COMPRADO</span>}
-      {equipped && <span className="equipped-badge">Equipado</span>}
+      {/* pedido 75: comprado = esmaecido com ✓ dourado; equipado = ✓ dourado (sem verde) */}
+      {sold && !equipped && (
+        <span className="gold-check" aria-label="Comprado">
+          <CheckCircle size={18} weight="fill" />
+        </span>
+      )}
+      {equipped && (
+        <span className="gold-check equipped" aria-label="Equipado">
+          <CheckCircle size={18} weight="fill" /> Equipado
+        </span>
+      )}
       {wish && (
         <span className="wish-star" aria-label="Na sua lista de desejos">
           <Star size={13} weight="fill" />
@@ -188,7 +197,7 @@ export function Shop({ save, update, onBack, onInventory, focus, flash }: Props)
           Saldo: <Coins n={save.coins} pill />
         </span>
         <button className="btn small secondary" onClick={onInventory}>
-          <Backpack size={18} weight="duotone" /> Inventário
+          <Backpack size={18} weight="duotone" /> Coleção
         </button>
       </div>
       <p className="center small muted">Só cosméticos: nada aqui dá vantagem no jogo.</p>
@@ -217,7 +226,7 @@ export function Shop({ save, update, onBack, onInventory, focus, flash }: Props)
             {has(open) ? (
               <>
                 <button className="btn" onClick={onInventory}>
-                  Ver no inventário
+                  Ver na Coleção
                 </button>
                 <button className="btn gold" disabled>
                   Comprado

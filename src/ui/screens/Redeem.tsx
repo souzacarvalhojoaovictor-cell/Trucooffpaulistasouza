@@ -134,7 +134,7 @@ export function RedeemModal({ save, update, onClose }: { save: SaveData; update:
           {opened && (
             <div className="modal-actions">
               <button className="btn primary" onClick={onClose}>
-                Ver no inventário depois
+                Ver na Coleção depois
               </button>
             </div>
           )}

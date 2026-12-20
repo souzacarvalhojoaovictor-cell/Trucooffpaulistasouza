@@ -216,3 +216,17 @@ export function RankBadge({ points, size = 22, showLabel = false }: { points: nu
     </span>
   );
 }
+
+/** Pedido 75: Perfil e Estatísticas como abas da mesma tela. */
+export function ProfileTabs({ on, onProfile, onStats }: { on: 'perfil' | 'stats'; onProfile: () => void; onStats: () => void }) {
+  return (
+    <div className="fr-tabs profile-tabs" role="tablist">
+      <button role="tab" aria-selected={on === 'perfil'} className={on === 'perfil' ? 'on' : ''} onClick={onProfile}>
+        Perfil
+      </button>
+      <button role="tab" aria-selected={on === 'stats'} className={on === 'stats' ? 'on' : ''} onClick={onStats}>
+        Estatísticas
+      </button>
+    </div>
+  );
+}

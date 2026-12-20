@@ -90,7 +90,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
   // avatares gratuitos não são itens da loja: mostra os liberados também
   return (
     <div className="screen inventory" ref={rootRef}>
-      <Header title="Inventário" onBack={onBack} />
+      <Header title="Coleção" onBack={onBack} />
       <div className="collection-total">
         <div className="coll-line">
           <b>Coleção</b>

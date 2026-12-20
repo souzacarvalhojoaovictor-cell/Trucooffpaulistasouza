@@ -1,36 +1,43 @@
-/** v1.27 (3.2): tela simples da sequência de 7 dias. */
-import { CheckCircle } from '@phosphor-icons/react';
+/** v1.27 (3.2) / pedido 75: janela dos dias seguidos — abre sozinha 1x por dia; o selo 🔥 reabre só para ver. */
+import { CheckCircle, X } from '@phosphor-icons/react';
+import { createPortal } from 'react-dom';
 import { STREAK_REWARDS, type StreakStatus } from '../../state/loginStreak';
+import { CHEST_COLOR } from '../../state/chests';
 import { ChestArt } from '../chestArt';
-import { Coins, Modal } from '../common';
+import { Coins } from '../common';
 
 export function StreakModal({ st, onClaim, onClose }: { st: StreakStatus; onClaim: () => void; onClose: () => void }) {
-  return (
-    <Modal onClose={onClose} className="streak-modal">
-      <h2>Dias seguidos</h2>
-      <p className="small muted center">Abra o jogo todo dia. Perdeu um dia, a sequência recomeça.</p>
-      <div className="streak-days">
-        {STREAK_REWARDS.map((r, i) => {
-          const d = i + 1;
-          const done = d <= st.claimedDays;
-          const today = d === st.day && st.available;
-          return (
-            <div key={d} className={`sd ${done ? 'done' : ''} ${today ? 'today' : ''} ${r.chest ? 'big' : ''}`}>
-              <small>Dia {d}</small>
-              {r.chest ? <ChestArt tier="epico" size={44} /> : <Coins n={r.coins} animate={false} />}
-              {done && <CheckCircle className="sd-ok" size={20} weight="fill" />}
-            </div>
-          );
-        })}
-      </div>
-      <div className="modal-actions">
-        <button className="btn" onClick={onClose}>
-          Depois
+  return createPortal(
+    <div className="modal-backdrop streak-backdrop" onClick={onClose}>
+      <div className="streak-card" role="dialog" aria-modal="true" aria-label="Dias seguidos" onClick={(e) => e.stopPropagation()}>
+        <button className="streak-x" onClick={onClose} aria-label="Fechar">
+          <X size={20} weight="bold" />
         </button>
-        <button className="btn gold big" disabled={!st.available} onClick={onClaim}>
-          Resgatar Dia {st.day}
-        </button>
+        <h2>Dias seguidos</h2>
+        <p className="small muted center">Abra o jogo todo dia. Perdeu um dia, recomeça.</p>
+        <div className="streak-days">
+          {STREAK_REWARDS.map((r, i) => {
+            const d = i + 1;
+            const done = d <= st.claimedDays;
+            const today = d === st.day && st.available;
+            return (
+              <div key={d} className={`sd ${done ? 'done' : ''} ${today ? 'today' : ''} ${r.chest ? 'big' : ''}`} style={r.chest ? { ['--tier' as string]: CHEST_COLOR.epico } : undefined}>
+                <small>Dia {d}</small>
+                {r.chest ? <ChestArt tier="epico" size={40} glow={CHEST_COLOR.epico} /> : <Coins n={r.coins} animate={false} />}
+                {done && <CheckCircle className="sd-ok" size={18} weight="fill" />}
+              </div>
+            );
+          })}
+        </div>
+        {st.available ? (
+          <button className="btn gold big streak-claim" onClick={onClaim}>
+            Resgatar
+          </button>
+        ) : (
+          <p className="small center streak-next">Volte amanhã para o Dia {(st.day % 7) + 1}.</p>
+        )}
       </div>
-    </Modal>
+    </div>,
+    document.body,
   );
 }

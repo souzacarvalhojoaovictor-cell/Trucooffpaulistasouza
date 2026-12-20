@@ -3,12 +3,13 @@ import { ownedAvatars } from '../../state/catalog';
 import type { SaveData } from '../../state/store';
 import { Header } from '../App';
 import { FloatingDecor } from '../design';
+import { ProfileTabs } from '../common';
 import { AccountPanel } from './Account';
 import { summarize } from '../../state/friends';
 import { localDate } from '../../state/store';
 import { FeaturedPicker, ProfileShowcase } from '../ProfileShowcase';
 
-export function ProfileScreen({ save, update, onBack, syncNow, flash }: { save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onBack: () => void; syncNow: () => Promise<void>; flash: (t: string) => void }) {
+export function ProfileScreen({ save, update, onBack, syncNow, flash, onStats }: { onStats?: () => void; save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onBack: () => void; syncNow: () => Promise<void>; flash: (t: string) => void }) {
   const [name, setName] = useState(save.profile?.name ?? '');
   const [picking, setPicking] = useState(false);
   const avatars = ownedAvatars(save.owned);
@@ -20,6 +21,7 @@ export function ProfileScreen({ save, update, onBack, syncNow, flash }: { save: 
     <div className="screen decor profile-screen">
       <FloatingDecor />
       <Header title="Perfil" onBack={onBack} />
+      {onStats && <ProfileTabs on="perfil" onProfile={() => {}} onStats={onStats} />}
       <ProfileShowcase p={me} onPickFeatured={() => setPicking(true)} />
       <AccountPanel save={save} onSynced={(s) => update(() => s)} syncNow={syncNow} flash={flash} />
       <label className="field">
@@ -31,7 +33,7 @@ export function ProfileScreen({ save, update, onBack, syncNow, flash }: { save: 
           onBlur={() => name.trim() && setProfile({ name: name.trim() })}
         />
       </label>
-      <p className="muted center small">Para trocar de avatar, vá ao Inventário ({avatars.length} {avatars.length === 1 ? 'liberado' : 'liberados'}).</p>
+      <p className="muted center small">Para trocar de avatar, vá à Coleção ({avatars.length} {avatars.length === 1 ? 'liberado' : 'liberados'}).</p>
       {picking && <FeaturedPicker save={save} onSave={(ids) => setProfile({ featured: ids })} onClose={() => setPicking(false)} />}
     </div>
   );

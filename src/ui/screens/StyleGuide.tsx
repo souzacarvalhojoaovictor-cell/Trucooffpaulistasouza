@@ -53,7 +53,7 @@ export function StyleGuide({ save }: { save: SaveData }) {
         <div className="sg-row" style={{ marginTop: 10 }}>
           <button className="btn primary">Aceitar</button>
           <button className="btn danger">Correr</button>
-          <button className="btn secondary">Inventário</button>
+          <button className="btn secondary">Coleção</button>
           <button className="btn">
             <ShoppingBagOpen size={20} weight="duotone" /> Loja
           </button>

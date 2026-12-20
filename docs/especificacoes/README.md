@@ -81,6 +81,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `72-resumo-completo-zip.md` | Resumo completo do jogo em zip (texto por tema + prints de telas, partida, Jornada, folhas de estéticos e animações em 3 quadros), fora do repositório. |
 | `73-v1-27-estetica-e-polimento.md` | v1.27 em 3 blocos: bugs (auto-fit de textos, sem "Decide você" no 1x1, abas do ranking, fichas atrás do título, trilha, pidão, inventário, estatísticas), visual (cartas maiores na mesa, perfil vitrine, fim de partida, inventário, gritos por raridade, tela grande, Jornada/Ranqueado/Baús) e novidades (compartilhar vitória, recompensa diária com sequência, vitrine de mítico e regra da Primeira Dama). |
 | `74-v1-28-amizade-ranking-global.md` | v1.28: "Decide você" no 1x1 da fase 48 da Jornada (rastrear o caminho), cartas do centro maiores na tela larga; pedidos de amizade (enviar/aceitar/recusar/cancelar, aba Pendentes, badge) e ranking global (top 100 + posição própria) no Firebase, com regras de segurança. |
+| `75-v1-29-menu-limpo.md` | v1.29: menu limpo (faixa fina no topo, JOGAR + 4 botões, faixa do evento), Inventário vira Coleção, Dias seguidos em janela automática 1x/dia, bolinhas só onde há algo, trilha de Natal (neve atrás, próximo prêmio brilhando, miniaturas), auto-fit sem quebrar palavra, animações da rodada por cima, Loja com ✓ dourado e ícones de modo padronizados. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

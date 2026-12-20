@@ -60,7 +60,7 @@ export function DailySlide({ save, onPlay }: { save: SaveData; onPlay: () => voi
   return (
     <div className={`hl-card hl-daily ${done ? 'done' : ''}`}>
       <span className="hl-art" aria-hidden>
-        <CalendarCheck size={54} weight="duotone" />
+        <CalendarCheck className="mode-ic" size={46} weight="duotone" />
       </span>
       <span className="hl-body">
         <small className="hl-kicker">DESAFIO DO DIA</small>

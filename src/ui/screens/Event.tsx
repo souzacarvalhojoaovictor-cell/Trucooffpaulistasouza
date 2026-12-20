@@ -104,7 +104,7 @@ export function EventSlide({ save, phase, onOpen, pending }: { save: SaveData; p
     <div className={`hl-card hl-event ev-${phase}`}>
       {pending && <span className="dot-new" aria-label="Prêmios do evento para resgatar" />}
       <span className="hl-art big" aria-hidden>
-        {rv ? <Sparkle size={64} weight="fill" /> : <Snowflake size={64} weight="duotone" />}
+        {rv ? <Sparkle className="mode-ic" size={46} weight="duotone" /> : <Snowflake className="mode-ic" size={46} weight="duotone" />}
       </span>
       <span className="hl-body">
         <small className="hl-kicker">EVENTO</small>
@@ -251,13 +251,15 @@ export function EventScreen({ save, update, flash, onBack, onPlay }: { save: Sav
             </span>
             {TRAIL_PRIZES.map((p) => {
               const got = trailPrizeClaimed(st, p.stars);
+              // pedido 75: o próximo prêmio ainda não resgatado brilha em dourado
+              const next = TRAIL_PRIZES.find((x) => !trailPrizeClaimed(st, x.stars))?.stars === p.stars;
               const ready = !got && total >= p.stars;
               const it = p.item ? itemById(p.item) : undefined;
               return (
                 <button
                   key={p.stars}
                   role="listitem"
-                  className={`tp ${got ? 'got' : ready ? 'ready' : ''}`}
+                  className={`tp ${got ? 'got' : ready ? 'ready' : ''} ${next ? 'next' : ''}`}
                   onClick={() =>
                     setPeek({
                       from: `Trilha · ${p.stars} biscoitos`,
@@ -272,7 +274,11 @@ export function EventScreen({ save, update, flash, onBack, onPlay }: { save: Sav
                   title={p.label}
                 >
                   <span className="tp-icon">
-                    {it ? <ItemThumb it={it} save={save} /> : p.chest ? <ChestArt tier={p.chest} size={34} /> : <Coins size={26} weight="duotone" />}
+                    {it?.kind === 'title' ? (
+                      <span className={`tp-titlebox r-${it.rarity}`}>
+                        <FitText min={7}>{it.name}</FitText>
+                      </span>
+                    ) : it ? <ItemThumb it={it} save={save} /> : p.chest ? <ChestArt tier={p.chest} size={34} /> : <Coins size={26} weight="duotone" />}
                   </span>
                   <small className="tp-label">{p.label}</small>
                   <b className="tp-stars">
@@ -347,6 +353,19 @@ export function EventScreen({ save, update, flash, onBack, onPlay }: { save: Sav
               );
             })}
           </ol>
+          {!natalOver && (() => {
+            // pedido 75: botão fixo para a fase atual (o card dela pode ficar fora da tela)
+            const cur = TRAIL_LEVELS.find((l) => trailUnlocked(st, l.id) && !trailStars(st, l.id)[0]);
+            if (!cur) return null;
+            const n = TRAIL_LEVELS.indexOf(cur) + 1;
+            return (
+              <div className="trail-sticky">
+                <button className="btn primary shine" onClick={() => onPlay(cur.id)}>
+                  Jogar fase {cur.id === EVENT_BOSS_ID ? 'final' : n}
+                </button>
+              </div>
+            );
+          })()}
           {peek && createPortal(<PrizePeek peek={peek} save={save} onClose={() => setPeek(null)} />, document.body)}
           {reveal && createPortal(
             <Modal onClose={() => setReveal(null)} className="trail-reveal">

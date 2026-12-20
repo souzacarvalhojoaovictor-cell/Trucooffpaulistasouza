@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react';
+import { ProfileTabs } from '../common';
 import { emptyStats, type ModeKey, type ModeStats, type SaveData } from '../../state/store';
 import { Header } from '../App';
 import { FloatingDecor } from '../design';
@@ -16,7 +17,7 @@ function sum(save: SaveData): ModeStats {
   return t;
 }
 
-export function StatsScreen({ save, onBack, onRivals }: { save: SaveData; onBack: () => void; onRivals: () => void }) {
+export function StatsScreen({ save, onBack, onRivals, onProfile }: { save: SaveData; onBack: () => void; onRivals: () => void; onProfile?: () => void }) {
   const [tab, setTab] = useState<'total' | ModeKey>('total');
   const s = tab === 'total' ? sum(save) : save.stats[tab];
   const pct = s.games ? Math.round((s.wins / s.games) * 100) : 0;
@@ -35,7 +36,8 @@ export function StatsScreen({ save, onBack, onRivals }: { save: SaveData; onBack
   return (
     <div className="screen decor stats-screen">
       <FloatingDecor />
-      <Header title="Estatísticas" onBack={onBack} />
+      <Header title={onProfile ? 'Perfil' : 'Estatísticas'} onBack={onBack} />
+      {onProfile && <ProfileTabs on="stats" onProfile={onProfile} onStats={() => {}} />}
       <div className="tabs">
         {(['total', '1x1', '2x2', '3x3'] as const).map((t) => (
           <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>

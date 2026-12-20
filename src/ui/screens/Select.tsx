@@ -3,8 +3,7 @@
  * Os cartões ocupam a altura disponível; fundo animado igual ao do menu.
  */
 import { rankedState, rankLabel } from '../../state/ranked';
-import { RankBadge } from '../common';
-import { ArrowClockwise, Club, Diamond, Globe, Heart, LockSimple, MapTrifold, Robot, Spade } from '@phosphor-icons/react';
+import { ArrowClockwise, Club, Diamond, Globe, Heart, LockSimple, MapTrifold, Robot, Spade, Cards, PokerChip, Medal } from '@phosphor-icons/react';
 import type { CSSProperties, ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import type { Level } from '../../bots/ai';
@@ -327,11 +326,11 @@ export function PlayChoice({
       )}
       <HighlightCarousel slides={slides} />
       <div className="mode-grid">
-        {card('journey-card', <MapTrifold size={46} weight="duotone" />, 'JORNADA', journeyLine, onJourney, dots.journey)}
-        {card('normal-card', <MiniTable players={4} />, 'NORMAL', `até ${NORMAL_DAILY_CAP} moedas/dia`, onNormal, dots.normal)}
+        {card('journey-card', <MapTrifold className="mode-ic" size={46} weight="duotone" />, 'JORNADA', journeyLine, onJourney, dots.journey)}
+        {card('normal-card', <Cards className="mode-ic" size={46} weight="duotone" />, 'NORMAL', `até ${NORMAL_DAILY_CAP} moedas/dia`, onNormal, dots.normal)}
         {card(
           'bet-card',
-          <ChipStack stake={50} />,
+          <PokerChip className="mode-ic" size={46} weight="duotone" />,
           'APOSTADO',
           <>
             Saldo <Coins n={save.coins} animate={false} />
@@ -339,7 +338,7 @@ export function PlayChoice({
           onApostado,
           dots.apostado,
         )}
-        {card('ranked-card', <RankBadge points={rs.points} size={48} />, 'RANQUEADO', `${rankLabel(rs.points)} · ${rs.points} PR`, onRanked, dots.ranked)}
+        {card('ranked-card', <Medal className="mode-ic" size={46} weight="duotone" />, 'RANQUEADO', `${rankLabel(rs.points)} · ${rs.points} PR`, onRanked, dots.ranked)}
       </div>
     </div>
   );

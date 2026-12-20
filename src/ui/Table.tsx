@@ -786,7 +786,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                 left: x,
                 top: y,
                 width: lay.cardW,
-                zIndex: 10 + i,
+                // pedido 75: enquanto a animação da manilha roda, a carta fica por cima de avatares e placar
+                zIndex: mfx ? 62 + i : 10 + i,
                 ['--from-x' as string]: `${(pp.x / 100) * feltSize.w - x}px`,
                 ['--from-y' as string]: `${(pp.y / 100) * feltSize.h - y}px`,
               }}

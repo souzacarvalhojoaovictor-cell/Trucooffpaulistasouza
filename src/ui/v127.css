@@ -14,7 +14,9 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   line-height: 1.12;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  hyphens: none;
 }
 
 /* chips embaixo da mesa: nunca passam da borda; sem espaço, empilham */
@@ -58,7 +60,8 @@
 }
 .rarity-tag {
   max-width: 100%;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: keep-all;
 }
 
 /* objetivos do desafio no carrossel: um por linha, sem cortar */
@@ -393,13 +396,15 @@
 .pvs-ach b {
   font-size: 0.8rem;
   color: #fff;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: keep-all;
 }
 .pvs-ach small {
   font-size: 0.66rem;
   opacity: 0.8;
   color: inherit;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: keep-all;
 }
 .pvs-bar {
   display: block;
@@ -432,7 +437,8 @@
   font-size: 0.62rem;
   color: var(--rar);
   text-transform: uppercase;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: keep-all;
   text-align: center;
 }
 .pvs-rar small {
@@ -881,3 +887,76 @@
 .gl-me .fr-row { width: 100%; border: 2px solid #f3d98b; }
 .pend-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin: 4px 0; border-radius: 12px; background: rgba(0, 0, 0, .3); }
 .pend-row b { flex: 1; }
+
+/* ======================= pedido 75 (v1.29): menu limpo ======================= */
+.menu-clean { gap: 8px; }
+.menu-top { flex: none; display: flex; align-items: center; gap: 8px; padding: calc(var(--safe-t, 0px) + 4px) 4px 2px; min-height: 40px; background: none; }
+.menu-top .spacer { flex: 1; }
+.mt-me { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 2px 8px 2px 2px; border: 0; border-radius: 999px; background: none; color: inherit; }
+.mt-name { max-width: 34vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+.mt-streak { display: inline-flex; align-items: center; gap: 3px; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(255, 140, 60, .6); background: rgba(255, 110, 30, .18); color: #ffb36a; font-weight: 800; font-size: 14px; }
+.mt-gear { display: grid; place-items: center; width: 38px; height: 38px; border: 0; border-radius: 50%; background: none; color: #f3d98b; }
+.event-strip { position: relative; flex: none; display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 30px; padding: 4px 12px; border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, .45); background: rgba(120, 10, 20, .45); color: #fff3d6; font-size: 13px; }
+.event-strip .dot-new { position: absolute; top: -3px; right: 8px; }
+.menu-clean .daily-banner { min-height: 34px; padding: 5px 12px; font-size: 13px; }
+.menu-clean .menu-panel { margin-top: 0; padding: 12px 12px 12px; }
+.menu-clean .logo-wrap { transform: scale(.86); transform-origin: 50% 30%; margin: -6px 0 -10px; }
+.menu-row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+.menu-row4 .btn { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 64px; padding: 6px 2px; font-size: 12.5px; }
+.menu-row4 .btn .dot-new, .menu-row4 .btn .chest-count { position: absolute; top: 4px; right: 6px; }
+.play-main .dot-new { display: none !important; }
+
+/* Dias seguidos: janela por cima de tudo, uma moldura só, sem rolagem */
+.streak-backdrop { position: fixed !important; inset: 0; z-index: 900; display: grid; place-items: center; padding: 16px; }
+.streak-card { position: relative; width: min(380px, 100%); max-height: calc(100dvh - 32px); overflow: hidden; padding: 16px 14px 14px; border-radius: 20px;
+  background: radial-gradient(circle at 50% 0%, #1e5a3a, #0b2a1a 70%); border: 2px solid #d4af37; box-shadow: 0 20px 50px rgba(0, 0, 0, .6); }
+.streak-card h2 { margin: 0 0 2px; text-align: center; }
+.streak-x { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .3); color: #fff; }
+.streak-card .streak-days { margin: 10px 0 12px; }
+.streak-card .sd { min-height: 64px; }
+.streak-card .sd.big { border: 2px solid var(--tier) !important; background: radial-gradient(circle, color-mix(in srgb, var(--tier) 35%, transparent), rgba(0, 0, 0, .35)) !important; }
+.streak-claim { width: 100%; white-space: nowrap; }
+.streak-next { margin: 0; opacity: .85; }
+
+/* pedido 75: partículas decorativas sempre ATRÁS do conteúdo e mais fracas (jogo todo) */
+.screen:has(> .ev-snow), .screen:has(> .floating-decor) { isolation: isolate; }
+.screen > .ev-snow, .screen > .floating-decor { z-index: -1 !important; }
+.ev-snow { opacity: .55; }
+.ev-snow i { text-shadow: none !important; }
+.floating-decor i { opacity: .32 !important; }
+
+/* trilha de Natal */
+.ev-sub small { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif !important; font-weight: 400 !important; font-style: normal;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; }
+.tp.next { opacity: 1; border-color: #ffd76a !important; box-shadow: 0 0 0 1px #ffd76a, 0 0 16px rgba(255, 215, 106, .6); animation: tp-next 1.8s ease-in-out infinite; }
+@keyframes tp-next { 50% { box-shadow: 0 0 0 1px #ffd76a, 0 0 26px rgba(255, 215, 106, .9); } }
+.tp.got { opacity: .45; filter: saturate(.6); }
+.tp.got .tp-stars svg { color: #ffd76a; }
+.tp .tp-icon { overflow: visible !important; height: 42px !important; }
+.tp .tp-icon > .table-thumb { width: 60px !important; max-width: 60px !important; max-height: none !important; height: 40px; border-radius: 8px; }
+.tp .tp-icon > .table-thumb .tt-cards .card, .tp .tp-icon > .table-thumb .tt-cards .card-back { width: 13px; }
+.tp-titlebox { display: flex; align-items: center; justify-content: center; width: 60px !important; max-width: 60px !important; height: 34px; padding: 2px 4px; box-sizing: border-box; border-radius: 8px;
+  background: linear-gradient(180deg, rgba(212, 175, 55, .3), rgba(0, 0, 0, .4)); border: 1px solid rgba(212, 175, 55, .6); color: #ffe9b0; font-weight: 700; font-size: 11px; text-align: center; }
+.trail-sticky { position: sticky; bottom: 0; z-index: 5; padding: 8px 0 calc(var(--safe-b, 0px) + 8px); background: linear-gradient(0deg, rgba(10, 4, 6, .95) 60%, transparent); }
+.trail-sticky .btn { width: 100%; }
+
+/* pedido 75: animações curtas da rodada sempre por cima (avatares, cartas, placar) — com ou sem kit */
+.felt .played.mfx-hit, .felt .played.zap-hit { z-index: 62 !important; }
+.felt .played.winner { z-index: 26; }
+.felt .mfx, .felt .zap-scene { z-index: 63; }
+.table-toast, .online-notice { z-index: 70 !important; }
+.bubble-stack, .seat:has(.bubble-stack .bubble) { z-index: 64 !important; }
+.flying { z-index: 66 !important; }
+
+/* pedido 75: Loja/Coleção — ✓ dourado no lugar do carimbo vermelho e do selo verde */
+.gold-check { position: absolute; top: 5px; right: 5px; z-index: 4; display: inline-flex; align-items: center; gap: 3px; color: #ffd76a; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .7)); }
+.gold-check.equipped { padding: 1px 7px 1px 3px; border-radius: 999px; background: rgba(20, 12, 0, .75); border: 1px solid #d4af37; font-size: .6rem; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; }
+.shelf-item.sold > :not(.gold-check) { filter: saturate(.45) brightness(.75) !important; opacity: .7; }
+.shelf-item.is-equipped { outline: 2px solid #d4af37 !important; }
+.equipped-badge { color: #2a1d06 !important; background: linear-gradient(180deg, #ffe9a6, #d4af37) !important; box-shadow: 0 0 0 1.5px #6a4a10, 0 2px 6px rgba(0, 0, 0, .45) !important; }
+.equipped-badge::before { content: '✓ '; }
+
+/* pedido 75: ícones dos modos no mesmo estilo (dourado, mesmo traço dos ícones do menu) */
+.mode-ic { color: #f3d98b; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .5)); }
+.mode-tile .mt-art { display: grid; place-items: center; height: 54px; }

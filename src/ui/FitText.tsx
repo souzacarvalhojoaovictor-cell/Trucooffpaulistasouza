@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'rea
 
 /**
  * Pedido 73: auto-fit de texto em caixa fixa. Diminui a fonte até caber; no mínimo legível,
- * quebra em até 2 linhas (o resto vira reticências).
+ * quebra em até 2 linhas, só entre palavras (pedido 75: nunca no meio de uma palavra).
  */
 export function fitElement(el: HTMLElement, min = 9) {
   const base = Number(el.dataset.fitBase || 0) || parseFloat(getComputedStyle(el).fontSize) || 14;
@@ -16,7 +16,16 @@ export function fitElement(el: HTMLElement, min = 9) {
     fs = Math.max(min, fs - Math.max(0.5, (fs - min) / 6));
     el.style.fontSize = `${fs}px`;
   }
-  if (over()) el.classList.add('fit-wrap');
+  if (!over()) return;
+  // pedido 75: nunca quebrar no meio de uma palavra. Uma palavra só: continua diminuindo.
+  // Várias palavras: quebra entre palavras (2 linhas) e, se uma palavra ainda não couber, diminui mais.
+  const words = (el.textContent ?? '').trim().split(/\s+/).length;
+  if (words > 1) el.classList.add('fit-wrap');
+  const floor = Math.max(6, min * 0.6);
+  while (over() && fs > floor) {
+    fs = Math.max(floor, fs - 0.5);
+    el.style.fontSize = `${fs}px`;
+  }
 }
 
 export function FitText({ children, min = 9, className = '', style, title }: { children: ReactNode; min?: number; className?: string; style?: CSSProperties; title?: string }) {

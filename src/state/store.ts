@@ -105,6 +105,8 @@ export interface SaveData {
   mythic?: import('./mythic').MythicSave;
   /** Conquistas míticas já mostradas na cena de desbloqueio. */
   mythicSeen?: string[];
+  /** Pedido 75: itens da Coleção já vistos (bolinha de item novo). */
+  collectionSeen?: string[];
   /** Marca de cada envio para a nuvem: confirma se o último envio chegou mesmo sem resposta. */
   syncRev?: string;
 }
@@ -253,6 +255,8 @@ export function migrate(raw: unknown): SaveData {
   if (r.profile?.avatar && !(r.owned ?? []).includes(`avatar:${r.profile.avatar}`)) r.owned = [...(r.owned ?? []), `avatar:${r.profile.avatar}`];
   const stats = { ...base.stats };
   for (const m of ['1x1', '2x2', '3x3'] as ModeKey[]) stats[m] = { ...emptyStats(), ...(r.stats?.[m] ?? {}) };
+  // pedido 75: save sem o campo → o que já tinha conta como visto
+  if (!Array.isArray(r.collectionSeen)) r.collectionSeen = [...(r.owned ?? [])];
   return reconcile({
     ...base,
     ...r,

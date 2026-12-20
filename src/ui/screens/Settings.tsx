@@ -73,7 +73,7 @@ export function SettingsPanel({ settings, onChange, inGame = false }: { settings
   );
 }
 
-export function SettingsScreen({ save, update, onBack, flash, onReset, syncNow, onCredits }: { onCredits: () => void; syncNow: () => Promise<void>; save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onBack: () => void; flash: (t: string) => void; onReset: () => void }) {
+export function SettingsScreen({ save, update, onBack, flash, onReset, syncNow, onCredits, onTutorial }: { onTutorial?: () => void; onCredits: () => void; syncNow: () => Promise<void>; save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onBack: () => void; flash: (t: string) => void; onReset: () => void }) {
   const [confirm, setConfirm] = useState(0);
   const [redeem, setRedeem] = useState(false);
   return (
@@ -85,6 +85,11 @@ export function SettingsScreen({ save, update, onBack, flash, onReset, syncNow, 
         <Gift size={20} weight="duotone" /> Resgatar código
       </button>
       {redeem && <RedeemModal save={save} update={update} onClose={() => setRedeem(false)} />}
+      {onTutorial && (
+        <button className="btn" onClick={onTutorial}>
+          Como jogar
+        </button>
+      )}
       <button className="btn" onClick={onCredits}>
         Créditos
       </button>

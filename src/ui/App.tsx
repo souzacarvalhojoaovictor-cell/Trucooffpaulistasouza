@@ -22,22 +22,21 @@ import {
   ArrowLeft,
   Backpack,
   Cards,
-  ChartBar,
   UsersThree,
-  GearSix,
   Gift,
   Globe,
-  GraduationCap,
   ShoppingBagOpen,
   Trophy,
-  UserCircle,
 } from '@phosphor-icons/react';
 import { TopBar } from './common';
 import { MenuSide } from './MenuSide';
+import { MenuTop } from './MenuTop';
+import { localDate } from '../state/store';
+import { markCollectionSeen, newItems } from '../state/collectionNew';
 import { publishRanking, watchReceived } from '../social/social';
 import { connectSocial } from '../social/socialDb';
 import { StreakModal } from './screens/Streak';
-import { claimStreak, streakStatus, touchStreak } from '../state/loginStreak';
+import { autoOpenStreak, claimStreak, streakStatus, touchStreak } from '../state/loginStreak';
 import { shareCardData, shareVictory } from './shareVictory';
 import { FloatingDecor, Logo } from './design';
 import { StyleGuide } from './screens/StyleGuide';
@@ -66,11 +65,10 @@ import { activeSetBonus, equipItems } from '../state/themes';
 import { JourneyCredits, JourneyEnd, JourneyMap, ModifierBadges } from './screens/Journey';
 import { MissionsScreen } from './screens/Missions';
 import { EventScreen, EventSlide, LogoLights, Snow } from './screens/Event';
-import { applyEventMatch, applyTrail, claimableEvent, EVENT_BOSS_ID, eventPhase } from '../state/event';
+import { applyEventMatch, applyTrail, claimableEvent, EVENT_BOSS_ID, eventEnds, eventPhase } from '../state/event';
 import { isEventLevel } from '../state/journey';
 import { applyDaily, dailyChallenge, DAILY_ID, type DailyResult } from '../state/daily';
 import { DailyEnd, DailySlide } from './screens/Daily';
-import { dailyDone } from '../state/daily';
 import { TutorialIntro } from './screens/Tutorial';
 import { Table } from './Table';
 import { MythicUnlock } from './MythicUnlock';
@@ -255,7 +253,7 @@ export function App() {
     const r = settleSeason(save);
     if (r.save === save) return;
     update((s) => settleSeason(s).save);
-    if (r.prize) flash(`Temporada encerrada: ${r.prize.division.name}! Moldura e baú no seu inventário.`);
+    if (r.prize) flash(`Temporada encerrada: ${r.prize.division.name}! Moldura e baú na sua Coleção.`);
   }, [save, update]);
   // troca de dia com o app aberto
   useEffect(() => {
@@ -676,7 +674,20 @@ export function App() {
   const daily = dailyAvailable(save);
   // v1.27 (3.2): sequência de dias — aparece sozinha 1x por dia ao abrir (no menu)
   const streak = streakStatus(save);
-  const [streakHidden, setStreakHidden] = useState(false);
+  // pedido 75: a janela abre sozinha só na 1ª abertura do dia; o selo 🔥 reabre para ver
+  const [streakHidden, setStreakHidden] = useState(() => {
+    try {
+      return !autoOpenStreak({ get: (k) => localStorage.getItem(k), set: (k, v) => localStorage.setItem(k, v) });
+    } catch {
+      return false;
+    }
+  });
+  const [streakView, setStreakView] = useState(false);
+  // pedido 75: abrir a Coleção marca os itens novos como vistos (some a bolinha)
+  useEffect(() => {
+    if (screen.id === 'inventory') update((s) => markCollectionSeen(s));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [screen.id]);
   // pedido 74: número de pedidos de amizade recebidos (badge no botão Amigos)
   const [friendReqs, setFriendReqs] = useState(0);
   useEffect(() => {
@@ -722,12 +733,20 @@ export function App() {
             }}
           />
         );
-      case 'menu':
+      case 'menu': {
+        const evEnd = evPhase === 'natal' ? eventEnds().natal : eventEnds().fim;
+        const evDays = Math.max(1, Math.ceil((evEnd.getTime() - Date.now()) / 86400000));
         return (
-          <div className={`screen menu ${evPhase !== 'fora' ? `ev-${evPhase}` : ''}`}>
+          <div className={`screen menu menu-clean ${evPhase !== 'fora' ? `ev-${evPhase}` : ''}`}>
             <FloatingDecor />
             {evPhase !== 'fora' && <Snow />}
-            <TopBar save={save} />
+            <MenuTop
+              save={save}
+              streakDay={!streak.available && save.loginStreak?.last === localDate() ? save.loginStreak!.day : null}
+              onProfile={() => setScreen({ id: 'profile' })}
+              onStreak={() => setStreakView(true)}
+              onSettings={() => setScreen({ id: 'settings' })}
+            />
             {daily && (
               <button
                 className="daily-banner"
@@ -763,6 +782,12 @@ export function App() {
                 <Globe size={20} weight="duotone" /> {i.fromName} te chamou para jogar {i.mode} online <b>Entrar</b>
               </button>
             ))}
+            {evPhase !== 'fora' && (
+              <button className="event-strip" onClick={() => setScreen({ id: 'event' })}>
+                <b>{evPhase === 'reveillon' ? 'Réveillon no Boteco' : 'Natal no Boteco'}</b> · {evDays}d
+                {claimableEvent(save) > 0 && <span className="dot-new" aria-label="Prêmio do evento para resgatar" />}
+              </button>
+            )}
             <div className="menu-panel">
               <div className="logo-wrap">
                 {evPhase !== 'fora' && <LogoLights />}
@@ -772,9 +797,8 @@ export function App() {
                 <button className="btn big primary shine play-main" onClick={() => setScreen({ id: 'play' })}>
                   <Cards size={34} weight="duotone" />
                   JOGAR
-                  {(!dailyDone(save) || claimableEvent(save) > 0) && <span className="dot-new" aria-label="Desafio do dia ou prêmio do evento esperando" />}
                 </button>
-                <div className="menu-grid g4">
+                <div className="menu-row4">
                   <button className="btn" onClick={() => setScreen({ id: 'missions' })}>
                     <Trophy size={24} weight="duotone" /> Missões
                     {save.chests.length > 0 ? (
@@ -787,19 +811,8 @@ export function App() {
                     <ShoppingBagOpen size={24} weight="duotone" /> Loja
                   </button>
                   <button className="btn" onClick={() => setScreen({ id: 'inventory', from: 'menu' })}>
-                    <Backpack size={24} weight="duotone" /> Inventário
-                  </button>
-                  <button className="btn" onClick={() => setScreen({ id: 'stats' })}>
-                    <ChartBar size={24} weight="duotone" /> Estatísticas
-                  </button>
-                  <button className="btn" onClick={() => setScreen({ id: 'tutorial' })}>
-                    <GraduationCap size={24} weight="duotone" /> Tutorial
-                  </button>
-                  <button className="btn" onClick={() => setScreen({ id: 'profile' })}>
-                    <UserCircle size={24} weight="duotone" /> Perfil
-                  </button>
-                  <button className="btn" onClick={() => setScreen({ id: 'settings' })} aria-label="Configurações">
-                    <GearSix size={24} weight="duotone" /> Ajustes
+                    <Backpack size={24} weight="duotone" /> Coleção
+                    {newItems(save).length > 0 && <span className="dot-new" aria-label="Itens novos na Coleção" />}
                   </button>
                   <button className="btn" onClick={() => setScreen({ id: 'friends' })}>
                     <UsersThree size={24} weight="duotone" /> Amigos
@@ -812,10 +825,13 @@ export function App() {
                 </div>
               </div>
             </div>
-            {save.profile && streak.available && !streakHidden && (
+            {save.profile && ((streak.available && !streakHidden) || streakView) && (
               <StreakModal
                 st={streak}
-                onClose={() => setStreakHidden(true)}
+                onClose={() => {
+                  setStreakHidden(true);
+                  setStreakView(false);
+                }}
                 onClaim={() => {
                   const r = claimStreak(saveRef.current);
                   if (r.coins || r.chest) {
@@ -824,6 +840,7 @@ export function App() {
                     flash(r.chest ? 'Dia 7: Baú Épico! Abra em Missões › Baús' : `Dia ${r.day}: +${r.coins} moedas!`);
                   }
                   setStreakHidden(true);
+                  setStreakView(false);
                 }}
               />
             )}
@@ -838,6 +855,7 @@ export function App() {
             />
           </div>
         );
+      }
       case 'play': {
         const last = save.lastSetup;
         const lastLevel = last?.kind === 'jornada' && last.journey ? levelById(last.journey) : undefined;
@@ -1056,23 +1074,23 @@ export function App() {
       case 'rivals':
         return <RivalsScreen save={save} onBack={() => setScreen({ id: 'stats' })} />;
       case 'stats':
-        return <StatsScreen save={save} onBack={() => setScreen({ id: 'menu' })} onRivals={() => setScreen({ id: 'rivals' })} />;
+        return <StatsScreen save={save} onBack={() => setScreen({ id: 'menu' })} onRivals={() => setScreen({ id: 'rivals' })} onProfile={() => setScreen({ id: 'profile' })} />;
       case 'tutorial':
         return (
           <TutorialIntro
-            onBack={() => setScreen({ id: 'menu' })}
+            onBack={() => setScreen({ id: 'settings' })}
             onPractice={() => startGame({ mode: '2x2', level: 'facil', aggressive: false, stake: null, tutorial: true })}
           />
         );
       case 'profile':
-        return <ProfileScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} syncNow={syncNow} flash={flash} />;
+        return <ProfileScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} syncNow={syncNow} flash={flash} onStats={() => setScreen({ id: 'stats' })} />;
       case 'settings':
-        return <SettingsScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} flash={flash} onReset={() => setScreen({ id: 'onboarding' })} syncNow={syncNow} onCredits={() => setScreen({ id: 'credits' })} />;
+        return <SettingsScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} flash={flash} onReset={() => setScreen({ id: 'onboarding' })} syncNow={syncNow} onCredits={() => setScreen({ id: 'credits' })} onTutorial={() => setScreen({ id: 'tutorial' })} />;
       case 'credits':
         return <Credits onBack={() => setScreen({ id: 'menu' })} />;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [screen, save, daily, toClaim, gifts, giftMe, playOnline, onlineBusy, invites, resumeCode]);
+  }, [screen, save, daily, toClaim, gifts, giftMe, playOnline, onlineBusy, invites, resumeCode, streakHidden, streakView, friendReqs]);
 
   // cena de desbloqueio mítico: nunca no meio da partida
   const mythScene = screen.id === 'game' || screen.id === 'lobby' || screen.id === 'onboarding' || screen.id === 'tutorial' ? null : (pendingMythicScenes(save)[0] ?? null);

@@ -74,3 +74,11 @@ export function mergeStreak(a?: LoginStreak, b?: LoginStreak): LoginStreak | und
   const w = a.last >= b.last ? a : b;
   return { ...w, maxSeen: a.maxSeen > b.maxSeen ? a.maxSeen : b.maxSeen };
 }
+
+/** Pedido 75: a janela abre sozinha só na 1ª abertura do dia (true = abrir agora). */
+export function autoOpenStreak(store: { get: (k: string) => string | null; set: (k: string, v: string) => void }, today = localDate()): boolean {
+  const k = 'truco-offline:sequencia-vista';
+  if (store.get(k) === today) return false;
+  store.set(k, today);
+  return true;
+}
