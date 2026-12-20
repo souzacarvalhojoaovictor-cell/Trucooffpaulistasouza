@@ -97,7 +97,25 @@ export function tableLayout(W: number, H: number, n: number): TableLayout {
   // pedido 73: cartas jogadas bem maiores (usam o centro livre); em tela grande crescem com a mesa
   const big = Math.min(1.6, Math.max(1, Math.min(W / 390, H / 520)));
   const played: { x: number; y: number }[] = Array.from({ length: n }, () => ({ x: cx, y: cy }));
-  if (n === 2) {
+  // pedido 74: mesa deitada e larga (tablet/PC): o espaço livre é na horizontal — cartas lado a lado e maiores
+  const land = W >= 1.6 * H && W >= 600;
+  const bigL = Math.min(1.8, Math.max(1, H / 300));
+  if (land && n === 2) {
+    cardW = Math.min(96 * bigL, (zW - 3 * GAP) / 2, (zH - 2 * GAP) / 1.4 / 1.12);
+    const d = (cardW + 2 * GAP) / 2;
+    const dy = cardW * 1.4 * 0.06;
+    played[0] = { x: cx - d, y: cy + dy };
+    played[1] = { x: cx + d, y: cy - dy };
+  } else if (land && n === 4) {
+    // em linha: adversário da esquerda, você, parceiro, adversário da direita
+    cardW = Math.min(74 * bigL, (zW - 5 * GAP) / 4, (zH - 2 * GAP) / 1.4 / 1.2);
+    const d = cardW + GAP;
+    const dy = cardW * 1.4 * 0.1;
+    played[3] = { x: cx - 1.5 * d, y: cy };
+    played[0] = { x: cx - 0.5 * d, y: cy + dy };
+    played[2] = { x: cx + 0.5 * d, y: cy - dy };
+    played[1] = { x: cx + 1.5 * d, y: cy };
+  } else if (n === 2) {
     cardW = Math.min(96 * big, zW - 2 * GAP, (zH - 3 * GAP) / 2 / 1.4);
     const dy = (cardW * 1.4 + GAP) / 2;
     played[0] = { x: cx, y: cy + dy };
@@ -114,7 +132,7 @@ export function tableLayout(W: number, H: number, n: number): TableLayout {
     played[3] = { x: cx - d, y: cy };
   } else {
     // duas fileiras de três: em cima os de longe, embaixo os de perto
-    cardW = Math.min(60 * big, (zW - 2 * GAP) / 3, (zH - GAP) / 2 / 1.4);
+    cardW = Math.min(60 * (land ? bigL : big), (zW - 2 * GAP) / 3, (zH - GAP) / 2 / 1.4);
     const ch = cardW * 1.4;
     const d = cardW + GAP;
     const dy = (ch + GAP) / 2;

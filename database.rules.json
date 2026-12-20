@@ -57,6 +57,111 @@
           ".write": "auth != null"
         }
       }
+    },
+    "names": {
+      ".read": "auth != null",
+      "$name": {
+        ".write": "auth != null && !data.exists() && newData.val() === auth.uid && $name + '@jogadores.truco-paulista.app' === auth.token.email",
+        ".validate": "newData.isString() && $name.matches(/^[a-z0-9_.-]{3,20}$/)"
+      }
+    },
+    "users": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && $uid === auth.uid && newData.exists()",
+        ".validate": "newData.child('name').val() + '@jogadores.truco-paulista.app' === auth.token.email && (!data.exists() || newData.child('since').val() === data.child('since').val()) && newData.child('since').val() <= now"
+      }
+    },
+    "profiles": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && $uid === auth.uid",
+        ".validate": "newData.child('username').val() + '@jogadores.truco-paulista.app' === auth.token.email"
+      }
+    },
+    "requests": {
+      "$to": {
+        ".read": "auth != null && $to === auth.uid",
+        "$from": {
+          ".write": "auth != null && (($from === auth.uid && $from !== $to && !data.exists() && newData.exists() && root.child('users/' + $to).exists() && !root.child('friends/' + $from + '/' + $to).exists()) || (!newData.exists() && ($to === auth.uid || $from === auth.uid)))",
+          ".validate": "newData.child('name').val() + '@jogadores.truco-paulista.app' === auth.token.email && newData.child('at').val() === now"
+        }
+      }
+    },
+    "outbox": {
+      "$from": {
+        ".read": "auth != null && $from === auth.uid",
+        "$to": {
+          ".write": "auth != null && (($from === auth.uid && (!newData.exists() || !data.exists())) || ($to === auth.uid && !newData.exists()))",
+          ".validate": "newData.child('name').val() === root.child('users/' + $to + '/name').val() && newData.child('at').val() === now"
+        }
+      }
+    },
+    "friends": {
+      "$uid": {
+        ".read": "auth != null && $uid === auth.uid",
+        "$other": {
+          ".write": "auth != null && (($uid === auth.uid && (!newData.exists() || data.exists() || root.child('requests/' + $uid + '/' + $other).exists())) || ($other === auth.uid && (!newData.exists() || root.child('requests/' + $other + '/' + $uid).exists())))",
+          ".validate": "newData.isString() && newData.val() === root.child('users/' + $other + '/name').val()"
+        }
+      }
+    },
+    "unfriended": {
+      "$to": {
+        ".read": "auth != null && $to === auth.uid",
+        "$from": {
+          ".write": "auth != null && (($from === auth.uid && newData.exists()) || ($to === auth.uid && !newData.exists()))",
+          ".validate": "newData.val() + '@jogadores.truco-paulista.app' === auth.token.email"
+        }
+      }
+    },
+    "ranking": {
+      "$season": {
+        ".read": "auth != null",
+        ".indexOn": [
+          "pts"
+        ],
+        "$uid": {
+          ".write": "auth != null && $uid === auth.uid && newData.exists()",
+          ".validate": "$season.matches(/^[0-9]{4}-[0-9]{2}$/) && newData.hasChildren(['name','pts','wins','since','at']) && newData.child('name').val() + '@jogadores.truco-paulista.app' === auth.token.email && newData.child('at').val() === now && newData.child('pts').val() >= 0 && newData.child('wins').val() >= 0 && (!data.exists() ? (newData.child('pts').val() <= 1000 && newData.child('wins').val() <= 500 && newData.child('since').val() === now) : (newData.child('since').val() === data.child('since').val() && ((newData.child('pts').val() === data.child('pts').val() && newData.child('wins').val() === data.child('wins').val()) || (now - data.child('at').val() >= 60000 && ((newData.child('wins').val() === data.child('wins').val() + 1 && newData.child('pts').val() > data.child('pts').val() && newData.child('pts').val() <= data.child('pts').val() + 35) || (newData.child('wins').val() === data.child('wins').val() && newData.child('pts').val() < data.child('pts').val() && newData.child('pts').val() >= data.child('pts').val() - 15))))))",
+          "name": {
+            ".validate": "newData.isString()"
+          },
+          "avatar": {
+            ".validate": "newData.isString() && newData.val().length < 60"
+          },
+          "frame": {
+            ".validate": "newData.isString() && newData.val().length < 60"
+          },
+          "title": {
+            ".validate": "newData.isString() && newData.val().length < 60"
+          },
+          "pts": {
+            ".validate": "newData.isNumber()"
+          },
+          "wins": {
+            ".validate": "newData.isNumber()"
+          },
+          "since": {
+            ".validate": "newData.isNumber()"
+          },
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "rankHist": {
+      "$season": {
+        ".read": "auth != null",
+        "$pts": {
+          ".write": "auth != null && auth.token.email != null && (newData.exists() || data.val() === 1)",
+          ".validate": "newData.isNumber() && (data.exists() ? (newData.val() - data.val() === 1 || data.val() - newData.val() === 1) : newData.val() === 1)"
+        }
+      }
     }
   }
 }

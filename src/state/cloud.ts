@@ -234,6 +234,14 @@ export async function createAccount(username: string, password: string, local: S
   return local;
 }
 
+/** Confere a senha da conta (pedido 74: antes de ativar amigos/ranking global neste aparelho). */
+export async function verifyPassword(username: string, password: string): Promise<boolean> {
+  if (!cloudConfigured()) return false;
+  const got = await readUser(username);
+  if (!got) return false;
+  return (await hashPassword(password, got.file.salt, got.file.iterations || ITER)) === got.file.hash;
+}
+
 /** Entra e junta o progresso deste aparelho com o da conta (primeiro login envia o local). */
 export async function login(username: string, password: string, local: SaveData, keep: boolean): Promise<SaveData> {
   if (!cloudConfigured()) throw new CloudError('Contas ainda não configuradas neste site.');

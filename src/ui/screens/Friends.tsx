@@ -9,6 +9,9 @@ import { localDate, type SaveData } from '../../state/store';
 import { Header } from '../App';
 import { Avatar, Modal, PlayerName, TitleBadge } from '../common';
 import { FloatingDecor } from '../design';
+import { ActivateSocial, GlobalTab, PendingTab, SEND_MSG, useSocial } from './SocialTabs';
+import { friendsOf, publishProfile, sendRequest, takeUnfriended, uidOf, unfriend, watchReceived } from '../../social/social';
+import { socialConfigured } from '../../social/socialDb';
 
 /** Resumos de exemplo só para conferir a tela no ambiente de desenvolvimento. */
 export function demoSummaries(): PublicSummary[] {
@@ -49,6 +52,37 @@ export function FriendsScreen({ save, update, onBack, onSettings, flash, onDuel,
   const [pickMode, setPickMode] = useState(false);
   const [giftMode, setGiftMode] = useState(false);
   const allow = giftAllowance(save);
+  // pedido 74: pedidos de amizade + ranking global (Firebase). Sem Firebase: tudo como antes.
+  const social = !DEMO && socialConfigured();
+  const [sdb, setSdb] = useSocial();
+  const [tab, setTab] = useState<'amigos' | 'global' | 'pendentes'>('amigos');
+  const [pendN, setPendN] = useState(0);
+  useEffect(() => {
+    if (!sdb || !online) return;
+    let alive = true;
+    const un = watchReceived(sdb, (l) => alive && setPendN(l.length));
+    void (async () => {
+      try {
+        const fr = await friendsOf(sdb);
+        const gone = await takeUnfriended(sdb);
+        if (!alive) return;
+        update((s) => {
+          let n = s;
+          for (const f of fr) if (!friendNames(n).includes(f.name)) n = addFriend(n, f.name);
+          for (const g of gone) n = removeFriend(n, g);
+          return n;
+        });
+        await publishProfile(sdb, summarize(meName, save, localDate()));
+      } catch {
+        /* sem conexão: tenta na próxima vez */
+      }
+    })();
+    return () => {
+      alive = false;
+      un();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sdb, online]);
   const give = async (to: string, kind: Gift['kind'], amount: number) => {
     const g = newGift(meName, to, kind, amount);
     if (!applySent(save, g)) return flash('Acima do limite de presentes');
@@ -112,6 +146,21 @@ export function FriendsScreen({ save, update, onBack, onSettings, flash, onDuel,
     if (u === meName) return flash('Esse é você');
     if (names.includes(u)) return flash('Já é seu amigo');
     setBusy(true);
+    if (social) {
+      try {
+        if (!sdb) flash('Ative os pedidos de amizade (confirme a senha acima)');
+        else {
+          const r = await sendRequest(sdb, meName, u, names);
+          flash(SEND_MSG[r]);
+          if (r === 'friends') update((s) => addFriend(s, u));
+          if (r === 'sent' || r === 'friends') setUser('');
+        }
+      } catch {
+        flash('Sem conexão agora');
+      }
+      setBusy(false);
+      return;
+    }
     try {
       const found = DEMO ? demoSummaries().find((d) => d.username === u) ?? null : await fetchSummary(u);
       if (!found) flash('Usuário não encontrado');
@@ -148,10 +197,24 @@ export function FriendsScreen({ save, update, onBack, onSettings, flash, onDuel,
     <div className="screen decor friends-screen">
       <FloatingDecor />
       <Header title="Amigos" onBack={onBack} />
+      {social && (
+        <div className="fr-tabs" role="tablist">
+          {(['amigos', 'global', 'pendentes'] as const).map((t) => (
+            <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
+              {t === 'amigos' ? 'Amigos' : t === 'global' ? 'Global' : 'Pendentes'}
+              {t === 'pendentes' && pendN > 0 && <span className="chest-count">{pendN}</span>}
+            </button>
+          ))}
+        </div>
+      )}
+      {social && sdb === null && <ActivateSocial username={meName} onDone={setSdb} />}
+      {social && sdb && tab === 'global' && <GlobalTab db={sdb} save={save} meName={meName} flash={flash} onFriend={(n) => update((s) => addFriend(s, n))} />}
+      {social && sdb && tab === 'pendentes' && <PendingTab db={sdb} meName={meName} flash={flash} onFriend={(n) => update((s) => addFriend(s, n))} />}
+      {(!social || tab === 'amigos') && (<>
       <div className="fr-add">
         <input className="acc-input" placeholder="Nome de usuário do amigo" value={user} autoCapitalize="none" autoCorrect="off" spellCheck={false} onChange={(e) => setUser(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
         <button className="btn primary" disabled={busy || !user.trim()} onClick={add}>
-          Adicionar
+          {social ? 'Enviar pedido' : 'Adicionar'}
         </button>
       </div>
       <p className="small muted center">Seu usuário: <b>{meName}</b></p>
@@ -219,6 +282,7 @@ export function FriendsScreen({ save, update, onBack, onSettings, flash, onDuel,
         </div>
       )}
       {ranked && ranked.length === 1 && <p className="small muted center">Adicione amigos pelo nome de usuário para comparar.</p>}
+      </>)}
       {open && (
         <Modal className="fr-profile" onClose={() => setOpen(null)}>
           <ProfileShowcase p={open} />
@@ -275,6 +339,7 @@ export function FriendsScreen({ save, update, onBack, onSettings, flash, onDuel,
               className="btn danger"
               onClick={() => {
                 update((s) => removeFriend(s, open.username));
+                if (sdb) void uidOf(sdb, open.username).then((u) => (u ? unfriend(sdb, meName, u) : undefined)).catch(() => {});
                 setList((l) => l?.filter((x) => x.username !== open.username) ?? l);
                 setOpen(null);
               }}

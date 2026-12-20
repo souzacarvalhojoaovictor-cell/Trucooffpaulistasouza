@@ -34,6 +34,8 @@ import {
 } from '@phosphor-icons/react';
 import { TopBar } from './common';
 import { MenuSide } from './MenuSide';
+import { publishRanking, watchReceived } from '../social/social';
+import { connectSocial } from '../social/socialDb';
 import { StreakModal } from './screens/Streak';
 import { claimStreak, streakStatus, touchStreak } from '../state/loginStreak';
 import { shareCardData, shareVictory } from './shareVictory';
@@ -432,6 +434,15 @@ export function App() {
     if (setup.ranked) {
       // ranqueado: pontos de ranque, sem moedas; conta para estatísticas e missões
       const result = applyRanked(saveRef.current, summary).result;
+      // pedido 74: publica no ranking global (se ativado); as regras do banco conferem a variação
+      {
+        const rs = applyRanked(saveRef.current, summary).save;
+        const r = rankedState(rs);
+        const sv = saveRef.current;
+        void connectSocial()
+          .then((db) => db && getSession() && publishRanking(db, { name: getSession()!.username, avatar: sv.profile?.avatar ?? 'av01', frame: sv.equipped.frame, title: sv.equipped.title }, { points: r.points, wins: r.wins }))
+          .catch(() => {});
+      }
       update((s) => {
         let next = applyRanked(s, summary).save;
         next = applyRival(next, setup.rival, summary.won && !summary.aborted);
@@ -666,6 +677,19 @@ export function App() {
   // v1.27 (3.2): sequência de dias — aparece sozinha 1x por dia ao abrir (no menu)
   const streak = streakStatus(save);
   const [streakHidden, setStreakHidden] = useState(false);
+  // pedido 74: número de pedidos de amizade recebidos (badge no botão Amigos)
+  const [friendReqs, setFriendReqs] = useState(0);
+  useEffect(() => {
+    let un = () => {};
+    let alive = true;
+    void connectSocial().then((db) => {
+      if (db && alive) un = watchReceived(db, (l) => setFriendReqs(l.length));
+    });
+    return () => {
+      alive = false;
+      un();
+    };
+  }, []);
   useEffect(() => {
     update((s) => touchStreak(s));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -779,7 +803,11 @@ export function App() {
                   </button>
                   <button className="btn" onClick={() => setScreen({ id: 'friends' })}>
                     <UsersThree size={24} weight="duotone" /> Amigos
-                    {giftsWaiting.length > 0 && <span className="dot-new" aria-label="Presentes para resgatar" />}
+                    {friendReqs > 0 ? (
+                      <span className="chest-count" aria-label={`${friendReqs} pedidos de amizade`}>{friendReqs}</span>
+                    ) : (
+                      giftsWaiting.length > 0 && <span className="dot-new" aria-label="Presentes para resgatar" />
+                    )}
                   </button>
                 </div>
               </div>

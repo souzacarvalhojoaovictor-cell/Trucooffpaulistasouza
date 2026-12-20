@@ -42,7 +42,7 @@ describe('truco recebido no 1x1 (pedido 54)', () => {
 
   it('pedido 73: 1x1 com Primeira surpresa e mão de 11 sem votação', () => {
     for (let seed = 1; seed < 30; seed++) {
-      const e = new GameEngine({ numPlayers: 2, rules: { ...DEFAULT_RULES }, variant: { firstBlind: true } } as never, seed);
+      const e = new GameEngine({ numPlayers: 2, rules: { ...DEFAULT_RULES }, variant: { blindFirstRound: true } } as never, seed);
       for (let i = 0; i < 40 && (e.phase as string) !== 'over' && (e.phase as string) !== 'gameOver'; i++) {
         const a = e.actor();
         if (a === null || a === undefined) break;

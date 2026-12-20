@@ -864,3 +864,20 @@
 .streak-days .sd.today { border: 2px solid #f3d98b; box-shadow: 0 0 14px rgba(243, 217, 139, .55); animation: sd-pulse 1.4s ease-in-out infinite; opacity: 1; }
 @keyframes sd-pulse { 50% { transform: scale(1.05); } }
 .streak-days .sd-ok { position: absolute; top: 4px; right: 4px; color: #7ee08a; }
+
+/* pedido 74: amigos (abas, ativação, ranking global, pendentes) */
+.fr-tabs { flex: none; display: flex; gap: 6px; margin: 4px 0 8px; padding: 4px; border-radius: 14px; background: rgba(0, 0, 0, .35); }
+.fr-tabs button { position: relative; flex: 1; min-height: 38px; border: 0; border-radius: 10px; background: none; color: inherit; font-weight: 700; }
+.fr-tabs button.on { background: linear-gradient(180deg, #f3d98b, #c99a2e); color: #2a1d06; }
+.fr-tabs .chest-count { position: absolute; top: -4px; right: 6px; }
+.soc-activate { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; margin-bottom: 8px; border-radius: 14px; background: rgba(212, 175, 55, .12); border: 1px solid rgba(212, 175, 55, .4); }
+.soc-err { color: #ff9a8a; }
+.gl-wrap { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.gl-list { flex: 1; overflow-y: auto; }
+.gl-row.podium.p1 { background: linear-gradient(90deg, rgba(255, 215, 106, .35), rgba(0, 0, 0, .25)); border-color: #ffd76a; }
+.gl-row.podium.p2 { background: linear-gradient(90deg, rgba(216, 221, 230, .3), rgba(0, 0, 0, .25)); border-color: #d8dde6; }
+.gl-row.podium.p3 { background: linear-gradient(90deg, rgba(208, 138, 74, .32), rgba(0, 0, 0, .25)); border-color: #d08a4a; }
+.gl-me { position: sticky; bottom: 0; flex: none; padding: 6px 0 calc(var(--safe-b, 0px) + 6px); background: linear-gradient(0deg, rgba(6, 20, 13, .98) 70%, transparent); z-index: 2; }
+.gl-me .fr-row { width: 100%; border: 2px solid #f3d98b; }
+.pend-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin: 4px 0; border-radius: 12px; background: rgba(0, 0, 0, .3); }
+.pend-row b { flex: 1; }
