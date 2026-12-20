@@ -51,7 +51,7 @@ export interface Settings {
 
 export interface SaveData {
   version: number;
-  profile: { name: string; avatar: string; createdAt: string } | null;
+  profile: { name: string; avatar: string; createdAt: string; /** pedido 73: conquistas em destaque no perfil (até 3) */ featured?: string[] } | null;
   coins: number;
   lastDaily: string | null;
   tutorialDone: boolean;

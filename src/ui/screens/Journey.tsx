@@ -2,7 +2,7 @@
  * Jornada: mapa vertical de fases (estilo "caminho"), ficha da fase e fim de fase.
  * Visual Cassino Clássico: fases são fichas no caminho; chefões, fichas maiores.
  */
-import { Copy, Eye, Cards } from '@phosphor-icons/react';
+import { Copy, Eye, Cards, Skull } from '@phosphor-icons/react';
 import {
   ArrowsOut,
   Broom,
@@ -317,9 +317,11 @@ export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { sav
                     </i>
                   )}
                   {boss && <Crown className="jcrown" size={20} weight="fill" />}
+                  {boss && <Skull className="jboss-ic" size={18} weight="fill" />}
                 </span>
                 {l && !locked && <StarsRow got={st} size={boss ? 15 : 13} />}
                 {!l && <small className="jsoon">em breve</small>}
+                {l && !boss && <small className="jname">{l.name}</small>}
                 {boss && l && <small className="jboss-name">{BOSSES[l.boss!]?.name}</small>}
               </button>
             );

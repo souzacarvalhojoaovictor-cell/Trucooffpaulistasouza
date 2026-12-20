@@ -160,7 +160,8 @@ export function Shop({ save, update, onBack, onInventory, focus, flash }: Props)
       )}
     </section>
   );
-  const priceTag = (it: ShopItem) => (has(it) ? <span className="small muted">Já é seu</span> : <Coins n={it.price} />);
+  // pedido 73: com o carimbo COMPRADO, sem o "Já é seu" (redundante)
+  const priceTag = (it: ShopItem) => (has(it) ? null : <Coins n={it.price} />);
   const section = (kind: ShopRotation) => (
     <section className={`rot rot-${kind}`} key={kind}>
       <div className="rot-head">

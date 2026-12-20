@@ -3,7 +3,7 @@
  *  TRUCO "o tapa na mesa" · SEIS "as fichas" · NOVE "a tempestade" · DOZE "é loucura".
  * Segurança: no máximo 3 clarões por segundo. Efeitos reduzidos: versão curta e estática.
  */
-import type { CSSProperties } from 'react';
+import { useEffect, type CSSProperties } from 'react';
 import { shoutCls, ShoutEdges, ShoutSprinkle, shoutStyle, ThemedShout } from './ShoutBanner';
 
 interface Props {
@@ -18,7 +18,47 @@ interface Props {
 
 const n = (k: number) => Array.from({ length: k }, (_, i) => i);
 
-export function TrucoBanner({ value, text, who, ours, reduced, shout }: Props) {
+/** v1.27: camada por raridade do grito (vale para todos os níveis, por cima da animação própria). */
+function TierFx({ tier, id }: { tier: string; id?: string }) {
+  const big = tier === 'lendario' || tier === 'mitico';
+  useEffect(() => {
+    if (!big) return;
+    const g = document.querySelector('.game');
+    g?.classList.add('tfx-shake');
+    const t = setTimeout(() => g?.classList.remove('tfx-shake'), 520);
+    return () => {
+      clearTimeout(t);
+      g?.classList.remove('tfx-shake');
+    };
+  }, [big]);
+  if (tier === 'classic' || tier === 'comum') return null;
+  return (
+    <div className={`tfx tfx-${tier} ${shoutCls(id)}`} aria-hidden>
+      <i className="tfx-glow" />
+      {(tier === 'epico' || big) && <i className="tfx-impact" />}
+      {big && (
+        <div className="tfx-parts">
+          {n(tier === 'mitico' ? 14 : 10).map((i) => (
+            <i key={i} style={{ ['--k' as string]: i } as CSSProperties} />
+          ))}
+        </div>
+      )}
+      {tier === 'mitico' && <i className="tfx-take" />}
+    </div>
+  );
+}
+
+export function TrucoBanner(props: Props) {
+  const tier = shoutStyle(props.shout).tier;
+  return (
+    <>
+      <TrucoBannerInner {...props} />
+      {!props.reduced && <TierFx tier={tier} id={props.shout} />}
+    </>
+  );
+}
+
+function TrucoBannerInner({ value, text, who, ours, reduced, shout }: Props) {
   const lvl = value >= 12 ? 12 : value >= 9 ? 9 : value >= 6 ? 6 : 3;
   const tier = shoutStyle(shout).tier;
   const sh = shoutCls(shout);

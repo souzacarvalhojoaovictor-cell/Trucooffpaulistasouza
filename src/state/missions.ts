@@ -218,3 +218,23 @@ export function claimableMissions(s: SaveData): number {
   return n;
 }
 
+
+/**
+ * Pedido 73 (fim de partida): missões que andaram nesta partida, com o progresso antes e depois.
+ * O save já tem a partida somada; o "antes" sai descontando o que a partida deu.
+ */
+export function missionsMoved(s: SaveData, ctx: MatchContext): { id: string; text: string; before: number; after: number; target: number }[] {
+  const ev = matchEvents(ctx);
+  const out: { id: string; text: string; before: number; after: number; target: number }[] = [];
+  for (const set of [s.missions?.daily, s.missions?.weekly]) {
+    if (!set) continue;
+    set.ids.forEach((id, i) => {
+      const d = missionDef(id);
+      const add = d ? ev[d.event] ?? 0 : 0;
+      if (!d || add <= 0) return;
+      const after = Math.min(d.target, set.progress[i] ?? 0);
+      out.push({ id, text: d.text, before: Math.max(0, after - add), after, target: d.target });
+    });
+  }
+  return out;
+}

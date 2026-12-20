@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 import iconData from '../generated/icons.json';
 import type { Card, Suit } from '../engine/cards';
 
-const ICONS = (iconData as { icons: Record<string, string> }).icons;
+export const ICONS = (iconData as { icons: Record<string, string> }).icons;
 const RED_SUITS: Suit[] = ['o', 'c'];
 export const SUIT_INDEX: Record<Suit, number> = { o: 0, e: 1, c: 2, p: 3 };
 

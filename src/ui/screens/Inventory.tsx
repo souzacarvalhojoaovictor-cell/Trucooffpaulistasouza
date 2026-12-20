@@ -126,9 +126,13 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
             const own = has(t);
             const on = eq.title === t.id;
             return (
-              <button key={t.id} className={`title-row ${own ? '' : 'locked'}`} onClick={() => (own ? equip(t) : setOpen(t))}>
-                {t.id === 'title:nenhum' ? <span className="muted">Sem título</span> : <TitleBadge id={t.id} />}
-                {on ? <span className="equipped-badge inline">Equipado</span> : !own && <span className="tr-how">{t.exclusive}</span>}
+              <button key={t.id} className={`title-row rar-${t.rarity} ${own ? '' : 'locked'}`} style={{ ['--rar' as string]: RARITY[t.rarity]?.color }} onClick={() => (own ? equip(t) : setOpen(t))}>
+                <span className="tr-main">
+                  {t.id === 'title:nenhum' ? <span className="muted">Sem título</span> : <TitleBadge id={t.id} />}
+                  {t.id !== 'title:nenhum' && <span className="tr-how">{own ? '✓ ' : ''}{t.exclusive}</span>}
+                </span>
+                {t.id !== 'title:nenhum' && <RarityTag rarity={t.rarity} />}
+                {on && <span className="equipped-badge inline">Equipado</span>}
               </button>
             );
           })}

@@ -1,3 +1,4 @@
+import { ProfileShowcase } from '../ProfileShowcase';
 import { useEffect, useState } from 'react';
 import { cloudConfigured, fetchSummary, getSession, listDuels, normUser, sendGift } from '../../state/cloud';
 import { applySent, giftAllowance, GIFT_OPTIONS, newGift, type Gift } from '../../state/presents';
@@ -6,9 +7,8 @@ import type { ModeKey } from '../../state/store';
 import { addFriend, friendNames, METRICS, rankBy, removeFriend, summarize, type FriendMetric, type PublicSummary } from '../../state/friends';
 import { localDate, type SaveData } from '../../state/store';
 import { Header } from '../App';
-import { Avatar, Modal, PlayerName, RankBadge, TitleBadge } from '../common';
+import { Avatar, Modal, PlayerName, TitleBadge } from '../common';
 import { FloatingDecor } from '../design';
-import { LegendBadge } from './Journey';
 
 /** Resumos de exemplo só para conferir a tela no ambiente de desenvolvimento. */
 export function demoSummaries(): PublicSummary[] {
@@ -221,27 +221,7 @@ export function FriendsScreen({ save, update, onBack, onSettings, flash, onDuel,
       {ranked && ranked.length === 1 && <p className="small muted center">Adicione amigos pelo nome de usuário para comparar.</p>}
       {open && (
         <Modal className="fr-profile" onClose={() => setOpen(null)}>
-          <Avatar id={open.avatar} frame={open.frame} size={96} />
-          <h3>
-            <PlayerName name={open.name} fx={open.nameFx} />
-          </h3>
-          <TitleBadge id={open.title} />
-          <small className="muted">{open.me ? 'você' : `@${open.username}`}</small>
-          {open.legend && <LegendBadge />}
-          <div className="fr-rank">
-            <RankBadge points={open.rankPoints} size={30} showLabel />
-          </div>
-          <div className="fr-grid">
-            <div><b>{open.wins}</b><small>vitórias</small></div>
-            <div><b>{open.games ? `${open.pct}%` : '-'}</b><small>de vitória</small></div>
-            <div><b>{open.bestStreak}</b><small>maior sequência</small></div>
-            <div><b>{open.stars}</b><small>estrelas</small></div>
-            <div><b>{open.collection}%</b><small>coleção</small></div>
-            <div><b>{open.achievements}</b><small>conquistas</small></div>
-            <div><b>{open.daily ?? '-'}</b><small>desafio hoje</small></div>
-            <div><b>{open.dailyBest}</b><small>melhor desafio</small></div>
-            <div><b>{open.games}</b><small>partidas</small></div>
-          </div>
+          <ProfileShowcase p={open} />
           {!open.me && duels && (() => {
             const h = headToHead(duels, meName, open.username);
             return (

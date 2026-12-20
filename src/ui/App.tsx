@@ -33,6 +33,7 @@ import {
   UserCircle,
 } from '@phosphor-icons/react';
 import { TopBar } from './common';
+import { MenuSide } from './MenuSide';
 import { FloatingDecor, Logo } from './design';
 import { StyleGuide } from './screens/StyleGuide';
 import { requestPersistentStorage, saveRepository } from '../state/repository';
@@ -773,6 +774,15 @@ export function App() {
                 </div>
               </div>
             </div>
+            <MenuSide
+              save={save}
+              slides={[
+                ...(evPhase !== 'fora' ? [<EventSlide key="ev" save={save} phase={evPhase} pending={claimableEvent(save) > 0} onOpen={() => setScreen({ id: 'event' })} />] : []),
+                <DailySlide key="daily" save={save} onPlay={startDaily} />,
+              ]}
+              onProfile={() => setScreen({ id: 'profile' })}
+              onMissions={() => setScreen({ id: 'missions' })}
+            />
           </div>
         );
       case 'play': {
@@ -938,6 +948,7 @@ export function App() {
       case 'end':
         return (
           <EndScreen
+            save={save}
             summary={screen.summary}
             setup={screen.setup}
             coinsDelta={screen.coinsDelta}

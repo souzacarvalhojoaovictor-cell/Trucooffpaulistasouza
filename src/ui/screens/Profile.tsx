@@ -2,41 +2,25 @@ import { useState } from 'react';
 import { ownedAvatars } from '../../state/catalog';
 import type { SaveData } from '../../state/store';
 import { Header } from '../App';
-import { Avatar, RankBadge, TitleBadge } from '../common';
-import { rankedState, rankLabel } from '../../state/ranked';
 import { FloatingDecor } from '../design';
 import { AccountPanel } from './Account';
-import { LegendBadge } from './Journey';
-import { isLegend } from '../../state/journey';
+import { summarize } from '../../state/friends';
+import { localDate } from '../../state/store';
+import { FeaturedPicker, ProfileShowcase } from '../ProfileShowcase';
 
 export function ProfileScreen({ save, update, onBack, syncNow, flash }: { save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onBack: () => void; syncNow: () => Promise<void>; flash: (t: string) => void }) {
   const [name, setName] = useState(save.profile?.name ?? '');
+  const [picking, setPicking] = useState(false);
   const avatars = ownedAvatars(save.owned);
-  const current = save.profile?.avatar ?? avatars[0];
   const setProfile = (patch: Partial<NonNullable<SaveData['profile']>>) =>
     update((s) => ({ ...s, profile: { ...(s.profile ?? { name: '', avatar: avatars[0], createdAt: new Date().toISOString() }), ...patch } }));
+  // pedido 73: o seu perfil é uma vitrine (o seu jogo mostra tudo, inclusive a Primeira Dama, se for sua)
+  const me = { ...summarize(save.profile?.name ?? 'Você', save, localDate()), me: true };
   return (
     <div className="screen decor profile-screen">
       <FloatingDecor />
       <Header title="Perfil" onBack={onBack} />
-      <div className="center">
-        <Avatar id={current} size={112} frame={save.equipped.frame} />
-      </div>
-      {save.equipped.title !== 'title:nenhum' && (
-        <div className="profile-title">
-          <TitleBadge id={save.equipped.title} />
-        </div>
-      )}
-      {isLegend(save) && (
-        <div className="center">
-          <LegendBadge />
-        </div>
-      )}
-      {save.ranked && (
-        <div className="center prof-rank">
-          <RankBadge points={rankedState(save).points} size={26} showLabel /> <span className="muted small">· {rankedState(save).points} PR · melhor da temporada: {rankLabel(rankedState(save).best)}</span>
-        </div>
-      )}
+      <ProfileShowcase p={me} onPickFeatured={() => setPicking(true)} />
       <AccountPanel save={save} onSynced={(s) => update(() => s)} syncNow={syncNow} flash={flash} />
       <label className="field">
         <span>Nome</span>
@@ -47,7 +31,8 @@ export function ProfileScreen({ save, update, onBack, syncNow, flash }: { save: 
           onBlur={() => name.trim() && setProfile({ name: name.trim() })}
         />
       </label>
-      <p className="muted center">Para trocar de avatar, vá ao Inventário ({avatars.length} {avatars.length === 1 ? 'liberado' : 'liberados'}).</p>
+      <p className="muted center small">Para trocar de avatar, vá ao Inventário ({avatars.length} {avatars.length === 1 ? 'liberado' : 'liberados'}).</p>
+      {picking && <FeaturedPicker save={save} onSave={(ids) => setProfile({ featured: ids })} onClose={() => setPicking(false)} />}
     </div>
   );
 }

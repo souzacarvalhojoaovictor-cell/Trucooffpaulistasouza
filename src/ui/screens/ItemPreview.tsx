@@ -6,7 +6,7 @@ import type { Card, Suit } from '../../engine/cards';
 import { DEFAULT_KIT_MAP, itemById, teamName, type ShopItem } from '../../state/catalog';
 import type { Equipped, SaveData } from '../../state/store';
 import { CardBack, CardView } from '../CardView';
-import { KitIcon, SuitShape } from '../cardArt';
+import { ICONS, KitIcon } from '../cardArt';
 import { Avatar, Modal, PlayerName, TitleBadge, teamCls } from '../common';
 import { TableFx } from '../themeArt';
 import { TrucoBanner } from '../TrucoBanner';
@@ -70,23 +70,33 @@ export function ItemThumb({ it, save }: { it: ShopItem; save: SaveData }) {
         </span>
       );
     case 'suits':
+      // pedido 73: naipes mostrados numa carta de verdade (cada conjunto fica visivelmente diferente)
       return (
-        <svg viewBox="0 0 220 60" width="112" height="32" aria-hidden className="suits-thumb">
-          {SUIT_ORDER.map((s, i) => (
-            <g key={s} transform={`translate(${30 + i * 53} 30)`}>
-              <SuitShape suit={s} set={it.id} size={0.5} />
-            </g>
-          ))}
-        </svg>
+        <span className="thumb-cards suits-on-card">
+          <CardView card={C('7', 'c')} front={eq.front} suits={it.id} />
+          <CardView card={C('A', 'p')} front={eq.front} suits={it.id} />
+        </span>
       );
     case 'table':
-      return <span className={`table-swatch ${it.fx ?? ''}`} style={{ background: it.css }} />;
-    case 'team':
+      // pedido 73: feltro de verdade (cor, textura, borda e efeito) com monte e cartas
       return (
-        <span className={`team-thumb r-${it.rarity}`}>
-          {/* só o brasão: o nome já aparece embaixo do cartão */}
-          <span className="team-crest">
-            <KitIcon name={it.icon ?? 'person'} size={30} color="#fff7dc" />
+        <span className={`table-thumb ${it.fx ?? ''}`} style={{ background: it.css }}>
+          <TableFx fx={it.fx} />
+          <span className="tt-cards">
+            <CardBack back={eq.back} light style={{ width: 22 }} />
+            <CardView card={C('3', 'c')} front={eq.front} suits={eq.suits} />
+            <CardView card={C('K', 'o')} front={eq.front} suits={eq.suits} />
+          </span>
+        </span>
+      );
+    case 'team':
+      // pedido 73: emblema próprio de cada time + a plaquinha do placar com o nome
+      return (
+        <span className={`team-thumb2 r-${it.rarity}`}>
+          <TeamEmblem it={it} size={40} />
+          <span className="tt-plate">
+            <span className={teamCls(it.id)}>{teamName(it.id, 'NÓS')}</span>
+            <b>7x5</b>
           </span>
         </span>
       );
@@ -103,11 +113,7 @@ export function ItemThumb({ it, save }: { it: ShopItem; save: SaveData }) {
         </span>
       );
     case 'shout':
-      return (
-        <span className={`shout-thumb ${shoutCls(it.id) || 'classic'}`}>
-          <FitText className="tb-word" min={9}>TRUCO!</FitText>
-        </span>
-      );
+      return <ShoutThumb id={it.id} />;
     case 'kit':
       return it.designs ? (
         <span className="thumb-cards">
@@ -303,5 +309,68 @@ export function KitBuilder({ kitId, save, onSave, onClose }: { kitId: string; sa
         </button>
       </div>
     </Modal>
+  );
+}
+
+/** Pedido 73: tocar na miniatura do grito toca a animação ali mesmo. */
+function ShoutThumb({ id }: { id: string }) {
+  const [play, setPlay] = useState(0);
+  useEffect(() => {
+    if (!play) return;
+    const t = window.setTimeout(() => setPlay(0), 1300);
+    return () => window.clearTimeout(t);
+  }, [play]);
+  return (
+    <span
+      className={`shout-thumb ${shoutCls(id) || 'classic'} ${play ? 'playing' : ''}`}
+      role="button"
+      aria-label="Tocar a animação do grito"
+      onClick={(e) => {
+        e.stopPropagation();
+        setPlay(Date.now());
+      }}
+    >
+      {play ? <span key={play} className="st-burst" /> : null}
+      <FitText className="tb-word" min={9}>
+        TRUCO!
+      </FitText>
+    </span>
+  );
+}
+
+const EMBLEM_SHAPES = ['shield', 'round', 'hex', 'diamond', 'banner'] as const;
+const hashOf = (t: string) => {
+  let h = 2166136261;
+  for (const ch of t) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return h >>> 0;
+};
+const EMBLEM_PATH: Record<(typeof EMBLEM_SHAPES)[number], string> = {
+  shield: 'M50 4 L92 18 L88 58 Q80 84 50 96 Q20 84 12 58 L8 18 Z',
+  round: 'M50 4 A46 46 0 1 1 49.9 4 Z',
+  hex: 'M50 3 L91 26 L91 74 L50 97 L9 74 L9 26 Z',
+  diamond: 'M50 2 L96 50 L50 98 L4 50 Z',
+  banner: 'M10 4 L90 4 L90 80 L50 96 L10 80 Z',
+};
+
+/** Emblema próprio do time: forma e cores tiradas do nome, com o ícone do time no centro. */
+export function TeamEmblem({ it, size = 40 }: { it: ShopItem; size?: number }) {
+  const h = hashOf(it.id);
+  const shape = EMBLEM_SHAPES[h % EMBLEM_SHAPES.length];
+  const hue = h % 360;
+  const hue2 = (hue + 40 + ((h >> 9) % 80)) % 360;
+  const ring = it.rarity === 'mitico' ? '#ff3b5c' : it.rarity === 'lendario' ? '#ffd76a' : it.rarity === 'epico' ? '#c48bff' : it.rarity === 'raro' ? '#7ab8ff' : '#e8dcc0';
+  const gid = `te-${it.id.replace(/[^a-z0-9]/gi, '')}`;
+  return (
+    <svg className="team-emblem" width={size} height={size} viewBox="0 0 100 100" aria-hidden>
+      <defs>
+        <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={`hsl(${hue} 62% 46%)`} />
+          <stop offset="1" stopColor={`hsl(${hue2} 58% 22%)`} />
+        </linearGradient>
+      </defs>
+      <path d={EMBLEM_PATH[shape]} fill={`url(#${gid})`} stroke={ring} strokeWidth="5" />
+      {(h >> 4) % 2 === 0 && <path d="M30 8 L70 8 L70 94 L30 94 Z" fill="rgba(255,255,255,0.1)" />}
+      <svg x="24" y="22" width="52" height="52" viewBox="0 0 512 512" style={{ color: '#fff7dc' }} dangerouslySetInnerHTML={{ __html: ICONS[it.icon ?? 'person'] ?? '' }} />
+    </svg>
   );
 }

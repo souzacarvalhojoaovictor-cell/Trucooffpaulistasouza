@@ -2,7 +2,10 @@ import { ACHIEVEMENTS } from '../../state/achievements';
 import type { MatchSummary } from '../../state/controller';
 import type { GameSetup, NormalInfo } from '../App';
 import { LEVEL_LABEL } from '../App';
-import { Gift, Trophy } from '@phosphor-icons/react';
+import { Gift, Trophy, ShareNetwork } from '@phosphor-icons/react';
+import { useState } from 'react';
+import type { SaveData } from '../../state/store';
+import { missionsMoved } from '../../state/missions';
 import { evaluateStars, isEventLevel, levelById, starText } from '../../state/journey';
 import { Coins } from '../common';
 import { ChipRain } from '../design';
@@ -12,11 +15,14 @@ import { Biscoito, Fireworks } from './Event';
 import { RankedEndBanner } from './Ranked';
 import type { RankedResult } from '../../state/ranked';
 
-export function EndScreen({ duelInfo, rivalRec, names = ['NÓS', 'ELES'], summary, setup, coinsDelta, unlocked, normal, trailStars, ranked, coins, setBonus, reveillon, onAgain, onMenu, onMissions }: { duelInfo?: { score: number; vs: string; status: string }; rivalRec?: { name: string; w: number; l: number }; reveillon?: boolean; ranked?: RankedResult; trailStars?: [boolean, boolean, boolean]; names?: [string, string]; setBonus?: string | null; summary: MatchSummary; setup: GameSetup; coinsDelta: number; unlocked: string[]; normal?: NormalInfo; coins: number; onAgain: () => void; onMenu: () => void; onMissions: () => void }) {
+export function EndScreen({ save, onShare, duelInfo, rivalRec, names = ['NÓS', 'ELES'], summary, setup, coinsDelta, unlocked, normal, trailStars, ranked, coins, setBonus, reveillon, onAgain, onMenu, onMissions }: { save?: SaveData; onShare?: () => void; duelInfo?: { score: number; vs: string; status: string }; rivalRec?: { name: string; w: number; l: number }; reveillon?: boolean; ranked?: RankedResult; trailStars?: [boolean, boolean, boolean]; names?: [string, string]; setBonus?: string | null; summary: MatchSummary; setup: GameSetup; coinsDelta: number; unlocked: string[]; normal?: NormalInfo; coins: number; onAgain: () => void; onMenu: () => void; onMissions: () => void }) {
   const bonusTheme = setBonus ? THEMES.find((t) => t.id === setBonus) : undefined;
   const canAgain = setup.stake === null || coins >= setup.stake;
+  // pedido 73: tudo entra em sequência, rápido; um toque pula a animação
+  const [skip, setSkip] = useState(false);
+  const moved = save ? missionsMoved(save, { mode: setup.mode, level: setup.level, stake: setup.stake, summary }) : [];
   return (
-    <div className={`screen end ${summary.won ? 'won' : 'lost'}`}>
+    <div className={`screen end end-seq ${skip ? 'skip' : ''} ${summary.won ? 'won' : 'lost'}`} onPointerDown={() => setSkip(true)}>
       {summary.won && (setBonus === 'viking' ? <RuneRain /> : bonusTheme ? <ThemeRain icons={bonusTheme.rain} glow={bonusTheme.glow} /> : <ChipRain />)}
       {summary.won && bonusTheme && (
         <div className={`set-win-banner ${bonusTheme.id}`} style={{ color: bonusTheme.glow, textShadow: `0 0 8px ${bonusTheme.glow}` }}>
@@ -26,7 +32,7 @@ export function EndScreen({ duelInfo, rivalRec, names = ['NÓS', 'ELES'], summar
       {summary.won && reveillon && <Fireworks />}
       {rivalRec && (
         <div className="rival-end">
-          Contra <b>{rivalRec.name}</b>: <span className="w">{rivalRec.w}</span> x <span className="l">{rivalRec.l}</span>
+          Você <span className="w">{rivalRec.w}</span> x <span className="l">{rivalRec.l}</span> <b>{rivalRec.name}</b>
         </div>
       )}
       {unlocked.includes('evento:premio') && (
@@ -102,11 +108,31 @@ export function EndScreen({ duelInfo, rivalRec, names = ['NÓS', 'ELES'], summar
         </div>
       )}
       {summary.highlights.length > 0 && (
-        <ul className="highlights">
-          {summary.highlights.map((h) => (
-            <li key={h}>{h}</li>
+        <div className="end-block">
+          <b className="end-block-title">Destaques da partida</b>
+          <ul className="highlights">
+            {summary.highlights.map((h) => (
+              <li key={h}>{h}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {moved.length > 0 && (
+        <div className="end-block end-missions">
+          <b className="end-block-title">Missões</b>
+          {moved.map((m) => (
+            <div key={m.id} className={`em-row ${m.after >= m.target ? 'done' : ''}`}>
+              <span className="em-text">{m.text}</span>
+              <span className="em-bar">
+                <i className="em-before" style={{ width: `${(m.before / m.target) * 100}%` }} />
+                <i className="em-after" style={{ width: `${(m.after / m.target) * 100}%` }} />
+              </span>
+              <small className="tabnum">
+                {m.after}/{m.target}
+              </small>
+            </div>
           ))}
-        </ul>
+        </div>
       )}
       {unlocked.some((id) => !id.startsWith('evento:')) && (
         <ul className="highlights">
@@ -126,6 +152,11 @@ export function EndScreen({ duelInfo, rivalRec, names = ['NÓS', 'ELES'], summar
         </ul>
       )}
       <div className="end-actions">
+        {onShare && summary.won && !summary.aborted && (
+          <button className="btn big gold share-btn" onClick={onShare}>
+            <ShareNetwork size={20} weight="bold" /> Compartilhar
+          </button>
+        )}
         <button className="btn big primary" disabled={!canAgain} onClick={onAgain}>
           {duelInfo ? 'Ver duelos' : 'Jogar de novo'}
         </button>

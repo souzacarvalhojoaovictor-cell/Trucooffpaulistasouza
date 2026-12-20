@@ -150,6 +150,11 @@ export interface MatchEvents {
   signals: number;
   /** Mãos valendo 12 vencidas (conquista mítica Rei do Doze). */
   doze12Won?: number;
+  /** Pedido 73 (destaques): maior desvantagem no placar durante a partida. */
+  maxDeficit?: number;
+  /** Mão em que você ganhou uma rodada com o Zap e a última mão jogada. */
+  zapHand?: number;
+  lastHand?: number;
 }
 
 /** Animação de início de mão: embaralhar → distribuir (uma carta por vez) → vira. */
@@ -1494,6 +1499,7 @@ export class MatchController {
         const humanPlay = r?.plays.find((p) => p.seat === this.me);
         if (ev.winnerSeat === this.me && humanPlay?.card && isZap(humanPlay.card, v.vira)) {
           s.zapWins++;
+          this.ev.zapHand = v.handNo;
           if (ev.round === 2) this.unlock('zapHora');
         }
         if (ev.winnerSeat !== null && ev.winnerSeat !== this.me) {
@@ -1512,6 +1518,11 @@ export class MatchController {
           text = `${humanWon ? 'Nós' : 'Eles'} +${res.points} (${res.reason === 'fold' ? 'foram ao baralho' : 'correram'})`;
         else text = `${humanWon ? 'Ganhamos' : 'Perdemos'} a mão: ${humanWon ? '+' : ''}${res.points} ${humanWon ? 'pra nós' : 'pra eles'}`;
         this.showToast(text);
+        this.ev.lastHand = v.handNo;
+        {
+          const sc = this.engine.getViewFor(this.me).scores;
+          this.ev.maxDeficit = Math.max(this.ev.maxDeficit ?? 0, sc[1 - this.myTeam] - sc[this.myTeam]);
+        }
         if (this.handFlags.humanAsked && humanWon) s.trucosAskedWon++;
         if (humanWon) {
           this.ev.handsWon++;
@@ -1767,6 +1778,10 @@ export class MatchController {
     const scores: [number, number] = this.myTeam === 0 ? v.scores : [v.scores[1], v.scores[0]];
     const s = this.st as Required<typeof this.st>;
     const highlights: string[] = [];
+    // pedido 73: destaques da partida primeiro
+    if (won && (this.ev.maxDeficit ?? 0) >= 4) highlights.push(`Virada! Vocês chegaram a perder por ${this.ev.maxDeficit}`);
+    if (won && this.ev.zapHand !== undefined && this.ev.zapHand === this.ev.lastHand) highlights.push('Zap na última mão');
+    if (this.ev.bestHandWon >= 3) highlights.push(`Maior mão ganha: valendo ${this.ev.bestHandWon}`);
     if (s.trucosAsked) highlights.push(`Você trucou ${s.trucosAsked} ${s.trucosAsked === 1 ? 'vez' : 'vezes'} e ganhou ${s.trucosAskedWon}`);
     if (s.trucosAccepted) highlights.push(`Aceitou ${s.trucosAccepted} truco${s.trucosAccepted > 1 ? 's' : ''}`);
     if (s.trucosRan) highlights.push(`Correu ${s.trucosRan} ${s.trucosRan === 1 ? 'vez' : 'vezes'}`);

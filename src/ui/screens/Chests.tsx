@@ -40,7 +40,7 @@ export function MyChests({ save, update }: { save: SaveData; update: (fn: (s: Sa
         <div className="chest-grid">
           {list.map((c) => (
             <div key={c.id} role="button" tabIndex={0} className={`chest-slot t-${c.tier}`} style={{ ['--tier' as string]: CHEST_COLOR[c.tier] }} onClick={() => setOpen(c)} onKeyDown={(e) => e.key === 'Enter' && setOpen(c)}>
-              <ChestArt tier={c.tier} size={70} />
+              <ChestArt tier={c.tier} size={96} glow={CHEST_COLOR[c.tier]} />
               <b>{CHEST_LABEL[c.tier]}</b>
               <small className="muted">{c.from}</small>
               <button className="btn gold small chest-open-btn" onClick={(e) => { e.stopPropagation(); setOpen(c); }}>
@@ -251,7 +251,9 @@ function ChestOpener({ chest, save, update, onClose }: { chest: OwnedChest; save
           <div className="chest-reveal">
             <div className="chest-aura big" />
             {rank === 4 && !reduced && <div className="chest-burst" />}
-            <ChestArt tier={chest.tier} size={90} open glow={color} />
+            {!reduced && <div className="cr-light" aria-hidden />}
+            {!reduced && rank >= 3 && <div className="cr-flash" aria-hidden />}
+            <ChestArt tier={chest.tier} size={90 + rank * 10} open glow={color} />
             {item ? (
               <div className={`cr-item r-${item.rarity}`}>
                 <ItemThumb it={item} save={save} />

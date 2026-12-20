@@ -5,7 +5,7 @@
  */
 import { ACHIEVEMENTS } from './achievements';
 import { ghostStyle, type GhostStyle } from './ghost';
-import { collectionProgress } from './catalog';
+import { collectionProgress, itemById, isDama, ALL_ITEMS, isOwned, isMythic } from './catalog';
 import { isLegend, totalStars } from './journey';
 import { rankedState, rankLabel, divisionOf } from './ranked';
 import type { SaveData } from './store';
@@ -46,6 +46,90 @@ export interface PublicSummary {
   back?: string;
   team?: string;
   style?: GhostStyle;
+  /** Pedido 73: vitrine do perfil (itens equipados, destaques e coleção por raridade). */
+  showcase?: Showcase;
+}
+
+export interface Showcase {
+  table: string;
+  back: string;
+  shout: string;
+  board: string;
+  suits: string;
+  team: string;
+  front: string;
+  trucosWon: number;
+  /** até 3 conquistas escolhidas pelo jogador (ou as mais recentes) */
+  featured: string[];
+  have: number;
+  total: number;
+  byRarity: Record<string, { have: number; total: number }>;
+}
+
+/** Conquistas em destaque no perfil: as escolhidas (até 3) ou, sem escolha, as 3 primeiras liberadas. */
+export function featuredAchievements(sv: SaveData): string[] {
+  const unlocked = ACHIEVEMENTS.filter((a) => sv.achievements?.[a.id]).map((a) => a.id);
+  const chosen = (sv.profile?.featured ?? []).filter((id) => unlocked.includes(id)).slice(0, 3);
+  return chosen.length ? chosen : unlocked.slice(-3).reverse();
+}
+
+/** Coleção por raridade (sem míticos nem Primeira Dama, que não contam no total). */
+export function collectionByRarity(owned: string[]): Record<string, { have: number; total: number }> {
+  const out: Record<string, { have: number; total: number }> = {};
+  for (const it of ALL_ITEMS) {
+    if (isMythic(it) || isDama(it)) continue;
+    const r = (out[it.rarity] ??= { have: 0, total: 0 });
+    r.total++;
+    if (isOwned(owned, it.id)) r.have++;
+  }
+  return out;
+}
+
+const DAMA_FALLBACK: Record<string, string> = {
+  frame: 'frame:nenhuma',
+  nameFx: 'name:padrao',
+  title: 'title:nenhum',
+  back: 'back:classico',
+  front: 'front:classica',
+  suits: 'suits:classicos',
+  table: 'table:verde',
+  kit: 'kit:classico',
+  shout: 'shout:classico',
+  board: 'board:madeira',
+  team: 'team:nos',
+};
+
+/**
+ * Pedido 73 (regra rígida da Primeira Dama): para quem vê de fora (Amigos, ranking, duelo),
+ * nada da Primeira Dama aparece; cada peça vira o padrão gratuito. Só some quando a dona
+ * não está presente (na mesa/sala online os cosméticos dela chegam pela própria partida).
+ */
+export function stripDama(p: PublicSummary): PublicSummary {
+  const d = (id: string | undefined, slot: string) => (id && isDama(itemById(id)) ? DAMA_FALLBACK[slot] : id);
+  const out: PublicSummary = {
+    ...p,
+    avatar: p.avatar === 'primeira-dama' ? 'av01' : p.avatar,
+    frame: d(p.frame, 'frame')!,
+    nameFx: d(p.nameFx, 'nameFx')!,
+    title: d(p.title, 'title'),
+    kit: d(p.kit, 'kit'),
+    back: d(p.back, 'back'),
+    team: d(p.team, 'team'),
+  };
+  if (p.showcase) {
+    const sc = p.showcase;
+    out.showcase = {
+      ...sc,
+      table: d(sc.table, 'table')!,
+      back: d(sc.back, 'back')!,
+      shout: d(sc.shout, 'shout')!,
+      board: d(sc.board, 'board')!,
+      suits: d(sc.suits, 'suits')!,
+      team: d(sc.team, 'team')!,
+      front: d(sc.front, 'front')!,
+    };
+  }
+  return out;
 }
 
 export const friendNames = (s: SaveData) => Object.entries(s.friends ?? {}).filter(([, v]) => v === 'on').map(([k]) => k);
@@ -90,6 +174,20 @@ export function summarize(username: string, sv: SaveData, today: string): Public
     back: sv.equipped?.back ?? 'back:classico',
     team: sv.equipped?.teamUs ?? 'team:nos',
     style: ghostStyle(sv.humanProfile),
+    showcase: {
+      table: sv.equipped?.table ?? 'table:verde',
+      back: sv.equipped?.back ?? 'back:classico',
+      shout: sv.equipped?.shout ?? 'shout:classico',
+      board: sv.equipped?.board ?? 'board:madeira',
+      suits: sv.equipped?.suits ?? 'suits:classicos',
+      team: sv.equipped?.teamUs ?? 'team:nos',
+      front: sv.equipped?.front ?? 'front:classica',
+      trucosWon: all.reduce((a, m) => a + (m.trucosAskedWon ?? 0), 0),
+      featured: featuredAchievements(sv),
+      have: c.have,
+      total: c.total,
+      byRarity: collectionByRarity(sv.owned ?? []),
+    },
   };
 }
 

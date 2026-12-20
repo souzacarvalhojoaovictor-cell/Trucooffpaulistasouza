@@ -12,7 +12,7 @@
  *   listas de itens (inventário, conquistas…) viram a união; o resto fica com o lado que mudou.
  */
 import { localDate, migrate, type SaveData } from './store';
-import { summarize, type PublicSummary } from './friends';
+import { summarize, stripDama, type PublicSummary } from './friends';
 import { duelFile, duelInvolves, type Duel, type DuelResult } from './duel';
 import { giftFile, giftIsFor, type Gift } from './presents';
 import { doubleCountedCoins } from './rewards';
@@ -322,7 +322,8 @@ export async function fetchSummary(username: string): Promise<PublicSummary | nu
   if (!validUser(username)) return null;
   const u = await readUser(username);
   if (!u) return null;
-  return summarize(u.file.username, migrate(u.file.save), localDate());
+  // pedido 73: quem vê de fora nunca vê a Primeira Dama
+  return stripDama(summarize(u.file.username, migrate(u.file.save), localDate()));
 }
 
 // ---------------------------------------------------------------- código único no jogo inteiro (pedido 57)
