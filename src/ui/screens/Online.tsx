@@ -2,6 +2,7 @@
  * Modo online (pedido 54.4): criar sala, entrar com código ou convite e a sala de espera.
  * A partida em si usa a mesma mesa do offline (Table) com o controlador em modo host/convidado.
  */
+import { lookGlowClass } from '../mythicShowcase';
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle, Copy, Crown, Robot, ShareNetwork, SignIn, UserPlus } from '@phosphor-icons/react';
 import { connectOnline, localMode, onlineConfigured, type OnlineDb } from '../../online/db';
@@ -229,7 +230,7 @@ export function Lobby({ session, save, onLeave, onStart, flash }: { session: Roo
     const host = s.uid === m.host;
     return (
       <div key={i} className={`lobby-seat ${mine ? 'me' : ''}`}>
-        <Avatar id={s.avatar} size={40} frame={(JSON.parse(s.look) as { frame?: string }).frame} />
+        <Avatar id={s.avatar} size={40} frame={(JSON.parse(s.look) as { frame?: string }).frame} className={lookGlowClass(JSON.parse(s.look) as object, s.avatar)} />
         <span className="lobby-name">
           {s.name}
           {mine && ' (você)'}

@@ -853,3 +853,14 @@
 @keyframes cr-item-in { from { opacity: 0; transform: translateY(20px) scale(.5); } to { opacity: 1; transform: none; } }
 .cr-flash { position: fixed; inset: 0; background: var(--glow); opacity: 0; pointer-events: none; animation: cr-flash .6s ease-out; z-index: 5; }
 @keyframes cr-flash { 0% { opacity: .55; } 100% { opacity: 0; } }
+
+/* 3.2 sequência de dias */
+.streak-modal h2 { margin: 0 0 4px; text-align: center; }
+.streak-days { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+.streak-days .sd { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 72px; padding: 6px 4px; border-radius: 12px;
+  background: rgba(0, 0, 0, .35); border: 1px solid rgba(255, 255, 255, .12); }
+.streak-days .sd.big { grid-column: span 2; border-color: rgba(181, 92, 255, .6); background: radial-gradient(circle, rgba(181, 92, 255, .25), rgba(0, 0, 0, .35)); }
+.streak-days .sd.done { opacity: .6; }
+.streak-days .sd.today { border: 2px solid #f3d98b; box-shadow: 0 0 14px rgba(243, 217, 139, .55); animation: sd-pulse 1.4s ease-in-out infinite; opacity: 1; }
+@keyframes sd-pulse { 50% { transform: scale(1.05); } }
+.streak-days .sd-ok { position: absolute; top: 4px; right: 4px; color: #7ee08a; }

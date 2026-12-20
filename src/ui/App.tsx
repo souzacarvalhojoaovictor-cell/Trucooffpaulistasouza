@@ -34,6 +34,9 @@ import {
 } from '@phosphor-icons/react';
 import { TopBar } from './common';
 import { MenuSide } from './MenuSide';
+import { StreakModal } from './screens/Streak';
+import { claimStreak, streakStatus, touchStreak } from '../state/loginStreak';
+import { shareCardData, shareVictory } from './shareVictory';
 import { FloatingDecor, Logo } from './design';
 import { StyleGuide } from './screens/StyleGuide';
 import { requestPersistentStorage, saveRepository } from '../state/repository';
@@ -660,6 +663,13 @@ export function App() {
   const giftMe = import.meta.env.DEV && location.search.includes('amigosdemo') ? 'joana' : getSession()?.username ?? '';
   const giftsWaiting = pendingGifts(save, gifts, giftMe);
   const daily = dailyAvailable(save);
+  // v1.27 (3.2): sequência de dias — aparece sozinha 1x por dia ao abrir (no menu)
+  const streak = streakStatus(save);
+  const [streakHidden, setStreakHidden] = useState(false);
+  useEffect(() => {
+    update((s) => touchStreak(s));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const toClaim = claimableMissions(save) + claimableAchievements(save).length + save.chests.length;
   const evPhase = eventPhase();
 
@@ -774,6 +784,21 @@ export function App() {
                 </div>
               </div>
             </div>
+            {save.profile && streak.available && !streakHidden && (
+              <StreakModal
+                st={streak}
+                onClose={() => setStreakHidden(true)}
+                onClaim={() => {
+                  const r = claimStreak(saveRef.current);
+                  if (r.coins || r.chest) {
+                    update((s) => claimStreak(s).save);
+                    sound.play('coins');
+                    flash(r.chest ? 'Dia 7: Baú Épico! Abra em Missões › Baús' : `Dia ${r.day}: +${r.coins} moedas!`);
+                  }
+                  setStreakHidden(true);
+                }}
+              />
+            )}
             <MenuSide
               save={save}
               slides={[
@@ -965,6 +990,9 @@ export function App() {
             setBonus={activeSetBonus(save)?.id ?? null}
             names={teamNames}
             onMissions={() => setScreen({ id: 'missions' })}
+            onShare={() => {
+              void shareVictory(shareCardData(save, screen.summary, screen.setup, teamNames)).then((r) => r === 'downloaded' && flash('Imagem da vitória salva!'));
+            }}
             reveillon={evPhase === 'reveillon'}
             onAgain={() => (screen.setup.online ? setScreen({ id: 'mode', apostado: screen.setup.stake !== null }) : screen.setup.duel ? setScreen({ id: 'friends' }) : screen.setup.ranked ? startRanked(screen.setup.mode) : startGame({ ...screen.setup }))}
             onMenu={() => setScreen({ id: 'menu' })}

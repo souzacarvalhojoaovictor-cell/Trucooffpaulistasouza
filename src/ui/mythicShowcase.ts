@@ -11,3 +11,9 @@ export function mythicGlowClass(ids: (string | undefined | null)[]): string {
   if (items.some((it) => isMythic(it))) return 'showcase-glow showcase-mythic';
   return '';
 }
+
+/** Brilho a partir do visual de um jogador na mesa/sala (todas as peças equipadas + avatar). */
+export function lookGlowClass(look: object | null | undefined, avatar?: string): string {
+  const ids = Object.values(look ?? {}).filter((v): v is string => typeof v === 'string');
+  return mythicGlowClass([...ids, avatar ? `avatar:${avatar}` : null]);
+}

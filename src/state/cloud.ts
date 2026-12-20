@@ -16,6 +16,7 @@ import { summarize, stripDama, type PublicSummary } from './friends';
 import { duelFile, duelInvolves, type Duel, type DuelResult } from './duel';
 import { giftFile, giftIsFor, type Gift } from './presents';
 import { doubleCountedCoins } from './rewards';
+import { mergeStreak } from './loginStreak';
 
 const REPO = (import.meta.env.VITE_SAVES_REPO as string | undefined) ?? '';
 const TOKEN = (import.meta.env.VITE_SAVES_TOKEN as string | undefined) ?? '';
@@ -104,6 +105,8 @@ export function mergeSaves(base: SaveData | null, local: SaveData, remote: SaveD
   }
   // desafio diário: fica a tentativa do dia mais recente (números não se somam)
   if (local.daily || remote.daily) m.daily = (local.daily?.date ?? '') >= (remote.daily?.date ?? '') ? local.daily : remote.daily;
+  // sequência diária (v1.27): fica o resgate mais recente
+  if (local.loginStreak || remote.loginStreak) m.loginStreak = mergeStreak(local.loginStreak, remote.loginStreak);
   // ranqueado: temporadas diferentes não se misturam (fica a mais nova inteira)
   if (local.ranked && remote.ranked && local.ranked.season !== remote.ranked.season) m.ranked = local.ranked.season > remote.ranked.season ? local.ranked : remote.ranked;
   // resgate feito nos dois aparelhos antes de sincronizar: as moedas contam uma vez só

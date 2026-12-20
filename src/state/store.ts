@@ -54,6 +54,8 @@ export interface SaveData {
   profile: { name: string; avatar: string; createdAt: string; /** pedido 73: conquistas em destaque no perfil (até 3) */ featured?: string[] } | null;
   coins: number;
   lastDaily: string | null;
+  /** v1.27: sequência de dias abrindo o jogo (campo opcional, saves antigos seguem iguais). */
+  loginStreak?: import('./loginStreak').LoginStreak;
   tutorialDone: boolean;
   owned: string[];
   equipped: Equipped;

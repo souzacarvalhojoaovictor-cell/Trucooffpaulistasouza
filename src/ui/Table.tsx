@@ -1,4 +1,5 @@
 import { showDecideForMe } from './decideRule';
+import { lookGlowClass } from './mythicShowcase';
 import { FitText } from './FitText';
 import {
   ChatCircleText,
@@ -590,7 +591,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               style={{ left: box.x + box.w / 2, top: box.y, width: box.w }}
             >
               <button className={`seat-avatar ${enterCls(lookOf(p).frame)}`} onClick={() => setPeek(peek === p.seat ? null : p.seat)} aria-label={`${p.name}${partner ? ', parceiro' : ', adversário'}`}>
-                <Avatar id={p.avatar} size={avatarSize} frame={lookOf(p).frame} team={partner ? 'us' : 'them'} />
+                <Avatar id={p.avatar} size={avatarSize} frame={lookOf(p).frame} team={partner ? 'us' : 'them'} className={lookGlowClass(lookOf(p), p.avatar)} />
                 {damaBurst(lookOf(p).frame)}
                 {ringFor(p.seat, avatarSize + 14)}
                 {teamBadge(partner ? 'us' : 'them')}
@@ -829,7 +830,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
         <div className="status-line">
           <div className={`me-tag ${actor === me ? 'turn' : ''}`}>
             <span className={`me-avatar ${enterCls(save.equipped.frame)}`}>
-              <Avatar id={players[me].avatar} size={40} frame={save.equipped.frame} team="us" className={setBonus ? `set-bonus set-${setBonus.id}` : ''} />
+              <Avatar id={players[me].avatar} size={40} frame={save.equipped.frame} team="us" className={`${setBonus ? `set-bonus set-${setBonus.id}` : ''} ${lookGlowClass(save.equipped, players[me].avatar)}`} />
               {damaBurst(save.equipped.frame)}
               {ringFor(me, 54)}
               {teamBadge('us')}
