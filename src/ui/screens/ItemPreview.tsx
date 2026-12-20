@@ -1,3 +1,4 @@
+import { FitText } from '../FitText';
 import type React from 'react';
 import { useEffect, useState } from 'react';
 import { PHRASES } from '../../bots/phrases';
@@ -104,7 +105,7 @@ export function ItemThumb({ it, save }: { it: ShopItem; save: SaveData }) {
     case 'shout':
       return (
         <span className={`shout-thumb ${shoutCls(it.id) || 'classic'}`}>
-          <span className="tb-word">TRUCO!</span>
+          <FitText className="tb-word" min={9}>TRUCO!</FitText>
         </span>
       );
     case 'kit':

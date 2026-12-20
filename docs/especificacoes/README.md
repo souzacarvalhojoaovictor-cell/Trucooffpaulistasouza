@@ -79,6 +79,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `70-primeira-dama.md` | Raridade exclusiva e invisível "Primeira Dama", kit romântico completo e código de uso único global com animação de envelope. |
 | `71-mesa-primeira-dama.md` | Mesa Primeira Dama mais rica: estampa de corações, moldura dourada, rosas e candelabros nos cantos, medalhão no centro e luzes. |
 | `72-resumo-completo-zip.md` | Resumo completo do jogo em zip (texto por tema + prints de telas, partida, Jornada, folhas de estéticos e animações em 3 quadros), fora do repositório. |
+| `73-v1-27-estetica-e-polimento.md` | v1.27 em 3 blocos: bugs (auto-fit de textos, sem "Decide você" no 1x1, abas do ranking, fichas atrás do título, trilha, pidão, inventário, estatísticas), visual (cartas maiores na mesa, perfil vitrine, fim de partida, inventário, gritos por raridade, tela grande, Jornada/Ranqueado/Baús) e novidades (compartilhar vitória, recompensa diária com sequência, vitrine de mítico e regra da Primeira Dama). |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

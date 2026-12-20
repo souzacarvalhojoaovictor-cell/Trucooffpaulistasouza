@@ -1,4 +1,5 @@
 /** Desafio diário (pedido 32.2): card (menu e JOGAR), fim do desafio com pontuação e ranking do dia. */
+import { FitText } from '../FitText';
 import { useEffect, useState } from 'react';
 import { CalendarCheck, Crown, Fire } from '@phosphor-icons/react';
 import { currentStreak, dailyChallenge, dailyDone, DAILY_TIERS, STREAK_CHEST_EVERY, type DailyResult } from '../../state/daily';
@@ -66,11 +67,13 @@ export function DailySlide({ save, onPlay }: { save: SaveData; onPlay: () => voi
         <b>
           {c.level.mode} · {LEVEL_LABEL[c.level.level]}
         </b>
-        <small className="hl-rules">{c.level.modifiers.map((m) => MODIFIERS[m.id].label).join(' + ')}</small>
+        <small className="hl-rules">
+          <FitText min={9}>{c.level.modifiers.map((m) => MODIFIERS[m.id].label).join(' + ')}</FitText>
+        </small>
         <small className="hl-goals">
           {c.level.stars.map((g, k) => (
             <span key={k}>
-              <b className="pg-n">{k + 1}</b> {starText(g)}
+              <b className="pg-n">{k + 1}</b> <FitText min={9}>{starText(g)}</FitText>
             </span>
           ))}
         </small>

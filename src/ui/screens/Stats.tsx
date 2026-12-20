@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { emptyStats, type ModeKey, type ModeStats, type SaveData } from '../../state/store';
 import { Header } from '../App';
 import { FloatingDecor } from '../design';
-import { Sword } from '@phosphor-icons/react';
+import { Sword, CaretRight } from '@phosphor-icons/react';
 import { RIVALS, rivalsBeaten } from '../../state/rivals';
 
 function sum(save: SaveData): ModeStats {
@@ -36,12 +36,6 @@ export function StatsScreen({ save, onBack, onRivals }: { save: SaveData; onBack
     <div className="screen decor stats-screen">
       <FloatingDecor />
       <Header title="Estatísticas" onBack={onBack} />
-      <button className="btn rivals-link" onClick={onRivals}>
-        <Sword size={22} weight="duotone" /> Rivais
-        <small>
-          vencidos {rivalsBeaten(save)}/{RIVALS.length}
-        </small>
-      </button>
       <div className="tabs">
         {(['total', '1x1', '2x2', '3x3'] as const).map((t) => (
           <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
@@ -74,6 +68,17 @@ export function StatsScreen({ save, onBack, onRivals }: { save: SaveData; onBack
               <td>{v}</td>
             </tr>
           ))}
+          {/* pedido 73: Rivais como uma linha normal da lista (toque abre a lista de rivais) */}
+          <tr className="stats-link-row" onClick={onRivals} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && onRivals()}>
+            <td>
+              <span className="rivals-link">
+                <Sword size={16} weight="duotone" /> Rivais vencidos
+              </span>
+            </td>
+            <td>
+              {rivalsBeaten(save)}/{RIVALS.length} <CaretRight size={13} weight="bold" />
+            </td>
+          </tr>
         </tbody>
       </table>
       <p className="small muted center">As conquistas agora ficam na aba Missões.</p>

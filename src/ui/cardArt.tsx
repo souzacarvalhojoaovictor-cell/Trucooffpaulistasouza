@@ -2,6 +2,7 @@
  * Desenho próprio das cartas (frentes e naipes da loja) e do centro das manilhas (kits).
  * Regras: ♦ e ♥ sempre vermelhos, ♠ e ♣ sempre escuros; formas reconhecíveis.
  */
+import { svgFit } from './FitText';
 import type { ReactNode } from 'react';
 import iconData from '../generated/icons.json';
 import type { Card, Suit } from '../engine/cards';
@@ -192,9 +193,20 @@ export function CustomFace({ card, front = 'front:classica', suits = 'suits:clas
         <rect x="56" y="48" width="138" height="254" rx="10" fill={color} fillOpacity="0.08" stroke={f.border} strokeWidth="3" />
         <path d="M56 92 L194 92 M56 262 L194 262" stroke={f.border} strokeWidth="2" strokeDasharray="6 4" />
         <svg x="60" y="96" width="130" height="130" viewBox="0 0 512 512" style={{ color }} dangerouslySetInnerHTML={{ __html: ICONS[icon] ?? '' }} />
-        <text x="125" y="82" textAnchor="middle" fontFamily={f.font} fontWeight={f.weight} fontSize={title.length > 10 ? 15 : title.length > 7 ? 19 : title.length > 6 ? 22 : 30} fill={f.border} letterSpacing="2">
-          {title}
-        </text>
+        {(() => {
+          // pedido 73: auto-fit do título da figura (faixa de 138 px): diminui e, no mínimo, quebra em 2 linhas
+          const t = svgFit(title, 122, 30, 13, 2);
+          return t.lines.length === 1 ? (
+            <text x="125" y={70 + t.size * 0.36} textAnchor="middle" fontFamily={f.font} fontWeight={f.weight} fontSize={t.size} fill={f.border} letterSpacing="2">
+              {title}
+            </text>
+          ) : (
+            <text x="125" y={66} textAnchor="middle" fontFamily={f.font} fontWeight={f.weight} fontSize={t.size} fill={f.border} letterSpacing="1.5">
+              <tspan x="125" dy={-t.size * 0.15}>{t.lines[0]}</tspan>
+              <tspan x="125" dy={t.size * 1.05}>{t.lines[1]}</tspan>
+            </text>
+          );
+        })()}
         <text x="125" y="294" textAnchor="middle" fontFamily={f.font} fontWeight={f.weight} fontSize="40" fill={color}>
           {card.rank}
         </text>

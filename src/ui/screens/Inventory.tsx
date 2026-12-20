@@ -210,7 +210,6 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
       )}
       {grid && items.length === 0 && <p className="muted center">Nenhum item com esses filtros.</p>}
       {filtersOpen && <FilterSheet value={filter} onChange={setF} onClose={() => setFiltersOpen(false)} />}
-      {tab === 'avatar' && <p className="small muted center">Toque num avatar liberado para usar. Os bloqueados se desbloqueiam na loja.</p>}
       <div className="shelf grid">
         {items.map((it) => {
           if (!has(it))

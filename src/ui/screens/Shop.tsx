@@ -1,3 +1,4 @@
+import { FitText } from '../FitText';
 import { Backpack, CalendarBlank, Clock, Sparkle, Star } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { sound } from '../../audio/sound';
@@ -56,7 +57,9 @@ export function ShelfItem({
       <span className="shelf-preview">
         <ItemThumb it={it} save={save} />
       </span>
-      <span className="shelf-name">{it.name}</span>
+      <span className="shelf-name">
+        <FitText min={10}>{it.name}</FitText>
+      </span>
       <RarityTag rarity={it.rarity} />
       <span className="shelf-foot">{footer}</span>
     </button>

@@ -1,3 +1,5 @@
+import { showDecideForMe } from './decideRule';
+import { FitText } from './FitText';
 import {
   ChatCircleText,
   Crown,
@@ -466,7 +468,9 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const rankPts = setup.ranked ? rankedState(save).points : null;
   const myVote = view.votes.find((v) => v.seat === me);
   /** "Decide você": a decisão vai para a cabeça do bot (mesmas regras de bom senso). */
+  const teamDecide = showDecideForMe(n);
   const decideForMe = () => {
+    if (!teamDecide) return;
     const a = autoDecision(view);
     if (a.type === 'vote') ctrl.humanVote(a.vote);
     else ctrl.humanAct(a);
@@ -848,11 +852,11 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           {/* avisos ficam nesta faixa, fora da mesa, para não cobrir as cartas jogadas */}
           {ui.notice ? (
             <span key={ui.notice} className="table-toast online-notice">
-              {ui.notice}
+              <FitText min={10}>{ui.notice}</FitText>
             </span>
           ) : ui.toast ? (
             <span key={ui.toast.id} className="table-toast">
-              {ui.toast.text}
+              <FitText min={10}>{ui.toast.text}</FitText>
             </span>
           ) : view.ferro && !dealing ? (
             <span className="ferro-tag">MÃO DE FERRO</span>
@@ -985,7 +989,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       )}
 
       {/* voto do humano quando quem decide é um bot do time */}
-      {view.legal.canVote && n > 2 && pending && !ui.paused && !bannerOn && (
+      {view.legal.canVote && teamDecide && pending && !ui.paused && !bannerOn && (
         <div className="vote-panel" role="dialog" aria-label="Votação do truco">
           <div className="vote-title">
             {seatName(pending.bySeat)} pediu <b className="gold-text">{valueName(pending.value, LADDER)}!</b>
@@ -1077,7 +1081,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             )}
           </div>
           {/* pedido 54: no 1x1 não há votação nem "Decide você" */}
-          {n > 2 && (
+          {teamDecide && (
             <button className="btn decide-auto" onClick={decideForMe}>
               <MagicWand size={18} weight="duotone" /> Decide você
             </button>
@@ -1128,7 +1132,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             </button>
           </div>
           {/* "Decide você" só na mão de 11 em equipe */}
-          {n > 2 && (
+          {teamDecide && (
             <div className="modal-actions">
               <button className="btn decide-auto" onClick={decideForMe}>
                 <MagicWand size={18} weight="duotone" /> Decide você

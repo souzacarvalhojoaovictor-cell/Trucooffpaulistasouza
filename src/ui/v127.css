@@ -1,0 +1,260 @@
+/* ===================== Pedido 73 (v1.27) ===================== */
+
+/* auto-fit */
+.fit-text {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.fit-text.fit-wrap {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+/* chips embaixo da mesa: nunca passam da borda; sem espaço, empilham */
+.status-line {
+  flex-wrap: wrap;
+  row-gap: 4px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.status-line > * {
+  max-width: 100%;
+  min-width: 0;
+}
+.status-line .table-toast,
+.status-line .ferro-tag,
+.status-line .reveal-btn,
+.status-line .stake-chip,
+.status-line .sort-btn,
+.status-line .hint-text,
+.status-line .your-turn {
+  white-space: normal;
+  text-overflow: clip;
+  line-height: 1.15;
+  text-align: center;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.table-toast {
+  white-space: normal;
+  text-overflow: clip;
+}
+
+.shout-thumb .fit-text {
+  width: 100%;
+  text-align: center;
+  padding: 0 4px;
+  box-sizing: border-box;
+}
+.shelf-name .fit-text {
+  text-align: center;
+}
+.rarity-tag {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* objetivos do desafio no carrossel: um por linha, sem cortar */
+.hl-goals {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+  white-space: normal;
+  overflow: visible;
+}
+.hl-goals span {
+  display: flex;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+  overflow: visible;
+}
+.hl-goals .pg-n {
+  flex: none;
+}
+.hl-goals .fit-text {
+  flex: 1;
+}
+.hl-rules {
+  display: block;
+  min-width: 0;
+}
+
+/* Ranqueado: prêmio em destaque, menos texto, regras em "ver mais" */
+.rk-season-prize {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--rk) 30%, #1a120a), #120c07 75%);
+  border: 1.5px solid color-mix(in srgb, var(--rk) 70%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--rk) 30%, transparent);
+}
+.rk-prize-thumb.big {
+  width: 72px;
+  height: 72px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.rk-sp-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+}
+.rk-sp-kicker {
+  color: var(--ouro-1);
+  font-weight: 700;
+  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.rk-sp-name {
+  font-family: var(--serif, Georgia, serif);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #fff;
+}
+.rk-info {
+  min-width: 0;
+  flex: 1;
+}
+.rk-info .rk-name {
+  white-space: nowrap;
+}
+.rk-wl {
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+.rk-shield {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: var(--ouro-1);
+}
+.rk-more {
+  margin-top: 12px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(201, 160, 74, 0.35);
+  padding: 4px 12px;
+}
+.rk-more summary {
+  cursor: pointer;
+  padding: 10px 0;
+  font-weight: 700;
+  color: var(--ouro-1);
+}
+.rk-rule-list {
+  margin: 0 0 10px;
+  padding-left: 18px;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+.rk-prizes small {
+  min-width: 0;
+  flex: 1;
+}
+
+/* Trilha de Natal: cartões mais largos/altos; botão embaixo; objetivo em até 2 linhas */
+.trail {
+  padding-left: 12px;
+  gap: 12px;
+}
+.trail-node {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  padding: 12px 12px 12px 26px;
+  row-gap: 8px;
+}
+.trail-node > .btn,
+.trail-node > .evm-lock {
+  flex-basis: 100%;
+  justify-content: center;
+}
+.trail-node .tn-goals li {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+}
+.trail-node .tn-goals li .fit-text {
+  flex: 1;
+}
+
+/* Amigos: abas do ranking não podem encolher (ficavam barras vazias) */
+.fr-metrics {
+  flex: none;
+  min-height: 44px;
+  align-items: center;
+}
+.fr-metrics button {
+  flex: none;
+  min-height: 32px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* vitória: chuva de fichas/runas atrás do texto; título com fundo que garante leitura */
+.chip-rain,
+.rune-rain {
+  z-index: 1;
+}
+.end-title {
+  position: relative;
+  z-index: 4;
+  padding: 2px 18px;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at center, rgba(10, 6, 2, 0.72) 0%, rgba(10, 6, 2, 0.45) 55%, transparent 78%);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.85), 0 0 16px rgba(0, 0, 0, 0.8);
+}
+.end > *:not(.chip-rain):not(.rune-rain):not(.fireworks),
+.journey-end > *:not(.chip-rain):not(.rune-rain) {
+  position: relative;
+  z-index: 3;
+}
+
+/* presente (Pidão e códigos): a caixa aberta some, sem deixar a barra vermelha acima dos itens */
+.gift-box.open {
+  animation: gift-gone 0.5s 0.7s ease-in forwards;
+  transition: none;
+}
+@keyframes gift-gone {
+  from { opacity: 1; height: 130px; margin-top: 18px; margin-bottom: 8px; }
+  to { opacity: 0; height: 0; margin-top: 0; margin-bottom: 0; }
+}
+.reduced-fx .gift-box.open {
+  display: none;
+}
+
+/* Estatísticas: Rivais como linha da tabela */
+.stats-link-row {
+  cursor: pointer;
+}
+.stats-link-row td {
+  color: var(--ouro-1);
+  font-weight: 700;
+}
+.stats-link-row .rivals-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-height: 0;
+}

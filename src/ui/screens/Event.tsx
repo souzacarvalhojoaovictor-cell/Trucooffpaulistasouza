@@ -2,6 +2,7 @@
  * Evento de Natal e Réveillon (pedido 32.1): banner do menu com contagem regressiva,
  * neve, fogos e a tela com as missões do evento e o Chefão de Natal.
  */
+import { FitText } from '../FitText';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CheckCircle, Coins, Crown, Gift, LockSimple, Snowflake, Sparkle } from '@phosphor-icons/react';
@@ -320,7 +321,7 @@ export function EventScreen({ save, update, flash, onBack, onPlay }: { save: Sav
                       {l.stars.map((g, k) => (
                         <li key={k} className={stars[k] ? 'on' : ''}>
                           <Biscoito size={15} on={stars[k]} />
-                          {starText(g)}
+                          <FitText min={10}>{starText(g)}</FitText>
                         </li>
                       ))}
                     </ul>
