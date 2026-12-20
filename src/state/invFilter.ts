@@ -42,7 +42,7 @@ export const DEFAULT_FILTER: InvFilter = { rarities: [], sort: 'padrao', group: 
 
 /** Quantos filtros estão mudados em relação ao padrão (para o selo do botão). */
 export function activeFilters(f: InvFilter): number {
-  return Number(f.rarities.length > 0 && f.rarities.length < RARITY_ORDER.length) + Number(f.sort !== 'padrao') + Number(f.group !== 'todos');
+  return Number(f.rarities.length > 0) + Number(f.sort !== 'padrao') + Number(f.group !== 'todos');
 }
 
 export function applyFilter(items: ShopItem[], f: InvFilter, has: (it: ShopItem) => boolean): ShopItem[] {
@@ -60,3 +60,6 @@ export function applyFilter(items: ShopItem[], f: InvFilter, has: (it: ShopItem)
   };
   return items.filter((it) => (!f.rarities.length || f.rarities.includes(it.rarity)) && g.match(it)).sort(cmp[f.sort] ?? cmp.padrao);
 }
+
+/** Opções do filtro de Raridade: as da loja + Mítico; Primeira Dama só para quem tem algum item dela. */
+export const filterRarities = (hasDama: boolean): Rarity[] => [...RARITY_ORDER, 'mitico', ...(hasDama ? (['dama'] as Rarity[]) : [])];

@@ -1,8 +1,8 @@
 import { eventPhase } from '../../state/event';
 import { CheckCircle, Clock, Funnel, LockSimple, Sparkle, Star, Storefront } from '@phosphor-icons/react';
-import { activeFilters, applyFilter, DEFAULT_FILTER, GROUPS, SORTS, type InvFilter } from '../../state/invFilter';
+import { activeFilters, applyFilter, DEFAULT_FILTER, filterRarities, GROUPS, SORTS, type InvFilter } from '../../state/invFilter';
 import { useEffect, useRef, useState } from 'react';
-import { shopAvailability, collectionProgress, isMythic, ownedDama, isOwned, itemById, itemsOf, RARITY, RARITY_ORDER, THEMES, TITLES, type ItemKind, type Rarity, type ShopItem } from '../../state/catalog';
+import { shopAvailability, collectionProgress, isMythic, ownedDama, isOwned, itemById, itemsOf, RARITY, THEMES, TITLES, type ItemKind, type Rarity, type ShopItem } from '../../state/catalog';
 import { MYTHICS, mythicOfItem, mythicProgress, mythicUnlocked, type MythicDef } from '../../state/mythic';
 import { activeSetBonus, equipTheme, isEquipped, themeProgress } from '../../state/themes';
 import { KitIcon } from '../cardArt';
@@ -213,7 +213,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
         </p>
       )}
       {grid && items.length === 0 && <p className="muted center">Nenhum item com esses filtros.</p>}
-      {filtersOpen && <FilterSheet value={filter} onChange={setF} onClose={() => setFiltersOpen(false)} />}
+      {filtersOpen && <FilterSheet value={filter} hasDama={ownedDama(save.owned).length > 0} onChange={setF} onClose={() => setFiltersOpen(false)} />}
       <div className="shelf grid">
         {items.map((it) => {
           if (!has(it))
@@ -403,13 +403,15 @@ function loadFilter(): InvFilter {
 }
 
 /** Painel de filtros: Raridade (quais aparecem), Ordenar e Grupo. */
-function FilterSheet({ value, onChange, onClose }: { value: InvFilter; onChange: (f: InvFilter) => void; onClose: () => void }) {
+function FilterSheet({ value, hasDama, onChange, onClose }: { value: InvFilter; hasDama: boolean; onChange: (f: InvFilter) => void; onClose: () => void }) {
   const [sec, setSec] = useState<'raridade' | 'ordenar' | 'grupo'>('raridade');
+  // Mítico sempre; Primeira Dama só para quem tem algum item dela (pedido 77)
+  const opts = filterRarities(hasDama);
   const all = value.rarities.length === 0;
   const toggle = (r: Rarity) => {
-    const cur = all ? [...RARITY_ORDER] : value.rarities;
+    const cur = all ? [...opts] : value.rarities;
     const next = cur.includes(r) ? cur.filter((x) => x !== r) : [...cur, r];
-    onChange({ ...value, rarities: next.length === RARITY_ORDER.length ? [] : next });
+    onChange({ ...value, rarities: opts.every((o) => next.includes(o)) ? [] : next });
   };
   return (
     <Modal onClose={onClose} className="sheet filter-sheet">
@@ -430,7 +432,7 @@ function FilterSheet({ value, onChange, onClose }: { value: InvFilter; onChange:
       {sec === 'raridade' && (
         <div className="filter-opts">
           <p className="small muted">Escolha quais raridades aparecem.</p>
-          {RARITY_ORDER.map((r) => {
+          {opts.map((r) => {
             const on = all || value.rarities.includes(r);
             return (
               <button key={r} className={`filter-opt ${on ? 'on' : ''}`} style={{ ['--c' as string]: RARITY[r].color }} onClick={() => toggle(r)} aria-pressed={on}>
