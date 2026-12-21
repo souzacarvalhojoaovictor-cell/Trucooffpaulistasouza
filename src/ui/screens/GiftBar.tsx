@@ -1,10 +1,11 @@
+import { OnTop } from '../common';
 /**
  * Pedido 82: barra de presentes do menu (no lugar e no estilo da faixa do evento).
  * 1 presente: tocar resgata direto e mostra a revelação. 2 ou mais: mostra a quantidade e abre a lista.
  */
 import type { CSSProperties } from 'react';
 import { CATEGORIES, type ShopItem } from '../../state/catalog';
-import { presentBarLabel, type PendingPresent } from '../../state/founders';
+import { presentBarLabel, type PendingPresent, type ReplayPresent } from '../../state/founders';
 import type { SaveData } from '../../state/store';
 import { ChestArt } from '../chestArt';
 import { ChipIcon } from '../design';
@@ -38,7 +39,13 @@ export function GiftIcon({ size = 22 }: { size?: number }) {
   );
 }
 
-export function GiftStrip({ count, onClick }: { count: number; onClick: () => void }) {
+export function GiftStrip({ count, onClick, replays = 0 }: { count: number; onClick: () => void; replays?: number }) {
+  if (count <= 0 && replays > 0)
+    return (
+      <button className="gift-strip quiet" onClick={onClick} aria-label="Seus presentes especiais">
+        <GiftIcon size={18} /> Seus presentes · <b>Ver de novo</b>
+      </button>
+    );
   if (count <= 0) return null;
   return (
     <button className="gift-strip" onClick={onClick} aria-label={count > 1 ? `${count} presentes para resgatar` : 'Presente para resgatar'}>
@@ -48,11 +55,12 @@ export function GiftStrip({ count, onClick }: { count: number; onClick: () => vo
   );
 }
 
-export function GiftList({ list, onClaim, onClose }: { list: PendingPresent[]; onClaim: (p: PendingPresent) => void; onClose: () => void }) {
+export function GiftList({ list, onClaim, onClose, replays = [], onReplay }: { list: PendingPresent[]; onClaim: (p: PendingPresent) => void; onClose: () => void; replays?: ReplayPresent[]; onReplay?: (r: ReplayPresent) => void }) {
   return (
+    <OnTop>
     <div className="gift-list-backdrop" role="dialog" aria-label="Presentes para resgatar" onClick={onClose}>
       <div className="gift-list" onClick={(e) => e.stopPropagation()}>
-        <h2><GiftIcon size={26} /> Presentes para resgatar</h2>
+        <h2><GiftIcon size={26} /> {list.length ? 'Presentes para resgatar' : 'Seus presentes'}</h2>
         {list.map((p) => (
           <div key={p.key} className={`gift-row ${p.source === 'kit' ? 'fundador' : ''}`}>
             <span className="gr-icon" aria-hidden>
@@ -67,7 +75,22 @@ export function GiftList({ list, onClaim, onClose }: { list: PendingPresent[]; o
             </button>
           </div>
         ))}
-        {list.length === 0 && <p style={{ textAlign: 'center', opacity: 0.8 }}>Tudo resgatado!</p>}
+        {list.length === 0 && replays.length === 0 && <p style={{ textAlign: 'center', opacity: 0.8 }}>Tudo resgatado!</p>}
+        {replays.length > 0 && <h3 className="gift-sub">Presentes especiais já resgatados</h3>}
+        {replays.map((r) => (
+          <div key={r.key} className={`gift-row ${r.key === 'kit' ? 'fundador' : 'dama'}`}>
+            <span className="gr-icon" aria-hidden>
+              {r.key === 'kit' ? <WaxSeal size={40} /> : <GiftIcon size={30} />}
+            </span>
+            <span className="gr-text">
+              <b>{r.title}</b>
+              <small>Já é seu · repete a revelação</small>
+            </span>
+            <button className="btn secondary small" onClick={() => onReplay?.(r)}>
+              Ver de novo
+            </button>
+          </div>
+        ))}
         <div className="gv-actions">
           <button className="btn secondary" onClick={onClose}>
             Fechar
@@ -75,6 +98,7 @@ export function GiftList({ list, onClaim, onClose }: { list: PendingPresent[]; o
         </div>
       </div>
     </div>
+    </OnTop>
   );
 }
 
@@ -90,6 +114,7 @@ export interface Reveal {
 export function GiftReveal({ r, save, onEquipAll, onClose }: { r: Reveal; save: SaveData; onEquipAll?: () => void; onClose: () => void }) {
   const label = (it: ShopItem) => CATEGORIES.find((c) => c.kind === it.kind)?.label ?? (it.kind === 'title' ? 'Título' : '');
   return (
+    <OnTop>
     <div className={`gift-reveal ${r.kit ? 'kit' : 'plain'}`} role="dialog" aria-label={r.title}>
       <div className="gv-card">
         {r.kit && (
@@ -102,6 +127,7 @@ export function GiftReveal({ r, save, onEquipAll, onClose }: { r: Reveal; save: 
         )}
         <h2>{r.title}</h2>
         <p className="gv-sub">{r.sub}</p>
+        <div className="gv-scroll">
         {r.items.length > 0 && (
           <div className="gv-items">
             {r.items.map((it, i) => (
@@ -123,17 +149,19 @@ export function GiftReveal({ r, save, onEquipAll, onClose }: { r: Reveal; save: 
             </div>
           </div>
         )}
+        </div>
         <div className="gv-actions">
           {onEquipAll && r.items.length > 0 && (
             <button className="btn primary" onClick={onEquipAll}>
               Equipar tudo
             </button>
           )}
-          <button className="btn secondary" onClick={onClose}>
+          <button className="btn gv-close" onClick={onClose}>
             {r.items.length > 0 ? 'Fechar' : 'Oba!'}
           </button>
         </div>
       </div>
     </div>
+    </OnTop>
   );
 }

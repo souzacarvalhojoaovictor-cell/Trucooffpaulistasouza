@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { RIVALS, rivalRecord, rivalsBeaten, type Rival } from '../../state/rivals';
 import type { SaveData } from '../../state/store';
 import { Header } from '../App';
-import { Avatar, PlayerName } from '../common';
+import { Avatar, OnTop, PlayerName } from '../common';
 import { FloatingDecor } from '../design';
 
 /** Rivais fixos (pedido 32.5): lista com confronto e ficha de cada um. */
@@ -52,6 +52,7 @@ function RivalSheet({ save, rival: r, onClose }: { save: SaveData; rival: Rival;
   const pct = games ? Math.round((rec.w / games) * 100) : 0;
   const trait = (v: number, lo: string, mid: string, hi: string) => (v < -0.02 ? lo : v > 0.02 ? hi : mid);
   return (
+    <OnTop>
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal rival-sheet" onClick={(e) => e.stopPropagation()}>
         <Avatar id={r.avatar} frame={r.frame} size={96} />
@@ -85,5 +86,6 @@ function RivalSheet({ save, rival: r, onClose }: { save: SaveData; rival: Rival;
         </button>
       </div>
     </div>
+    </OnTop>
   );
 }
