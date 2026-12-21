@@ -1,64 +1,120 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { defaultSave } from '../src/state/store';
-
-/** GitHub falso em memória (API de conteúdo). */
-function fakeGitHub() {
-  const files = new Map<string, { content: string; sha: string }>();
-  let n = 0;
-  return {
-    files,
-    fetch: vi.fn(async (url: string, init?: RequestInit) => {
-      const path = decodeURIComponent(new URL(url).pathname.split('/contents/')[1]);
-      if (!init || !init.method || init.method === 'GET') {
-        const f = files.get(path);
-        return f ? new Response(JSON.stringify(f), { status: 200 }) : new Response('{}', { status: 404 });
-      }
-      const body = JSON.parse(String(init.body));
-      const cur = files.get(path);
-      if (cur && body.sha !== cur.sha) return new Response('{}', { status: 409 });
-      const f = { content: body.content, sha: `s${++n}` };
-      files.set(path, f);
-      return new Response(JSON.stringify({ content: { sha: f.sha } }), { status: 200 });
-    }),
-  };
-}
+/** Pedido 80: contas no Firebase (memória), migração das contas antigas e travas globais. */
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MemorySocial, type SocialDb } from '../src/social/socialDb';
+import { defaultSave, type SaveData } from '../src/state/store';
 
 class Mem {
   m = new Map<string, string>();
   getItem(k: string) { return this.m.get(k) ?? null; }
   setItem(k: string, v: string) { this.m.set(k, v); }
   removeItem(k: string) { this.m.delete(k); }
+  clear() { this.m.clear(); }
+}
+vi.stubGlobal('localStorage', new Mem());
+vi.stubGlobal('sessionStorage', new Mem());
+
+const hub = new MemorySocial();
+// regra das travas: escreve uma vez só (como no database.rules.json)
+hub.guard = (_uid, w, tree) => {
+  for (const p of Object.keys(w)) if (p.startsWith('codeClaims/') && (tree.codeClaims as Record<string, unknown> | undefined)?.[p.split('/')[1]]) return 'já existe';
+  return null;
+};
+const accounts = new Map<string, { pass: string; uid: string }>();
+let current: SocialDb | null = null;
+let n = 0;
+const fail = () => Object.assign(new Error('auth'), { code: 'auth/invalid-credential' });
+
+vi.mock('../src/social/socialDb', async (orig) => ({
+  ...(await orig<typeof import('../src/social/socialDb')>()),
+  socialConfigured: () => true,
+  socialSignIn: async (user: string, pass: string, create: boolean) => {
+    const a = accounts.get(user);
+    if (a) {
+      if (a.pass !== pass) throw fail();
+      return (current = hub.client(a.uid));
+    }
+    if (!create) throw fail();
+    const uid = `uid${++n}`;
+    accounts.set(user, { pass, uid });
+    return (current = hub.client(uid));
+  },
+  socialDeleteMe: async () => {
+    for (const [k, v] of accounts) if (v.uid === current?.uid) accounts.delete(k);
+    current = null;
+  },
+  socialSignOut: async () => {
+    current = null;
+  },
+  connectSocial: async () => current,
+}));
+
+const cloud = await import('../src/state/cloud');
+
+const withCoins = (coins: number, owned: string[] = []): SaveData => {
+  const s = defaultSave();
+  s.profile = { name: 'Jogador', avatar: 'av01', createdAt: '2026-01-01' };
+  s.coins = coins;
+  s.owned = [...s.owned, ...owned];
+  return s;
+};
+
+async function seedLegacy(user: string, pass: string, save: SaveData) {
+  const salt = 'abc123';
+  const h = await cloud.hashPassword(pass, salt, 1000);
+  await hub.client('migrador').update({
+    [`legacySalt/${user}`]: { salt, iter: 1000 },
+    [`legacy/${await cloud.legacyId(user, h)}`]: { u: user, data: JSON.stringify(save) },
+  });
 }
 
-afterEach(() => {
-  vi.unstubAllEnvs();
-  vi.unstubAllGlobals();
-  vi.resetModules();
+beforeEach(() => {
+  localStorage.clear();
+  sessionStorage.clear();
+  current = null;
 });
 
-describe('conta com usuário e senha', () => {
-  it('cria conta com o progresso local, entra em outro aparelho e sincroniza', async () => {
-    vi.stubEnv('VITE_SAVES_REPO', 'dono/truco-saves');
-    vi.stubEnv('VITE_SAVES_TOKEN', 'x');
-    const gh = fakeGitHub();
-    vi.stubGlobal('fetch', gh.fetch);
-    vi.stubGlobal('localStorage', new Mem());
-    vi.stubGlobal('sessionStorage', new Mem());
-    const cloud = await import('../src/state/cloud');
-    const mine = { ...defaultSave(), profile: { name: 'Ana', avatar: 'av01', createdAt: '' }, coins: 900, owned: [...defaultSave().owned, 'back:viking'] };
-    await cloud.createAccount('Ana_1', 'senha123', mine, true);
-    const stored = JSON.parse(Buffer.from(gh.files.get('users/ana_1.json')!.content, 'base64').toString());
-    expect(stored.save.coins).toBe(900);
-    expect(JSON.stringify(stored)).not.toContain('senha123');
-    await expect(cloud.createAccount('ana_1', 'x1234', mine, true)).rejects.toThrow('já existe');
-    // outro aparelho (sem jogo local)
-    cloud.logout();
-    await expect(cloud.login('ana_1', 'errada', defaultSave(), true)).rejects.toThrow('incorretos');
-    const there = await cloud.login('ANA_1', 'senha123', defaultSave(), false);
-    expect(there.coins).toBe(900);
-    expect(there.owned).toContain('back:viking');
-    // joga offline e sincroniza: soma o ganho
-    const after = await cloud.sync({ ...there, coins: there.coins + 50 });
-    expect(after.coins).toBe(950);
+describe('contas no Firebase', () => {
+  it('conta antiga: senha certa traz o progresso antigo e nunca fica o menor', async () => {
+    await seedLegacy('souza', 'segredo', withCoins(900, ['avatar:primeira-dama']));
+    const s = await cloud.login('souza', 'segredo', withCoins(50, ['back:x']), true);
+    expect(s.coins).toBe(900);
+    expect(s.owned).toContain('avatar:primeira-dama');
+    expect(s.owned).toContain('back:x');
+    // outro aparelho: lê o save novo da nuvem
+    localStorage.clear();
+    const s2 = await cloud.login('souza', 'segredo', withCoins(10), true);
+    expect(s2.coins).toBe(900);
+  });
+
+  it('conta antiga: senha errada não entra e não deixa conta criada', async () => {
+    await seedLegacy('camara', 'certa', withCoins(300));
+    await expect(cloud.login('camara', 'errada', withCoins(0), true)).rejects.toThrow('incorretos');
+    expect(accounts.has('camara')).toBe(false);
+    expect((await cloud.login('camara', 'certa', withCoins(0), true)).coins).toBe(300);
+  });
+
+  it('usuário que não existe não entra; usuário antigo não pode ser criado de novo', async () => {
+    await expect(cloud.login('ninguem', 'x1234', withCoins(0), true)).rejects.toThrow('incorretos');
+    expect(accounts.has('ninguem')).toBe(false);
+    await seedLegacy('nineiva', 'dela', withCoins(5));
+    await expect(cloud.createAccount('nineiva', 'outra', withCoins(0), true)).rejects.toThrow('já existe');
+    expect(accounts.has('nineiva')).toBe(false);
+  });
+
+  it('cria conta, sincroniza e só o dono lê o próprio save', async () => {
+    const s = await cloud.createAccount('novato', 'abcd', withCoins(20), true);
+    expect(s.coins).toBe(20);
+    const mine = { ...s, coins: 45 };
+    expect((await cloud.sync(mine)).coins).toBe(45);
+    const uid = accounts.get('novato')!.uid;
+    expect(JSON.parse((hub.read(`saves/${uid}`) as { data: string }).data).coins).toBe(45);
+  });
+
+  it('trava global migrada continua valendo', async () => {
+    await hub.client('migrador').update({ 'codeClaims/h-dama': { by: 'nineiva', at: 1 } });
+    await cloud.createAccount('outro', 'abcd', withCoins(0), true);
+    expect(await cloud.claimGlobalCode('h-dama', 'outro')).toBe('taken');
+    expect(await cloud.claimGlobalCode('h-novo', 'outro')).toBe('ok');
+    expect(await cloud.claimGlobalCode('h-novo', 'outro')).toBe('ok');
   });
 });

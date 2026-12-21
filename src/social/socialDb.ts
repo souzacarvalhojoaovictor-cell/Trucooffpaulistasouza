@@ -143,6 +143,13 @@ export async function socialSignIn(username: string, password: string, create: b
   return db;
 }
 
+/** Apaga a conta do Firebase que acabou de ser criada (login de conta antiga com senha errada). */
+export async function socialDeleteMe() {
+  const { a } = await fb();
+  await a.currentUser?.delete();
+  current = null;
+}
+
 export async function socialSignOut() {
   if (!socialConfigured()) return;
   const { auth, a } = await fb();

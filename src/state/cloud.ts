@@ -1,52 +1,42 @@
 /**
- * Conta com usuário e senha, com os dados guardados num repositório SEPARADO no GitHub
- * (um arquivo por usuário: users/<usuario>.json), via API de conteúdo.
+ * Conta com usuário e senha (pedido 80): Firebase Auth + Realtime Database, no mesmo projeto do online.
  *
- * Configuração (no build, vinda dos "Secrets and variables" do GitHub Actions):
- *   VITE_SAVES_REPO  = "dono/truco-saves"
- *   VITE_SAVES_TOKEN = token fine-grained com permissão só de Contents (leitura e escrita) nesse repositório
- *
- * Senha: guardada só como hash PBKDF2-SHA256 com salt aleatório (nunca em texto).
+ * - Login: e-mail técnico `usuario@jogadores.truco-paulista.app` e senha DERIVADA da senha do jogo
+ *   (PBKDF2 no aparelho; a senha de verdade nunca sai do aparelho).
+ * - Save: `saves/<uid>` (só o dono lê e grava), guardado como texto JSON.
+ * - Contas antigas (repositório truco-saves): copiadas para `legacy/<id>`, onde o id é o SHA-256 de
+ *   usuário + hash PBKDF2 da senha antiga. Só quem sabe a senha chega no id. No primeiro login o
+ *   progresso antigo é juntado com o do aparelho (nunca fica o menor).
  * Offline-first: o jogo salva local; ao conectar, junta local + nuvem:
  *   números (moedas, estatísticas) somam o que mudou de cada lado desde a última sincronização;
  *   listas de itens (inventário, conquistas…) viram a união; o resto fica com o lado que mudou.
  */
 import { localDate, migrate, type SaveData } from './store';
-import { summarize, stripDama, type PublicSummary } from './friends';
-import { duelFile, duelInvolves, type Duel, type DuelResult } from './duel';
-import { giftFile, giftIsFor, type Gift } from './presents';
+import { summarize, type PublicSummary } from './friends';
+import type { Duel, DuelResult } from './duel';
+import type { Gift } from './presents';
 import { doubleCountedCoins } from './rewards';
 import { mergeStreak } from './loginStreak';
+import { connectSocial, SERVER_TS, socialConfigured, socialDeleteMe, socialSignIn, socialSignOut, type SocialDb } from '../social/socialDb';
+import { profileOf, publishProfile, register, uidOf } from '../social/social';
 
-const REPO = (import.meta.env.VITE_SAVES_REPO as string | undefined) ?? '';
-const TOKEN = (import.meta.env.VITE_SAVES_TOKEN as string | undefined) ?? '';
-export const cloudConfigured = (): boolean => !!REPO && !!TOKEN;
+export const cloudConfigured = (): boolean => socialConfigured();
 
 const SESSION_KEY = 'truco-offline:conta';
 const BASE_KEY = 'truco-offline:conta:base';
 const PENDING_KEY = 'truco-offline:conta:enviando';
-const ITER = 150_000;
 
 export interface Session {
   username: string;
-  /** Prova de login guardada no aparelho (o hash, não a senha). */
-  hash: string;
+  /** Hash da senha antiga (contas de antes da migração): serve para achar o progresso antigo. */
+  hash?: string;
+  uid?: string;
   lastSync: string | null;
-}
-
-export interface UserFile {
-  username: string;
-  salt: string;
-  hash: string;
-  iterations: number;
-  createdAt: string;
-  updatedAt: string;
-  save: SaveData;
 }
 
 // ---------------------------------------------------------------- senha
 const hex = (b: ArrayBuffer | Uint8Array) => Array.from(new Uint8Array(b as ArrayBuffer), (x) => x.toString(16).padStart(2, '0')).join('');
-export async function hashPassword(password: string, salt: string, iterations = ITER): Promise<string> {
+export async function hashPassword(password: string, salt: string, iterations = 150_000): Promise<string> {
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
   const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations }, key, 256);
   return hex(bits);
@@ -54,6 +44,10 @@ export async function hashPassword(password: string, salt: string, iterations = 
 export const newSalt = () => hex(crypto.getRandomValues(new Uint8Array(16)));
 export const normUser = (u: string) => u.trim().toLowerCase();
 export const validUser = (u: string) => /^[a-z0-9_.-]{3,20}$/.test(normUser(u));
+/** Endereço do progresso antigo: só quem sabe a senha antiga chega nele. */
+export async function legacyId(username: string, oldHash: string): Promise<string> {
+  return hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`truco-legado:${normUser(username)}:${oldHash}`)));
+}
 
 // ---------------------------------------------------------------- junção offline-first
 type J = unknown;
@@ -117,35 +111,9 @@ export function mergeSaves(base: SaveData | null, local: SaveData, remote: SaveD
   return out;
 }
 
-// ---------------------------------------------------------------- GitHub
-const api = (path: string) => `https://api.github.com/repos/${REPO}/contents/${path}`;
-const headers = () => ({ Authorization: `Bearer ${TOKEN}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' });
-const b64 = (s: string) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
-const unb64 = (s: string) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, '')), (c) => c.charCodeAt(0)));
-const userPath = (u: string) => `users/${normUser(u)}.json`;
-
+// ---------------------------------------------------------------- sessão
 export class CloudError extends Error {}
 
-async function readUser(username: string): Promise<{ file: UserFile; sha: string } | null> {
-  const r = await fetch(`${api(userPath(username))}?t=${Date.now()}`, { headers: headers(), cache: 'no-store' });
-  if (r.status === 404) return null;
-  if (!r.ok) throw new CloudError(r.status === 401 || r.status === 403 ? 'Acesso aos dados recusado (token).' : `Erro ${r.status} ao ler a conta.`);
-  const j = (await r.json()) as { content: string; sha: string };
-  return { file: JSON.parse(unb64(j.content)) as UserFile, sha: j.sha };
-}
-
-async function writeUser(file: UserFile, sha?: string): Promise<string> {
-  const r = await fetch(api(userPath(file.username)), {
-    method: 'PUT',
-    headers: { ...headers(), 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message: `save ${file.username}`, content: b64(JSON.stringify(file, null, 1)), ...(sha ? { sha } : {}) }),
-  });
-  if (r.status === 409 || r.status === 422) throw new CloudError('conflito');
-  if (!r.ok) throw new CloudError(`Erro ${r.status} ao salvar a conta.`);
-  return ((await r.json()) as { content: { sha: string } }).content.sha;
-}
-
-// ---------------------------------------------------------------- sessão
 function storeFor(keep: boolean): Storage | null {
   try {
     return keep ? localStorage : sessionStorage;
@@ -185,37 +153,78 @@ export function logout() {
   } catch {
     /* ignore */
   }
+  void socialSignOut().catch(() => undefined);
 }
-function getBase(): SaveData | null {
+const readLS = (k: string): SaveData | null => {
   try {
-    const raw = localStorage.getItem(BASE_KEY);
+    const raw = localStorage.getItem(k);
     return raw ? (JSON.parse(raw) as SaveData) : null;
   } catch {
     return null;
   }
-}
-function getPending(): SaveData | null {
+};
+const writeLS = (k: string, s: SaveData | null) => {
   try {
-    const raw = localStorage.getItem(PENDING_KEY);
-    return raw ? (JSON.parse(raw) as SaveData) : null;
-  } catch {
-    return null;
-  }
-}
-function setPending(s: SaveData | null) {
-  try {
-    if (s) localStorage.setItem(PENDING_KEY, JSON.stringify(s));
-    else localStorage.removeItem(PENDING_KEY);
+    if (s) localStorage.setItem(k, JSON.stringify(s));
+    else localStorage.removeItem(k);
   } catch {
     /* ignore */
   }
+};
+const getBase = () => readLS(BASE_KEY);
+const setBase = (s: SaveData) => writeLS(BASE_KEY, s);
+const getPending = () => readLS(PENDING_KEY);
+const setPending = (s: SaveData | null) => writeLS(PENDING_KEY, s);
+
+// ---------------------------------------------------------------- banco
+interface SaveRec {
+  u: string;
+  data: string;
+  at?: unknown;
 }
-function setBase(s: SaveData) {
+interface LegacyRec {
+  u: string;
+  data: string;
+}
+
+async function readSave(db: SocialDb): Promise<SaveData | null> {
+  const r = (await db.get(`saves/${db.uid}`)) as SaveRec | null;
+  return r?.data ? migrate(JSON.parse(r.data) as SaveData) : null;
+}
+async function readLegacy(db: SocialDb, username: string, oldHash: string): Promise<SaveData | null> {
+  const r = (await db.get(`legacy/${await legacyId(username, oldHash)}`)) as LegacyRec | null;
+  return r?.data && r.u === normUser(username) ? migrate(JSON.parse(r.data) as SaveData) : null;
+}
+/** Hash antigo a partir da senha (só para contas que existiam no truco-saves). */
+async function oldHashOf(db: SocialDb, username: string, password: string): Promise<string | null> {
+  const s = (await db.get(`legacySalt/${normUser(username)}`)) as { salt: string; iter: number } | null;
+  return s ? hashPassword(password, s.salt, s.iter) : null;
+}
+
+/** Entra no Firebase. Conta antiga ainda sem login no Firebase: cria, mas só fica se a senha antiga conferir. */
+async function signIn(username: string, password: string): Promise<{ db: SocialDb; legacy: SaveData | null; oldHash: string | null }> {
+  const user = normUser(username);
+  let created = false;
+  let db: SocialDb;
   try {
-    localStorage.setItem(BASE_KEY, JSON.stringify(s));
-  } catch {
-    /* ignore */
+    db = await socialSignIn(user, password, false);
+  } catch (e) {
+    const code = (e as { code?: string }).code ?? '';
+    if (/network|unavailable/.test(code)) throw new CloudError('Sem conexão. Tente de novo.');
+    try {
+      db = await socialSignIn(user, password, true);
+      created = true;
+    } catch {
+      throw new CloudError('Usuário ou senha incorretos.');
+    }
   }
+  const oldHash = await oldHashOf(db, user, password).catch(() => null);
+  const legacy = oldHash ? await readLegacy(db, user, oldHash).catch(() => null) : null;
+  if (created && !legacy) {
+    await socialDeleteMe().catch(() => undefined);
+    throw new CloudError('Usuário ou senha incorretos.');
+  }
+  return { db, legacy, oldHash };
 }
 
 // ---------------------------------------------------------------- ações
@@ -224,62 +233,92 @@ export async function createAccount(username: string, password: string, local: S
   if (!cloudConfigured()) throw new CloudError('Contas ainda não configuradas neste site.');
   if (!validUser(username)) throw new CloudError('Usuário: 3 a 20 letras, números, ponto, traço ou _.');
   if (password.length < 4) throw new CloudError('Senha: pelo menos 4 caracteres.');
-  if (await readUser(username)) throw new CloudError('Esse usuário já existe.');
-  const salt = newSalt();
-  const hash = await hashPassword(password, salt);
+  const user = normUser(username);
+  let db: SocialDb;
+  try {
+    db = await socialSignIn(user, password, true);
+  } catch {
+    throw new CloudError('Esse usuário já existe.');
+  }
+  // usuário de conta antiga ou já registrado por outra pessoa
+  const taken = (await db.get(`legacySalt/${user}`)) || ((await db.get(`names/${user}`)) && (await db.get(`names/${user}`)) !== db.uid) || (await readSave(db));
+  if (taken) {
+    if (!(await readSave(db))) await socialDeleteMe().catch(() => undefined);
+    else await socialSignOut().catch(() => undefined);
+    throw new CloudError('Esse usuário já existe.');
+  }
+  await register(db, user);
+  await db.update({ [`saves/${db.uid}`]: { u: user, data: JSON.stringify(local), at: SERVER_TS } });
   const now = new Date().toISOString();
-  await writeUser({ username: normUser(username), salt, hash, iterations: ITER, createdAt: now, updatedAt: now, save: local });
-  setSession({ username: normUser(username), hash, lastSync: now }, keep);
+  setSession({ username: user, uid: db.uid, lastSync: now }, keep);
   setBase(local);
+  await publish(db, user, local);
   return local;
 }
 
 /** Confere a senha da conta (pedido 74: antes de ativar amigos/ranking global neste aparelho). */
 export async function verifyPassword(username: string, password: string): Promise<boolean> {
   if (!cloudConfigured()) return false;
-  const got = await readUser(username);
-  if (!got) return false;
-  return (await hashPassword(password, got.file.salt, got.file.iterations || ITER)) === got.file.hash;
+  try {
+    await signIn(username, password);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Entra e junta o progresso deste aparelho com o da conta (primeiro login envia o local). */
 export async function login(username: string, password: string, local: SaveData, keep: boolean): Promise<SaveData> {
   if (!cloudConfigured()) throw new CloudError('Contas ainda não configuradas neste site.');
-  const got = await readUser(username);
-  if (!got) throw new CloudError('Usuário ou senha incorretos.');
-  const hash = await hashPassword(password, got.file.salt, got.file.iterations || ITER);
-  if (hash !== got.file.hash) throw new CloudError('Usuário ou senha incorretos.');
-  setSession({ username: normUser(username), hash, lastSync: null }, keep);
+  const user = normUser(username);
+  const { db, oldHash } = await signIn(user, password);
+  await register(db, user).catch(() => undefined);
+  setSession({ username: user, uid: db.uid, ...(oldHash ? { hash: oldHash } : {}), lastSync: null }, keep);
+  try {
+    localStorage.removeItem(BASE_KEY); // primeira junção neste aparelho: nada se soma, fica o maior
+  } catch {
+    /* ignore */
+  }
   return sync(local);
 }
 
 /** Sincroniza: junta base/local/nuvem, grava na nuvem e devolve o save juntado. */
-export async function sync(local: SaveData, tries = 3): Promise<SaveData> {
+export async function sync(local: SaveData): Promise<SaveData> {
   const ses = getSession();
   if (!ses || !cloudConfigured()) return local;
-  const got = await readUser(ses.username);
-  if (!got || got.file.hash !== ses.hash) {
+  const db = await connectSocial().catch(() => null);
+  if (!db || (ses.uid && ses.uid !== db.uid)) {
+    // sessão da versão antiga (sem login no Firebase) ou de outra conta: entra de novo
     logout();
     throw new CloudError('Sessão expirada: entre de novo na conta.');
   }
-  const remote = migrate(got.file.save);
-  // envio anterior que chegou na nuvem mas cuja resposta se perdeu: a base é o que foi enviado
-  // (sem isso, tudo que mudou desde a base seria somado de novo — moedas e baús duplicando)
-  const pending = getPending();
-  const base = pending && remote.syncRev && pending.syncRev === remote.syncRev ? pending : getBase();
-  if (base !== getBase() && base) setBase(base);
-  const merged = { ...mergeSaves(base, local, remote), syncRev: newSalt().slice(0, 12) };
-  setPending(merged);
-  try {
-    await writeUser({ ...got.file, updatedAt: new Date().toISOString(), save: merged }, got.sha);
-  } catch (e) {
-    if (e instanceof CloudError && e.message === 'conflito' && tries > 1) return sync(local, tries - 1);
-    throw e;
+  if (!ses.uid) updateSession({ uid: db.uid });
+  let remote = await readSave(db);
+  // conta que veio do truco-saves e ainda não foi juntada: o progresso antigo entra como nuvem
+  if (!remote && ses.hash) remote = await readLegacy(db, ses.username, ses.hash).catch(() => null);
+  let merged: SaveData;
+  if (!remote) merged = { ...local, syncRev: newSalt().slice(0, 12) };
+  else {
+    // envio anterior que chegou na nuvem mas cuja resposta se perdeu: a base é o que foi enviado
+    const pending = getPending();
+    const base = pending && remote.syncRev && pending.syncRev === remote.syncRev ? pending : getBase();
+    merged = { ...mergeSaves(base, local, remote), syncRev: newSalt().slice(0, 12) };
   }
+  setPending(merged);
+  await db.update({ [`saves/${db.uid}`]: { u: ses.username, data: JSON.stringify(merged), at: SERVER_TS } });
   setBase(merged);
   setPending(null);
   updateSession({ lastSync: new Date().toISOString() });
+  await publish(db, ses.username, merged).catch(() => undefined);
   return merged;
+}
+
+/** Perfil público (sem Primeira Dama) e linha do desafio do dia. */
+async function publish(db: SocialDb, username: string, s: SaveData) {
+  if (!s.profile) return;
+  await publishProfile(db, summarize(username, s, localDate()));
+  if (s.daily && s.daily.date === localDate())
+    await db.update({ [`daily/${s.daily.date}/${db.uid}`]: { u: username, n: s.profile.name, a: s.profile.avatar, f: s.equipped?.frame ?? null, s: s.daily.score } });
 }
 
 // ---------------------------------------------------------------- ranking do desafio diário
@@ -292,21 +331,15 @@ export interface RankRow {
 }
 const RANK_KEY = 'truco-offline:ranking-dia';
 
-/** Ranking do desafio do dia: lê o resumo de cada conta (nunca a senha). Guarda o resultado para a coroa. */
+/** Ranking do desafio do dia. Guarda o resultado para a coroa. */
 export async function dailyRanking(date: string, max = 40): Promise<RankRow[]> {
   if (!cloudConfigured()) return [];
-  const r = await fetch(`${api('users')}?t=${Date.now()}`, { headers: headers(), cache: 'no-store' });
-  if (!r.ok) throw new CloudError(`Erro ${r.status} ao ler o ranking.`);
-  const files = ((await r.json()) as { name: string }[]).filter((f) => f.name.endsWith('.json')).slice(0, max);
-  const rows = await Promise.all(
-    files.map(async (f) => {
-      const u = await readUser(f.name.replace(/\.json$/, '')).catch(() => null);
-      const sv = u?.file.save;
-      if (!sv?.daily || sv.daily.date !== date || !sv.profile) return null;
-      return { username: u!.file.username, name: sv.profile.name, avatar: sv.profile.avatar, frame: sv.equipped?.frame, score: sv.daily.score } as RankRow;
-    }),
-  );
-  const out = rows.filter((x): x is RankRow => !!x).sort((a, b) => b.score - a.score);
+  const db = await connectSocial().catch(() => null);
+  if (!db) return [];
+  const raw = (await db.top(`daily/${date}`, 's', max)) as Record<string, { u: string; n: string; a: string; f?: string; s: number }>;
+  const out = Object.values(raw)
+    .map((r) => ({ username: r.u, name: r.n, avatar: r.a, frame: r.f ?? undefined, score: r.s }) as RankRow)
+    .sort((a, b) => b.score - a.score);
   try {
     localStorage.setItem(RANK_KEY, JSON.stringify({ date, top: out[0]?.username ?? null }));
   } catch {
@@ -327,93 +360,63 @@ export function hasDailyCrown(today: string): boolean {
 }
 
 // ---------------------------------------------------------------- amigos (pedido 32.6)
-/** Resumo público de uma conta (nunca senha, hash ou salt). null = conta não existe. */
+async function needDb(): Promise<SocialDb> {
+  const db = cloudConfigured() ? await connectSocial().catch(() => null) : null;
+  if (!db) throw new CloudError('Entre na sua conta (Perfil) e conecte-se à internet.');
+  return db;
+}
+
+/** Resumo público de uma conta (nunca senha). null = conta não existe. Quem vê de fora nunca vê a Primeira Dama. */
 export async function fetchSummary(username: string): Promise<PublicSummary | null> {
-  if (!cloudConfigured()) throw new CloudError('Contas não configuradas neste site.');
   if (!validUser(username)) return null;
-  const u = await readUser(username);
-  if (!u) return null;
-  // pedido 73: quem vê de fora nunca vê a Primeira Dama
-  return stripDama(summarize(u.file.username, migrate(u.file.save), localDate()));
+  const db = await needDb();
+  const uid = await uidOf(db, normUser(username));
+  return uid ? profileOf(db, uid) : null;
 }
 
 // ---------------------------------------------------------------- código único no jogo inteiro (pedido 57)
-/**
- * Trava global: cria claims/<hash>.json. A API do GitHub só cria o arquivo se ele ainda não existe
- * (sem "sha" ela recusa sobrescrever), então só a primeira conta consegue. Se a trava já é da mesma
- * conta (resgate interrompido no meio), vale de novo para ela.
- */
+/** Trava global: só a primeira conta grava `codeClaims/<hash>` (as regras recusam sobrescrever). */
 export async function claimGlobalCode(hash: string, username: string): Promise<'ok' | 'taken'> {
-  const path = `claims/${hash}.json`;
+  const db = await needDb();
   const by = normUser(username);
-  const r = await fetch(api(path), {
-    method: 'PUT',
-    headers: { ...headers(), 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message: `codigo unico ${hash.slice(0, 8)}`, content: b64(JSON.stringify({ by, at: new Date().toISOString() })) }),
-  });
-  if (r.ok) return 'ok';
-  if (r.status === 409 || r.status === 422) {
-    const cur = await readJson<{ by?: string }>(`claims/${hash}.json`);
-    return cur?.data.by === by ? 'ok' : 'taken';
+  try {
+    await db.update({ [`codeClaims/${hash}`]: { by, uid: db.uid, at: SERVER_TS } });
+    return 'ok';
+  } catch {
+    const cur = (await db.get(`codeClaims/${hash}`)) as { by?: string } | null;
+    if (!cur) throw new CloudError('Não deu para validar o código agora.');
+    return cur.by === by ? 'ok' : 'taken';
   }
-  throw new CloudError(`Erro ${r.status} ao validar o código.`);
 }
 
 // ---------------------------------------------------------------- duelos (pedido 32.7)
-async function readJson<T>(path: string): Promise<{ data: T; sha: string } | null> {
-  const r = await fetch(`${api(path)}?t=${Date.now()}`, { headers: headers(), cache: 'no-store' });
-  if (r.status === 404) return null;
-  if (!r.ok) throw new CloudError(`Erro ${r.status} ao ler.`);
-  const j = (await r.json()) as { content: string; sha: string };
-  return { data: JSON.parse(unb64(j.content)) as T, sha: j.sha };
-}
-async function writeJson(path: string, data: unknown, sha?: string): Promise<void> {
-  const r = await fetch(api(path), {
-    method: 'PUT',
-    headers: { ...headers(), 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message: `duelo ${path}`, content: b64(JSON.stringify(data, null, 1)), ...(sha ? { sha } : {}) }),
-  });
-  if (r.status === 409 || r.status === 422) throw new CloudError('conflito');
-  if (!r.ok) throw new CloudError(`Erro ${r.status} ao salvar.`);
-}
-
 /** Duelos em que eu estou (como desafiante ou desafiado). */
 export async function listDuels(me: string, max = 60): Promise<Duel[]> {
-  if (!cloudConfigured()) return [];
-  const r = await fetch(`${api('duels')}?t=${Date.now()}`, { headers: headers(), cache: 'no-store' });
-  if (r.status === 404) return [];
-  if (!r.ok) throw new CloudError(`Erro ${r.status} ao ler os duelos.`);
-  const names = ((await r.json()) as { name: string }[]).map((f) => f.name).filter((n) => n.endsWith('.json') && duelInvolves(n, me)).slice(-max);
-  const got = await Promise.all(names.map((n) => readJson<Duel>(`duels/${n}`).catch(() => null)));
-  return got.filter((x): x is { data: Duel; sha: string } => !!x).map((x) => x.data).sort((a, b) => b.created.localeCompare(a.created));
+  const db = cloudConfigured() ? await connectSocial().catch(() => null) : null;
+  if (!db) return [];
+  const ids = Object.keys(((await db.get(`duelBox/${me}`)) as Record<string, true> | null) ?? {}).slice(-max);
+  const got = await Promise.all(ids.map((id) => db.get(`duels/${id}`).catch(() => null) as Promise<Duel | null>));
+  return got.filter((d): d is Duel => !!d).map((d) => ({ ...d, results: d.results ?? {} })).sort((a, b) => b.created.localeCompare(a.created));
 }
 
-/** Grava meu resultado no duelo (cria o arquivo se for o desafiante). */
-export async function saveDuelResult(duel: Duel, me: string, result: DuelResult, tries = 3): Promise<Duel> {
-  const path = duelFile(duel);
-  const cur = await readJson<Duel>(path);
-  const next: Duel = { ...(cur?.data ?? duel), results: { ...(cur?.data.results ?? {}), [me]: result } };
-  try {
-    await writeJson(path, next, cur?.sha);
-  } catch (e) {
-    if (e instanceof CloudError && e.message === 'conflito' && tries > 1) return saveDuelResult(duel, me, result, tries - 1);
-    throw e;
-  }
+/** Grava meu resultado no duelo (cria o duelo se for o desafiante). */
+export async function saveDuelResult(duel: Duel, me: string, result: DuelResult): Promise<Duel> {
+  const db = await needDb();
+  const cur = (await db.get(`duels/${duel.id}`)) as Duel | null;
+  const next: Duel = { ...(cur ?? duel), results: { ...(cur?.results ?? {}), [me]: result } };
+  await db.update({ [`duels/${duel.id}`]: next, [`duelBox/${next.from}/${duel.id}`]: true, [`duelBox/${next.to}/${duel.id}`]: true });
   return next;
 }
 
 // ---------------------------------------------------------------- presentes (pedido 32.9)
 export async function sendGift(g: Gift): Promise<void> {
-  if (!cloudConfigured()) throw new CloudError('Contas não configuradas neste site.');
-  await writeJson(giftFile(g), g);
+  const db = await needDb();
+  await db.update({ [`giftBox/${g.to}/${g.id}`]: g });
 }
 /** Presentes endereçados a mim (os já resgatados são filtrados pelo registro de prêmios). */
 export async function listGifts(me: string, max = 40): Promise<Gift[]> {
-  if (!cloudConfigured() || !me) return [];
-  const r = await fetch(`${api('gifts')}?t=${Date.now()}`, { headers: headers(), cache: 'no-store' });
-  if (r.status === 404) return [];
-  if (!r.ok) throw new CloudError(`Erro ${r.status} ao ler os presentes.`);
-  const names = ((await r.json()) as { name: string }[]).map((f) => f.name).filter((n) => n.endsWith('.json') && giftIsFor(n, me)).slice(-max);
-  const got = await Promise.all(names.map((n) => readJson<Gift>(`gifts/${n}`).catch(() => null)));
-  return got.filter((x): x is { data: Gift; sha: string } => !!x && x.data.to === me).map((x) => x.data);
+  const db = me && cloudConfigured() ? await connectSocial().catch(() => null) : null;
+  if (!db) return [];
+  const all = Object.values(((await db.get(`giftBox/${me}`)) as Record<string, Gift> | null) ?? {});
+  return all.filter((g) => g.to === me).slice(-max);
 }

@@ -162,6 +162,71 @@
           ".validate": "newData.isNumber() && (data.exists() ? (newData.val() - data.val() === 1 || data.val() - newData.val() === 1) : newData.val() === 1)"
         }
       }
+    },
+    "saves": {
+      "$uid": {
+        ".read": "auth != null && $uid === auth.uid",
+        ".write": "auth != null && $uid === auth.uid",
+        ".validate": "newData.child('data').isString() && newData.child('u').val() + '@jogadores.truco-paulista.app' === auth.token.email"
+      }
+    },
+    "legacySalt": {
+      "$user": {
+        ".read": "auth != null",
+        ".write": "auth.uid === 'MIGRATOR_UID'"
+      }
+    },
+    "legacy": {
+      "$id": {
+        ".read": "auth != null",
+        ".write": "auth.uid === 'MIGRATOR_UID'"
+      }
+    },
+    "codeClaims": {
+      "$hash": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid && newData.child('by').val() + '@jogadores.truco-paulista.app' === auth.token.email) || auth.uid === 'MIGRATOR_UID')"
+      }
+    },
+    "daily": {
+      "$date": {
+        ".read": "auth != null",
+        ".indexOn": [
+          "s"
+        ],
+        "$uid": {
+          ".write": "auth != null && $uid === auth.uid",
+          ".validate": "newData.child('u').val() + '@jogadores.truco-paulista.app' === auth.token.email && newData.child('s').isNumber()"
+        }
+      }
+    },
+    "duels": {
+      "$id": {
+        ".read": "auth != null",
+        ".write": "auth != null && (auth.uid === 'MIGRATOR_UID' || ((!data.exists() || (data.child('from').val() === newData.child('from').val() && data.child('to').val() === newData.child('to').val())) && (newData.child('from').val() + '@jogadores.truco-paulista.app' === auth.token.email || newData.child('to').val() + '@jogadores.truco-paulista.app' === auth.token.email)))"
+      }
+    },
+    "duelBox": {
+      "$user": {
+        ".read": "auth != null && $user + '@jogadores.truco-paulista.app' === auth.token.email",
+        "$id": {
+          ".write": "auth != null && newData.val() === true && (auth.uid === 'MIGRATOR_UID' || newData.parent().parent().parent().child('duels/' + $id + '/from').val() + '@jogadores.truco-paulista.app' === auth.token.email || newData.parent().parent().parent().child('duels/' + $id + '/to').val() + '@jogadores.truco-paulista.app' === auth.token.email)"
+        }
+      }
+    },
+    "giftBox": {
+      "$user": {
+        ".read": "auth != null && $user + '@jogadores.truco-paulista.app' === auth.token.email",
+        "$id": {
+          ".write": "auth != null && (auth.uid === 'MIGRATOR_UID' || (!data.exists() && newData.child('to').val() === $user && newData.child('from').val() + '@jogadores.truco-paulista.app' === auth.token.email))"
+        }
+      }
+    },
+    "notes": {
+      "$uid": {
+        ".read": "auth != null && $uid === auth.uid",
+        ".write": "auth.uid === 'MIGRATOR_UID'"
+      }
     }
   }
 }

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ALL_ITEMS, AVATARS, collectionProgress, DAMA_ITEMS, FREE_ITEMS, itemById, itemsOf, ownedDama, ownedAvatars, rotatingShop, themeItems, THEMES, weeklyThemeOffer, CATEGORIES } from '../src/state/catalog';
 import { rollChest } from '../src/state/chests';
 import { botCosmetics } from '../src/state/cosmetics';
-import { applyGift, checkGiftHash, GIFT_CODES, mythicAllGift, rollCategoryGift, rollMythicEachGift, rollPidaoGift } from '../src/state/gifts';
+import { applyGift, checkGiftHash, GIFT_CODES, openNote, mythicAllGift, rollCategoryGift, rollMythicEachGift, rollPidaoGift } from '../src/state/gifts';
 import { defaultSave } from '../src/state/store';
 import { makeRng } from '../src/engine/rng';
 
@@ -77,7 +77,10 @@ describe('Primeira Dama (pedido 70)', () => {
     if (!r.ok) return;
     expect(r.dama).toBe(true);
     expect(r.items.map((i) => i.id).sort()).toEqual([...ids].sort());
-    expect(r.message).toContain('Chocofofa');
+    // pedido 80: o bilhete só abre com o código digitado (no código-fonte fica cifrado)
+    expect(r.message).toBeUndefined();
+    expect(gift.note).toMatch(/^[A-Za-z0-9+/=]{40,}$/);
+    expect(await openNote(gift.note!, 'CODIGO-ERRADO')).toBeUndefined();
     const s1 = applyGift(s0, r);
     expect(ownedDama(s1.owned).length).toBe(13);
     // a mesma conta e qualquer outra conta: não vale mais

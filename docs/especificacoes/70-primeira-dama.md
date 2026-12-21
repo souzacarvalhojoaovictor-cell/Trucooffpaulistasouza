@@ -45,8 +45,7 @@ O CÓDIGO
 - Ao resgatar: animação especial, a mais bonita dos presentes
   (tela escurece, pétalas caindo, um envelope com selo de coração
   abre e revela os itens um a um), com esta mensagem:
-  "Pra minha Primeira Dama, Chocofofa, Ni. Um kit que só você tem
-  no jogo inteiro, porque você é única. Te amo. — Souza"
+  [texto do bilhete removido do repositório público no pedido 80: fica cifrado com o próprio código]
   e um botão "Equipar tudo".
 - Guardar só o hash do código no app.
 

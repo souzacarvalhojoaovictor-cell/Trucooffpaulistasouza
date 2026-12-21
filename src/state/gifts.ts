@@ -19,6 +19,8 @@ export interface GiftDef {
   /* 'dono': todos os itens do jogo, menos os da Primeira Dama (pedido 76). */
   /** Vale uma vez só no jogo inteiro (todas as contas). */
   global?: boolean;
+  /** Bilhete cifrado com o próprio código (AES-GCM, base64 de iv + texto). */
+  note?: string;
 }
 
 export const GIFT_CODES: GiftDef[] = [
@@ -29,12 +31,24 @@ export const GIFT_CODES: GiftDef[] = [
   // pedido 69: 1 item mítico aleatório de cada categoria (uso único por conta)
   { hash: 'a31843bb00bac3009480bbb731bd67a31e51107bac10354c9ca9a47a61feb2bd', reward: 'mythic-each' },
   // pedido 70: kit Primeira Dama, uma vez só no jogo inteiro
-  { hash: 'dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655', reward: 'dama', global: true },
+  { hash: 'dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655', reward: 'dama', global: true, note: 'yQwYfyeGh0Ot6IVR83VIOFjgCP8t37kC/qqLbxotf5ybRuveK/K7tnPUWvsCQFwGeZ5mX85NRlXLURyOAIfjls9Im7wCGMMOOi/+576afgMpXSymTbKny3o53VBhLyspRUlP55mf5JBHMqSp7bgTMwC4VTTQUckZwlzCwHKGgVHSNIMUoIt5ljegR7J7sgtvWvpBJ3RAgA==' },
   // código dono (pedido 76): todos os itens menos os da Primeira Dama, uma vez no jogo inteiro
   { hash: '17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c', reward: 'dono', global: true },
 ];
 /** Mensagem do envelope do kit Primeira Dama (pedido 70). */
-export const DAMA_MESSAGE = 'Pra minha Primeira Dama, Chocofofa, Ni. Um kit que só você tem no jogo inteiro, porque você é única. Te amo. — Souza';
+/** Pedido 80: o texto do bilhete fica cifrado com o próprio código (só quem digita o código consegue ler). */
+export async function openNote(note: string, code: string): Promise<string | undefined> {
+  try {
+    const norm = code.trim().toUpperCase().replace(/\s+/g, '');
+    const raw = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`truco-bilhete:${norm}`));
+    const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+    const bytes = Uint8Array.from(atob(note), (c) => c.charCodeAt(0));
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(0, 12) }, key, bytes.slice(12));
+    return new TextDecoder().decode(plain);
+  } catch {
+    return undefined;
+  }
+}
 
 /** Trava global do código: 'ok' (é seu), 'taken' (outra conta já usou), 'offline' (sem conta ou sem internet). */
 export type GlobalClaim = (hash: string) => Promise<'ok' | 'taken' | 'offline'>;
@@ -99,7 +113,13 @@ export type RedeemResult =
 export async function checkGiftCode(save: SaveData, code: string, rand?: () => number, claim?: GlobalClaim): Promise<RedeemResult> {
   if (!code.trim()) return { ok: false, error: 'Digite o código.' };
   const hash = await hashGiftCode(code);
-  return checkGiftHash(save, hash, rand, claim);
+  const r = await checkGiftHash(save, hash, rand, claim);
+  const note = GIFT_CODES.find((g) => g.hash === hash)?.note;
+  if (r.ok && note) {
+    const msg = await openNote(note, code);
+    if (msg) return { ...r, message: msg };
+  }
+  return r;
 }
 
 export async function checkGiftHash(save: SaveData, hash: string, rand?: () => number, claim?: GlobalClaim): Promise<RedeemResult> {
@@ -111,7 +131,7 @@ export async function checkGiftHash(save: SaveData, hash: string, rand?: () => n
     const c = claim ? await claim(hash).catch(() => 'offline' as const) : 'offline';
     if (c === 'offline') return { ok: false, error: 'Este código vale uma vez só no jogo inteiro. Entre na sua conta (Perfil) e conecte-se à internet para resgatar.' };
     if (c === 'taken') return { ok: false, error: 'Este código já foi usado por outro jogador. Ele valia uma vez só no jogo inteiro.' };
-    if (gift.reward === 'dama') return { ok: true, items: [...DAMA_ITEMS], hash, coins: 0, dama: true, stamp: ['PRIMEIRA DAMA', 'ÚNICO NO JOGO'], message: DAMA_MESSAGE };
+    if (gift.reward === 'dama') return { ok: true, items: [...DAMA_ITEMS], hash, coins: 0, dama: true, stamp: ['PRIMEIRA DAMA', 'ÚNICO NO JOGO'] };
     if (gift.reward === 'dono') return {
       ok: true,
       items: ALL_ITEMS.filter((i) => !isDama(i) && !save.owned.includes(i.id)),

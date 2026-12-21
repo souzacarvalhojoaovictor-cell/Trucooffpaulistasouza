@@ -1,6 +1,5 @@
 import { CloudArrowUp, SignOut, UserCircle } from '@phosphor-icons/react';
-import { register } from '../../social/social';
-import { socialConfigured, socialSignIn, socialSignOut } from '../../social/socialDb';
+import { socialSignOut } from '../../social/socialDb';
 import { useState } from 'react';
 import { cloudConfigured, createAccount, getSession, login, logout, type Session } from '../../state/cloud';
 import type { SaveData } from '../../state/store';
@@ -60,9 +59,7 @@ export function AccountPanel({ save, onSynced, syncNow, flash }: { save: SaveDat
       const s = mode === 'create' ? await createAccount(user, pass, save, keep) : await login(user, pass, save, keep);
       onSynced(s);
       setSession(getSession());
-      // pedido 74: liga também amigos/ranking global (Firebase), sem travar o login se falhar
-      const u = getSession()?.username;
-      if (u && socialConfigured()) void socialSignIn(u, pass, true).then((db) => register(db, u)).catch(() => {});
+      // pedido 80: a conta já é do Firebase (amigos e ranking global entram juntos)
       flash(mode === 'create' ? 'Conta criada com o seu progresso' : 'Conectado e sincronizado');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Sem conexão. Tente de novo.');
