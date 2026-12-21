@@ -10,6 +10,7 @@ import './ui/boards.css';
 import './ui/dama.css';
 import './ui/fundador.css';
 import './ui/v127.css';
+import './ui/wide.css';
 
 createRoot(document.getElementById('root')!).render(<App />);
 

@@ -1,0 +1,46 @@
+/* Pedido 84 (6): notebook, PC e tablet deitado. Vem por último: ajusta o que ficou estranho em tela larga. */
+@media (min-width: 900px) and (orientation: landscape) {
+  /* o fundo do jogo preenche a tela inteira (sem faixas laterais de outra cor) */
+  html, body {
+    background:
+      radial-gradient(ellipse 80% 55% at 50% 30%, rgba(255, 214, 140, 0.10), transparent 70%),
+      radial-gradient(ellipse at center, #14503a 0%, var(--feltro, #0b3a26) 55%, #061a12 100%) fixed;
+  }
+  .app { background: transparent !important; }
+
+  /* telas de lista: mais largura (antes 640px) */
+  .app:not(:has(.game.wide)) { max-width: min(1180px, 100vw) !important; }
+  .app:has(.screen.menu:not(.select)), .app:has(.screen.inventory), .app:has(.screen.shop) { max-width: min(1560px, 100vw) !important; }
+
+  /* menu: um topo só (sem o cartão de perfil repetindo nome e moedas), colunas proporcionais */
+  .screen.menu:not(.select) { grid-template-columns: minmax(380px, 0.85fr) 1.15fr; column-gap: 32px; padding-left: 24px; padding-right: 24px; }
+  .screen.menu:not(.select) > .menu-top { grid-column: 1 / -1 !important; grid-row: 1; }
+  .screen.menu:not(.select) > .menu-side { grid-row: 2 / span 20; padding-top: 4px; }
+  .menu-side .ms-profile { display: none; }
+  .menu-side .ms-slides { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .menu-side .hl-card { min-height: 170px; }
+  .menu-side .hl-body > b { font-size: 1.25rem; }
+  .menu-side .hl-kicker { font-size: 0.72rem; }
+  .menu-side .hl-rules { font-size: 0.9rem; white-space: normal; }
+  .menu-side .hl-goals { flex-direction: column; gap: 3px; font-size: 0.85rem; white-space: normal; overflow: visible; }
+  .menu-side .hl-goals span { overflow: visible; }
+  .menu-side .hl-goals .fit-text { font-size: inherit !important; white-space: normal; }
+  .menu-side .ms-m { font-size: 15px; grid-template-columns: 1fr 160px 48px; }
+
+  /* listas: 2 colunas */
+  .screen.missions .mission-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .screen.missions .mission-list.fill > .mission { max-height: none; min-height: 96px; }
+  .screen.missions .mission-list > .mission { margin: 0; }
+  .title-list, .theme-list, .myth-list, .rival-list, .duel-list { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .chest-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)) !important; }
+  .screen.inventory .shelf.grid, .screen.shop .shelf.grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .rk-ranking .gl-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+
+  /* mesa: o seu nome nunca por cima das cartas da mão */
+  .game.wide .me-area { display: flex; flex-direction: column; }
+  .game.wide .me-area > .status-line { position: relative; z-index: 3; flex: none; margin-bottom: 8px; }
+  .game.wide .me-area .hand { margin-top: 0 !important; height: auto; min-height: clamp(118px, 22vh, 168px); align-items: flex-end; }
+  /* carta do tamanho que cabe na altura da mão (antes passava por cima do seu nome) */
+  .game.wide .hand-slot { width: clamp(80px, min(10vw, 15.5vh), 140px); }
+  .game.wide .hand.four .hand-slot { width: clamp(72px, min(9vw, 14vh), 124px); }
+}
