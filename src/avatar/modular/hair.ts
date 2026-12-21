@@ -5,11 +5,12 @@
  * Os cabelos daqui são de VETOR e provisórios (só para os exemplos); os definitivos vêm da IA de imagem.
  */
 import { INK, LINE } from './anchors';
-import { contour, CX, halfWidth, offset, smooth, type FaceShape, type Pt } from './geometry';
+import { contour, CX, halfWidth, inside, offset, path, smooth, type FaceShape, type Pt } from './geometry';
 import type { Sex } from './parts';
 
 export interface HairStyle {
   id: string;
+  name: string;
   sex: Sex;
   /** até onde as laterais descem (y) — as checagens exigem cabelo colado ao contorno até aqui */
   sideDown: number;
@@ -17,37 +18,78 @@ export interface HairStyle {
   volume: number;
   /** cachos: amplitude das ondas na borda de fora */
   curls: number;
+  /** espetado: altura das pontas (borda de fora em dente de serra, sem arredondar) */
+  spikes?: number;
   /** quanto as laterais entram no rosto */
   inset: number;
   /** linha da franja: y em função de x (relativo ao centro, normalizado -1…1) */
   fringe: (u: number, f: FaceShape) => number;
-  /** cabelo de trás (longo) */
-  back?: { to: number; flare: number; wave: number };
+  /** cabelo de trás (longo); curly = borda de fora em cachos; flat = corte reto embaixo (chanel) */
+  back?: { to: number; flare: number; wave: number; curly?: boolean; flat?: boolean };
 }
 
+const tri = (x: number) => Math.abs((((x % 1) + 1) % 1) - 0.5) * 2; // 1…0…1
+
+/**
+ * Banco de cabelos de vetor (pedido 82): 2 masculinos, 3 femininos, 2 neutros.
+ * Os longos não fazem "V" na testa nem cobrem as bochechas: franja em arco suave e laterais
+ * que só emolduram o rosto até a maçã do rosto (o resto cai por trás).
+ */
 export const HAIR_STYLES: HairStyle[] = [
   {
-    id: 'social-repartido', sex: 'm', sideDown: 238, volume: 12, curls: 0, inset: 10,
+    id: 'social-repartido', name: 'Social repartido', sex: 'm', sideDown: 238, volume: 12, curls: 0, inset: 10,
     // risca do lado: a franja sobe da esquerda para a direita, com uma onda na frente
     fringe: (u, f) => f.top + 46 + 22 * (1 - u) / 2 - 10 * Math.sin((u + 1) * Math.PI) ,
   },
   {
-    id: 'ondulado-longo', sex: 'f', sideDown: 300, volume: 12, curls: 3, inset: 18,
-    // risca no meio: cai em curva para os lados
-    fringe: (u, f) => f.top + 20 + 150 * Math.pow(Math.abs(u), 1.6),
+    id: 'crespo-curto', name: 'Crespo curto', sex: 'm', sideDown: 232, volume: 13, curls: 5, inset: 12,
+    // crespo baixinho, rente: linha da testa reta com pequenas ondas
+    fringe: (u, f) => f.top + 40 + 5 * Math.abs(Math.sin(u * 9)),
+  },
+  {
+    id: 'ondulado-longo', name: 'Ondulado longo', sex: 'f', sideDown: 236, volume: 12, curls: 0, inset: 8,
+    // risca no meio em arco suave (sem bico): emoldura a testa e desce por trás das bochechas
+    fringe: (u, f) => f.top + 30 + 58 * u * u,
     back: { to: 450, flare: 34, wave: 7 },
   },
   {
-    id: 'cacheado', sex: 'u', sideDown: 246, volume: 20, curls: 9, inset: 12,
+    id: 'chanel', name: 'Chanel com franja', sex: 'f', sideDown: 236, volume: 11, curls: 0, inset: 6,
+    // franja reta acima das sobrancelhas; o corte reto fica na altura do queixo
+    fringe: () => 176,
+    back: { to: 356, flare: 10, wave: 0, flat: true },
+  },
+  {
+    id: 'cacheado-volumoso', name: 'Cacheado volumoso', sex: 'f', sideDown: 246, volume: 30, curls: 11, inset: 12,
+    fringe: (u, f) => f.top + 52 + 14 * Math.abs(Math.sin(u * 6)),
+    back: { to: 336, flare: 38, wave: 0, curly: true },
+  },
+  {
+    id: 'cacheado', name: 'Cacheado', sex: 'u', sideDown: 246, volume: 20, curls: 9, inset: 12,
     fringe: (u, f) => f.top + 54 + 10 * Math.abs(Math.sin(u * 7)),
+  },
+  {
+    id: 'espetado', name: 'Espetado (anime)', sex: 'u', sideDown: 232, volume: 16, curls: 0, spikes: 26, inset: 10,
+    // franja em mechas pontudas caindo na testa
+    fringe: (u, f) => f.top + 66 + 22 * (1 - tri(u * 3 + 0.5)),
   },
 ];
 export const hairById = (id: string) => HAIR_STYLES.find((h) => h.id === id);
+export const hairCount = () => ({
+  m: HAIR_STYLES.filter((h) => h.sex === 'm').length,
+  u: HAIR_STYLES.filter((h) => h.sex === 'u').length,
+  f: HAIR_STYLES.filter((h) => h.sex === 'f').length,
+  total: HAIR_STYLES.length,
+});
 
-export interface BeardStyle { id: string; sex: Sex; from: number; opacity: number }
+/**
+ * Barbas (pedido 82): sólidas, com contorno. O topo fica ABAIXO da linha das bochechas (sobra pele
+ * embaixo dos olhos) e a área da boca é aberta: bigode em cima, barba do queixo embaixo, e a boca
+ * é desenhada por cima — sorriso, careta e boca aberta sempre aparecem.
+ */
+export interface BeardStyle { id: string; name: string; sex: Sex; from: number; pad: number; stubble?: boolean }
 export const BEARD_STYLES: BeardStyle[] = [
-  { id: 'cheia', sex: 'm', from: 248, opacity: 1 },
-  { id: 'curta', sex: 'm', from: 262, opacity: 0.55 },
+  { id: 'cheia', name: 'Barba cheia', sex: 'm', from: 274, pad: 6 },
+  { id: 'curta', name: 'Barba curta', sex: 'm', from: 288, pad: 2, stubble: true },
 ];
 export const beardById = (id: string) => BEARD_STYLES.find((b) => b.id === id);
 
@@ -62,7 +104,7 @@ function sides(C: Pt[]) {
 
 export function hairFrontPoly(f: FaceShape, h: HairStyle): Pt[] {
   const C = contour(f);
-  const out = offset(C, (_p, i) => h.volume + h.curls * Math.abs(Math.sin(i * 0.33)));
+  const out = offset(C, (p, i) => h.volume + h.curls * Math.abs(Math.sin(i * 0.33)) + (h.spikes ? h.spikes * (1 - tri((p[0] - CX) / 46)) * (p[1] < 200 ? 1 : 0.45) : 0));
   const inn = offset(C, -h.inset);
   const { right, left } = sides(C);
   // y onde a franja encontra as laterais (pontas da franja)
@@ -96,37 +138,39 @@ export function hairBackPoly(f: FaceShape, h: HairStyle): Pt[] | null {
     const pts: Pt[] = [];
     for (let y = yS; y <= h.back!.to; y += 6) {
       const t = (y - yS) / (h.back!.to - yS);
-      pts.push([CX + side * (wS + h.back!.flare * t + h.back!.wave * Math.sin(t * 9)), y]);
+      const curl = h.back!.curly ? 9 * Math.abs(Math.sin(y / 11)) : 0;
+      pts.push([CX + side * (wS + h.back!.flare * t + h.back!.wave * Math.sin(t * 9) + curl), y]);
     }
     return side < 0 ? pts.reverse() : pts;
   };
   const bottom: Pt[] = [];
   for (let k = 0; k <= 16; k++) {
     const x = CX + (wS + h.back.flare) * (1 - (2 * k) / 16);
-    bottom.push([x, h.back.to - 10 * Math.sin((k / 16) * Math.PI * 4) ** 2]);
+    const dip = h.back.flat ? 0 : h.back.curly ? 14 * Math.abs(Math.sin((k / 16) * Math.PI * 5)) : 10 * Math.sin((k / 16) * Math.PI * 4) ** 2;
+    bottom.push([x, h.back.to - dip]);
   }
   return [...down(-1), ...topL, ...topR, ...down(1), ...bottom];
 }
 
 export function beardPoly(f: FaceShape, b: BeardStyle): Pt[] {
   const C = contour(f);
-  const out = offset(C, 5);
+  const out = offset(C, b.pad);
   const { right, left } = sides(C);
   const lower = [...right.filter((i) => C[i][1] >= b.from), ...left.filter((i) => C[i][1] >= b.from && i !== 0)].map((i) => out[i]);
-  // linha das bochechas e bigode, por dentro do rosto
-  const w = halfWidth(f, b.from) - 4;
-  const cheek: Pt[] = [];
-  for (let k = 0; k <= 24; k++) {
-    const u = -1 + (2 * k) / 24; // esquerda → direita
+  // borda de cima: desce da lateral (abaixo da bochecha) até o canto da boca e vira bigode embaixo do nariz
+  const w = halfWidth(f, b.from) - 2;
+  const top: Pt[] = [];
+  for (let k = 0; k <= 28; k++) {
+    const u = -1 + (2 * k) / 28; // esquerda → direita
     const ax = Math.abs(u);
-    const x = CX + u * w;
-    // desce das bochechas até o canto da boca e sobe no bigode embaixo do nariz
-    const y = b.from + (ax > 0.45 ? (1 - ax) / 0.55 * 34 : 34 - (0.45 - ax) / 0.45 * 10);
-    cheek.push([x, y]);
+    const y = ax > 0.42 ? b.from + ((1 - ax) / 0.58) ** 0.8 * (MOUTH_TOP - b.from) : MOUTH_TOP - 4 * (1 - ax / 0.42);
+    top.push([CX + u * w, y]);
   }
-  return [...lower, ...cheek];
+  return [...lower, ...top];
 }
-export const MOUTH_HOLE = { cx: CX, cy: 322, rx: 34, ry: 16 };
+/** Bigode vai de MOUTH_TOP até a abertura da boca; a abertura mostra pele/lábio. */
+const MOUTH_TOP = 300;
+export const MOUTH_HOLE = { cx: CX, cy: 326, rx: 38, ry: 17 };
 
 // ---------------------------------------------------------------- desenho
 const S = `stroke="${INK}" stroke-width="${LINE}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -156,14 +200,32 @@ export function hairFrontSvg(f: FaceShape, h: HairStyle, color: string): string 
     }
   }
   const lines = strands.filter((d) => d.length > 10).map((d) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round" opacity=".45"/>`).join('');
-  return `<path d="${smooth(p)}" fill="${color}" ${S}/>${lines}`;
+  return `<path d="${h.spikes ? path(p) : smooth(p)}" fill="${color}" ${S}/>${lines}`;
 }
-export function beardSvg(f: FaceShape, b: BeardStyle, color: string): string {
+export function beardSvg(f: FaceShape, b: BeardStyle, color: string, id = 'bd'): string {
   const p = beardPoly(f, b);
   const m = MOUTH_HOLE;
   const hole = `M${m.cx - m.rx} ${m.cy} A${m.rx} ${m.ry} 0 1 0 ${m.cx + m.rx} ${m.cy} A${m.rx} ${m.ry} 0 1 0 ${m.cx - m.rx} ${m.cy} Z`;
-  return `<path d="${smooth(p)} ${hole}" fill="${color}" fill-rule="evenodd" fill-opacity="${b.opacity}" ${S} stroke-opacity="${b.opacity < 1 ? 0.5 : 1}"/>`;
+  const d = `${smooth(p)} ${hole}`;
+  let tex = '';
+  if (b.stubble) {
+    // textura de traços curtos (mesma cor, mais clara), presa dentro da barba
+    const ticks: string[] = [];
+    for (let y = b.from + 6; y < f.chin + b.pad; y += 9)
+      for (let x = CX - 140; x < CX + 140; x += 10) {
+        const jx = x + ((y * 7) % 5) - 2;
+        if (inside([jx, y], p) && !inside([jx, y], [[m.cx - m.rx, m.cy - m.ry], [m.cx + m.rx, m.cy - m.ry], [m.cx + m.rx, m.cy + m.ry], [m.cx - m.rx, m.cy + m.ry]]))
+          ticks.push(`M${jx} ${y}l${(x % 3) - 1} 5`);
+      }
+    tex = `<path d="${ticks.join('')}" stroke="${lighten(color, 0.35)}" stroke-width="2.6" stroke-linecap="round" clip-path="url(#${id})"/>`;
+  }
+  return `<defs><clipPath id="${id}"><path d="${d}" clip-rule="evenodd"/></clipPath></defs><path d="${d}" fill="${color}" fill-rule="evenodd" ${S}/>${tex}`;
 }
+const lighten = (hex: string, k: number) => {
+  const n = parseInt(hex.slice(1), 16);
+  const f = (v: number) => Math.round(v + (255 - v) * k).toString(16).padStart(2, '0');
+  return `#${f(n >> 16)}${f((n >> 8) & 255)}${f(n & 255)}`;
+};
 
 /** Pescoço mais curto e mais largo; a base segue a gola (fica por cima da roupa sem esconder a gola). */
 export const NECK = { half: 52, collarY: 400, dip: 30 };

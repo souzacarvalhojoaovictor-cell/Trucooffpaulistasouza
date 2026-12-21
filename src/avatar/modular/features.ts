@@ -40,7 +40,7 @@ export const NOSES: NoseStyle[] = [
 export const EAR_STYLES = [{ id: 'redonda', sex: 'u' as Sex, size: 1 }, { id: 'pequena', sex: 'u' as Sex, size: 0.8 }];
 
 // ---------------------------------------------------------------- expressões
-export type MouthKind = 'smile' | 'grin' | 'laugh' | 'smirk' | 'flat' | 'frown' | 'grimace' | 'wavy' | 'o';
+export type MouthKind = 'smile' | 'grin' | 'laugh' | 'smirk' | 'flat' | 'frown' | 'grimace' | 'wavy' | 'o' | 'sideGrin' | 'bigSmile' | 'skeptic';
 export interface Expr {
   /** pálpebra de cima: 0 aberto … 1 fechado (lado de dentro, lado de fora) */
   lidIn: number;
@@ -55,6 +55,8 @@ export interface Expr {
   mouth: MouthKind;
   blush?: boolean;
   sweat?: boolean;
+  /** rugas de bravo entre as sobrancelhas */
+  crease?: boolean;
 }
 export const EXPRESSIONS = {
   // caras padrão (personalidade)
@@ -63,13 +65,17 @@ export const EXPRESSIONS = {
   convencido: { lidIn: 0.42, lidOut: 0.42, lidBot: 0.05, look: [0, -0.25], browAngle: [-6, -6], browLift: [-6, -6], mouth: 'smirk' },
   sorridente: { lidIn: 0.06, lidOut: 0.06, lidBot: 0.22, look: [0, 0], browAngle: [-8, -8], browLift: [-6, -6], mouth: 'grin', blush: true },
   serio: { lidIn: 0.24, lidOut: 0.2, lidBot: 0.06, look: [0, 0], browAngle: [6, 6], browLift: [2, 2], mouth: 'flat' },
-  // reações da partida (~1,5 s, depois volta à cara padrão)
-  'pediu-truco': { lidIn: 0.28, lidOut: 0.22, lidBot: 0.1, look: [0.2, 0], browAngle: [14, 14], browLift: [2, 2], mouth: 'grin' },
-  'recebeu-truco': { lidIn: 0.55, lidOut: 0.45, lidBot: 0.3, look: [0.7, 0], browAngle: [16, -12], browLift: [5, -10], mouth: 'o' },
-  'ganhou-rodada': { lidIn: 0.04, lidOut: 0.04, lidBot: 0.25, look: [0, 0], browAngle: [-8, -8], browLift: [-8, -8], mouth: 'grin', blush: true },
-  'perdeu-rodada': { lidIn: 0.32, lidOut: 0.24, lidBot: 0.22, look: [0, 0.2], browAngle: [-16, -16], browLift: [-2, -2], mouth: 'grimace' },
-  'ganhou-partida': { lidIn: 0, lidOut: 0, lidBot: 0, look: [0, 0], happy: true, browAngle: [-10, -10], browLift: [-12, -12], mouth: 'laugh', blush: true },
-  'perdeu-partida': { lidIn: 0.34, lidOut: 0.22, lidBot: 0.12, look: [0, 0.15], browAngle: [24, 24], browLift: [7, 7], mouth: 'frown' },
+  // reações da partida (~1,5 s, depois volta à cara padrão) — pedido 82: diferenças exageradas
+  // pediu truco: desafio — sobrancelhas em V, olhos apertados, sorriso torto de dentes
+  'pediu-truco': { lidIn: 0.46, lidOut: 0.2, lidBot: 0.22, look: [0.35, 0], browAngle: [24, 24], browLift: [8, 8], mouth: 'sideGrin' },
+  // recebeu truco: olhos semicerrados e UMA sobrancelha levantada, boca de canto
+  'recebeu-truco': { lidIn: 0.56, lidOut: 0.56, lidBot: 0.3, look: [0.75, 0], browAngle: [-16, 14], browLift: [-22, 6], mouth: 'skeptic' },
+  // ganhou rodada: olhos bem abertos, sobrancelhas lá em cima, sorrisão
+  'ganhou-rodada': { lidIn: 0, lidOut: 0, lidBot: 0.05, look: [0, -0.3], browAngle: [-12, -12], browLift: [-20, -20], mouth: 'bigSmile', blush: true },
+  'perdeu-rodada': { lidIn: 0.3, lidOut: 0.18, lidBot: 0.22, look: [0, 0.3], browAngle: [-22, -22], browLift: [-4, -4], mouth: 'grimace' },
+  'ganhou-partida': { lidIn: 0, lidOut: 0, lidBot: 0, look: [0, 0], happy: true, browAngle: [-10, -10], browLift: [-14, -14], mouth: 'laugh', blush: true },
+  // perdeu partida: carranca forte
+  'perdeu-partida': { lidIn: 0.52, lidOut: 0.22, lidBot: 0.24, look: [0, 0.2], browAngle: [34, 34], browLift: [13, 13], mouth: 'frown', crease: true },
   correu: { lidIn: 0.32, lidOut: 0.32, lidBot: 0.1, look: [-0.75, 0.45], browAngle: [-18, -18], browLift: [-5, -5], mouth: 'wavy', sweat: true },
 } satisfies Record<string, Expr>;
 export type ExprId = keyof typeof EXPRESSIONS;
@@ -91,7 +97,7 @@ function eye(side: -1 | 1, s: EyeShape, e: Expr, iris: string, skin: string): st
   const id = nid('e');
   const rot = `rotate(${side * s.tilt} ${cx} ${cy})`;
   const ell = `<ellipse cx="${cx}" cy="${cy}" rx="${s.rx}" ry="${s.ry}" transform="${rot}"/>`;
-  const r = Math.min(s.rx, s.ry * 1.25) * 0.68;
+  const r = Math.min(s.rx, s.ry * 1.25) * 0.56; // só a íris é colorida; o branco fica branco
   const ix = cx + side * e.look[0] * s.rx * 0.4 * side; // look[0] é no mundo (+ = direita)
   const iy = cy + e.look[1] * s.ry * 0.35;
   const top = cy - s.ry - 3;
@@ -104,7 +110,7 @@ function eye(side: -1 | 1, s: EyeShape, e: Expr, iris: string, skin: string): st
   const lashes = s.lashes ? `<path d="M${W(s.rx - 3)} ${lidY(e.lidOut) - 2} l${side * 10} -8 M${W(s.rx - 11)} ${lidY(e.lidOut) - 4} l${side * 7} -10" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>` : '';
   return `<defs><clipPath id="${id}">${ell}</clipPath></defs>
 <g clip-path="url(#${id})"><rect x="${cx - 40}" y="${cy - 40}" width="80" height="80" fill="#fff"/>
-<circle cx="${ix}" cy="${iy}" r="${r}" fill="${iris}"/><circle cx="${ix}" cy="${iy}" r="${r * 0.52}" fill="#120c0c"/><circle cx="${ix + 4}" cy="${iy - 5}" r="${r * 0.28}" fill="#fff"/>
+<circle cx="${ix}" cy="${iy}" r="${r}" fill="${iris}" stroke="#1a120e" stroke-width="2.5"/><circle cx="${ix}" cy="${iy}" r="${r * 0.52}" fill="#120c0c"/><circle cx="${ix + 4}" cy="${iy - 5}" r="${r * 0.28}" fill="#fff"/>
 <path d="${path(cover)}" fill="${skin}"/><path d="${path(lower)}" fill="${skin}"/>${lidLine}${botLine}</g>
 <ellipse cx="${cx}" cy="${cy}" rx="${s.rx}" ry="${s.ry}" transform="${rot}" fill="none" stroke="${INK}" stroke-width="5"/>
 <path d="M${cx - s.rx} ${cy} A${s.rx} ${s.ry} 0 0 1 ${cx + s.rx} ${cy}" transform="${rot}" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>${lashes}`;
@@ -148,9 +154,19 @@ function mouth(m: MouthStyle, kind: MouthKind): string {
     case 'flat':
       return lip(`M${L + 4} ${y + 2} Q${CX} ${y + 10} ${R - 4} ${y + 2} Q${CX} ${y - 2} ${L + 4} ${y + 2} Z`) + `<path d="M${L + 4} ${y + 3} Q${CX} ${y + 5} ${R - 4} ${y + 1}" ${S} fill="none"/>`;
     case 'frown':
-      return lip(`M${L + 2} ${y + 12} Q${CX} ${y - 10} ${R - 2} ${y + 12} Q${CX} ${y + 2} ${L + 2} ${y + 12} Z`) + `<path d="M${L + 2} ${y + 12} Q${CX} ${y - 8} ${R - 2} ${y + 12}" ${S} fill="none"/>`;
+      return lip(`M${L + 2} ${y + 16} Q${CX} ${y - 14} ${R - 2} ${y + 16} Q${CX} ${y + 2} ${L + 2} ${y + 16} Z`) + `<path d="M${L} ${y + 16} Q${CX} ${y - 14} ${R} ${y + 16}" ${S} fill="none"/>`;
     case 'grimace':
-      return `<path d="M${L - 2} ${y - 6} L${R + 2} ${y - 6} L${R + 6} ${y + 10} L${L - 6} ${y + 10} Z" fill="#fff" ${S}/><path d="M${L} ${y + 2} L${R} ${y + 2} M${CX - 14} ${y - 6} L${CX - 14} ${y + 10} M${CX} ${y - 6} L${CX} ${y + 10} M${CX + 14} ${y - 6} L${CX + 14} ${y + 10}" stroke="${INK}" stroke-width="3"/>`;
+      // dentes cerrados sem grade: uma faixa branca com uma linha só, cantos caídos
+      return `<path d="M${L - 8} ${y + 8} Q${L - 2} ${y - 6} ${CX} ${y - 6} Q${R + 2} ${y - 6} ${R + 8} ${y + 8} Q${CX} ${y + 14} ${L - 8} ${y + 8} Z" fill="#fff" ${S}/><path d="M${L - 2} ${y + 3} Q${CX} ${y + 1} ${R + 2} ${y + 3}" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    case 'sideGrin':
+      // sorriso torto de desafio: abre de um lado só, mostrando os dentes de cima
+      return `<path d="M${L + 2} ${y + 2} Q${CX} ${y + 4} ${R + 8} ${y - 12} Q${R} ${y + 24} ${CX - 2} ${y + 18} Q${L + 6} ${y + 14} ${L + 2} ${y + 2} Z" fill="#6b1d26" ${S}/><path d="M${L + 8} ${y + 4} Q${CX} ${y + 5} ${R + 2} ${y - 8} L${R - 2} ${y + 1} Q${CX} ${y + 11} ${L + 10} ${y + 8} Z" fill="#fff"/><path d="M${R + 4} ${y - 18} Q${R + 14} ${y - 12} ${R + 10} ${y - 2}" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    case 'bigSmile':
+      // sorrisão em "D": boca larga aberta, dentes de cima e língua
+      return `<path d="M${L - 8} ${y - 6} Q${CX} ${y} ${R + 8} ${y - 6} Q${R + 4} ${y + 34} ${CX} ${y + 34} Q${L - 4} ${y + 34} ${L - 8} ${y - 6} Z" fill="#6b1d26" ${S}/><path d="M${L - 2} ${y - 3} Q${CX} ${y + 3} ${R + 2} ${y - 3} L${R - 2} ${y + 6} Q${CX} ${y + 11} ${L + 2} ${y + 6} Z" fill="#fff"/><path d="M${CX - 14} ${y + 28} Q${CX} ${y + 18} ${CX + 14} ${y + 28} Q${CX} ${y + 34} ${CX - 14} ${y + 28} Z" fill="#d8606e"/>`;
+    case 'skeptic':
+      // boca de canto: linha torta, um lado puxado para baixo
+      return lip(`M${L + 2} ${y - 4} Q${CX} ${y + 6} ${R + 2} ${y + 10} Q${CX} ${y + 2} ${L + 2} ${y - 4} Z`) + `<path d="M${L + 2} ${y - 4} Q${CX} ${y + 4} ${R + 2} ${y + 10}" ${S} fill="none"/>`;
     case 'wavy':
       return `<path d="M${L + 2} ${y + 4} q${w / 4} -8 ${w / 2} 0 t${w / 2} 0 t${w / 2} 0 t${w / 2} 0" ${S} fill="none"/>`;
     case 'o':
@@ -174,13 +190,13 @@ export function ears(f: FaceShape, size: number, skin: string): string {
 export function featuresSvg(o: { eyes: EyeShape; brows: BrowStyle; nose: NoseStyle; mouth: MouthStyle; expr: Expr; iris: string; skin: string; browColor: string; face: FaceShape }): string {
   const e = o.expr;
   const blush = e.blush ? `<ellipse cx="${CX - 66}" cy="284" rx="18" ry="10" fill="#ff6f7d" opacity=".32"/><ellipse cx="${CX + 66}" cy="284" rx="18" ry="10" fill="#ff6f7d" opacity=".32"/>` : '';
-  const sweat = e.sweat ? `<path d="M${CX + halfWidth(o.face, 190) - 14} 166 q-12 20 0 26 q12 -6 0 -26 Z" fill="#9fd6ff" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>` : '';
+  const crease = e.crease ? `<path d="M${CX - 9} 196 q4 10 0 20 M${CX + 9} 196 q-4 10 0 20" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>` : '';
   return [
     blush,
     `<g data-slot="mouth">${mouth(o.mouth, e.mouth)}</g>`,
     `<g data-slot="nose">${o.nose.svg}</g>`,
     `<g data-slot="eyes">${eye(-1, o.eyes, e, o.iris, o.skin)}${eye(1, o.eyes, e, o.iris, o.skin)}</g>`,
     `<g data-slot="brows">${brow(-1, o.brows, e, o.browColor)}${brow(1, o.brows, e, o.browColor)}</g>`,
-    sweat,
+    crease,
   ].join('');
 }

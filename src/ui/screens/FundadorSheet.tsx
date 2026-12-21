@@ -8,6 +8,8 @@
 import { DEV_TITLE, FUNDADOR_ITEMS } from '../../state/catalog';
 import type { PendingPresent } from '../../state/founders';
 import type { SaveData } from '../../state/store';
+import { DamaPetalRain, FundadorEntrance } from '../damaPetals';
+import { ManilhaFx, manilhaFxFor, ZapScene } from '../manilhaFx';
 import { DamaShout, FundadorShout } from '../ShoutSpecial';
 import { GiftList, GiftReveal, GiftStrip } from './GiftBar';
 import { PreviewTable } from './ItemPreview';
@@ -42,6 +44,20 @@ export function FundadorSheet({ save }: { save: SaveData }) {
     return (
       <div className="game" style={{ position: 'fixed', inset: 0, background: 'radial-gradient(ellipse at 50% 45%, #1f6b45, #0b2a1c)' }}>
         <C lvl={lvl} text={text} who="Você pediu" ours />
+      </div>
+    );
+  }
+  if (p === 'entrada')
+    return (
+      <div className="game" style={{ position: 'fixed', inset: 0, background: 'radial-gradient(ellipse at 50% 45%, #1f6b45, #0b2a1c)' }}>
+        {q.get('e') === 'dama' ? <DamaPetalRain /> : <FundadorEntrance />}
+      </div>
+    );
+  if (p === 'zap') {
+    const fx = manilhaFxFor('kit:fundador', q.get('z') !== '0', 'o');
+    return (
+      <div className="game" style={{ position: 'fixed', inset: 0, background: 'radial-gradient(ellipse at 50% 45%, #1f6b45, #0b2a1c)' }}>
+        {q.get('z') !== '0' ? <ZapScene fx={fx} x={innerWidth / 2} y={innerHeight / 2} reduced={false} /> : <div style={{ position: 'absolute', left: '50%', top: '50%' }}><ManilhaFx fx={fx} reduced={false} /></div>}
       </div>
     );
   }
