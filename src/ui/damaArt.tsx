@@ -8,7 +8,20 @@ import { useId, type CSSProperties } from 'react';
 const n = (k: number) => Array.from({ length: k }, (_, i) => i);
 const HEART = 'M0 8 C-13 -3 -9 -14 0 -7 C9 -14 13 -3 0 8 Z';
 
-function RoseGold({ id }: { id: string }) {
+/** pedido 92: teste de ouro rosé (verso, placar e time). false = volta ao dourado. */
+export const ROSE_TEST = true;
+const ROSE_STOPS = ['#ffeae2', '#f4bfac', '#e29a84', '#b06a5a', '#ffdccf'];
+const DAMASK = ROSE_TEST ? '#f4bfac' : '#ffd76a';
+
+function RoseGold({ id, rose = false }: { id: string; rose?: boolean }) {
+  if (rose)
+    return (
+      <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+        {[0, 0.3, 0.55, 0.8, 1].map((o, i) => (
+          <stop key={o} offset={o} stopColor={ROSE_STOPS[i]} />
+        ))}
+      </linearGradient>
+    );
   return (
     <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stopColor="#fff4d6" />
@@ -113,7 +126,7 @@ export function DamaBackRich() {
           <stop offset="0.45" stopColor="#6e0f32" />
           <stop offset="1" stopColor="#2a0412" />
         </radialGradient>
-        <RoseGold id={`g${u}`} />
+        <RoseGold id={`g${u}`} rose={ROSE_TEST} />
         <RoseDefs u={u} />
         <PearlDefs u={u} />
         <RubyDefs u={u} />
@@ -123,9 +136,9 @@ export function DamaBackRich() {
         </filter>
         {/* adamascado: coração com volutas */}
         <pattern id={`dk${u}`} width="20" height="20" patternUnits="userSpaceOnUse">
-          <path d={HEART} transform="translate(10 10) scale(.38)" fill="#ffd76a" />
-          <path d="M10 2 C6 4 6 7 10 7.6 M10 2 C14 4 14 7 10 7.6 M10 18 C6 16 6 13 10 12.4 M10 18 C14 16 14 13 10 12.4" fill="none" stroke="#ffd76a" strokeWidth="0.45" />
-          <path d="M0 10 C2 8 3 8 4 10 C3 12 2 12 0 10 M20 10 C18 8 17 8 16 10 C17 12 18 12 20 10" fill="#ffd76a" />
+          <path d={HEART} transform="translate(10 10) scale(.38)" fill={DAMASK} />
+          <path d="M10 2 C6 4 6 7 10 7.6 M10 2 C14 4 14 7 10 7.6 M10 18 C6 16 6 13 10 12.4 M10 18 C14 16 14 13 10 12.4" fill="none" stroke={DAMASK} strokeWidth="0.45" />
+          <path d="M0 10 C2 8 3 8 4 10 C3 12 2 12 0 10 M20 10 C18 8 17 8 16 10 C17 12 18 12 20 10" fill={DAMASK} />
         </pattern>
         <radialGradient id={`md${u}`} cx="0.5" cy="0.45" r="0.6">
           <stop offset="0" stopColor="#c62a5c" />
@@ -325,9 +338,17 @@ export function DamaBoardFx() {
   return (
     <>
       <i className="dm-pearls" aria-hidden />
+      {(['l', 'r'] as const).map((sd) => (
+        <svg key={sd} className={`dm-board-rose ${sd}`} viewBox="-14 -14 28 28" aria-hidden>
+          <defs>
+            <RoseDefs u={u + sd} />
+          </defs>
+          <Rose x={0} y={0} s={1.05} u={u + sd} rot={sd === 'l' ? -30 : 30} />
+        </svg>
+      ))}
       <svg className="dm-board-crest" viewBox="-16 -14 32 24" aria-hidden>
         <defs>
-          <RoseGold id={`g${u}`} />
+          <RoseGold id={`g${u}`} rose={ROSE_TEST} />
           <RubyDefs u={u} />
           <PearlDefs u={u} />
         </defs>

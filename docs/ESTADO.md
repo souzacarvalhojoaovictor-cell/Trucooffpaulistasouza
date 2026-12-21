@@ -6,10 +6,10 @@ Versão no ar: **v1.34.0** (main). Site: GitHub Pages do repositório.
 1. **Fundador:** mesa/moldura PAUSADAS (pedido 91). Recusados: 3 conceitos (`fundador-mesa-conceitos`) e o
    "old money" (`fundador-mesa-oldmoney`, não gastar mais). Direção futura: "céu do clube", conforme o pedido
    de feedback do Fundador.
-2. **Primeira Dama (Fase 2.5):** 6 itens aprovados (moldura, nome, título, verso, placar, time) no ramo `fase25-dama`
-   (`src/ui/damaArt.tsx`, `src/ui/dama25.css`). Ajustes do pedido 91 feitos (verso sem filete branco e entrelaçado
-   limpo, placar sem rosas, "20" do Casal 20 em algarismos alinhados); folha `91-dama-ajustes.jpg` esperando
-   aprovação para publicar.
+2. **Primeira Dama (Fase 2.5):** 6 itens aprovados no ramo `fase25-dama` (`src/ui/damaArt.tsx`, `src/ui/dama25.css`).
+   Pedido 92: rosa do placar de volta, inteira por cima das caixas; TESTE de ouro rosé no verso, placar e time
+   (`ROSE_TEST` em damaArt.tsx + bloco "TESTE de ouro rosé" no fim de dama25.css). Folha `92-dama-ouro-rose.jpg`.
+   Se aprovar: rosé no kit inteiro e publicar. Se não: `ROSE_TEST = false`, apagar o bloco, publicar só a rosa.
 3. **Revisão das mesas simples:** listar mesas cujo centro é só degradê/brilho (ex.: Vulcão não parece lava) e propor
    melhoria para cada, começando por míticas e lendárias. Folha de contato antes de mexer.
 4. **Avatares (Fase 3, ramo `pedido-81`):** retomar e parar na aprovação.
