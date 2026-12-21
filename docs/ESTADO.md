@@ -1,9 +1,12 @@
 # Estado do projeto
 
-Versão no ar: **v1.35.1** (main). Site: GitHub Pages do repositório.
+Versão no ar: **v1.36.0** (main). Site: GitHub Pages do repositório.
 
-## Prioridades (pedidos 89–94, nesta ordem)
-1. **Fundador — PAUSADO (pedido 94):** mesa, moldura, verso e nome ficam como na versão publicada. Recusados:
+## Prioridades (pedidos 89–95, nesta ordem)
+0. **Pedido 95 em andamento:** mesa do Fundador por passos (1 centro → 2 borda → 3 moldura), cada um com antes × depois.
+   Passo 1: folha com 1A "Constelação do clube" × 1B "Cofre do clube", esperando a escolha (nada publicado).
+   Pedido 94 publicado na v1.36.0 (placar da Ata, Ver animação nos kits, caixa de presentes, baú) + índice das cartas de kit.
+1. **Fundador — mesa em passos (pedido 95); resto pausado (pedido 94):** mesa, moldura, verso e nome ficam como na versão publicada. Recusados:
    3 conceitos (`fundador-mesa-conceitos`) e "quiet luxury/old money" (`fundador-mesa-oldmoney`). Próxima tentativa:
    - Direção "céu do clube": feltro de céu noturno azul-meia-noite; constelação no formato do selo do clube se
      desenhando estrela por estrela e acendendo; o ouro e o lacre do kit; animação clara e visível; NÃO copiar a

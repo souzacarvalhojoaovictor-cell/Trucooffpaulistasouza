@@ -274,6 +274,9 @@ export function CustomFace({ card, front = 'front:classica', suits = 'suits:clas
         <g>
           {/* pedido 83: nada cobre os índices — enfeites só nos cantos livres (alto-direita e baixo-esquerda) */}
           <rect x="14" y="14" width="222" height="322" rx="8" fill="none" stroke="#c9a04a" strokeWidth="1.2" strokeDasharray="2 3" />
+          {/* pedido 95: o filete tracejado não passa por baixo dos índices (vazava na plaquinha dos kits) */}
+          <rect x="12.5" y="12.5" width="41" height="88" rx="5" fill={f.paper} />
+          <rect x="196.5" y="249.5" width="41" height="88" rx="5" fill={f.paper} />
           <g fill="none" stroke="#c9a04a" strokeWidth="2.4" strokeLinecap="round">
             <path d="M232 46 C232 30 226 20 206 18 M224 40 C222 30 218 26 210 25" />
             <path d="M18 304 C18 320 24 330 44 332" />

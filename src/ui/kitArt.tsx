@@ -93,7 +93,12 @@ export function indexBox(front?: string, suits?: string): { x: number; y: number
   const corner = f.index > 60 ? 44 : 32;
   const half = f.index * 0.4 + 8;
   const bottom = 18 + f.index * 0.8 + 26 + (f.index > 60 ? 0.42 : 0.3) * 46 + 6;
-  return { x: corner - half, y: 8, w: half * 2, h: bottom - 8 };
+  // pedido 95: a janela não pode pegar os filetes da carta de baixo (borda dupla em x/y 10 e o painel das figuras em x 56),
+  // senão uma linha vaza pela plaquinha; o índice (sem 10 no truco) cabe folgado entre eles.
+  const x0 = corner === 32 ? Math.max(corner - half, 12) : corner - half;
+  const x1 = corner === 32 ? Math.min(corner + half, 54) : corner + half;
+  const y0 = corner === 32 ? 12 : 8;
+  return { x: x0, y: y0, w: x1 - x0, h: bottom - y0 };
 }
 
 export function paperOf(front?: string): string {
@@ -287,7 +292,7 @@ export function KitFace({ card, design, style: k, front, suits, zap, animate = t
           <g key={i}>
             {/* plaquinha marfim: o índice original aparece por baixo, tingido de marfim */}
             <rect x={h.x} y={h.y} width={h.w} height={h.h} rx="6" fill="#f3e6c4" style={{ mixBlendMode: 'multiply' }} />
-            <rect x={h.x - 1.5} y={h.y - 1.5} width={h.w + 3} height={h.h + 3} rx="7" fill="none" stroke={zap ? '#f3d98b' : k.accent} strokeWidth="2.5" />
+            <rect x={h.x - 0.75} y={h.y - 0.75} width={h.w + 1.5} height={h.h + 1.5} rx="6.5" fill="none" stroke={zap ? '#f3d98b' : k.accent} strokeWidth="3" />
           </g>
         ))}
       {k.tier === 'lendario' && <circle className="kf-burst" cx="125" cy="170" r="40" fill="none" stroke="#fff8d8" strokeWidth="10" />}
