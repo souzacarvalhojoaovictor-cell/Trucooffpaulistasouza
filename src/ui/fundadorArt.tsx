@@ -82,11 +82,11 @@ export function WaxSeal({ size = 80, className = '', label = true }: { size?: nu
       <circle r="31.5" fill="none" stroke="#4a0410" strokeWidth="1" opacity=".6" />
       {!small && label && (
         <>
-          <text fontSize="8.4" fontWeight="900" letterSpacing="1.6" fill="#4a0410" fontFamily="Georgia, serif" opacity=".9">
-            <textPath href={`#ws-arc${uid}`} startOffset="0">FUNDADOR · MMXXVI · FUNDADOR · MMXXVI ·</textPath>
+          <text fontSize="8.4" fontWeight="900" fill="#4a0410" fontFamily="Georgia, serif" opacity=".9">
+            <textPath href={`#ws-arc${uid}`} startOffset="0" textLength="160" lengthAdjust="spacing">FUNDADOR · MMXXVI ·</textPath>
           </text>
-          <text fontSize="8.4" fontWeight="900" letterSpacing="1.6" fill="#ff9aac" fontFamily="Georgia, serif" opacity=".45" transform="translate(-0.6 -0.6)">
-            <textPath href={`#ws-arc${uid}`} startOffset="0">FUNDADOR · MMXXVI · FUNDADOR · MMXXVI ·</textPath>
+          <text fontSize="8.4" fontWeight="900" fill="#ff9aac" fontFamily="Georgia, serif" opacity=".45" transform="translate(-0.6 -0.6)">
+            <textPath href={`#ws-arc${uid}`} startOffset="0" textLength="160" lengthAdjust="spacing">FUNDADOR · MMXXVI ·</textPath>
           </text>
           <circle r="19.5" fill="none" stroke="#4a0410" strokeWidth="1" opacity=".55" />
         </>
@@ -168,7 +168,7 @@ export function FundadorBack() {
         </g>
       ))}
       {/* cabeçalho */}
-      <text x="50" y="24" textAnchor="middle" fontSize="7" fontWeight="900" fill={FUND.night} fontFamily="Georgia, serif" letterSpacing="0.7">
+      <text x="50" y="24" textAnchor="middle" fontSize="6.2" fontWeight="900" fill={FUND.night} fontFamily="Georgia, serif" letterSpacing="0.7">
         ATA DE FUNDAÇÃO
       </text>
       <text x="50" y="31" textAnchor="middle" fontSize="3.6" fill="#5a4220" fontStyle="italic" fontFamily="Georgia, serif" letterSpacing="0.4">
@@ -199,7 +199,7 @@ export function FundadorBack() {
       <text x="25" y="93" textAnchor="middle" fontSize="2.6" fill="#5a4220" fontFamily="Georgia, serif" fontStyle="italic">o Presidente</text>
       <text x="75" y="93" textAnchor="middle" fontSize="2.6" fill="#5a4220" fontFamily="Georgia, serif" fontStyle="italic">o Secretário</text>
       {/* carimbo "edição beta" inteiro dentro do papel */}
-      <g transform="translate(75 116) rotate(-12)" opacity=".75">
+      <g transform="translate(64 117) rotate(-10)" opacity=".75">
         <rect x="-13" y="-4.2" width="26" height="8.4" rx="1.2" fill="none" stroke={FUND.wax} strokeWidth=".8" />
         <rect x="-11.8" y="-3" width="23.6" height="6" rx=".8" fill="none" stroke={FUND.wax} strokeWidth=".3" />
         <text x="0" y="1.4" textAnchor="middle" fontSize="3.6" fontWeight="900" fill={FUND.wax} fontFamily="Georgia, serif" letterSpacing="0.4">

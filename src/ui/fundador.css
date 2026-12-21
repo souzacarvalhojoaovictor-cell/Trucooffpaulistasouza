@@ -237,7 +237,7 @@
 }
 .zs-seal-drop .wax-seal { width: 100%; height: 100%; display: block; }
 /* pedido 83: "SELADO!" inteiro e acima do selo */
-.zs-fundador .zs-text { top: 9%; font-size: clamp(1.5rem, 8.5vmin, 2.3rem); letter-spacing: 1px; max-width: 94vw; color: #fff2c4; }
+.zs-fundador .zs-text { top: 30%; z-index: 30; font-size: clamp(1.5rem, 8.5vmin, 2.3rem); letter-spacing: 1px; max-width: 94vw; color: #fff2c4; }
 @keyframes zs-seal-drop {
   0% { transform: translateY(-80vh) scale(2.2); opacity: 0; }
   10% { opacity: 1; }
@@ -780,7 +780,7 @@
 .gift-reveal h2 { margin: 26px 0 2px; text-align: center; font: 900 1.5rem/1.1 Georgia, serif; color: #1a2547; letter-spacing: 0.04em; }
 .gift-reveal.plain h2 { color: #ffe08a; margin-top: 8px; }
 .gift-reveal .gv-sub { text-align: center; margin: 0 0 12px; font-style: italic; font-size: 0.85rem; opacity: 0.85; }
-.gift-reveal .gv-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.gift-reveal .gv-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 8px; }
 .gift-reveal .gv-item {
   display: flex;
   flex-direction: column;
@@ -796,11 +796,15 @@
   opacity: 0;
   animation: gv-item 0.45s calc(0.6s + var(--k) * 0.07s) cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
-.gift-reveal .gv-item .gv-thumb { width: 64px; height: 64px; display: grid; grid-template-columns: 64px; place-items: center; overflow: hidden; border-radius: 6px; }
+.gift-reveal .gv-item .gv-thumb { width: 84px; height: 64px; display: grid; grid-template-columns: 84px; place-items: center; overflow: hidden; border-radius: 6px; }
 /* pedido 83: nenhuma miniatura maior que a caixa (antes o nome do time saía cortado dos dois lados) */
-.gift-reveal .gv-item .gv-thumb > * { max-width: 64px; max-height: 64px; min-width: 0; }
-.gift-reveal .gv-item .gv-thumb .team-thumb2 { width: 64px; }
-.gift-reveal .gv-item .gv-thumb .team-thumb2 .tt-plate { max-width: 62px; padding: 2px 4px; }
+.gift-reveal .gv-item .gv-thumb > * { max-width: 84px; max-height: 64px; min-width: 0; }
+.gift-reveal .gv-item .gv-thumb .title-badge { font-size: 7.6px; max-width: 84px; padding-left: 3px; padding-right: 3px; }
+.gift-reveal .gv-item .gv-thumb .title-badge .tt-text { letter-spacing: 0 !important; }
+.gift-reveal .gv-item .gv-thumb .title-badge .tt-text { overflow: visible; text-overflow: clip; }
+.gift-reveal .gv-item .gv-thumb .board-thumb { width: 190px; max-width: none; zoom: 0.44; }
+.gift-reveal .gv-item .gv-thumb .team-thumb2 { width: 84px; }
+.gift-reveal .gv-item .gv-thumb .team-thumb2 .tt-plate { max-width: 82px; padding: 2px 4px; }
 @keyframes gv-item { 0% { opacity: 0; transform: translateY(10px) scale(0.6); } 100% { opacity: 1; transform: none; } }
 .gift-reveal .gv-stamp {
   position: absolute;
