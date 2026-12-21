@@ -2,17 +2,17 @@
 
 Versão no ar: **v1.33.0** (main). Site: GitHub Pages do repositório.
 
-## Prioridades (errata do usuário, nesta ordem)
-1. ~~Publicar itens 1–5 do pedido 84~~ (feito na v1.33.0).
-2. **Fundador:** Fase 2 + polimento 86 **feitos no ramo `fase2-fundador`** (não publicado), aguardando aprovação.
-   Gritos em `ShoutSpecial.tsx` (4 coreografias por kit); manilha/zap dos kits exclusivos = cenas `fundador(-m)`/`dama(-m)`
-   em `manilhaFx.tsx`. Prints em scratchpad `fase2/01–15`. Ao aprovar: merge em main e publicar.
-3. **Primeira Dama:** Fase 2.5 (pedido 83): todos os itens no nível da mesa "Jantar à Luz de Velas";
-   prints (miniatura + aplicado; animados em 3–5 quadros). Parar para aprovação.
-4. **PC e tablet:** retomar o item 6 do pedido 84 (ramo `pedido-84-tela-larga`, não publicado; prints de
-   notebook 1366×768, PC 1920×1080 e tablet deitado).
-5. **Avatares:** Fase 3 (pedido 82 Parte B, ramo `pedido-81`): conversão dos 88 avatares em
-   personagem + itens, folhas de reações, cabelos novos. Parar para aprovação.
+## Prioridades (pedido 89, nesta ordem)
+1. **Fundador:** ajustes do item 3 prontos no ramo `fase2-fundador` (zap com decreto escrito e SELADO! forte, placar,
+   nome inteiro na plaquinha, contador +1 exclusivo, time com nome longo). Folha `89-correcoes.jpg`. Ao aprovar:
+   merge em main e publicar (sem mesa/moldura nova). Mesa+moldura: 3 conceitos no ramo `fundador-mesa-conceitos`
+   (A clube, B déco, C ata/sinete; escolha por localStorage `truco-offline:fund-conceito`), esperando a escolha.
+2. **Primeira Dama (Fase 2.5):** todos os itens no nível da mesa "Jantar à Luz de Velas" e acima do Fundador em tudo
+   (se a mesa escolhida do Fundador passar a dela, a dela sobe). Folha de contato por item; parar na aprovação.
+3. **Revisão das mesas simples:** listar mesas cujo centro é só degradê/brilho (ex.: Vulcão não parece lava) e propor
+   melhoria para cada, começando por míticas e lendárias. Folha de contato antes de mexer.
+4. **Avatares (Fase 3, ramo `pedido-81`):** retomar e parar na aprovação.
+5. **PC/tablet:** item 6 do pedido 84 (ramo `pedido-84-tela-larga`).
 
 ## Decisões fixas
 - Hierarquia: Primeira Dama > Fundador > Mítico (em tudo; se o Fundador sobe, a Dama sobe junto).
