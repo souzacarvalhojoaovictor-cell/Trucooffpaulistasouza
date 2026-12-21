@@ -4,6 +4,7 @@
  */
 import { useId } from 'react';
 import { FundadorBack, FundadorTableFx } from './fundadorArt';
+import { fundOldMoney, TableOldMoney } from './fundadorOldMoney';
 import { GaleriaFx, PantheonBack, NaipesLendaBack, LendariosFx } from './mythicArt';
 import type React from 'react';
 import iconData from '../generated/icons.json';
@@ -598,7 +599,7 @@ export function TableFx({ fx }: { fx?: string }) {
   // pedido 70: luz de velas e pétalas só na borda (centro limpo)
   if (fx === 'tb-dama') return <DamaTableFx />;
   // pedido 82: Salão do Clube (Fundador)
-  if (fx === 'tb-fundador') return <FundadorTableFx />;
+  if (fx === 'tb-fundador') return fundOldMoney() ? <TableOldMoney /> : <FundadorTableFx />;
   if (fx === 'tb-natal')
     return (
       <div className="tbfx snowfx" aria-hidden>

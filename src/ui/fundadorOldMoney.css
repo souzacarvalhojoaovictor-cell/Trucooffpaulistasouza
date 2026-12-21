@@ -1,0 +1,76 @@
+/* Pedido 90 — mesa e moldura do Fundador, conceito "old money" (protótipo estático, sem animação) */
+.tbfx.om { --omw: 16px; --omb: 3px; }
+.tbfx.om > * { position: absolute; pointer-events: none; }
+.tbfx.om .om-defs { width: 0; height: 0; }
+
+/* feltro azul-marinho */
+.om-felt {
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 70% at 30% 26%, #23356f, #172659 45%, #0e1840 78%, #0a1130);
+}
+.om-weave { inset: 0; opacity: 0.075; }
+.om-fibre { inset: 0; opacity: 0.16; mix-blend-mode: overlay; }
+.om-mono { left: 50%; top: 47%; width: min(58%, 260px); transform: translate(-50%, -50%); opacity: 0.6; }
+
+/* luz quente da luminária vindo da esquerda/alto, penumbra à direita/baixo */
+.om-light {
+  inset: 0;
+  background:
+    radial-gradient(ellipse 62% 58% at 10% 4%, rgba(255, 214, 150, 0.34), rgba(255, 196, 126, 0.12) 45%, transparent 72%),
+    radial-gradient(ellipse 40% 30% at 22% 20%, rgba(255, 232, 190, 0.1), transparent 70%);
+  mix-blend-mode: screen;
+}
+.om-shade { inset: 0; background: radial-gradient(ellipse 110% 100% at 18% 10%, transparent 45%, rgba(2, 4, 14, 0.62) 100%); }
+
+/* nogueira: quatro réguas com veio próprio, meia-esquadria nos cantos, luz da esquerda */
+.om-wood { overflow: hidden; }
+.om-wood svg { display: block; }
+.om-wood.t, .om-wood.b { left: 0; right: 0; height: var(--omw); }
+.om-wood.l, .om-wood.r { top: 0; bottom: 0; width: var(--omw); }
+.om-wood.t { top: 0; clip-path: polygon(0 0, 100% 0, calc(100% - var(--omw)) 100%, var(--omw) 100%); }
+.om-wood.b { bottom: 0; clip-path: polygon(var(--omw) 0, calc(100% - var(--omw)) 0, 100% 100%, 0 100%); }
+.om-wood.l { left: 0; clip-path: polygon(0 0, 100% var(--omw), 100% calc(100% - var(--omw)), 0 100%); }
+.om-wood.r { right: 0; clip-path: polygon(0 var(--omw), 100% 0, 100% 100%, 0 calc(100% - var(--omw))); }
+.om-wood::after { content: ''; position: absolute; inset: 0; }
+/* verniz: reflexo largo + boleado (claro na aresta de fora, escuro junto ao feltro) */
+.om-wood.t::after { background: linear-gradient(180deg, rgba(255, 226, 188, 0.4), rgba(255, 220, 180, 0.12) 30%, transparent 55%, rgba(0, 0, 0, 0.45)); }
+.om-wood.l::after { background: linear-gradient(90deg, rgba(255, 226, 188, 0.36), rgba(255, 220, 180, 0.1) 30%, transparent 55%, rgba(0, 0, 0, 0.45)); }
+.om-wood.b::after { background: linear-gradient(0deg, rgba(255, 220, 180, 0.14), transparent 40%, rgba(0, 0, 0, 0.55)); }
+.om-wood.r::after { background: linear-gradient(270deg, rgba(255, 220, 180, 0.14), transparent 40%, rgba(0, 0, 0, 0.55)); }
+.om-wood.t::before, .om-wood.l::before {
+  content: ''; position: absolute; z-index: 1;
+  background: linear-gradient(90deg, transparent, rgba(255, 238, 205, 0.55) 30%, transparent 60%);
+}
+.om-wood.t::before { left: 4%; width: 46%; top: 3px; height: 2px; filter: blur(1px); }
+.om-wood.l::before { top: 4%; height: 40%; left: 3px; width: 2px; filter: blur(1px); background: linear-gradient(180deg, transparent, rgba(255, 238, 205, 0.5) 30%, transparent 60%); }
+
+/* filete de latão escovado (fosco), logo dentro da madeira */
+.om-brass {
+  inset: var(--omw); border-radius: 2px; padding: var(--omb);
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 245, 215, 0.09) 0 1px, transparent 1px 2px, rgba(0, 0, 0, 0.06) 2px 3px),
+    linear-gradient(135deg, #cdb173 0%, #a88c52 35%, #806538 65%, #9c8048 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  box-shadow: inset 0 0 0 0.6px rgba(40, 28, 10, 0.8);
+}
+/* sombra que a borda projeta no feltro (luz da esquerda: mais forte em cima/esquerda) */
+.om-rail-shadow {
+  inset: calc(var(--omw) + var(--omb));
+  box-shadow: inset 5px 6px 9px rgba(0, 0, 0, 0.55), inset 0 0 22px rgba(0, 0, 0, 0.45);
+}
+
+/* objetos: grandes, com volume; sombras para a direita/baixo */
+.tbfx.om .om-obj { overflow: visible; }
+.om-glass { left: calc(var(--omw) + 2px); top: calc(var(--omw) + 2px); width: clamp(72px, 25%, 124px); }
+.om-watch { right: calc(var(--omw) - 2px); top: calc(var(--omw) + 2px); width: clamp(96px, 31%, 150px); }
+.om-book { right: calc(var(--omw) - 6px); bottom: calc(var(--omw) - 4px); width: clamp(116px, 38%, 190px); }
+.om-ring { right: calc(var(--omw) + 34%); bottom: calc(var(--omw) + 15%); width: clamp(48px, 15%, 74px); }
+.om-pen { left: 44%; bottom: calc(var(--omw) - 3%); height: clamp(100px, 25%, 150px); transform: translateX(-50%) rotate(-62deg); transform-origin: 50% 50%; }
+
+/* ------------------------------------------------------------------ moldura */
+.om-frame {
+  position: absolute; inset: -16%; width: 132%; height: 132%; z-index: 2; pointer-events: none; overflow: visible;
+  filter: drop-shadow(0.6px 1.2px 1.2px rgba(0, 0, 0, 0.65));
+}

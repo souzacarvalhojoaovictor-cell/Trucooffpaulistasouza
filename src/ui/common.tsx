@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom';
 import { useId, type CSSProperties, type ReactNode } from 'react';
 import { FundadorFrameFx } from './fundadorArt';
+import { fundOldMoney, FrameOldMoney } from './fundadorOldMoney';
 import { Crown } from '@phosphor-icons/react';
 import { hasDailyCrown } from '../state/cloud';
 import { divisionOf, rankLabel, ROMAN, tierOf } from '../state/ranked';
@@ -50,7 +51,7 @@ export function Avatar({ id, size = 48, frame, className = '', style, team }: { 
         </>
       )}
       {/* pedido 82: Fundador — marcas de edição beta girando e selo de cera */}
-      {fx === 'fr-fundador' && <FundadorFrameFx />}
+      {fx === 'fr-fundador' && (fundOldMoney() ? <FrameOldMoney /> : <FundadorFrameFx />)}
       {fx === 'fr-invicto' && (
         <i className="invicto-blades" aria-hidden>
           {Array.from({ length: 8 }, (_, k) => (
