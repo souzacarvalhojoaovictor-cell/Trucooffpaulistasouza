@@ -309,15 +309,15 @@ const NOEL_GEAR = `
 const DAMA_GEAR = `
 <g id="dama-gear">
   <path d="M190 990 C210 900 300 850 410 838 C470 880 530 900 588 900 C646 900 706 880 766 838 C876 850 950 900 970 990 Z" fill="#7a1035" stroke="#3a0618" stroke-width="10" stroke-linejoin="round"/>
-  <path d="M410 838 C470 880 530 900 588 900 C646 900 706 880 766 838" fill="none" stroke="#e8b84a" stroke-width="14" stroke-linecap="round"/>
-  <path d="M300 900 C330 930 350 960 360 990 M876 900 C846 930 826 960 816 990" fill="none" stroke="#e8b84a" stroke-width="8" stroke-linecap="round" opacity=".8"/>
-  <path d="M588 918 C572 902 552 912 560 932 L588 958 L616 932 C624 912 604 902 588 918 Z" fill="#ffd76a" stroke="#9a6a1a" stroke-width="5"/>
+  <path d="M410 838 C470 880 530 900 588 900 C646 900 706 880 766 838" fill="none" stroke="#cf7b63" stroke-width="14" stroke-linecap="round"/>
+  <path d="M300 900 C330 930 350 960 360 990 M876 900 C846 930 826 960 816 990" fill="none" stroke="#cf7b63" stroke-width="8" stroke-linecap="round" opacity=".8"/>
+  <path d="M588 918 C572 902 552 912 560 932 L588 958 L616 932 C624 912 604 902 588 918 Z" fill="#e79882" stroke="#86432e" stroke-width="5"/>
   <circle cx="588" cy="852" r="0" fill="none"/>
   <g transform="translate(565 255) rotate(-4)">
-    <path d="M-150 34 C-80 6 80 6 150 34" fill="none" stroke="#e8b84a" stroke-width="14" stroke-linecap="round"/>
-    <path d="M-120 24 L-104 -10 L-88 18 M-58 12 L-40 -28 L-22 8 M22 8 L40 -28 L58 12 M88 18 L104 -10 L120 24" fill="none" stroke="#f3d07a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
-    <path d="M0 8 C-14 -10 -36 -4 -30 16 L0 44 L30 16 C36 -4 14 -10 0 8 Z" transform="translate(0 -38)" fill="#ff5a8a" stroke="#e8b84a" stroke-width="7"/>
-    <circle cx="-104" cy="-14" r="8" fill="#fff4d0"/><circle cx="104" cy="-14" r="8" fill="#fff4d0"/>
+    <path d="M-150 34 C-80 6 80 6 150 34" fill="none" stroke="#cf7b63" stroke-width="14" stroke-linecap="round"/>
+    <path d="M-120 24 L-104 -10 L-88 18 M-58 12 L-40 -28 L-22 8 M22 8 L40 -28 L58 12 M88 18 L104 -10 L120 24" fill="none" stroke="#e09f8d" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M0 8 C-14 -10 -36 -4 -30 16 L0 44 L30 16 C36 -4 14 -10 0 8 Z" transform="translate(0 -38)" fill="#ff5a8a" stroke="#cf7b63" stroke-width="7"/>
+    <circle cx="-104" cy="-14" r="8" fill="#f7ded8"/><circle cx="104" cy="-14" r="8" fill="#f7ded8"/>
     <circle cx="-40" cy="-32" r="9" fill="#ffc0d6"/><circle cx="40" cy="-32" r="9" fill="#ffc0d6"/>
   </g>
   <circle cx="440" cy="620" r="28" fill="#ff7a9a" opacity=".35"/><circle cx="690" cy="640" r="24" fill="#ff7a9a" opacity=".3"/>
@@ -333,7 +333,7 @@ const FUNDADOR_GEAR = `
   <path d="M310 900 L322 990 M866 900 L854 990" stroke="#d1aa55" stroke-width="6" stroke-linecap="round" opacity=".6"/>
 </g>`;
 const EVENT_AVATARS: { id: string; seed: string; opts: Record<string, unknown>; overlay: string }[] = [
-  { id: 'primeira-dama', seed: 'dama', opts: { hair: ['variant35'], hairColor: ['0b0b0d'], mouthColor: ['b02a55'], eyesColor: ['5a3214'], beardProbability: 0, glassesProbability: 0, earringsProbability: 100, earringsColor: ['e8b84a'], hairAccessoriesProbability: 0, frecklesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: ['5a0d28', 'e07aa0'] }, overlay: DAMA_GEAR },
+  { id: 'primeira-dama', seed: 'dama', opts: { hair: ['variant35'], hairColor: ['0b0b0d'], mouthColor: ['b02a55'], eyesColor: ['5a3214'], beardProbability: 0, glassesProbability: 0, earringsProbability: 100, earringsColor: ['cf7b63'], hairAccessoriesProbability: 0, frecklesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: ['5a0d28', 'e07aa0'] }, overlay: DAMA_GEAR },
   { id: 'fundador', seed: 'fundador', opts: { hair: ['variant12'], mouth: ['happy03'], hairColor: ['2c1b12'], eyesColor: ['3b2416'], beardProbability: 0, glassesProbability: 0, earringsProbability: 0, hairAccessoriesProbability: 0, frecklesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: ['070b1a', '2a3a6e'] }, overlay: FUNDADOR_GEAR },
   { id: 'natal-gorro', seed: 'natal', opts: { hair: ['variant21'], beardProbability: 0, glassesProbability: 0, earringsProbability: 0, hairAccessoriesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: ['0f3420', '3a8a50'] }, overlay: NATAL_GEAR },
   { id: 'evento-noel', seed: 'noel', opts: { hair: ['variant04'], beardProbability: 0, mouth: ['happy03'], glassesProbability: 0, earringsProbability: 0, hairAccessoriesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: ['5a0a0e', 'e0424a'] }, overlay: NOEL_GEAR },
