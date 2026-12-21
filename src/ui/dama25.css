@@ -1,0 +1,145 @@
+/* Fase 2.5 — Primeira Dama acima do Fundador em tudo (moldura, nome, título, verso, placar, time) */
+@keyframes dm-spin { to { transform: rotate(360deg); } }
+@keyframes dm-tw { 0%, 100% { opacity: 0; transform: scale(0.3) rotate(0); } 18% { opacity: 1; transform: scale(1) rotate(45deg); } 40% { opacity: 0; transform: scale(0.4) rotate(90deg); } }
+@keyframes dm-bokeh { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes dm-shine { 0%, 45% { background-position: 130% 0, 0 0; } 100% { background-position: -130% 0, 0 0; } }
+.dm-tw { transform-box: fill-box; transform-origin: center; opacity: 0; animation: dm-tw 3.4s ease-in-out infinite; }
+.dm-bokeh { animation: dm-bokeh 4s ease-in-out infinite; }
+
+/* ------------------------------------------------------------ moldura: ouro rosé, pérolas, tiara e pingente */
+.dm-frame { position: absolute; inset: -16%; width: 132%; height: 132%; z-index: 3; pointer-events: none; overflow: visible; filter: drop-shadow(0 1px 1.5px rgba(40, 0, 12, 0.7)); }
+.dm-frame .dm-glint { transform-origin: 0 0; animation: dm-spin 4.6s linear infinite; }
+.fr-dama::before { box-shadow: 0 0 12px rgba(255, 143, 191, 0.85), 0 0 22px rgba(231, 152, 130, 0.45) !important; }
+
+/* ------------------------------------------------------------ nome: ouro rosé com brilho correndo e coração de rubi */
+.pname-text.nfx-dama {
+  background:
+    linear-gradient(100deg, transparent 0 42%, rgba(255, 255, 255, 0.95) 50%, transparent 58%) 0 0 / 250% 100% no-repeat,
+    linear-gradient(180deg, #faeae5, #ffc6d8 38%, #dc917c 58%, #f1c3b6 78%, #ff9cbc);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent !important;
+  font-family: Georgia, 'Playfair Display', serif;
+  font-style: italic;
+  font-weight: 900;
+  padding-right: 0.1em;
+  filter: drop-shadow(0 0 1.5px rgba(70, 0, 24, 0.95)) drop-shadow(0 0.6px 0 #7a1036) drop-shadow(0 0 5px rgba(255, 120, 170, 0.75));
+  animation: dm-shine 3.2s ease-in-out infinite;
+}
+.pname-text.nfx-dama::after {
+  content: '♥';
+  display: inline-block;
+  margin-left: 0.14em;
+  font-size: 0.62em;
+  vertical-align: 0.25em;
+  font-style: normal;
+  -webkit-text-fill-color: #ff3d74;
+  text-shadow: 0 0 0.25em #ffd6e4, 0 0 0.5em rgba(255, 61, 116, 0.8);
+}
+.dama-petals b { width: 7px; height: 7px; background: radial-gradient(circle at 30% 30%, #ffe0ea, #ff7aa2 55%, #c0184a); box-shadow: 0 0 3px rgba(255, 160, 190, 0.9); }
+
+/* ------------------------------------------------------------ título: veludo, borda de ouro rosé e brilho passando */
+.title-badge.tt-dama {
+  background:
+    linear-gradient(90deg, #3e0619, #8a1a40 50%, #3e0619) padding-box,
+    linear-gradient(90deg, #ffc6d8, #df9e8c, #f8e3dd, #df9e8c, #ffc6d8) border-box;
+  box-shadow: 0 0 10px rgba(255, 143, 191, 0.7), inset 0 0 6px rgba(0, 0, 0, 0.4);
+}
+.title-badge.tt-dama::after {
+  content: ''; position: absolute; top: 0; bottom: 0; width: 40%; left: -50%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 240, 248, 0.6), transparent);
+  animation: dm-badge 3.6s ease-in-out infinite;
+}
+@keyframes dm-badge { 0%, 40% { transform: translateX(0); } 100% { transform: translateX(400%); } }
+.title-badge.tt-dama .tt-text::after { content: ' ♥'; -webkit-text-fill-color: #ff5a8a; }
+
+/* ------------------------------------------------------------ placar: veludo adamascado, pérolas, rosas e brasão */
+.scorebar.bd-dama {
+  position: relative;
+  overflow: visible;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 170, 200, 0.28), transparent 60%),
+    radial-gradient(circle at 50% 50%, rgba(231, 152, 130, 0.1) 0 2px, transparent 2.5px) 0 0 / 12px 12px,
+    linear-gradient(180deg, #7e1238, #3e0619);
+  border: 2px solid #df9e8c;
+  box-shadow: inset 0 0 0 3px #3e0619, inset 0 0 0 4px rgba(255, 198, 216, 0.75), 0 0 14px rgba(255, 143, 191, 0.5), 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+.bd-dama .score { background: linear-gradient(180deg, rgba(40, 0, 14, 0.55), rgba(90, 10, 40, 0.45)); box-shadow: inset 0 0 0 1px rgba(223, 158, 140, 0.7); border-radius: 6px; }
+.bd-dama .score b, .bd-dama .score b.pop {
+  background: linear-gradient(180deg, #f9e4de, #e79882 55%, #c87862) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  filter: drop-shadow(0 0 1px #3e0619) drop-shadow(0 1px 0 #3e0619) drop-shadow(0 0 5px rgba(255, 143, 191, 0.8));
+}
+.bd-dama .score-mid::before { content: none; }
+.bd-dama .dm-pearls {
+  position: absolute; left: 14px; right: 14px; top: -3px; bottom: -3px; pointer-events: none; z-index: 1;
+  background:
+    radial-gradient(circle at 35% 35%, #fff 0 0.8px, #f6e6ec 1.4px, #c9b0bc 2.4px, transparent 2.8px) 0 0 / 8px 6px repeat-x,
+    radial-gradient(circle at 35% 35%, #fff 0 0.8px, #f6e6ec 1.4px, #c9b0bc 2.4px, transparent 2.8px) 0 100% / 8px 6px repeat-x;
+}
+.bd-dama .dm-board-crest { position: absolute; left: 50%; top: -15px; width: 40px; height: 30px; margin-left: -20px; z-index: 2; pointer-events: none; overflow: visible; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.6)); }
+
+/* ------------------------------------------------------------ time: placa de veludo com ouro rosé e corações */
+.score small.team-dama,
+.sp-score small.team-dama,
+.pv-score .team-dama {
+  /* pedido 91: Georgia tem algarismos de texto (o "20" saía menor que o "CASAL"); fonte com algarismos alinhados */
+  font-variant-numeric: lining-nums;
+  background:
+    linear-gradient(100deg, transparent 0 42%, rgba(255, 255, 255, 0.95) 50%, transparent 58%) 0 0 / 250% 100% no-repeat,
+    linear-gradient(180deg, #faeae5, #ffc6d8 40%, #dc917c 70%, #f1c3b6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  font-family: 'Times New Roman', 'Noto Serif', 'DejaVu Serif', serif;
+  font-style: italic;
+  font-weight: 900;
+  filter: drop-shadow(0 0 1px #3e0619) drop-shadow(0 0 4px rgba(255, 120, 170, 0.7));
+  animation: dm-shine 3.6s ease-in-out infinite;
+}
+.pv-score.big.one-line:has(.team-dama) {
+  background:
+    radial-gradient(ellipse at 30% 0%, rgba(255, 170, 200, 0.3), transparent 60%),
+    radial-gradient(circle at 50% 50%, rgba(231, 152, 130, 0.1) 0 2px, transparent 2.5px) 0 0 / 12px 12px,
+    linear-gradient(180deg, #7e1238, #3e0619);
+  border: 2px solid #df9e8c;
+  box-shadow: inset 0 0 0 3px #3e0619, inset 0 0 0 4px rgba(255, 198, 216, 0.7), 0 0 14px rgba(255, 143, 191, 0.5);
+}
+.pv-score.big.one-line:has(.team-dama) > b { color: #e79882; text-shadow: 0 0 6px rgba(255, 143, 191, 0.8); }
+.team-badge.team-dama {
+  background: radial-gradient(circle at 35% 30%, #c62a5c, #6e0f32) !important;
+  border-color: #df9e8c !important;
+  box-shadow: 0 0 0 1px #3e0619, 0 0 8px rgba(255, 143, 191, 0.85);
+}
+
+/* pedido 91: verso sem o filete branco da carta — a borda é a do desenho (ouro rosé + pérolas) */
+.card-css-back:has(> .bk-dama) { padding: 0; background: #2a0412; }
+.card-css-back > .card-css-inner.bk-dama { border-radius: inherit; }
+
+/* pedido 92: rosa do placar inteira POR CIMA da caixa, com sombra própria (nada pela metade) */
+.bd-dama .dm-board-rose { position: absolute; top: 50%; width: 28px; height: 28px; margin-top: -14px; z-index: 8; pointer-events: none; filter: drop-shadow(0 1.5px 1.5px rgba(30, 0, 10, 0.75)); }
+.bd-dama .dm-board-rose.l { left: -6px; }
+.bd-dama .dm-board-rose.r { right: -6px; }
+
+/* pedido 92: TESTE de ouro rosé no placar e no time (apagar este bloco para voltar ao dourado) */
+.scorebar.bd-dama { --bd-acc: #f4bfac; border-color: #e8a892; box-shadow: inset 0 0 0 3px #3e0619, inset 0 0 0 4px rgba(255, 214, 200, 0.8), 0 0 14px rgba(255, 143, 191, 0.5), 0 2px 6px rgba(0, 0, 0, 0.5); }
+.bd-dama .score { box-shadow: inset 0 0 0 1px rgba(232, 168, 146, 0.8); }
+.bd-dama .score b, .bd-dama .score b.pop { background: linear-gradient(180deg, #fff0ea, #f4bfac 55%, #c98270) !important; -webkit-background-clip: text !important; background-clip: text !important; }
+.bd-dama .hand-value { background: linear-gradient(180deg, #ffe6dc, #e9a892 55%, #b8705e) !important; color: #3e0619 !important; box-shadow: 0 0 0 1px #8a4a3c, 0 2px 4px rgba(0, 0, 0, 0.4); }
+.score small.team-dama, .sp-score small.team-dama, .pv-score .team-dama {
+  background:
+    linear-gradient(100deg, transparent 0 42%, rgba(255, 255, 255, 0.95) 50%, transparent 58%) 0 0 / 250% 100% no-repeat,
+    linear-gradient(180deg, #fff0ea, #f7c9b8 40%, #e29a84 70%, #ffdccf);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.pv-score.big.one-line:has(.team-dama) { border-color: #e8a892; box-shadow: inset 0 0 0 3px #3e0619, inset 0 0 0 4px rgba(255, 214, 200, 0.75), 0 0 14px rgba(255, 143, 191, 0.5); }
+.pv-score.big.one-line:has(.team-dama) > b { color: #f7c9b8 !important; -webkit-text-fill-color: #f7c9b8; }
+.pv-score.big.one-line:has(.team-dama) { background:
+    radial-gradient(ellipse at 30% 0%, rgba(255, 170, 200, 0.3), transparent 60%),
+    radial-gradient(circle at 50% 50%, rgba(244, 191, 172, 0.12) 0 2px, transparent 2.5px) 0 0 / 12px 12px,
+    linear-gradient(180deg, #7e1238, #3e0619); }

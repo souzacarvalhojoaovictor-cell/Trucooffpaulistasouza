@@ -594,17 +594,17 @@ const DAMA = { rarity: 'dama' as const, price: 0, exclusive: 'Presente exclusivo
  * não aparece na coleção, na loja, nos baús, em outros códigos, nos pacotes nem nos bots.
  */
 export const DAMA_ITEMS: ShopItem[] = [
-  { id: 'avatar:primeira-dama', kind: 'avatar', name: 'Primeira Dama', ...DAMA, avatar: 'primeira-dama', desc: 'Cabelo preto ondulado, olhos castanhos, vestido vinho com detalhes dourados e tiara delicada.' },
-  { id: 'frame:dama', kind: 'frame', name: 'Laço de Corações', ...DAMA, fx: 'fr-dama', animated: true, desc: 'Corações e pétalas girando devagar, com um laço dourado.' },
-  { id: 'name:dama', kind: 'name', name: 'Chuva de Pétalas', ...DAMA, fx: 'nfx-dama', animated: true, desc: 'Pétalas de rosa caindo sobre o nome, com brilho rosé.' },
+  { id: 'avatar:primeira-dama', kind: 'avatar', name: 'Primeira Dama', ...DAMA, avatar: 'primeira-dama', desc: 'Cabelo preto ondulado, olhos castanhos, vestido vinho com detalhes em ouro rosé e tiara delicada.' },
+  { id: 'frame:dama', kind: 'frame', name: 'Laço de Corações', ...DAMA, fx: 'fr-dama', animated: true, desc: 'Aro de ouro rosé com filigrana de corações, colar de pérolas, tiara de diamantes, pingente de rubi e corações girando.' },
+  { id: 'name:dama', kind: 'name', name: 'Chuva de Pétalas', ...DAMA, fx: 'nfx-dama', animated: true, desc: 'Nome em ouro rosé com brilho correndo, coração de rubi e pétalas de rosa caindo.' },
   { id: 'title:primeira-dama', kind: 'title', name: 'Primeira Dama', ...DAMA, fx: 'tt-dama', animated: true },
-  { id: 'back:dama', kind: 'back', name: 'Corações Entrelaçados', ...DAMA, fx: 'bk-dama', animated: true, desc: 'Corações dourados entrelaçados sobre vinho, com brilho passando.' },
+  { id: 'back:dama', kind: 'back', name: 'Corações Entrelaçados', ...DAMA, fx: 'bk-dama', animated: true, desc: 'Veludo vinho adamascado com borda de pérolas e rosas; medalhão com corações entrelaçados em ouro rosé e tiara de rubi.' },
   { id: 'front:dama', kind: 'front', name: 'Corte dos Namorados', ...DAMA, desc: 'Rei, Dama e Valete apaixonados: a realeza do casal.' },
-  { id: 'suits:dama', kind: 'suits', name: 'Naipes Apaixonados', ...DAMA, desc: 'Copas em destaque com brilho rosé e filete dourado.' },
+  { id: 'suits:dama', kind: 'suits', name: 'Naipes Apaixonados', ...DAMA, desc: 'Copas em destaque com brilho rosé e filete de ouro rosé.' },
   { id: 'table:dama', kind: 'table', name: 'Jantar à Luz de Velas', ...DAMA, fx: 'tb-dama', animated: true, css: 'radial-gradient(ellipse at 50% 50%,rgba(255,200,170,.16),transparent 58%),radial-gradient(ellipse at 50% 120%,rgba(255,150,120,.22),transparent 55%),linear-gradient(160deg,#5a1730,#3a0d1f 55%,#22060f)', desc: 'Luz de velas, pétalas na borda e o centro livre para as cartas.' },
   { id: 'kit:dama', kind: 'kit', name: 'Flecha do Cupido', ...DAMA, animated: true, designs: ['cupidon-arrow', 'heart-wings', 'love-letter', 'rose', 'heart-key', 'diamond-ring'], theme: { bg: 'linear-gradient(160deg,#fff0f5,#f6c6d8)', ring: '#8a1538' }, desc: 'Manilha: a flecha crava no coração e a tiara aparece. Zap: três flechas, coração gigante, colar de diamantes, coroação e fogos de corações.' },
   { id: 'shout:dama', kind: 'shout', name: 'Grito Apaixonado', ...DAMA, animated: true, sfx: 'party', desc: 'Truco: a flecha do cupido. Seis: a cortina de veludo. Nove: a coroação no espelho. Doze: o grande baile.' },
-  { id: 'board:dama', kind: 'board', name: 'Placar de Corações', ...DAMA, animated: true, fx: 'bd-dama', desc: 'Moldura de corações com os números em dourado.' },
+  { id: 'board:dama', kind: 'board', name: 'Placar de Corações', ...DAMA, animated: true, fx: 'bd-dama', desc: 'Veludo vinho com pérolas, rosas e brasão de rubi; números em ouro rosé.' },
   { id: 'team:casal-20', kind: 'team', name: 'Casal 20', ...DAMA, icon: 'hearts' },
   { id: 'phrases:dama', kind: 'phrases', name: 'Coração na Mesa', ...DAMA, desc: '"Tá comigo, amor", "Fofinha não corre"…' },
 ];

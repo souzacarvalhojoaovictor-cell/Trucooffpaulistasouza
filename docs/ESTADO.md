@@ -1,15 +1,14 @@
 # Estado do projeto
 
-Versão no ar: **v1.34.0** (main). Site: GitHub Pages do repositório.
+Versão no ar: **v1.35.0** (main). Site: GitHub Pages do repositório.
 
 ## Prioridades (pedidos 89/90, nesta ordem)
 1. **Fundador:** mesa/moldura PAUSADAS (pedido 91). Recusados: 3 conceitos (`fundador-mesa-conceitos`) e o
    "old money" (`fundador-mesa-oldmoney`, não gastar mais). Direção futura: "céu do clube", conforme o pedido
    de feedback do Fundador.
-2. **Primeira Dama (Fase 2.5):** 6 itens aprovados (moldura, nome, título, verso, placar, time) no ramo `fase25-dama`
-   (`src/ui/damaArt.tsx`, `src/ui/dama25.css`). Ajustes do pedido 91 feitos (verso sem filete branco e entrelaçado
-   limpo, placar sem rosas, "20" do Casal 20 em algarismos alinhados); folha `91-dama-ajustes.jpg` esperando
-   aprovação para publicar.
+2. **Primeira Dama (Fase 2.5):** PUBLICADA na v1.35.0 (pedido 93 aprovado): kit inteiro em ouro rosé
+   (`src/ui/damaArt.tsx`, `src/ui/dama25.css`; cores trocadas nas regiões da Dama em dama.css, fundador.css, v127.css,
+   themeArt, ShoutSpecial, manilhaFx, cardArt, kitArt e no SVG do avatar). Regra: Dama em ouro rosé, Fundador em ouro.
 3. **Revisão das mesas simples:** listar mesas cujo centro é só degradê/brilho (ex.: Vulcão não parece lava) e propor
    melhoria para cada, começando por míticas e lendárias. Folha de contato antes de mexer.
 4. **Avatares (Fase 3, ramo `pedido-81`):** retomar e parar na aprovação.

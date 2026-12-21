@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { itemById } from '../state/catalog';
+import { DamaBoardFx } from './damaArt';
 
 interface Props {
   board?: string;
@@ -55,6 +56,7 @@ export function Scoreboard({ board = 'board:madeira', us, them, usName, themName
   return (
     <div className={`scorebar ${fx} bd-l${lvl} ${at11 ? 'at11' : ''} ${won && lvl >= 4 ? 'won' : ''}`}>
       {lvl >= 4 && <i className="bd-fx" aria-hidden />}
+      {fx === 'bd-dama' && <DamaBoardFx />}
       {cell('us', usName, usCls, us)}
       <div className="score-mid">{mid}</div>
       {cell('them', themName, themCls, them)}

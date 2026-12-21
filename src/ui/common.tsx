@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom';
 import { useId, type CSSProperties, type ReactNode } from 'react';
 import { FundadorFrameFx } from './fundadorArt';
+import { DamaFrameFx } from './damaArt';
 import { Crown } from '@phosphor-icons/react';
 import { hasDailyCrown } from '../state/cloud';
 import { divisionOf, rankLabel, ROMAN, tierOf } from '../state/ranked';
@@ -46,7 +47,7 @@ export function Avatar({ id, size = 48, frame, className = '', style, team }: { 
               <b key={k} className={k % 2 ? 'petal' : 'heart'} style={{ ['--k' as string]: k } as CSSProperties} />
             ))}
           </i>
-          <i className="dama-bow" aria-hidden />
+          <DamaFrameFx />
         </>
       )}
       {/* pedido 82: Fundador — marcas de edição beta girando e selo de cera */}
@@ -185,7 +186,10 @@ export function PlayerName({ name, fx }: { name: string; fx?: string }) {
 }
 
 /** Classe do nome do time mítico (pedido 56): texto prismático animado no placar. */
-export const teamCls = (id?: string) => (id && itemById(id)?.rarity === 'mitico' ? 'team-mythic' : '');
+export const teamCls = (id?: string) => {
+  const r = id ? itemById(id)?.rarity : undefined;
+  return r === 'mitico' ? 'team-mythic' : r === 'dama' ? 'team-dama' : '';
+};
 
 /** Título embaixo do nome (pedido 55). Os míticos têm texto animado. */
 export function TitleBadge({ id, small }: { id?: string; small?: boolean }) {
