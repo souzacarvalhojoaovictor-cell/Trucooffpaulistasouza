@@ -5,7 +5,7 @@
  *  ?p=grito&e=fundador|dama&lvl=3  → um grito parado (o print congela os quadros)
  *  ?p=revelar           → revelação do Kit Fundador
  */
-import { DEV_TITLE, FUNDADOR_ITEMS } from '../../state/catalog';
+import { DAMA_ITEMS, DEV_TITLE, FUNDADOR_ITEMS } from '../../state/catalog';
 import type { PendingPresent } from '../../state/founders';
 import type { SaveData } from '../../state/store';
 import { DamaPetalRain, FundadorEntrance } from '../damaPetals';
@@ -18,7 +18,7 @@ import { ShelfItem } from './Shop';
 export function FundadorSheet({ save }: { save: SaveData }) {
   const q = new URLSearchParams(location.search);
   const p = q.get('p') ?? 'itens';
-  const all = [...FUNDADOR_ITEMS, DEV_TITLE];
+  const all = q.get('e') === 'dama' ? DAMA_ITEMS : [...FUNDADOR_ITEMS, DEV_TITLE];
   if (p === 'barra') {
     const list: PendingPresent[] = [
       { key: 'k', source: 'kit', title: 'Kit Fundador', sub: 'Kit completo + título Desenvolvedor' },

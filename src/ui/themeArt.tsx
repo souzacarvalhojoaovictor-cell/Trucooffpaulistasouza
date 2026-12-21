@@ -4,6 +4,7 @@
  */
 import { useId } from 'react';
 import { FundadorBack, FundadorTableFx } from './fundadorArt';
+import { DamaBackRich } from './damaArt';
 import { GaleriaFx, PantheonBack, NaipesLendaBack, LendariosFx } from './mythicArt';
 import type React from 'react';
 import iconData from '../generated/icons.json';
@@ -448,7 +449,7 @@ export function DamaBack() {
 }
 
 export const THEME_BACKS: Record<string, () => React.ReactElement> = {
-  'bk-dama': DamaBack,
+  'bk-dama': DamaBackRich,
   'bk-fundador': FundadorBack,
   'bk-viking': VikingBack,
   'bk-ninja': NinjaBack,
