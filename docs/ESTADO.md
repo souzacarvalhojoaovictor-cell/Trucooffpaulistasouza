@@ -3,10 +3,11 @@
 Versão no ar: **v1.36.0** (main). Site: GitHub Pages do repositório.
 
 ## Prioridades (pedidos 89–95, nesta ordem)
-0. **Mesa do Fundador por passos (pedidos 95–96, ramo `pedido-95-mesa`, nada publicado):** centro 1A "Constelação do clube"
-   ESCOLHIDO (cofre 1B saiu). Passo 2: folha com borda 2A "Madeira celestial" × 2B "Mapa celeste antigo", esperando a
-   escolha; depois passo 3 (moldura). Conceitos só aparecem com as chaves de teste `truco-offline:fund95`/`fund96` no
-   localStorage (`src/ui/fundadorFelt95.tsx`). No mesmo ramo: Placar da Ata com cantos, brasão e rótulo legível (esperando ok).
+0. **Mesa do Fundador "Céu do Clube" (pedidos 95–97, ramo `pedido-95-mesa`, NÃO publicado, esperando aprovação):**
+   centro 1A (constelação do selo, estrela principal em lacre, Presidente/Madrinha/Sócio) + borda 2A (madeira celestial,
+   "Fundado em 2026" gravado); animação completa em ciclo de 16 s (`src/ui/fundadorSky.tsx`, CSS "pedido 97" em
+   fundador.css). Placar da Ata com cantos, brasão e rótulo em ouro claro com contorno. Item renomeado "Céu do Clube".
+   Ao aprovar: juntar em main, versão nova. Depois: moldura combinando (passo 3).
 1. **Fundador — mesa em passos (pedido 95); resto pausado (pedido 94):** mesa, moldura, verso e nome ficam como na versão publicada. Recusados:
    3 conceitos (`fundador-mesa-conceitos`) e "quiet luxury/old money" (`fundador-mesa-oldmoney`). Próxima tentativa:
    - Direção "céu do clube": feltro de céu noturno azul-meia-noite; constelação no formato do selo do clube se

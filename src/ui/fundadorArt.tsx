@@ -5,9 +5,8 @@
  * e "FUNDADOR · MMXXVI" em volta. Todo SVG usa ids únicos por instância (useId).
  * Animações só com transform/opacity/stroke-dashoffset.
  */
-import { Border96, border96, Felt95, felt95 } from './fundadorFelt95';
+import { FundadorSky } from './fundadorSky';
 import { useId } from 'react';
-import type React from 'react';
 
 export const FUND = { night: '#0a1024', night2: '#16204a', gold: '#d1aa55', goldHi: '#f0d98c', goldLo: '#7a5a1e', wax: '#a3122c', waxHi: '#e0314d', waxLo: '#5a0614' };
 
@@ -278,56 +277,11 @@ function WaxSealInner({ uid }: { uid: string }) {
   );
 }
 
-/* canto ornamentado da mesa (folhagem dourada), para o canto superior esquerdo de uma caixa 60x60 */
-function TableCorner() {
-  return (
-    <svg viewBox="0 0 60 60" aria-hidden>
-      <path d="M4 56 V14 Q4 4 14 4 H56" fill="none" stroke="#3a2a0c" strokeWidth="5" strokeLinecap="round" />
-      <path d="M4 56 V14 Q4 4 14 4 H56" fill="none" stroke={FUND.gold} strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M12 44 C10 28 16 18 30 14 C24 20 22 26 24 32 C18 30 14 36 12 44 Z" fill={FUND.gold} stroke="#3a2a0c" strokeWidth="1" />
-      <path d="M44 12 C28 10 18 16 14 30 C20 24 26 22 32 24 C30 18 36 14 44 12 Z" fill={FUND.goldHi} stroke="#3a2a0c" strokeWidth="1" opacity=".95" />
-      <circle cx="14" cy="14" r="5.5" fill={FUND.wax} stroke="#3a2a0c" strokeWidth="1.2" />
-      <circle cx="12.5" cy="12.5" r="1.8" fill="#ff9aac" opacity=".7" />
-      <circle cx="46" cy="8" r="1.8" fill={FUND.goldHi} />
-      <circle cx="8" cy="46" r="1.8" fill={FUND.goldHi} />
-    </svg>
-  );
-}
-
-/** Mesa "Salão do Clube": feltro azul-meia-noite, borda de madeira escura com marchetaria dourada,
- *  cantos de filigrana, placa de latão "Fundado em 2026", luz de luminária de clube e poeira
- *  flutuando no facho; o brilho passando no centro continua. */
+/** Mesa "Céu do Clube" (pedidos 95–97): constelação do selo no centro e moldura de madeira celestial. */
 export function FundadorTableFx() {
-  const f95 = felt95();
-  const b96 = border96();
   return (
-    <div className={`tbfx fundador-table ${f95 ? 'f95-on' : ''} ${b96 ? 'b96-on' : ''}`} aria-hidden>
-      <i className="fund-felt" />
-      {f95 && <Felt95 v={f95} />}
-      <i className="fund-lamp" />
-      <i className="fund-lamp-core" />
-      <i className="fund-sweep" />
-      {Array.from({ length: 10 }, (_, i) => (
-        <i
-          key={i}
-          className="fund-mote"
-          style={{ left: `${30 + ((i * 37) % 40)}%`, top: `${12 + ((i * 53) % 60)}%`, animationDelay: `${-(i * 1.3) % 7}s` } as React.CSSProperties}
-        />
-      ))}
-      <i className="fund-wood" />
-      <i className="fund-inlay" />
-      <i className="fund-filet" />
-      {(['tl', 'tr', 'bl', 'br'] as const).map((c) => (
-        <span key={c} className={`fund-orn ${c}`}>
-          <TableCorner />
-        </span>
-      ))}
-      <span className="fund-plaque">
-        <i />
-        FUNDADO EM 2026
-        <i />
-      </span>
-      {b96 && <Border96 v={b96} />}
+    <div className="tbfx fundador-table sky" aria-hidden>
+      <FundadorSky />
     </div>
   );
 }
