@@ -42,7 +42,11 @@ import { FloatingDecor, Logo } from './design';
 import { StyleGuide } from './screens/StyleGuide';
 import { requestPersistentStorage, saveRepository } from '../state/repository';
 import { fetchSummary, getSession, listGifts, mergeSaves, saveDuelResult, sync as cloudSync } from '../state/cloud';
-import { claimGifts, pendingGifts, type Gift as Present } from '../state/presents';
+import { type Gift as Present } from '../state/presents';
+import { claimPresent, pendingPresents, type PendingPresent } from '../state/founders';
+import { GiftList, GiftReveal, GiftStrip, type Reveal } from './screens/GiftBar';
+import { FundadorSheet } from './screens/FundadorSheet';
+import { equipAll } from './screens/DamaGift';
 import { AccountPanel } from './screens/Account';
 import { Credits } from './screens/Credits';
 import { EndScreen } from './screens/EndScreen';
@@ -670,7 +674,17 @@ export function App() {
     };
   }, [onMenu]);
   const giftMe = import.meta.env.DEV && location.search.includes('amigosdemo') ? 'joana' : getSession()?.username ?? '';
-  const giftsWaiting = pendingGifts(save, gifts, giftMe);
+  // pedido 82: fila única de presentes (Kit Fundador, amigos…) mostrada pela barra do menu
+  const presents = pendingPresents(save, giftMe, gifts);
+  const giftsWaiting = presents.filter((p) => p.source === 'amigo');
+  const [giftListOpen, setGiftListOpen] = useState(false);
+  const [reveal, setReveal] = useState<Reveal | null>(null);
+  const openPresent = (p: PendingPresent) => {
+    const r = claimPresent(saveRef.current, giftMe, p);
+    update((s) => claimPresent(s, giftMe, p).save);
+    sound.play(p.source === 'kit' ? 'legend' : 'coins');
+    setReveal({ title: p.title, sub: p.source === 'kit' ? 'Obrigado por estar aqui desde a versão beta.' : p.sub, kit: p.source === 'kit', items: r.items, coins: r.coins, chests: r.chests });
+  };
   const daily = dailyAvailable(save);
   // v1.27 (3.2): sequência de dias — aparece sozinha 1x por dia ao abrir (no menu)
   const streak = streakStatus(save);
@@ -710,6 +724,7 @@ export function App() {
 
   const body = useMemo(() => {
     if (import.meta.env.DEV && location.pathname.includes('/dev/estilo')) return <StyleGuide save={save} />;
+    if (import.meta.env.DEV && location.pathname.includes('/dev/fundador')) return <FundadorSheet save={save} />;
     if (import.meta.env.DEV && location.pathname.includes('/dev/cartas')) return <CardGallery />;
     switch (screen.id) {
       case 'onboarding':
@@ -759,19 +774,6 @@ export function App() {
                 <Gift size={20} weight="duotone" /> Moedas diárias disponíveis! <b>Resgatar +100</b>
               </button>
             )}
-            {giftsWaiting.length > 0 && (
-              <button
-                className="daily-banner gift-banner"
-                onClick={() => {
-                  const r = claimGifts(saveRef.current, gifts, giftMe);
-                  update((s) => claimGifts(s, gifts, giftMe).save);
-                  sound.play('coins');
-                  flash([r.coins ? `+${r.coins} moedas` : '', r.chests ? `${r.chests} Baú Comum` : ''].filter(Boolean).join(' e ') + ' de presente!');
-                }}
-              >
-                <Gift size={20} weight="duotone" /> Presente de {[...new Set(giftsWaiting.map((g) => '@' + g.from))].join(', ')}! <b>Resgatar</b>
-              </button>
-            )}
             {resumeCode && (
               <button className="daily-banner online-banner" disabled={onlineBusy} onClick={() => void resumeOnline()}>
                 <Globe size={20} weight="duotone" /> Partida online em andamento (sala {resumeCode}) <b>Voltar para a partida</b>
@@ -782,6 +784,25 @@ export function App() {
                 <Globe size={20} weight="duotone" /> {i.fromName} te chamou para jogar {i.mode} online <b>Entrar</b>
               </button>
             ))}
+            <GiftStrip count={presents.length} onClick={() => (presents.length === 1 ? openPresent(presents[0]) : setGiftListOpen(true))} />
+            {giftListOpen && (
+              <GiftList
+                list={presents}
+                onClaim={(p) => {
+                  openPresent(p);
+                  if (presents.length <= 1) setGiftListOpen(false);
+                }}
+                onClose={() => setGiftListOpen(false)}
+              />
+            )}
+            {reveal && (
+              <GiftReveal
+                r={reveal}
+                save={save}
+                onEquipAll={reveal.kit ? () => { update((s) => equipAll(s, reveal.items)); setReveal(null); flash('Kit equipado!'); } : undefined}
+                onClose={() => setReveal(null)}
+              />
+            )}
             {evPhase !== 'fora' && (
               <button className="event-strip" onClick={() => setScreen({ id: 'event' })}>
                 <b>{evPhase === 'reveillon' ? 'Réveillon no Boteco' : 'Natal no Boteco'}</b> · {evDays}d

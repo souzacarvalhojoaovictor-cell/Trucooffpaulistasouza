@@ -1,4 +1,4 @@
-import { itemById, isDama, isMythic } from '../state/catalog';
+import { itemById, isDama, isFundador, isMythic } from '../state/catalog';
 
 /**
  * Pedido 73 (3.3): vitrine de mítico. Quem tem item mítico EQUIPADO ganha um brilho discreto
@@ -8,6 +8,7 @@ import { itemById, isDama, isMythic } from '../state/catalog';
 export function mythicGlowClass(ids: (string | undefined | null)[]): string {
   const items = ids.filter(Boolean).map((id) => itemById(id!));
   if (items.some((it) => isDama(it))) return 'showcase-glow showcase-dama';
+  if (items.some((it) => isFundador(it))) return 'showcase-glow showcase-fundador';
   if (items.some((it) => isMythic(it))) return 'showcase-glow showcase-mythic';
   return '';
 }

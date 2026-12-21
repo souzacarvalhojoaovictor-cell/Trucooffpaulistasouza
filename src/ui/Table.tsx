@@ -48,8 +48,8 @@ import { KitIcon } from './cardArt';
 import { ManilhaFx, manilhaFxFor, ZapScene, type ManilhaFxDef, type ManilhaSuit } from './manilhaFx';
 import { activeSetBonus } from '../state/themes';
 import { BOSSES, isSeries, levelById, matchRules, starText, withDrawn } from '../state/journey';
-import { matchTable, damaTitleInMatch } from '../state/damaShared';
-import { DamaPetalRain, useDamaPetals } from './damaPetals';
+import { matchTable, matchEntrance } from '../state/damaShared';
+import { DamaPetalRain, FundadorEntrance, useMatchEntrance } from './damaPetals';
 
 interface Props {
   setup: GameSetup;
@@ -249,7 +249,9 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
 
   // pedido 79: a mesa Primeira Dama de quem estiver na partida aparece para todos (só durante a partida)
   const tableItem = itemById(matchTable(save.equipped.table, (ui?.players ?? []).map((p) => p.look)));
-  const petals = useDamaPetals(damaTitleInMatch(save.equipped.title, (ui?.players ?? []).map((p) => p.look)));
+  // pedido 82: entrada da partida — Primeira Dama (pétalas) > Fundador (selo)
+  const entranceKind = matchEntrance(save.equipped.title, (ui?.players ?? []).map((p) => p.look));
+  const matchFx = useMatchEntrance(entranceKind);
   const tableBg = tableItem?.css;
   const style = useMemo(() => ({ ['--table-bg' as string]: tableBg }) as CSSProperties, [tableBg]);
 
@@ -340,6 +342,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const enterCls = (frame?: string) => {
     const f = frame ? itemById(frame) : undefined;
     if (entrance && frame === 'frame:dama') return 'dama-entrance';
+    if (entrance && frame === 'frame:fundador' && entranceKind !== 'dama') return 'fundador-entrance';
     return entrance && f && isMythic(f) ? 'myth-entrance' : '';
   };
   /** Pedido 70: pétalas e corações saindo do avatar por ~1,5 s ao entrar na mesa. */
@@ -581,7 +584,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       <div ref={feltRef} className={`felt ${feltShake ? `mfx-shake-${feltShake}` : ''} ${tableItem?.fx ?? ''} ${lay.compact ? 'compact' : ''}`}>
         <div className="felt-light" aria-hidden />
         <TableFx fx={tableItem?.fx} />
-        {petals && <DamaPetalRain />}
+        {matchFx === 'dama' && <DamaPetalRain />}
+        {matchFx === 'fundador' && <FundadorEntrance />}
         {players.map((p) => {
           if (p.seat === me) return null;
           const partner = p.team === view.team;

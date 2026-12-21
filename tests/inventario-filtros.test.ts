@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_ITEMS, itemsOf, RARITY_ORDER } from '../src/state/catalog';
+import { ALL_ITEMS, itemsOf, RARITY_RANK } from '../src/state/catalog';
 import { activeFilters, applyFilter, DEFAULT_FILTER, GROUPS } from '../src/state/invFilter';
 
 const none = () => false;
@@ -15,7 +15,7 @@ describe('filtros do inventário (pedido 36)', () => {
 
   it('ordenar por raridade maior/menor, preço e nome', () => {
     const all = itemsOf('back');
-    const idx = (r: string) => RARITY_ORDER.indexOf(r as never);
+    const idx = (r: string) => RARITY_RANK[r as never];
     const desc = applyFilter(all, { ...DEFAULT_FILTER, sort: 'raridade-desc' }, none);
     for (let i = 1; i < desc.length; i++) expect(idx(desc[i - 1].rarity)).toBeGreaterThanOrEqual(idx(desc[i].rarity));
     const asc = applyFilter(all, { ...DEFAULT_FILTER, sort: 'raridade-asc' }, none);

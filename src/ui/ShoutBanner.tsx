@@ -40,6 +40,7 @@ const STYLES: Record<string, ShoutStyle> = {
   'shout:realeza': { tier: 'lendario', part: 'icon', icons: ['cut-diamond', 'imperial-crown'], icon: 'imperial-crown', sweep: 'beams' },
   'shout:natal': { tier: 'lendario', part: 'icon', icons: ['snowflake-1', 'present'], icon: 'ringing-bell', sweep: 'rain' },
   'shout:dama': { tier: 'lendario', part: 'icon', icons: ['hearts', 'rose'], icon: 'heart-wings', sweep: 'rise' },
+  'shout:fundador': { tier: 'lendario', part: 'icon', icons: ['wax-seal', 'quill-ink'], icon: 'wax-seal', sweep: 'beams' },
   'shout:rei': { tier: 'mitico', part: 'icon', icons: ['laurel-crown', 'crown-coin'], icon: 'jewel-crown', sweep: 'beams' },
 };
 

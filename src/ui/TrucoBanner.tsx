@@ -5,6 +5,8 @@
  */
 import { useEffect, type CSSProperties } from 'react';
 import { shoutCls, ShoutEdges, ShoutSprinkle, shoutStyle, ThemedShout } from './ShoutBanner';
+import { DamaShout, FundadorShout } from './ShoutSpecial';
+import { itemById, shoutStructure } from '../state/catalog';
 
 interface Props {
   value: number;
@@ -50,10 +52,12 @@ function TierFx({ tier, id }: { tier: string; id?: string }) {
 
 export function TrucoBanner(props: Props) {
   const tier = shoutStyle(props.shout).tier;
+  // pedido 82: Fundador e Primeira Dama têm estrutura própria (sem a camada genérica da raridade)
+  const special = shoutStructure(itemById(props.shout ?? '')) !== 'padrao';
   return (
     <>
       <TrucoBannerInner {...props} />
-      {!props.reduced && <TierFx tier={tier} id={props.shout} />}
+      {!props.reduced && !special && <TierFx tier={tier} id={props.shout} />}
     </>
   );
 }
@@ -70,6 +74,9 @@ function TrucoBannerInner({ value, text, who, ours, reduced, shout }: Props) {
       </div>
     );
   }
+  const structure = shoutStructure(itemById(shout ?? ''));
+  if (structure === 'dama') return <DamaShout lvl={lvl} text={text} who={who} ours={ours} />;
+  if (structure === 'fundador') return <FundadorShout lvl={lvl} text={text} who={who} ours={ours} />;
   if (shout && (tier === 'epico' || tier === 'lendario' || tier === 'mitico')) {
     return <ThemedShout id={shout} lvl={lvl} text={text} who={who} ours={ours} />;
   }

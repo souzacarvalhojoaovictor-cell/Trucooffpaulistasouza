@@ -32,6 +32,7 @@ export type ZapSceneId =
   | 'fichas'
   | 'natal'
   | 'dama'
+  | 'fundador'
   | 'olimpo'
   | 'cofre';
 
@@ -63,12 +64,14 @@ export const KIT_FX: Record<string, KitFx> = {
   'kit:realeza': { kind: 'gems', icon: 'imperial-crown', color: '#ffd98a', scene: 'realeza', zapText: 'REAL!', zapSound: 'royal', shake: 1 },
   'kit:natal': { kind: 'gems', icon: 'santa-hat', color: '#ff5a64', scene: 'natal', zapText: 'HO HO HO!', zapSound: 'sleigh', shake: 1 },
   'kit:dama': { kind: 'gems', icon: 'cupidon-arrow', color: '#ff7aa8', scene: 'dama', zapText: 'FLECHADA!', zapSound: 'royal', shake: 1 },
+  // pedido 82: Fundador — o selo de cera desce e carimba a mesa
+  'kit:fundador': { kind: 'gems', icon: 'wax-seal', color: '#3fe0a0', scene: 'fundador', zapText: 'SELADO!', zapSound: 'royal', shake: 1 },
   'kit:fichas': { kind: 'chips', icon: 'poker-hand', color: '#7dffb0', scene: 'fichas', zapText: 'ALL-IN!', zapSound: 'allin', shake: 1 },
 };
 
 const PADRAO: KitFx = { kind: 'gold', icon: 'star-medal', color: '#ffd77a', scene: 'padrao', zapText: 'ZAP!', zapSound: 'zapGold', shake: 2 };
 
-const TIER: Record<string, number> = { comum: 0, incomum: 1, raro: 2, epico: 3, lendario: 4, mitico: 5, dama: 5 };
+const TIER: Record<string, number> = { comum: 0, incomum: 1, raro: 2, epico: 3, lendario: 4, mitico: 5, fundador: 5, dama: 5 };
 
 export type ManilhaSuit = 'o' | 'e' | 'c';
 
@@ -411,6 +414,20 @@ export function ZapScene({ fx, x, y, reduced, card }: { fx: ManilhaFxDef; x: num
           ))}
           {many(10, (i) => <b key={'b' + i} className="zs-heart-burst" style={{ ['--a' as string]: `${i * 36}deg`, animationDelay: `${0.5 + (i % 3) * 0.05}s` } as CSSProperties}>♥</b>)}
           {icon('heart-wings', 'zs-emblem dama')}
+        </>
+      );
+      break;
+    case 'fundador':
+      back = <i className="zs-spot fundador" />;
+      front = (
+        <>
+          <i className="zs-seal-drop" />
+          <i className="zs-shock fund" />
+          <i className="zs-shock fund d2" />
+          {many(18, (i) => (
+            <i key={i} className={`zs-fund-flake c${i % 3}`} style={{ ['--a' as string]: `${i * 20}deg`, animationDelay: `${0.55 + (i % 4) * 0.04}s` } as CSSProperties} />
+          ))}
+          <i className="zs-beta-stamp">EDIÇÃO BETA</i>
         </>
       );
       break;
