@@ -1,12 +1,12 @@
 # Estado do projeto
 
-Versão no ar: **v1.33.0** (main). Site: GitHub Pages do repositório.
+Versão no ar: **v1.34.0** (main). Site: GitHub Pages do repositório.
 
-## Prioridades (pedido 89, nesta ordem)
-1. **Fundador:** ajustes do item 3 prontos no ramo `fase2-fundador` (zap com decreto escrito e SELADO! forte, placar,
-   nome inteiro na plaquinha, contador +1 exclusivo, time com nome longo). Folha `89-correcoes.jpg`. Ao aprovar:
-   merge em main e publicar (sem mesa/moldura nova). Mesa+moldura: 3 conceitos no ramo `fundador-mesa-conceitos`
-   (A clube, B déco, C ata/sinete; escolha por localStorage `truco-offline:fund-conceito`), esperando a escolha.
+## Prioridades (pedidos 89/90, nesta ordem)
+1. **Fundador:** ajustes do item 3 publicados (v1.34.0). Os 3 conceitos (ramo `fundador-mesa-conceitos`) foram
+   recusados. Pedido 90: conceito único "old money" ESTÁTICO no ramo `fundador-mesa-oldmoney`
+   (`src/ui/fundadorOldMoney.tsx/.css`; ver com localStorage `truco-offline:fund-conceito` = `Q`); folha
+   `90-mesa-moldura-oldmoney.jpg` enviada, esperando aprovação. Só depois: animação (luz, reflexo do cristal, ponteiro).
 2. **Primeira Dama (Fase 2.5):** todos os itens no nível da mesa "Jantar à Luz de Velas" e acima do Fundador em tudo
    (se a mesa escolhida do Fundador passar a dela, a dela sobe). Folha de contato por item; parar na aprovação.
 3. **Revisão das mesas simples:** listar mesas cujo centro é só degradê/brilho (ex.: Vulcão não parece lava) e propor
