@@ -9,6 +9,7 @@ import './ui/shouts.css';
 import './ui/boards.css';
 import './ui/dama.css';
 import './ui/fundador.css';
+import './ui/fundadorConcepts.css';
 import './ui/v127.css';
 
 createRoot(document.getElementById('root')!).render(<App />);

@@ -2,6 +2,7 @@
  * Arte das peças animadas das coleções temáticas (SVG + classes em theme.css).
  * Viking: verso "Drakkar na Tempestade" e anel de runas da mesa "Salão de Valhalla".
  */
+import { fundConcept, TableConceptA, TableConceptB, TableConceptC } from './fundadorConcepts';
 import { useId } from 'react';
 import { FundadorBack, FundadorTableFx } from './fundadorArt';
 import { GaleriaFx, PantheonBack, NaipesLendaBack, LendariosFx } from './mythicArt';
@@ -598,7 +599,10 @@ export function TableFx({ fx }: { fx?: string }) {
   // pedido 70: luz de velas e pétalas só na borda (centro limpo)
   if (fx === 'tb-dama') return <DamaTableFx />;
   // pedido 82: Salão do Clube (Fundador)
-  if (fx === 'tb-fundador') return <FundadorTableFx />;
+  if (fx === 'tb-fundador') {
+    const c = fundConcept();
+    return c === 'A' ? <TableConceptA /> : c === 'B' ? <TableConceptB /> : c === 'C' ? <TableConceptC /> : <FundadorTableFx />;
+  }
   if (fx === 'tb-natal')
     return (
       <div className="tbfx snowfx" aria-hidden>
