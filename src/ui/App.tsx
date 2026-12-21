@@ -1107,7 +1107,7 @@ export function App() {
         return <Inventory save={save} update={update} onBack={() => setScreen(from === 'shop' ? { id: 'shop' } : { id: 'menu' })} onShop={(focus) => setScreen({ id: 'shop', focus })} onJourney={(focus) => setScreen({ id: 'journey', focus })} flash={flash} />;
       }
       case 'ranked':
-        return <RankedScreen save={save} onBack={() => setScreen({ id: 'play' })} onPlay={startRanked} />;
+        return <RankedScreen save={save} onBack={() => setScreen({ id: 'play' })} onPlay={startRanked} meName={getSession()?.username ?? ''} flash={flash} />;
       case 'dailyEnd':
         return (
           <DailyEnd

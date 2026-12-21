@@ -4,7 +4,7 @@ import { verifyPassword } from '../../state/cloud';
 import { rankedState, rankLabel, divisionOf } from '../../state/ranked';
 import type { SaveData } from '../../state/store';
 import type { PublicSummary } from '../../state/friends';
-import { accept, cancel, myPosition, profileOf, received, refuse, register, sendRequest, sent, topRanking, type Pending, type RankRowG, type SendResult } from '../../social/social';
+import { accept, cancel, friendsRanking, myPosition, profileOf, received, refuse, register, sendRequest, sent, topRanking, type Pending, type RankRowG, type SendResult } from '../../social/social';
 import { connectSocial, socialSignIn, type SocialDb } from '../../social/socialDb';
 import { Avatar, Modal, TitleBadge } from '../common';
 import { ProfileShowcase } from '../ProfileShowcase';
@@ -79,7 +79,7 @@ function RankLine({ r, pos, me, onOpen }: { r: RankRowG; pos: number; me?: boole
   );
 }
 
-export function GlobalTab({ db, save, meName, flash, onFriend }: { db: SocialDb; save: SaveData; meName: string; flash: (t: string) => void; onFriend: (name: string) => void }) {
+export function GlobalTab({ db, save, meName, flash, onFriend, friendsOnly = false }: { db: SocialDb; save: SaveData; meName: string; flash: (t: string) => void; onFriend: (name: string) => void; friendsOnly?: boolean }) {
   const [top, setTop] = useState<RankRowG[] | null>(null);
   const [mine, setMine] = useState<{ pos: number; row: RankRowG } | null>(null);
   const [err, setErr] = useState(false);
@@ -87,10 +87,15 @@ export function GlobalTab({ db, save, meName, flash, onFriend }: { db: SocialDb;
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     let alive = true;
-    topRanking(db, 100)
+    (friendsOnly ? friendsRanking(db) : topRanking(db, 100))
       .then(async (t) => {
         if (!alive) return;
         setTop(t);
+        if (friendsOnly) {
+          const i = t.findIndex((r) => r.uid === db.uid);
+          setMine(i >= 0 ? { pos: i + 1, row: t[i] } : null);
+          return;
+        }
         const m = await myPosition(db, t);
         if (alive) setMine(m);
       })
@@ -98,7 +103,7 @@ export function GlobalTab({ db, save, meName, flash, onFriend }: { db: SocialDb;
     return () => {
       alive = false;
     };
-  }, [db]);
+  }, [db, friendsOnly]);
   const send = async (name: string) => {
     setBusy(true);
     try {
@@ -116,7 +121,7 @@ export function GlobalTab({ db, save, meName, flash, onFriend }: { db: SocialDb;
   const myRow = mine && { ...mine.row, avatar: save.profile?.avatar ?? mine.row.avatar, frame: save.equipped.frame, title: save.equipped.title };
   return (
     <div className="gl-wrap">
-      {top.length === 0 && <p className="small muted center">Ninguém no ranking desta temporada ainda. Jogue uma ranqueada!</p>}
+      {top.length === 0 && <p className="small muted center">{friendsOnly ? 'Nenhum amigo no ranking desta temporada ainda.' : 'Ninguém no ranking desta temporada ainda. Jogue uma ranqueada!'}</p>}
       <ol className="fr-list gl-list">
         {top.map((r, i) => (
           <li key={r.uid}>
@@ -125,7 +130,13 @@ export function GlobalTab({ db, save, meName, flash, onFriend }: { db: SocialDb;
         ))}
       </ol>
       <div className="gl-me">
-        {myRow ? <RankLine r={myRow} pos={mine!.pos} me /> : <small className="muted">Jogue uma partida ranqueada para entrar no ranking ({rankedState(save).points} PR).</small>}
+        {myRow ? (
+          <RankLine r={myRow} pos={mine!.pos} me />
+        ) : (
+          <p className="gl-me-empty">
+            Jogue uma partida ranqueada para entrar no ranking. Você tem <b>{rankedState(save).points} pontos de ranking</b>.
+          </p>
+        )}
       </div>
       {open && (
         <Modal className="fr-profile" onClose={() => setOpen(null)}>
@@ -190,5 +201,30 @@ export function PendingTab({ db, meName, flash, onFriend }: { db: SocialDb; meNa
         </div>
       ))}
     </div>
+  );
+}
+
+/** Pedido 84: ranking dentro do Ranqueado, com abas Global (top 100 + sua posição) e Amigos. */
+export function RankedRanking({ save, meName, flash }: { save: SaveData; meName: string; flash: (t: string) => void }) {
+  const [db, setDb] = useSocial();
+  const [tab, setTab] = useState<'global' | 'amigos'>('global');
+  return (
+    <section className="rk-ranking">
+      <h3 className="rk-ranking-title">Ranking da temporada</h3>
+      <div className="tabs">
+        {(['global', 'amigos'] as const).map((t) => (
+          <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
+            {t === 'global' ? 'Global' : 'Amigos'}
+          </button>
+        ))}
+      </div>
+      {db === undefined ? (
+        <p className="small muted center">Carregando…</p>
+      ) : db === null ? (
+        meName ? <ActivateSocial username={meName} onDone={setDb} /> : <p className="small muted center">Entre na sua conta (Ajustes, Conta) para ver o ranking.</p>
+      ) : (
+        <GlobalTab key={tab} db={db} save={save} meName={meName} flash={flash} onFriend={() => undefined} friendsOnly={tab === 'amigos'} />
+      )}
+    </section>
   );
 }

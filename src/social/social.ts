@@ -191,4 +191,13 @@ export async function myPosition(db: SocialDb, top: RankRowG[], now = new Date()
   return { pos: above + 1, row: { ...row, uid: db.uid } };
 }
 
+/** Pedido 84: ranking só dos amigos (+ você), lendo a linha de cada um. */
+export async function friendsRanking(db: SocialDb, now = new Date()): Promise<RankRowG[]> {
+  const season = seasonOf(now);
+  const fr = await friendsOf(db);
+  const uids = [db.uid, ...fr.map((f) => f.uid)];
+  const rows = await Promise.all(uids.map(async (uid) => ({ uid, row: (await db.get(`ranking/${season}/${uid}`).catch(() => null)) as RankRowG | null })));
+  return rows.filter((x) => x.row).map((x) => ({ ...(x.row as RankRowG), uid: x.uid })).sort(rankSort);
+}
+
 export const divisionName = (pts: number) => divisionOf(pts).name;
