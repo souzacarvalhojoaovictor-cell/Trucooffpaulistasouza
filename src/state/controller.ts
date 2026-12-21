@@ -29,7 +29,7 @@ import {
 } from '../engine/types';
 import { RemoteEngine } from '../online/remoteEngine';
 import { botCosmetics, type BotLook } from './cosmetics';
-import { itemById } from './catalog';
+import { itemById, shoutStructure } from './catalog';
 import { drawBotNames, type Gender } from './names';
 import type { Ghost } from './ghost';
 import type { Rival } from './rivals';
@@ -1440,8 +1440,10 @@ export class MatchController {
         const word = valueName(ev.value, v.variant.trucoLadder);
         // a animação toca primeiro, sozinha; só depois corre o tempo e aparece a resposta
         const reduced = this.cfg.settings.reducedEffects;
-        const dur = reduced ? 1000 : ev.value >= 12 ? 2500 : ev.value >= 9 ? 2100 : ev.value >= 6 ? 1900 : 1500;
         const shout = this.players[ev.seat]?.look?.shout ?? 'shout:classico';
+        // pedido 82: Fundador e Primeira Dama têm coreografia mais longa
+        const extra = reduced ? 0 : { padrao: 0, fundador: 250, dama: 450 }[shoutStructure(itemById(shout))];
+        const dur = (reduced ? 1000 : ev.value >= 12 ? 2500 : ev.value >= 9 ? 2100 : ev.value >= 6 ? 1900 : 1500) + extra;
         this.banner = { id: ++this.idc, value: ev.value, text: `${word}!`, seat: ev.seat, until: Date.now() + dur, shout };
         this.holdUntil = Math.max(this.holdUntil, Date.now() + dur);
         sound.shout(word, ev.value, itemById(shout)?.sfx);

@@ -2,7 +2,7 @@ import { eventPhase } from '../../state/event';
 import { CheckCircle, Clock, Funnel, LockSimple, Sparkle, Star, Storefront } from '@phosphor-icons/react';
 import { activeFilters, applyFilter, DEFAULT_FILTER, filterRarities, GROUPS, SORTS, type InvFilter } from '../../state/invFilter';
 import { useEffect, useRef, useState } from 'react';
-import { shopAvailability, collectionProgress, isMythic, ownedDama, isOwned, itemById, itemsOf, RARITY, THEMES, TITLES, type ItemKind, type Rarity, type ShopItem } from '../../state/catalog';
+import { shopAvailability, collectionProgress, isMythic, ownedSecret, hasFundador, isOwned, itemById, itemsOf, RARITY, THEMES, TITLES, type ItemKind, type Rarity, type ShopItem } from '../../state/catalog';
 import { MYTHICS, mythicOfItem, mythicProgress, mythicUnlocked, type MythicDef } from '../../state/mythic';
 import { activeSetBonus, equipTheme, isEquipped, themeProgress } from '../../state/themes';
 import { KitIcon } from '../cardArt';
@@ -40,7 +40,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
   };
   // míticos que você não tem ficam só na aba Míticos (com o requisito)
   // pedido 70: itens Primeira Dama só aparecem para quem os tem (e não contam na coleção)
-  const allOfKind = tab === 'colecoes' || tab === 'miticos' || tab === 'title' ? [] : [...ownedDama(save.owned, tab), ...itemsOf(tab).filter((i) => !isMythic(i) || has(i))];
+  const allOfKind = tab === 'colecoes' || tab === 'miticos' || tab === 'title' ? [] : [...ownedSecret(save.owned, tab), ...itemsOf(tab).filter((i) => !isMythic(i) || has(i))];
   const grid = tab !== 'colecoes' && tab !== 'miticos' && tab !== 'title';
   const items = applyFilter(allOfKind, filter, has);
   const nActive = activeFilters(filter);
@@ -122,7 +122,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
       {tab === 'title' && (
         <div className="title-list">
           <p className="small muted center">O título aparece embaixo do seu nome na mesa, no perfil e para os amigos.</p>
-          {[...ownedDama(save.owned, 'title'), ...TITLES].map((t) => {
+          {[...ownedSecret(save.owned, 'title'), ...TITLES].map((t) => {
             const own = has(t);
             const on = eq.title === t.id;
             return (
@@ -213,7 +213,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
         </p>
       )}
       {grid && items.length === 0 && <p className="muted center">Nenhum item com esses filtros.</p>}
-      {filtersOpen && <FilterSheet value={filter} hasDama={ownedDama(save.owned).length > 0} onChange={setF} onClose={() => setFiltersOpen(false)} />}
+      {filtersOpen && <FilterSheet value={filter} hasDama={ownedSecret(save.owned).some((i) => i.rarity === 'dama')} hasFundador={hasFundador(save.owned)} onChange={setF} onClose={() => setFiltersOpen(false)} />}
       <div className="shelf grid">
         {items.map((it) => {
           if (!has(it))
@@ -403,10 +403,10 @@ function loadFilter(): InvFilter {
 }
 
 /** Painel de filtros: Raridade (quais aparecem), Ordenar e Grupo. */
-function FilterSheet({ value, hasDama, onChange, onClose }: { value: InvFilter; hasDama: boolean; onChange: (f: InvFilter) => void; onClose: () => void }) {
+function FilterSheet({ value, hasDama, hasFundador, onChange, onClose }: { value: InvFilter; hasDama: boolean; hasFundador: boolean; onChange: (f: InvFilter) => void; onClose: () => void }) {
   const [sec, setSec] = useState<'raridade' | 'ordenar' | 'grupo'>('raridade');
   // Mítico sempre; Primeira Dama só para quem tem algum item dela (pedido 77)
-  const opts = filterRarities(hasDama);
+  const opts = filterRarities(hasDama, hasFundador);
   const all = value.rarities.length === 0;
   const toggle = (r: Rarity) => {
     const cur = all ? [...opts] : value.rarities;

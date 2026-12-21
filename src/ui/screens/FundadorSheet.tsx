@@ -1,0 +1,65 @@
+/**
+ * Pedido 82 (só em desenvolvimento, /dev/fundador): folha para os prints de aprovação.
+ *  ?p=itens&de=0&ate=7  → miniatura + aplicado de cada item Fundador
+ *  ?p=barra             → barra com 1 e com 3 presentes + a lista
+ *  ?p=grito&e=fundador|dama&lvl=3  → um grito parado (o print congela os quadros)
+ *  ?p=revelar           → revelação do Kit Fundador
+ */
+import { DEV_TITLE, FUNDADOR_ITEMS } from '../../state/catalog';
+import type { PendingPresent } from '../../state/founders';
+import type { SaveData } from '../../state/store';
+import { DamaShout, FundadorShout } from '../ShoutSpecial';
+import { GiftList, GiftReveal, GiftStrip } from './GiftBar';
+import { PreviewTable } from './ItemPreview';
+import { ShelfItem } from './Shop';
+
+export function FundadorSheet({ save }: { save: SaveData }) {
+  const q = new URLSearchParams(location.search);
+  const p = q.get('p') ?? 'itens';
+  const all = [...FUNDADOR_ITEMS, DEV_TITLE];
+  if (p === 'barra') {
+    const list: PendingPresent[] = [
+      { key: 'k', source: 'kit', title: 'Kit Fundador', sub: 'Kit completo + título Desenvolvedor' },
+      { key: 'a', source: 'amigo', title: 'Presente de @camara', sub: '100 moedas', gift: { id: 'a', from: 'camara', to: 'souza', kind: 'coins', amount: 100, created: '' } },
+      { key: 'b', source: 'amigo', title: 'Presente de @nineiva', sub: '1 Baú Comum', gift: { id: 'b', from: 'nineiva', to: 'souza', kind: 'chest', amount: 1, created: '' } },
+    ];
+    return (
+      <div className="screen fund-sheet" style={{ padding: 16, gap: 14, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <small style={{ opacity: 0.7 }}>1 presente</small>
+        <GiftStrip count={1} onClick={() => undefined} />
+        <small style={{ opacity: 0.7, marginTop: 10 }}>3 presentes</small>
+        <GiftStrip count={3} onClick={() => undefined} />
+        <GiftList list={list} onClaim={() => undefined} onClose={() => undefined} />
+      </div>
+    );
+  }
+  if (p === 'revelar')
+    return <GiftReveal r={{ title: 'Kit Fundador', sub: 'Obrigado por estar aqui desde a versão beta.', kit: true, items: all, coins: 0, chests: 0 }} save={save} onEquipAll={() => undefined} onClose={() => undefined} />;
+  if (p === 'grito') {
+    const lvl = Number(q.get('lvl') ?? 3);
+    const text = lvl >= 12 ? 'DOZE!' : lvl >= 9 ? 'NOVE!' : lvl >= 6 ? 'SEIS!' : 'TRUCO!';
+    const C = q.get('e') === 'dama' ? DamaShout : FundadorShout;
+    return (
+      <div className="game" style={{ position: 'fixed', inset: 0, background: 'radial-gradient(ellipse at 50% 45%, #1f6b45, #0b2a1c)' }}>
+        <C lvl={lvl} text={text} who="Você pediu" ours />
+      </div>
+    );
+  }
+  const from = Number(q.get('de') ?? 0);
+  const to = Number(q.get('ate') ?? all.length);
+  return (
+    <div className="screen fund-sheet" style={{ padding: 10, display: 'grid', gridTemplateColumns: '150px 1fr', gap: 10, alignItems: 'center', overflow: 'visible' }}>
+      {all.slice(from, to).map((it) => (
+        <div key={it.id} style={{ display: 'contents' }}>
+          <div className="shelf" style={{ display: 'block' }}>
+            <ShelfItem it={it} save={save} onOpen={() => undefined} footer={<small>{it.kind}</small>} />
+          </div>
+          <div className="item-detail" style={{ minWidth: 0 }}>
+            <b style={{ color: '#ffe08a' }}>{it.name}</b> <small style={{ opacity: 0.7 }}>· {it.desc ?? ''}</small>
+            <PreviewTable it={it} save={save} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}

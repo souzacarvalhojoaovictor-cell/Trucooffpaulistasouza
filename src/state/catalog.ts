@@ -5,7 +5,7 @@ import { makeRng } from '../engine/rng';
  */
 import avatarData from '../generated/avatars.json';
 
-export type Rarity = 'comum' | 'incomum' | 'raro' | 'epico' | 'lendario' | 'mitico' | 'dama';
+export type Rarity = 'comum' | 'incomum' | 'raro' | 'epico' | 'lendario' | 'mitico' | 'fundador' | 'dama';
 export type ItemKind = 'avatar' | 'frame' | 'name' | 'back' | 'front' | 'suits' | 'table' | 'team' | 'phrases' | 'kit' | 'title' | 'shout' | 'board';
 
 export const RARITY: Record<Rarity, { label: string; color: string; min: number; max: number }> = {
@@ -18,13 +18,22 @@ export const RARITY: Record<Rarity, { label: string; color: string; min: number;
   mitico: { label: 'Mítico', color: '#ff3b5c', min: 0, max: 0 },
   // pedido 70: raridade exclusiva e invisível para quem não tem (só pelo código Primeira Dama)
   dama: { label: 'Primeira Dama', color: '#ff8fbf', min: 0, max: 0 },
+  // pedido 82: kit dos fundadores (souza, camara, nineiva); abaixo só da Primeira Dama, invisível para quem não tem
+  fundador: { label: 'Fundador', color: '#2fbf7f', min: 0, max: 0 },
 };
 /** Raridades da loja, dos baús e dos filtros (o Mítico fica de fora: só Jornada e conquistas). */
-export type ShopRarity = Exclude<Rarity, 'mitico' | 'dama'>;
+export type ShopRarity = Exclude<Rarity, 'mitico' | 'dama' | 'fundador'>;
 export const RARITY_ORDER: Rarity[] = ['comum', 'incomum', 'raro', 'epico', 'lendario'];
 export const ALL_RARITIES: Rarity[] = [...RARITY_ORDER, 'mitico'];
 export const isMythic = (it: { rarity: Rarity } | undefined) => it?.rarity === 'mitico';
 export const isDama = (it: { rarity: Rarity } | undefined) => it?.rarity === 'dama';
+export const isFundador = (it: { rarity: Rarity } | undefined) => it?.rarity === 'fundador';
+/** Pedido 82: estrutura de animação do grito de truco — Primeira Dama e Fundador têm a sua; o resto usa a padrão. */
+export const shoutStructure = (it: { rarity: Rarity } | undefined): 'padrao' | 'fundador' | 'dama' => (isDama(it) ? 'dama' : isFundador(it) ? 'fundador' : 'padrao');
+/** Raridades secretas (pedido 82): só existem para quem tem. */
+export const isSecret = (it: { rarity: Rarity } | undefined) => isDama(it) || isFundador(it);
+/** Ordem de prioridade dos efeitos (pedido 82): Primeira Dama > Fundador > Mítico > demais. */
+export const RARITY_RANK: Record<Rarity, number> = { comum: 0, incomum: 1, raro: 2, epico: 3, lendario: 4, mitico: 5, fundador: 6, dama: 7 };
 
 export const CATEGORIES: { kind: ItemKind; label: string }[] = [
   { kind: 'avatar', label: 'Avatares' },
@@ -601,11 +610,40 @@ export const DAMA_ITEMS: ShopItem[] = [
 ];
 AVATAR_GENDER['primeira-dama'] = 'f';
 
-const BY_ID = new Map([...ALL_ITEMS, ...BOSS_ITEMS, ...DAMA_ITEMS].map((i) => [i.id, i]));
+// ------------------------------------------------------------- Fundador (pedido 82)
+const FUND = { rarity: 'fundador' as const, price: 0, exclusive: 'Kit Fundador · edição beta' };
+/** Kit Fundador: fora de ALL_ITEMS, como a Primeira Dama. Entregue uma vez às contas fundadoras (state/founders.ts). */
+export const FUNDADOR_ITEMS: ShopItem[] = [
+  { id: 'avatar:fundador', kind: 'avatar', name: 'Sócio Fundador', ...FUND, avatar: 'fundador', desc: 'Paletó esmeralda de lapela dourada e o selo de cera do clube na lapela.' },
+  { id: 'frame:fundador', kind: 'frame', name: 'Selo de Fundação', ...FUND, fx: 'fr-fundador', animated: true, desc: 'Aro esmeralda com filete dourado, marcas de "edição beta" girando e o selo de cera embaixo.' },
+  { id: 'name:fundador', kind: 'name', name: 'Tinta de Ata', ...FUND, fx: 'nfx-fundador', animated: true, desc: 'Dourado de pena antiga com um brilho esmeralda passando.' },
+  { id: 'title:fundador', kind: 'title', name: 'Fundador', ...FUND, fx: 'tt-fundador', animated: true },
+  { id: 'back:fundador', kind: 'back', name: 'Ata de Fundação', ...FUND, fx: 'bk-fundador', animated: true, desc: 'Papel antigo com moldura esmeralda, selo de cera e o carimbo "edição beta".' },
+  { id: 'front:fundador', kind: 'front', name: 'Clube dos Fundadores', ...FUND, desc: 'Papel de ata e a diretoria do clube: Rei Presidente, Dama Madrinha, Valete Sócio.' },
+  { id: 'suits:fundador', kind: 'suits', name: 'Naipes do Estatuto', ...FUND, desc: 'Naipes esmeralda e vinho com filete dourado.' },
+  { id: 'table:fundador', kind: 'table', name: 'Salão do Clube', ...FUND, fx: 'tb-fundador', animated: true, css: 'radial-gradient(ellipse at 50% 50%,rgba(120,255,190,.10),transparent 60%),linear-gradient(160deg,#0d4a33,#073424 55%,#03180f)', desc: 'Feltro esmeralda, moldura dourada gravada e selos de cera nos cantos.' },
+  { id: 'kit:fundador', kind: 'kit', name: 'Selo do Clube', ...FUND, animated: true, designs: ['wax-seal', 'quill-ink', 'scroll-unfurled', 'skeleton-key', 'emerald', 'ancient-columns'], theme: { bg: 'linear-gradient(160deg,#fbf3dc,#e6d3a0)', ring: '#0f5a3e' }, desc: 'Zap: o selo de cera desce e carimba a mesa.' },
+  { id: 'shout:fundador', kind: 'shout', name: 'Brado do Fundador', ...FUND, animated: true, sfx: 'royal', desc: 'A ata se desenrola e o selo de cera carimba o pedido.' },
+  { id: 'board:fundador', kind: 'board', name: 'Placar da Ata', ...FUND, animated: true, fx: 'bd-fundador', desc: 'Pergaminho com moldura esmeralda e números em dourado.' },
+  { id: 'team:fundadores', kind: 'team', name: 'Fundadores', ...FUND, icon: 'wax-seal' },
+  { id: 'phrases:fundador', kind: 'phrases', name: 'Ata do Clube', ...FUND, desc: '"Eu tava aqui na beta", "Assina a ata e desce"…' },
+];
+/** Título exclusivo do souza (mesma raridade do Fundador). */
+export const DEV_TITLE: ShopItem = { id: 'title:desenvolvedor', kind: 'title', name: 'Desenvolvedor', ...FUND, exclusive: 'Exclusivo · quem fez o jogo', fx: 'tt-fundador tt-dev', animated: true };
+AVATAR_GENDER['fundador'] = 'u';
+/** Todos os itens secretos (Primeira Dama e Fundador). */
+export const SECRET_ITEMS: ShopItem[] = [...DAMA_ITEMS, ...FUNDADOR_ITEMS, DEV_TITLE];
+
+const BY_ID = new Map([...ALL_ITEMS, ...BOSS_ITEMS, ...SECRET_ITEMS].map((i) => [i.id, i]));
 /** Itens Primeira Dama que a conta tem, de uma categoria (só eles podem vê-los). */
 export function ownedDama(owned: string[], kind?: ItemKind): ShopItem[] {
   return DAMA_ITEMS.filter((i) => owned.includes(i.id) && (!kind || i.kind === kind));
 }
+/** Itens secretos (Primeira Dama primeiro, depois Fundador) que a conta tem: só ela os vê. */
+export function ownedSecret(owned: string[], kind?: ItemKind): ShopItem[] {
+  return SECRET_ITEMS.filter((i) => owned.includes(i.id) && (!kind || i.kind === kind));
+}
+export const hasFundador = (owned: string[]) => SECRET_ITEMS.some((i) => isFundador(i) && owned.includes(i.id));
 
 export function itemById(id: string): ShopItem | undefined {
   return BY_ID.get(id);
@@ -623,7 +661,7 @@ export function isOwned(owned: string[], id: string): boolean {
 }
 
 export function ownedAvatars(owned: string[]): string[] {
-  return [...SHOP_AVATARS, ...JOURNEY_AVATARS, 'primeira-dama'].filter((a) => owned.includes(`avatar:${a}`));
+  return [...SHOP_AVATARS, ...JOURNEY_AVATARS, 'primeira-dama', 'fundador'].filter((a) => owned.includes(`avatar:${a}`));
 }
 
 /** Progresso da coleção: por categoria e total (todos os itens do jogo). */
@@ -647,7 +685,7 @@ export const DEFAULT_KIT_MAP: [number, number, number, number] = [0, 1, 2, 3];
 // ------------------------------------------------------------- loja rotativa
 
 /** Chance relativa de cada raridade no sorteio (quanto mais raro, menor). */
-export const RARITY_WEIGHT: Record<Rarity, number> = { comum: 50, incomum: 28, raro: 14, epico: 6, lendario: 2, mitico: 0, dama: 0 };
+export const RARITY_WEIGHT: Record<Rarity, number> = { comum: 50, incomum: 28, raro: 14, epico: 6, lendario: 2, mitico: 0, fundador: 0, dama: 0 };
 export type ShopRotation = 'dia' | 'semana';
 /** Quantidade de itens: diária 4–6, semanal 8–10 (sorteada junto com os itens). */
 export const ROTATION_SIZE: Record<ShopRotation, [number, number]> = { dia: [4, 6], semana: [8, 10] };

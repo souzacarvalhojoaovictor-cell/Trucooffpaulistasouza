@@ -1,0 +1,80 @@
+/**
+ * Pedido 82: Kit Fundador e a fila única de presentes do menu.
+ *
+ * Kit Fundador: presente automático (sem código nem bilhete) para as contas fundadoras.
+ * O souza também recebe o título "Desenvolvedor". Entrega única por conta: o resgate fica no
+ * registro de prêmios (rewards), que vai junto com o save para a nuvem — em outro aparelho ou
+ * depois de reinstalar, o login traz o registro e o presente não volta. Os itens são um conjunto
+ * (owned), então nem um resgate em dois aparelhos ao mesmo tempo duplica nada.
+ *
+ * Fila de presentes: tudo que a conta tem para resgatar (sistema, amigos, kit) numa lista só,
+ * mostrada pela barra "🎁 Presente para resgatar" no menu.
+ */
+import { DEV_TITLE, FUNDADOR_ITEMS, type ShopItem } from './catalog';
+import { claimGifts, type Gift } from './presents';
+import { claimed, record } from './rewards';
+import type { SaveData } from './store';
+
+export const FOUNDERS = ['souza', 'camara', 'nineiva'] as const;
+export const DEVELOPER = 'souza';
+export const FOUNDER_REWARD = 'presente:sistema:kit-fundador';
+
+/** Itens do Kit Fundador para uma conta (o souza leva também o título Desenvolvedor). */
+export function founderItems(user: string): ShopItem[] {
+  return user === DEVELOPER ? [...FUNDADOR_ITEMS, DEV_TITLE] : [...FUNDADOR_ITEMS];
+}
+
+export const isFounder = (user: string | null | undefined) => !!user && (FOUNDERS as readonly string[]).includes(user);
+
+/** O kit está esperando resgate nesta conta? */
+export function founderKitPending(s: SaveData, user: string | null | undefined): boolean {
+  if (!isFounder(user) || claimed(s, FOUNDER_REWARD)) return false;
+  return founderItems(user!).some((i) => !s.owned.includes(i.id));
+}
+
+/** Entrega o kit (idempotente: se já foi, devolve o save como está e nenhum item). */
+export function claimFounderKit(s: SaveData, user: string): { save: SaveData; items: ShopItem[] } {
+  if (!founderKitPending(s, user)) return { save: s, items: [] };
+  const items = founderItems(user);
+  const owned = [...s.owned, ...items.map((i) => i.id).filter((id) => !s.owned.includes(id))];
+  return { save: record({ ...s, owned }, FOUNDER_REWARD, 0), items };
+}
+
+// ---------------------------------------------------------------- fila única de presentes
+export interface PendingPresent {
+  key: string;
+  source: 'kit' | 'amigo';
+  title: string;
+  sub: string;
+  gift?: Gift;
+}
+
+export function pendingPresents(s: SaveData, me: string | null | undefined, friendGifts: Gift[]): PendingPresent[] {
+  const out: PendingPresent[] = [];
+  if (me && founderKitPending(s, me)) out.push({ key: FOUNDER_REWARD, source: 'kit', title: 'Kit Fundador', sub: me === DEVELOPER ? 'Kit completo + título Desenvolvedor' : 'Kit completo · edição beta' });
+  if (me)
+    for (const g of friendGifts)
+      if (g.to === me && !claimed(s, `presente:${g.id}`))
+        out.push({ key: `presente:${g.id}`, source: 'amigo', title: `Presente de @${g.from}`, sub: g.kind === 'coins' ? `${Math.max(0, Math.floor(g.amount))} moedas` : '1 Baú Comum', gift: g });
+  return out;
+}
+
+export interface ClaimResult {
+  save: SaveData;
+  items: ShopItem[];
+  coins: number;
+  chests: number;
+}
+
+/** Resgata UM presente da fila (cada um uma vez só). */
+export function claimPresent(s: SaveData, me: string, p: PendingPresent): ClaimResult {
+  if (p.source === 'kit') {
+    const r = claimFounderKit(s, me);
+    return { save: r.save, items: r.items, coins: 0, chests: 0 };
+  }
+  const r = claimGifts(s, p.gift ? [p.gift] : [], me);
+  return { save: r.save, items: [], coins: r.coins, chests: r.chests };
+}
+
+/** Texto da barra: 1 presente → "Presente para resgatar"; 2 ou mais → "3 presentes". */
+export const presentBarLabel = (n: number) => (n <= 1 ? 'Presente para resgatar' : `${n} presentes`);

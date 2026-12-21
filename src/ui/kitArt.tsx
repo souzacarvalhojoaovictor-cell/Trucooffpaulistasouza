@@ -19,7 +19,7 @@ import { FRONT_STYLES, needsCustomFace, SuitShape } from './cardArt';
 const ICONS = (iconData as { icons: Record<string, string> }).icons;
 
 export type KitTier = 'incomum' | 'raro' | 'epico' | 'lendario';
-export type KitScene = 'space' | 'olympus' | 'fjord' | 'dojo' | 'sea' | 'moon' | 'velvet' | 'snow';
+export type KitScene = 'space' | 'olympus' | 'fjord' | 'dojo' | 'sea' | 'moon' | 'velvet' | 'snow' | 'ata';
 
 export interface KitStyle {
   tier: KitTier;
@@ -61,6 +61,8 @@ export const KIT_STYLES: Record<string, KitStyle> = {
   'kit:realeza': { tier: 'lendario', ink: '#2a0610', accent: '#ffd98a', fill: ['#fff6d8', '#c0405a'], scene: 'velvet' },
   'kit:fichas': { tier: 'epico', ink: '#0b2a1c', accent: '#ffd76a', fill: ['#f2fff6', '#1f7a4a'], scene: 'velvet' },
   'kit:dama': { tier: 'lendario', ink: '#3a0d1f', accent: '#ffd76a', fill: ['#fff0f5', '#d0124f'], scene: 'velvet', mythic: true },
+  // pedido 82: papel de ata com moldura esmeralda (sem o arco-íris do mítico)
+  'kit:fundador': { tier: 'lendario', ink: '#062a1c', accent: '#e2bd5a', fill: ['#3fe0a0', '#0f5a3e'], scene: 'ata' },
   'kit:natal': { tier: 'lendario', ink: '#3a0a0e', accent: '#ffd76a', fill: ['#fff6f2', '#c8141e'], scene: 'snow' },
   'kit:mitologia': { tier: 'lendario', ink: '#2a1606', accent: '#f3d98b', fill: ['#fff0b0', '#b0761a'], scene: 'olympus', mythic: true, bolts: true },
   // pedido 55
@@ -551,6 +553,33 @@ function Scene({ k, id }: { k: KitStyle; id: (s: string) => string }) {
           <ellipse cx="220" cy="210" rx="56" ry="9" />
         </g>
         <path d="M0 350 L0 300 L14 300 L22 262 L30 300 L40 300 L52 248 L64 300 L80 290 L90 270 L100 300 L150 300 L160 272 L170 300 L190 290 L200 252 L212 300 L226 300 L236 266 L250 300 L250 350 Z" fill="#050812" />
+      </g>
+    );
+  if (k.scene === 'ata')
+    return (
+      <g>
+        <defs>
+          <radialGradient id={id('ata')} cx="0.5" cy="0.45" r="0.8">
+            <stop offset="0" stopColor="#fbf3dc" />
+            <stop offset="0.7" stopColor="#ecdcae" />
+            <stop offset="1" stopColor="#c9ad6a" />
+          </radialGradient>
+        </defs>
+        <rect width="250" height="350" fill={`url(#${id('ata')})`} />
+        <g stroke="#6a5328" strokeOpacity="0.22" strokeWidth="1.2">
+          {Array.from({ length: 18 }, (_, i) => (
+            <path key={i} d={`M30 ${40 + i * 16} H220`} />
+          ))}
+        </g>
+        <rect x="9" y="9" width="232" height="332" rx="14" fill="none" stroke="#0f5a3e" strokeWidth="8" />
+        <rect x="19" y="19" width="212" height="312" rx="9" fill="none" stroke="#e2bd5a" strokeWidth="2.4" />
+        <g transform="translate(196 300) rotate(-10)" opacity="0.9">
+          <circle r="17" fill="#a3122c" stroke="#5a0614" strokeWidth="2" />
+          <path d="M-4 -7 L5 -7 M-4 -7 L-4 7 M-4 0 L3 0" stroke="#ffe0e4" strokeWidth="3" strokeLinecap="round" fill="none" />
+        </g>
+        <text x="62" y="316" textAnchor="middle" fontSize="11" fontWeight="900" letterSpacing="2" fill="#0f5a3e" opacity="0.8" fontFamily="Georgia, serif">
+          BETA
+        </text>
       </g>
     );
   if (k.scene === 'velvet')

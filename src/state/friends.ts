@@ -5,7 +5,7 @@
  */
 import { ACHIEVEMENTS } from './achievements';
 import { ghostStyle, type GhostStyle } from './ghost';
-import { collectionProgress, itemById, isDama, ALL_ITEMS, isOwned, isMythic } from './catalog';
+import { collectionProgress, itemById, isSecret, ALL_ITEMS, isOwned, isMythic } from './catalog';
 import { isLegend, totalStars } from './journey';
 import { rankedState, rankLabel, divisionOf } from './ranked';
 import type { SaveData } from './store';
@@ -77,7 +77,7 @@ export function featuredAchievements(sv: SaveData): string[] {
 export function collectionByRarity(owned: string[]): Record<string, { have: number; total: number }> {
   const out: Record<string, { have: number; total: number }> = {};
   for (const it of ALL_ITEMS) {
-    if (isMythic(it) || isDama(it)) continue;
+    if (isMythic(it) || isSecret(it)) continue;
     const r = (out[it.rarity] ??= { have: 0, total: 0 });
     r.total++;
     if (isOwned(owned, it.id)) r.have++;
@@ -100,15 +100,15 @@ const DAMA_FALLBACK: Record<string, string> = {
 };
 
 /**
- * Pedido 73 (regra rígida da Primeira Dama): para quem vê de fora (Amigos, ranking, duelo),
+ * Pedido 73 (regra rígida da Primeira Dama; pedido 82: vale igual para o Fundador): para quem vê de fora (Amigos, ranking, duelo),
  * nada da Primeira Dama aparece; cada peça vira o padrão gratuito. Só some quando a dona
  * não está presente (na mesa/sala online os cosméticos dela chegam pela própria partida).
  */
 export function stripDama(p: PublicSummary): PublicSummary {
-  const d = (id: string | undefined, slot: string) => (id && isDama(itemById(id)) ? DAMA_FALLBACK[slot] : id);
+  const d = (id: string | undefined, slot: string) => (id && isSecret(itemById(id)) ? DAMA_FALLBACK[slot] : id);
   const out: PublicSummary = {
     ...p,
-    avatar: p.avatar === 'primeira-dama' ? 'av01' : p.avatar,
+    avatar: p.avatar === 'primeira-dama' || p.avatar === 'fundador' ? 'av01' : p.avatar,
     frame: d(p.frame, 'frame')!,
     nameFx: d(p.nameFx, 'nameFx')!,
     title: d(p.title, 'title'),

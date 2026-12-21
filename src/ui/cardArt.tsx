@@ -37,6 +37,8 @@ export const SUIT_STYLES: Record<string, SuitStyle> = {
   'suits:lenda': { red: '#c0102e', dark: '#2a0610', mode: 'geo', gold: true, glow: true },
   // pedido 70: Primeira Dama, copas em destaque
   'suits:dama': { red: '#d0124f', dark: '#3a0d1f', mode: 'classic', gold: true, heartGlow: true },
+  // pedido 82: Fundador, esmeralda e vinho com filete dourado
+  'suits:fundador': { red: '#a3122c', dark: '#0c4a32', mode: 'classic', gold: true },
 };
 
 export function suitColor(suit: Suit, set = 'suits:classicos'): string {
@@ -139,6 +141,7 @@ export const FRONT_STYLES: Record<string, FrontStyle> = {
   'front:pirata': { paper: '#f1e3c2', border: '#5a3a1a', double: true, theme: 'pirata', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['pirate-captain', 'CAPITÃO'], Q: ['parrot-head', 'IMEDIATA'], J: ['pirate-hook', 'GRUMETE'] } },
   'front:natal': { paper: '#fffaf2', border: '#c8141e', double: true, theme: 'natal', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['santa-hat', 'NOEL'], Q: ['present', 'MAMÃE NOEL'], J: ['elf-helmet', 'DUENDE'] } },
   'front:dama': { paper: '#fff6f8', border: '#a0163f', double: true, theme: 'dama', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['crowned-heart', 'REI'], Q: ['tiara', 'PRIMEIRA DAMA'], J: ['lovers', 'NAMORADO'] } },
+  'front:fundador': { paper: '#f6edd4', border: '#0f5a3e', double: true, theme: 'fundador', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['ancient-columns', 'PRESIDENTE'], Q: ['quill-ink', 'MADRINHA'], J: ['skeleton-key', 'SÓCIO'] } },
   'front:realeza': { paper: '#fffaf0', border: '#c9a04a', double: true, theme: 'realeza', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['imperial-crown', 'REI'], Q: ['queen-crown', 'RAINHA'], J: ['cut-diamond', 'VALETE'] } },
 };
 
@@ -245,6 +248,14 @@ export function CustomFace({ card, front = 'front:classica', suits = 'suits:clas
           {[[22, 22], [228, 22], [22, 328], [228, 328]].map(([x, y]) => (
             <path key={`${x}-${y}`} transform={`translate(${x} ${y}) scale(.5)`} d="M0 8 C-14 -6 -10 -16 0 -9 C10 -16 14 -6 0 8 Z" />
           ))}
+        </g>
+      )}
+      {f.theme === 'fundador' && (
+        <g>
+          <circle cx="210" cy="300" r="20" fill="#a3122c" stroke="#5a0614" strokeWidth="2" opacity=".9" />
+          <circle cx="210" cy="300" r="13" fill="none" stroke="#e8a0a8" strokeWidth="1.5" opacity=".8" />
+          <text x="210" y="304" textAnchor="middle" fontSize="11" fontWeight="900" fill="#ffe0e4" fontFamily="Georgia, serif">F</text>
+          <text x="125" y="336" textAnchor="middle" fontSize="8" fontWeight="800" letterSpacing="2" fill="#0f5a3e" opacity=".75" fontFamily="Georgia, serif">EDIÇÃO BETA</text>
         </g>
       )}
       {f.theme === 'natal' && <rect x="6" y="6" width="238" height="338" rx="12" fill="none" stroke="#c8141e" strokeWidth="5" strokeDasharray="10 8" />}

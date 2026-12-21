@@ -12,7 +12,7 @@
  *   listas de itens (inventário, conquistas…) viram a união; o resto fica com o lado que mudou.
  */
 import { localDate, migrate, type SaveData } from './store';
-import { summarize, type PublicSummary } from './friends';
+import { stripDama, summarize, type PublicSummary } from './friends';
 import type { Duel, DuelResult } from './duel';
 import type { Gift } from './presents';
 import { doubleCountedCoins } from './rewards';
@@ -335,8 +335,11 @@ export async function sync(local: SaveData): Promise<SaveData> {
 async function publish(db: SocialDb, username: string, s: SaveData) {
   if (!s.profile) return;
   await publishProfile(db, summarize(username, s, localDate()));
-  if (s.daily && s.daily.date === localDate())
-    await db.update({ [`daily/${s.daily.date}/${db.uid}`]: { u: username, n: s.profile.name, a: s.profile.avatar, f: s.equipped?.frame ?? null, s: s.daily.score } });
+  if (s.daily && s.daily.date === localDate()) {
+    // pedido 82: Primeira Dama e Fundador nunca vão para o ranking do dia
+    const pub = stripDama({ avatar: s.profile.avatar, frame: s.equipped?.frame ?? 'frame:nenhuma' } as PublicSummary);
+    await db.update({ [`daily/${s.daily.date}/${db.uid}`]: { u: username, n: s.profile.name, a: pub.avatar, f: pub.frame ?? null, s: s.daily.score } });
+  }
 }
 
 // ---------------------------------------------------------------- ranking do desafio diário

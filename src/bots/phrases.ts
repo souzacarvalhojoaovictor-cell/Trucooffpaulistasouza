@@ -8,7 +8,7 @@ export interface Phrase {
   /** Pertence ao pacote extra da loja. */
   /** Só bots usam (respostas do chat em tempo real); não aparece no seu menu. */
   bot?: boolean;
-  pack?: 'extra' | 'boteco' | 'provocacao' | 'viking' | 'ninja' | 'lobisomem' | 'pirata' | 'realeza' | 'natal' | 'lenda' | 'dama';
+  pack?: 'extra' | 'boteco' | 'provocacao' | 'viking' | 'ninja' | 'lobisomem' | 'pirata' | 'realeza' | 'natal' | 'lenda' | 'dama' | 'fundador';
 }
 
 export const PHRASES: Phrase[] = [
@@ -108,6 +108,13 @@ export const PHRASES: Phrase[] = [
   { id: 'lTrono', text: 'Sobe no trono quem tem coragem', kind: 'jogo', pack: 'lenda' },
   { id: 'lAplausos', text: 'Pode aplaudir', kind: 'zoeira', pack: 'lenda' },
   // pedido 70: Primeira Dama (só quem tem o kit)
+  // pedido 82: Fundador (só quem tem o kit)
+  { id: 'fBeta', text: 'Eu tava aqui na versão beta', kind: 'zoeira', pack: 'fundador' },
+  { id: 'fAta', text: 'Assina a ata e desce', kind: 'zoeira', pack: 'fundador' },
+  { id: 'fEstatuto', text: 'Tá no estatuto: truco se aceita', kind: 'jogo', pack: 'fundador' },
+  { id: 'fSocio', text: 'Sócio fundador não corre', kind: 'jogo', pack: 'fundador' },
+  { id: 'fCasa', text: 'Bem-vindo ao meu clube', kind: 'zoeira', pack: 'fundador' },
+  { id: 'fSelo', text: 'Selado e carimbado!', kind: 'zoeira', pack: 'fundador' },
   { id: 'dComigo', text: 'Tá comigo, amor', kind: 'jogo', pack: 'dama' },
   { id: 'dConfia', text: 'Confia no pai', kind: 'jogo', pack: 'dama' },
   { id: 'dPorVoce', text: 'Esse eu faço por você', kind: 'jogo', pack: 'dama' },

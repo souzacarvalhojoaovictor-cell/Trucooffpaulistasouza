@@ -2,7 +2,7 @@
  * Filtros do inventário (pedido 36): quais raridades aparecem, como ordenar e de que grupo
  * (coleção temática, evento, Jornada ou avulsos da loja).
  */
-import { RARITY_ORDER, THEMES, type Rarity, type ShopItem } from './catalog';
+import { RARITY_ORDER, RARITY_RANK, THEMES, type Rarity, type ShopItem } from './catalog';
 
 export type SortKey = 'padrao' | 'raridade-desc' | 'raridade-asc' | 'preco-desc' | 'preco-asc' | 'nome' | 'faltam';
 
@@ -47,7 +47,7 @@ export function activeFilters(f: InvFilter): number {
 
 export function applyFilter(items: ShopItem[], f: InvFilter, has: (it: ShopItem) => boolean): ShopItem[] {
   const g = GROUPS.find((x) => x.id === f.group) ?? GROUPS[0];
-  const r = (it: ShopItem) => RARITY_ORDER.indexOf(it.rarity);
+  const r = (it: ShopItem) => RARITY_RANK[it.rarity];
   const own = (it: ShopItem) => Number(has(it));
   const cmp: Record<SortKey, (a: ShopItem, b: ShopItem) => number> = {
     padrao: (a, b) => own(b) - own(a) || r(a) - r(b) || a.price - b.price,
@@ -61,5 +61,10 @@ export function applyFilter(items: ShopItem[], f: InvFilter, has: (it: ShopItem)
   return items.filter((it) => (!f.rarities.length || f.rarities.includes(it.rarity)) && g.match(it)).sort(cmp[f.sort] ?? cmp.padrao);
 }
 
-/** Opções do filtro de Raridade: as da loja + Mítico; Primeira Dama só para quem tem algum item dela. */
-export const filterRarities = (hasDama: boolean): Rarity[] => [...RARITY_ORDER, 'mitico', ...(hasDama ? (['dama'] as Rarity[]) : [])];
+/** Opções do filtro de Raridade: as da loja + Mítico; Fundador e Primeira Dama só para quem tem algum item deles. */
+export const filterRarities = (hasDama: boolean, hasFundador = false): Rarity[] => [
+  ...RARITY_ORDER,
+  'mitico',
+  ...(hasFundador ? (['fundador'] as Rarity[]) : []),
+  ...(hasDama ? (['dama'] as Rarity[]) : []),
+];

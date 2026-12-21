@@ -1,20 +1,47 @@
 /** Pedido 79: chuva de pétalas rosa por ~3 s no início da partida quando há uma Primeira Dama na mesa. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { WaxSeal } from './fundadorArt';
 
 export const PETAL_MS = 3200;
 
 /** Liga uma vez por partida (por montagem da mesa); não repete a cada mão. */
 export function useDamaPetals(active: boolean): boolean {
-  const done = useRef(false);
-  const [on, setOn] = useState(false);
+  return useMatchEntrance(active ? 'dama' : null) === 'dama';
+}
+
+/**
+ * Pedido 82: efeito de entrada da partida (uma vez por montagem da mesa). Pétalas da Primeira Dama
+ * ganham do selo do Fundador; se a Primeira Dama aparecer depois do selo começar, troca para as pétalas.
+ */
+export function useMatchEntrance(kind: 'dama' | 'fundador' | null): 'dama' | 'fundador' | null {
+  const started = useRef<'dama' | 'fundador' | null>(null);
+  const [on, setOn] = useState<'dama' | 'fundador' | null>(null);
   useEffect(() => {
-    if (!active || done.current) return;
-    done.current = true;
-    setOn(true);
-    const t = setTimeout(() => setOn(false), PETAL_MS);
+    if (!kind || started.current === 'dama' || started.current === kind) return;
+    started.current = kind;
+    setOn(kind);
+    const t = setTimeout(() => setOn(null), PETAL_MS);
     return () => clearTimeout(t);
-  }, [active]);
+  }, [kind]);
   return on;
+}
+
+/** Pedido 82: entrada do Fundador — o selo de cera desce e carimba, com brilho esmeralda. */
+export function FundadorEntrance() {
+  return (
+    <div className="fund-entrance" aria-hidden>
+      <i className="fe-glow" />
+      <i className="fe-ring" />
+      <i className="fe-ring two" />
+      {Array.from({ length: 14 }, (_, i) => (
+        <i key={i} className="fe-mote" style={{ ['--a' as string]: `${i * (360 / 14)}deg` } as CSSProperties} />
+      ))}
+      <div className="fe-seal">
+        <WaxSeal size={300} />
+      </div>
+      <b className="fe-text">FUNDADOR</b>
+    </div>
+  );
 }
 
 export function DamaPetalRain() {
