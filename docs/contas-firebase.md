@@ -18,7 +18,8 @@ não é segredo; quem protege os dados são as regras do `database.rules.json`).
 - **Travas globais de código:** `codeClaims/<hash>` — escreve uma vez só (as regras recusam sobrescrever).
 - **Duelos:** `duels/<id>` + índice `duelBox/<usuário>/<id>`.
 - **Presentes de amigos:** `giftBox/<destinatário>/<id>`.
-- **Bilhetes sem código:** `notes/<uid>`, legíveis só pela própria conta.
+- **Bilhetes sem código:** `notes/<uid>/<id>`, legíveis só pela própria conta. Quem escreve é só a conta
+  `souza` (dono do jogo), e cada bilhete só pode ser criado, nunca reescrito.
 
 ## Migração das contas antigas (truco-saves)
 - Backup completo do `truco-saves` feito antes de qualquer mudança (3 contas, 3 travas, 3 duelos,
@@ -30,9 +31,11 @@ não é segredo; quem protege os dados são as regras do `database.rules.json`).
   aparelho, ficando sempre com o mais completo. Depois disso o save vive em `saves/<uid>`.
 - Aparelhos que estavam logados na versão antiga pedem login uma vez (o progresso local continua no aparelho e entra na junção).
 - As travas dos códigos já usados (Primeira Dama, dono, todos os míticos) foram copiadas para `codeClaims`.
-- A cópia foi feita por uma conta técnica de migração (`migracao@interno.truco-paulista.app`), a única
-  que as regras deixam escrever em `legacy`, `legacySalt` e `notes`. Depois da migração confirmada,
-  apague essa conta em Authentication → Usuários (as regras continuam seguras: o uid apagado não volta).
+- A cópia foi feita por uma conta técnica de migração (`migracao@interno.truco-paulista.app`). As regras
+  finais não citam mais essa conta, e ela deve ser apagada em Authentication → Usuários.
+- **Limpeza automática:** assim que cada conta antiga entra e o save fica em `saves/<uid>`, o próprio jogo
+  apaga o `legacy/<id>` e o `legacySalt/<usuário>` dela. Quando as 3 contas tiverem entrado, não sobra nada.
+  Contas anônimas (salas do online) não conseguem ler esses nós.
 
 ## Regras
 Sempre que `database.rules.json` mudar: Firebase Console → Realtime Database → Regras → apagar tudo,

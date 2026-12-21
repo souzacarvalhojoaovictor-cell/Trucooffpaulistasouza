@@ -80,6 +80,9 @@ describe('contas no Firebase', () => {
     expect(s.coins).toBe(900);
     expect(s.owned).toContain('avatar:primeira-dama');
     expect(s.owned).toContain('back:x');
+    // depois de migrar, o progresso antigo sai do banco
+    expect(hub.read('legacySalt/souza')).toBeNull();
+    expect(Object.keys((hub.read('legacy') as object | null) ?? {}).length).toBe(0);
     // outro aparelho: lê o save novo da nuvem
     localStorage.clear();
     const s2 = await cloud.login('souza', 'segredo', withCoins(10), true);

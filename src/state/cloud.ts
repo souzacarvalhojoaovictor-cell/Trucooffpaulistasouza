@@ -218,8 +218,17 @@ async function signIn(username: string, password: string): Promise<{ db: SocialD
       throw new CloudError('Usuário ou senha incorretos.');
     }
   }
-  const oldHash = await oldHashOf(db, user, password).catch(() => null);
-  const legacy = oldHash ? await readLegacy(db, user, oldHash).catch(() => null) : null;
+  // falha de rede aqui não pode virar "conta sem progresso antigo"
+  let oldHash: string | null;
+  let legacy: SaveData | null;
+  try {
+    oldHash = await oldHashOf(db, user, password);
+    legacy = oldHash ? await readLegacy(db, user, oldHash) : null;
+  } catch {
+    if (created) await socialDeleteMe().catch(() => undefined);
+    else await socialSignOut().catch(() => undefined);
+    throw new CloudError('Sem conexão. Tente de novo.');
+  }
   if (created && !legacy) {
     await socialDeleteMe().catch(() => undefined);
     throw new CloudError('Usuário ou senha incorretos.');
@@ -295,7 +304,11 @@ export async function sync(local: SaveData): Promise<SaveData> {
   if (!ses.uid) updateSession({ uid: db.uid });
   let remote = await readSave(db);
   // conta que veio do truco-saves e ainda não foi juntada: o progresso antigo entra como nuvem
-  if (!remote && ses.hash) remote = await readLegacy(db, ses.username, ses.hash).catch(() => null);
+  const fromLegacy = !remote && !!ses.hash;
+  // erro de leitura aqui NÃO pode virar "sem progresso antigo": tenta de novo depois, sem gravar nada
+  if (fromLegacy) remote = await readLegacy(db, ses.username, ses.hash!).catch(() => {
+    throw new CloudError('Sem conexão. Tente de novo.');
+  });
   let merged: SaveData;
   if (!remote) merged = { ...local, syncRev: newSalt().slice(0, 12) };
   else {
@@ -309,6 +322,11 @@ export async function sync(local: SaveData): Promise<SaveData> {
   setBase(merged);
   setPending(null);
   updateSession({ lastSync: new Date().toISOString() });
+  // já está em saves/<uid>: o progresso antigo sai do banco (pedido 80, limpeza)
+  if (ses.hash) {
+    await db.update({ [`legacy/${await legacyId(ses.username, ses.hash)}`]: null, [`legacySalt/${normUser(ses.username)}`]: null }).catch(() => undefined);
+    updateSession({ hash: undefined });
+  }
   await publish(db, ses.username, merged).catch(() => undefined);
   return merged;
 }
