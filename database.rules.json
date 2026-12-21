@@ -173,19 +173,19 @@
     "legacySalt": {
       "$user": {
         ".read": "auth != null",
-        ".write": "auth.uid === 'MIGRATOR_UID'"
+        ".write": "auth.uid === '28VDti3OJGNAQsKEpMSlw8EMEHS2'"
       }
     },
     "legacy": {
       "$id": {
         ".read": "auth != null",
-        ".write": "auth.uid === 'MIGRATOR_UID'"
+        ".write": "auth.uid === '28VDti3OJGNAQsKEpMSlw8EMEHS2'"
       }
     },
     "codeClaims": {
       "$hash": {
         ".read": "auth != null",
-        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid && newData.child('by').val() + '@jogadores.truco-paulista.app' === auth.token.email) || auth.uid === 'MIGRATOR_UID')"
+        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid && newData.child('by').val() + '@jogadores.truco-paulista.app' === auth.token.email) || auth.uid === '28VDti3OJGNAQsKEpMSlw8EMEHS2')"
       }
     },
     "daily": {
@@ -203,14 +203,14 @@
     "duels": {
       "$id": {
         ".read": "auth != null",
-        ".write": "auth != null && (auth.uid === 'MIGRATOR_UID' || ((!data.exists() || (data.child('from').val() === newData.child('from').val() && data.child('to').val() === newData.child('to').val())) && (newData.child('from').val() + '@jogadores.truco-paulista.app' === auth.token.email || newData.child('to').val() + '@jogadores.truco-paulista.app' === auth.token.email)))"
+        ".write": "auth != null && (auth.uid === '28VDti3OJGNAQsKEpMSlw8EMEHS2' || ((!data.exists() || (data.child('from').val() === newData.child('from').val() && data.child('to').val() === newData.child('to').val())) && (newData.child('from').val() + '@jogadores.truco-paulista.app' === auth.token.email || newData.child('to').val() + '@jogadores.truco-paulista.app' === auth.token.email)))"
       }
     },
     "duelBox": {
       "$user": {
         ".read": "auth != null && $user + '@jogadores.truco-paulista.app' === auth.token.email",
         "$id": {
-          ".write": "auth != null && newData.val() === true && (auth.uid === 'MIGRATOR_UID' || newData.parent().parent().parent().child('duels/' + $id + '/from').val() + '@jogadores.truco-paulista.app' === auth.token.email || newData.parent().parent().parent().child('duels/' + $id + '/to').val() + '@jogadores.truco-paulista.app' === auth.token.email)"
+          ".write": "auth != null && newData.val() === true && (auth.uid === '28VDti3OJGNAQsKEpMSlw8EMEHS2' || newData.parent().parent().parent().child('duels/' + $id + '/from').val() + '@jogadores.truco-paulista.app' === auth.token.email || newData.parent().parent().parent().child('duels/' + $id + '/to').val() + '@jogadores.truco-paulista.app' === auth.token.email)"
         }
       }
     },
@@ -218,14 +218,14 @@
       "$user": {
         ".read": "auth != null && $user + '@jogadores.truco-paulista.app' === auth.token.email",
         "$id": {
-          ".write": "auth != null && (auth.uid === 'MIGRATOR_UID' || (!data.exists() && newData.child('to').val() === $user && newData.child('from').val() + '@jogadores.truco-paulista.app' === auth.token.email))"
+          ".write": "auth != null && (auth.uid === '28VDti3OJGNAQsKEpMSlw8EMEHS2' || (!data.exists() && newData.child('to').val() === $user && newData.child('from').val() + '@jogadores.truco-paulista.app' === auth.token.email))"
         }
       }
     },
     "notes": {
       "$uid": {
         ".read": "auth != null && $uid === auth.uid",
-        ".write": "auth.uid === 'MIGRATOR_UID'"
+        ".write": "auth.uid === '28VDti3OJGNAQsKEpMSlw8EMEHS2'"
       }
     }
   }
