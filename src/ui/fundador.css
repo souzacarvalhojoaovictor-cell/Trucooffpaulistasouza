@@ -1483,3 +1483,9 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 .cr-caption .rep-coins { color: #ffd76a; font-weight: 800; }
 .chest-reveal.v94 .end-coins { margin: 2px 0; }
 .chest-reveal.v94 .modal-actions { position: sticky; bottom: 0; padding-bottom: 4px; }
+
+/* pedido 95 (conceito, só com a chave de teste): centro da mesa do Fundador */
+.fundador-table .f95 { position: absolute; left: 14px; top: 14px; width: calc(100% - 28px); height: calc(100% - 28px); border-radius: 6px; pointer-events: none; }
+.fundador-table.f95-on :is(.fund-felt, .fund-lamp, .fund-lamp-core, .fund-sweep, .fund-mote) { display: none; }
+.f95 .f95-tw { animation: f95-tw 4.5s ease-in-out infinite; }
+@keyframes f95-tw { 50% { opacity: 0.2; } }

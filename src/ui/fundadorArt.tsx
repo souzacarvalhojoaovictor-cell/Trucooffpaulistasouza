@@ -5,6 +5,7 @@
  * e "FUNDADOR · MMXXVI" em volta. Todo SVG usa ids únicos por instância (useId).
  * Animações só com transform/opacity/stroke-dashoffset.
  */
+import { Felt95, felt95 } from './fundadorFelt95';
 import { useId } from 'react';
 import type React from 'react';
 
@@ -297,9 +298,11 @@ function TableCorner() {
  *  cantos de filigrana, placa de latão "Fundado em 2026", luz de luminária de clube e poeira
  *  flutuando no facho; o brilho passando no centro continua. */
 export function FundadorTableFx() {
+  const f95 = felt95();
   return (
-    <div className="tbfx fundador-table" aria-hidden>
+    <div className={`tbfx fundador-table ${f95 ? 'f95-on' : ''}`} aria-hidden>
       <i className="fund-felt" />
+      {f95 && <Felt95 v={f95} />}
       <i className="fund-lamp" />
       <i className="fund-lamp-core" />
       <i className="fund-sweep" />
