@@ -3,12 +3,13 @@
 Versão no ar: **v1.34.0** (main). Site: GitHub Pages do repositório.
 
 ## Prioridades (pedidos 89/90, nesta ordem)
-1. **Fundador:** ajustes do item 3 publicados (v1.34.0). Os 3 conceitos (ramo `fundador-mesa-conceitos`) foram
-   recusados. Pedido 90: conceito único "old money" ESTÁTICO no ramo `fundador-mesa-oldmoney`
-   (`src/ui/fundadorOldMoney.tsx/.css`; ver com localStorage `truco-offline:fund-conceito` = `Q`); folha
-   `90-mesa-moldura-oldmoney.jpg` enviada, esperando aprovação. Só depois: animação (luz, reflexo do cristal, ponteiro).
-2. **Primeira Dama (Fase 2.5):** todos os itens no nível da mesa "Jantar à Luz de Velas" e acima do Fundador em tudo
-   (se a mesa escolhida do Fundador passar a dela, a dela sobe). Folha de contato por item; parar na aprovação.
+1. **Fundador:** mesa/moldura PAUSADAS (pedido 91). Recusados: 3 conceitos (`fundador-mesa-conceitos`) e o
+   "old money" (`fundador-mesa-oldmoney`, não gastar mais). Direção futura: "céu do clube", conforme o pedido
+   de feedback do Fundador.
+2. **Primeira Dama (Fase 2.5):** 6 itens aprovados (moldura, nome, título, verso, placar, time) no ramo `fase25-dama`
+   (`src/ui/damaArt.tsx`, `src/ui/dama25.css`). Ajustes do pedido 91 feitos (verso sem filete branco e entrelaçado
+   limpo, placar sem rosas, "20" do Casal 20 em algarismos alinhados); folha `91-dama-ajustes.jpg` esperando
+   aprovação para publicar.
 3. **Revisão das mesas simples:** listar mesas cujo centro é só degradê/brilho (ex.: Vulcão não parece lava) e propor
    melhoria para cada, começando por míticas e lendárias. Folha de contato antes de mexer.
 4. **Avatares (Fase 3, ramo `pedido-81`):** retomar e parar na aprovação.
