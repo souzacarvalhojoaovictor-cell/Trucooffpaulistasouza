@@ -105,6 +105,8 @@ export interface SaveData {
   mythic?: import('./mythic').MythicSave;
   /** Conquistas míticas já mostradas na cena de desbloqueio. */
   mythicSeen?: string[];
+  /** Pedido 84: maior lavada (vitória com maior diferença no placar real), [nós, eles]. */
+  bestLavada?: [number, number];
   /** Pedido 75: itens da Coleção já vistos (bolinha de item novo). */
   collectionSeen?: string[];
   /** Marca de cada envio para a nuvem: confirma se o último envio chegou mesmo sem resposta. */

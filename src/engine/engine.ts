@@ -42,6 +42,8 @@ interface Round {
 /** Estado completo (secreto). Nunca sai do motor: use getViewFor(). */
 interface FullState {
   scores: [number, number];
+  /** Pedido 84: placar real, sem o teto de 12 (10 + mão de 12 = 22). Só para mostrar. */
+  realScores?: [number, number];
   handNo: number;
   dealer: Seat;
   vira: Card;
@@ -509,6 +511,9 @@ export class GameEngine {
     const s = this.s;
     s.handResult = result;
     if (result.winnerTeam !== null) {
+      const real = s.realScores ?? ([...s.scores] as [number, number]);
+      real[result.winnerTeam] += result.points;
+      s.realScores = real;
       s.scores[result.winnerTeam] = Math.min(this.config.targetScore, s.scores[result.winnerTeam] + result.points);
     }
     s.phase = 'handEnd';
@@ -570,6 +575,7 @@ export class GameEngine {
       targetScore: this.config.targetScore,
       variant: structuredClone(this.config.variant ?? {}) as Variant,
       scores: [...s.scores],
+      realScores: [...(s.realScores ?? s.scores)] as [number, number],
       handNo: s.handNo,
       dealer: s.dealer,
       vira: viraHidden ? HIDDEN_VIRA(s.vira) : structuredClone(s.vira),

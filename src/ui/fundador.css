@@ -886,3 +886,13 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 /* pedido 84: histórico de sinais da mão ao lado do jogador */
 .sig-history { position: relative; display: inline-flex; align-self: center; margin: 1px auto 0; gap: 1px; padding: 1px 3px; border-radius: 6px; background: rgba(0, 0, 0, 0.55); pointer-events: none; z-index: 4; }
 .sig-history svg { display: block; }
+
+/* pedido 84: selo da lavada no fim de partida */
+.end-score { position: relative; }
+.end-score .lavada-stamp {
+  position: absolute; right: -6px; top: -14px; transform: rotate(-12deg);
+  padding: 3px 10px; border-radius: 6px; font: 900 0.95rem/1 Georgia, serif; font-style: normal; letter-spacing: 0.04em;
+  color: #fff3d6; background: #a3122c; border: 2px solid #f3d98b; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+  animation: lavada-in 0.5s 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+@keyframes lavada-in { 0% { transform: rotate(-12deg) scale(2.4); opacity: 0; } 100% { transform: rotate(-12deg) scale(1); opacity: 1; } }

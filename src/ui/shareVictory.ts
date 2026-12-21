@@ -10,6 +10,8 @@ import type { SaveData } from '../state/store';
 export interface ShareCard {
   title: string;
   score: [number, number];
+  /** Pedido 84: selo "Lavada!" quando o placar real passa de 12. */
+  lavada?: boolean;
   names: [string, string];
   mode: string;
   player: string;
@@ -29,12 +31,19 @@ export function modeLabel(setup: { mode: string; journey?: number; ranked?: bool
   return `Partida · ${setup.mode}`;
 }
 
+/** Pedido 84: a mão final passou do 12 (placar real maior que o placar de regra). */
+export function isLavada(summary: Pick<MatchSummary, 'scores' | 'realScores'>): boolean {
+  const r = summary.realScores;
+  return !!r && Math.max(r[0], r[1]) > Math.max(summary.scores[0], summary.scores[1]);
+}
+
 /** Monta os textos do cartão. Só campos públicos (nome de exibição, título, avatar). */
 export function shareCardData(save: SaveData, summary: MatchSummary, setup: Parameters<typeof modeLabel>[0], names: [string, string]): ShareCard {
   const t = save.equipped.title && save.equipped.title !== 'title:nenhum' ? itemById(save.equipped.title)?.name ?? '' : '';
   return {
     title: 'VITÓRIA!',
-    score: [summary.scores[0], summary.scores[1]],
+    score: [(summary.realScores ?? summary.scores)[0], (summary.realScores ?? summary.scores)[1]],
+    lavada: isLavada(summary),
     names,
     mode: modeLabel(setup),
     player: (save.profile?.name || 'Jogador').slice(0, 24),
@@ -122,6 +131,25 @@ export async function renderShareImage(c: ShareCard): Promise<Blob | null> {
   g.roundRect(160, 830, W - 320, 220, 30);
   g.fill();
   text(`${c.score[0]}  x  ${c.score[1]}`, 975, 120, '#ffffff');
+  if (c.lavada) {
+    // selo inclinado "LAVADA!" no canto do placar
+    g.save();
+    g.translate(W - 250, 850);
+    g.rotate(-0.22);
+    g.fillStyle = '#a3122c';
+    g.strokeStyle = '#f3d98b';
+    g.lineWidth = 6;
+    g.beginPath();
+    g.roundRect(-150, -48, 300, 96, 18);
+    g.fill();
+    g.stroke();
+    g.fillStyle = '#fff3d6';
+    g.font = '900 58px Georgia, serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText('LAVADA!', 0, 4);
+    g.restore();
+  }
   text(`${c.names[0]}   ·   ${c.names[1]}`, 1030, 30, 'rgba(255,255,255,.75)', 'normal');
   text(c.mode, 1120, 40, '#f3d98b');
   if (c.highlight) text(`★ ${c.highlight}`, 1180, 34, '#ffffff', 'normal');

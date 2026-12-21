@@ -8,6 +8,7 @@ import type { SaveData } from '../../state/store';
 import { missionsMoved } from '../../state/missions';
 import { evaluateStars, isEventLevel, levelById, starText } from '../../state/journey';
 import { Coins } from '../common';
+import { isLavada } from '../shareVictory';
 import { ChipRain } from '../design';
 import { RuneRain, ThemeRain } from '../themeArt';
 import { THEMES } from '../../state/catalog';
@@ -76,13 +77,14 @@ export function EndScreen({ save, onShare, duelInfo, rivalRec, names = ['NÓS', 
       <div className="end-score">
         <div>
           <small>{names[0]}</small>
-          <b>{summary.scores[0]}</b>
+          <b>{(summary.realScores ?? summary.scores)[0]}</b>
         </div>
         <span>x</span>
         <div>
           <small>{names[1]}</small>
-          <b>{summary.scores[1]}</b>
+          <b>{(summary.realScores ?? summary.scores)[1]}</b>
         </div>
+        {isLavada(summary) && <i className="lavada-stamp">Lavada!</i>}
       </div>
       <p className="muted">
         {setup.mode} · {LEVEL_LABEL[setup.level]}

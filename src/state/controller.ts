@@ -128,7 +128,10 @@ export interface Hint {
 
 export interface MatchSummary {
   won: boolean;
+  /** Placar com o teto de 12 (regras, missões, duelos). */
   scores: [number, number];
+  /** Pedido 84: placar real para mostrar (10 + 12 = 22 x 0). */
+  realScores?: [number, number];
   highlights: string[];
   stats: Partial<ModeStats>;
   aborted: boolean;
@@ -1798,6 +1801,8 @@ export class MatchController {
     const won = !aborted && v.winnerTeam === this.myTeam;
     // placar sempre [nós, eles]
     const scores: [number, number] = this.myTeam === 0 ? v.scores : [v.scores[1], v.scores[0]];
+    const rs = v.realScores ?? v.scores;
+    const realScores: [number, number] = this.myTeam === 0 ? [rs[0], rs[1]] : [rs[1], rs[0]];
     const s = this.st as Required<typeof this.st>;
     const highlights: string[] = [];
     // pedido 73: destaques da partida primeiro
@@ -1809,7 +1814,7 @@ export class MatchController {
     if (s.trucosRan) highlights.push(`Correu ${s.trucosRan} ${s.trucosRan === 1 ? 'vez' : 'vezes'}`);
     if (s.zapWins) highlights.push(`Ganhou ${s.zapWins} rodada${s.zapWins > 1 ? 's' : ''} com o Zap`);
     if (s.mao11Played) highlights.push(`Mãos de 11: jogou ${s.mao11Played}, venceu ${s.mao11Won}`);
-    this.summary = { won, scores, highlights, stats: { ...this.st }, aborted, events: { ...this.ev }, ...(technical ? { technical: true } : {}), ...(this.role !== 'local' ? { online: { technical } } : {}) };
+    this.summary = { won, scores, realScores, highlights, stats: { ...this.st }, aborted, events: { ...this.ev }, ...(technical ? { technical: true } : {}), ...(this.role !== 'local' ? { online: { technical } } : {}) };
     if (!aborted) {
       sound.play(won ? 'win' : 'lose');
       sound.vibrate(won ? [80, 60, 80] : 200);

@@ -226,6 +226,8 @@ export interface PlayerView {
   variant: Variant;
   /** Placar absoluto: [time 0, time 1]. */
   scores: [number, number];
+  /** Pedido 84: placar real sem teto (lavada: 22 x 0). Opcional para visões antigas do online. */
+  realScores?: [number, number];
   handNo: number;
   dealer: Seat;
   vira: Card;
