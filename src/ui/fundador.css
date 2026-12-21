@@ -928,3 +928,355 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 .rk-ranking { margin-top: 12px; padding: 10px 10px 0; border-radius: 14px; background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(243, 217, 139, 0.22); }
 .rk-ranking-title { margin: 0 0 6px; text-align: center; font-size: 1rem; color: #f3d98b; }
 .rk-ranking .gl-list { max-height: 52vh; overflow-y: auto; }
+
+/* ================================================================ FASE 2: quatro coreografias por kit */
+/* --- Fundador truco: a pena escreve a palavra --- */
+.tbs-fund.fl3 .fs-dim { background: radial-gradient(ellipse at 50% 46%, rgba(20, 30, 62, 0.62), rgba(0, 0, 0, 0.66)); }
+.fs-strip {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: min(84cqw, 520px);
+  height: 22cqmin;
+  transform: translate(-50%, -50%) scaleY(0);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 2.4cqmin, rgba(106, 83, 40, 0.14) 2.4cqmin 2.55cqmin),
+    radial-gradient(ellipse at 50% 50%, #fbf3dc, #ecdcae 70%, #c9ad6a);
+  box-shadow: inset 0 0 0 0.6cqmin #1a2547, inset 0 0 0 1cqmin #d1aa55, 0 1cqmin 3cqmin rgba(0, 0, 0, 0.6);
+  clip-path: polygon(0 0, 100% 0, 97% 50%, 100% 100%, 0 100%, 3% 50%);
+  animation: fs-strip 0.3s 0.05s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+@keyframes fs-strip { to { transform: translate(-50%, -50%) scaleY(1); } }
+.tbs-fund.fl3 .fs-word { animation: fs-write 0.75s 0.3s steps(14, end) both; }
+@keyframes fs-write { 0% { clip-path: inset(0 100% 0 0); opacity: 1; } 100% { clip-path: inset(0 0 0 0); opacity: 1; } }
+.fs-quill {
+  position: absolute;
+  z-index: 5;
+  top: calc(46% - 14cqmin);
+  left: 14%;
+  width: 26cqmin;
+  height: 9cqmin;
+  filter: drop-shadow(0 0.6cqmin 0.8cqmin rgba(0, 0, 0, 0.6));
+  opacity: 0;
+  animation: fs-quill 0.9s 0.25s ease-in-out both;
+}
+.fs-quill svg { width: 100%; height: 100%; transform: scaleX(-1); }
+@keyframes fs-quill {
+  0% { opacity: 0; transform: translate(0, -4cqmin) rotate(-10deg); }
+  12% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  20% { transform: translate(8cqw, 1.5cqmin) rotate(6deg); }
+  30% { transform: translate(16cqw, -1cqmin) rotate(-4deg); }
+  40% { transform: translate(24cqw, 1.5cqmin) rotate(6deg); }
+  50% { transform: translate(32cqw, -1cqmin) rotate(-4deg); }
+  60% { transform: translate(40cqw, 1.5cqmin) rotate(6deg); }
+  75% { transform: translate(50cqw, 0) rotate(0); opacity: 1; }
+  100% { transform: translate(58cqw, -10cqmin) rotate(-25deg); opacity: 0; }
+}
+.fs-drop {
+  position: absolute;
+  z-index: 4;
+  left: calc(50% + min(36cqw, 220px));
+  top: calc(46% + 3cqmin);
+  width: 2.6cqmin;
+  height: 2.6cqmin;
+  border-radius: 50% 50% 50% 0;
+  background: radial-gradient(circle at 35% 30%, #fff2c0, #d1aa55 50%, #6a4a0c);
+  transform: rotate(-45deg) scale(0);
+  animation: fs-drop 0.35s 1.02s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+@keyframes fs-drop { to { transform: rotate(-45deg) scale(1); } }
+.tbs-fund.fl3 .fs-who { top: calc(46% + 12.5cqmin); color: #f0d98c; text-shadow: 0 0.3cqmin 0.5cqmin #000; animation-delay: 0.95s; }
+.tbs-fund.fl3 .fs-seal-slot { left: calc(50% + min(33cqw, 206px)) !important; top: calc(46% - 10cqmin) !important; }
+.tbs-fund.fl3 .fs-seal-slot { --d: 1.05s !important; }
+.tbs-fund.fl3 .fs-seal-slot .fs-seal { left: -8cqmin; top: -8cqmin; width: 16cqmin; height: 16cqmin; }
+.tbs-fund.fl3 .fs-flake { --dd: 1.05s !important; }
+.tbs-fund.fl3 .fs-beta { top: auto; bottom: 22%; right: 50%; transform: translateX(50%) rotate(-4deg) scale(2.2); animation-name: fs-beta3; animation-delay: 1.4s; }
+@keyframes fs-beta3 { to { transform: translateX(50%) rotate(-4deg) scale(1); opacity: 0.95; } }
+
+/* --- Fundador seis: a ata + fita de cetim --- */
+.fs-ribbon6 {
+  position: absolute;
+  left: 50%;
+  bottom: -9%;
+  width: 14cqmin;
+  height: 9cqmin;
+  margin-left: -7cqmin;
+  background: linear-gradient(90deg, #0b5d3b, #1f9a63 50%, #0b5d3b);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+  animation: fs-ribbon6 0.35s 0.45s ease-out both;
+}
+@keyframes fs-ribbon6 { to { transform: scaleY(1); } }
+.tbs-fund.fl6 .fs-word { animation-name: fs-ink6; }
+@keyframes fs-ink6 { 0% { opacity: 0; transform: translateY(-3cqmin) scale(1.25); filter: blur(0.6cqmin); } 100% { opacity: 1; transform: none; filter: none; } }
+
+/* --- Fundador nove: a medalha --- */
+.tbs-fund.fl9 .fs-dim { background: radial-gradient(ellipse at 50% 38%, rgba(26, 37, 71, 0.78), rgba(2, 8, 20, 0.9)); }
+.fs-medal { position: absolute; left: 50%; top: 36%; width: 0; height: 0; z-index: 2; }
+.fs-medal .fs-rays { left: -80cqmax; top: -80cqmax; animation-delay: 0.35s; }
+.fs-coin {
+  position: absolute;
+  left: -19cqmin;
+  top: -19cqmin;
+  width: 38cqmin;
+  height: 38cqmin;
+  filter: drop-shadow(0 1.4cqmin 2cqmin rgba(0, 0, 0, 0.7));
+  animation: fs-coin 1s 0.05s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+.fs-coin svg { width: 100%; height: 100%; }
+@keyframes fs-coin {
+  0% { opacity: 0; transform: perspective(400px) translateY(-30cqh) rotateY(0) scale(0.4); }
+  20% { opacity: 1; }
+  70% { transform: perspective(400px) translateY(0) rotateY(1080deg) scale(1.08); }
+  100% { opacity: 1; transform: perspective(400px) rotateY(1080deg) scale(1); }
+}
+.fs-laurel {
+  position: absolute;
+  top: -16cqmin;
+  width: 14cqmin;
+  height: 34cqmin;
+  border: 1cqmin solid transparent;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 0.9cqmin 1.8cqmin at 50% 8%, #f0d98c 98%, transparent) ,
+    radial-gradient(ellipse 0.9cqmin 1.8cqmin at 30% 22%, #f0d98c 98%, transparent),
+    radial-gradient(ellipse 0.9cqmin 1.8cqmin at 18% 38%, #d1aa55 98%, transparent),
+    radial-gradient(ellipse 0.9cqmin 1.8cqmin at 14% 54%, #f0d98c 98%, transparent),
+    radial-gradient(ellipse 0.9cqmin 1.8cqmin at 20% 70%, #d1aa55 98%, transparent),
+    radial-gradient(ellipse 0.9cqmin 1.8cqmin at 34% 85%, #f0d98c 98%, transparent);
+  border-left-color: #c99a2e;
+  opacity: 0;
+  animation: fs-laurel 0.5s 0.75s ease-out both;
+}
+.fs-laurel.l { left: -25cqmin; }
+.fs-laurel.r { left: 11cqmin; transform: scaleX(-1); animation-name: fs-laurel-r; }
+@keyframes fs-laurel { 0% { opacity: 0; transform: translateX(4cqmin) scale(0.7); } 100% { opacity: 1; transform: none; } }
+@keyframes fs-laurel-r { 0% { opacity: 0; transform: scaleX(-1) translateX(4cqmin) scale(0.7); } 100% { opacity: 1; transform: scaleX(-1); } }
+.fs-banner {
+  position: absolute;
+  left: max(-44cqw, -290px);
+  width: min(88cqw, 580px);
+  top: 18cqmin;
+  height: 16cqmin;
+  background: linear-gradient(180deg, #fff2c0, #e2bd5a 45%, #a87c22);
+  clip-path: polygon(0 0, 100% 0, 95% 50%, 100% 100%, 0 100%, 5% 50%);
+  box-shadow: inset 0 0 0 0.5cqmin #6a4a0c;
+  transform: scaleX(0);
+  animation: fs-unroll 0.4s 0.8s cubic-bezier(0.2, 1.2, 0.3, 1) both;
+}
+.tbs-fund.fl9 .fs-word { top: calc(36% + 19.5cqmin); font-size: 11cqmin; color: #1a2547; text-shadow: 0 0.3cqmin 0 #fff2c0; animation-delay: 1s; }
+.tbs-fund.fl9 .fs-who { top: calc(36% + 36cqmin); color: #f0d98c; text-shadow: 0 0.3cqmin 0.5cqmin #000; animation-delay: 1.2s; }
+.tbs-fund.fl9 .fs-sweep { animation-delay: 1.25s; }
+.tbs-fund.fl9 .fs-seal-slot .fs-seal, .tbs-fund .fs-seal-slot.sm .fs-seal { left: -7.5cqmin; top: -7.5cqmin; width: 15cqmin; height: 15cqmin; }
+.tbs-fund.fl9 .fs-beta { top: 14%; right: 8%; animation-delay: 1.75s; }
+
+/* --- Dama truco: a flecha --- */
+.ds-arrow {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 46%;
+  width: 46cqmin;
+  height: 6cqmin;
+  margin: -3cqmin 0 0 -40cqmin;
+  filter: drop-shadow(0 0 1cqmin rgba(255, 120, 170, 0.9));
+  animation: ds-arrow 0.4s 0.05s cubic-bezier(0.5, 0, 0.9, 0.6) both;
+}
+@keyframes ds-arrow { 0% { transform: translateX(-90cqw) rotate(-8deg); opacity: 1; } 100% { transform: translateX(0) rotate(-8deg); opacity: 1; } }
+.tbs-dama.dl3 .ds-arrow { animation: ds-arrow 0.4s 0.05s cubic-bezier(0.5, 0, 0.9, 0.6) both, ds-arrow-out 0.3s 1.05s ease-in forwards; }
+@keyframes ds-arrow-out { to { opacity: 0; transform: rotate(-8deg) scale(0.8); } }
+.ds-trail {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  top: calc(46% - 0.4cqmin);
+  width: 50%;
+  height: 0.8cqmin;
+  background: linear-gradient(90deg, transparent, rgba(255, 215, 106, 0.9));
+  transform-origin: 100% 50%;
+  transform: rotate(-8deg) scaleX(0);
+  animation: ds-trail 0.6s 0.15s ease-out both;
+}
+@keyframes ds-trail { 0% { transform: rotate(-8deg) scaleX(0); opacity: 1; } 50% { transform: rotate(-8deg) scaleX(1); opacity: 1; } 100% { transform: rotate(-8deg) scaleX(1); opacity: 0; } }
+.tbs-dama.dl3 .ds-half.l, .tbs-dama.dl3 .ds-half.r { animation-delay: 0.15s; animation-duration: 1.15s; }
+.tbs-dama.dl3 .ds-word { animation-delay: 0.78s; }
+
+/* --- Dama nove: a coroação no espelho --- */
+.ds-mirror { position: absolute; left: 50%; top: 46%; width: 0; height: 0; z-index: 3; }
+.ds-oval {
+  position: absolute;
+  left: -44cqmin;
+  top: -25cqmin;
+  width: 88cqmin;
+  height: 50cqmin;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 40%, rgba(255, 240, 248, 0.22), rgba(255, 120, 170, 0.08) 60%, transparent 72%);
+  box-shadow: 0 0 0 0.8cqmin #ffd76a, 0 0 0 1.6cqmin #8a1a40, 0 0 0 2.2cqmin #ffd76a, 0 0 4cqmin 2cqmin rgba(255, 120, 170, 0.7);
+  transform: scale(0) rotate(-20deg);
+  animation: ds-oval 0.55s 0.15s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes ds-oval { to { transform: none; } }
+.ds-gems { position: absolute; left: 0; top: 0; width: 0; height: 0; transform: scaleY(0.6); }
+.ds-gem {
+  position: absolute;
+  left: -2.2cqmin;
+  top: -2.2cqmin;
+  width: 4.4cqmin;
+  height: 4.4cqmin;
+  background: linear-gradient(135deg, #ffffff, #ffc0d6 45%, #e0245e);
+  clip-path: polygon(50% 0, 100% 40%, 80% 100%, 20% 100%, 0 40%);
+  filter: drop-shadow(0 0 0.8cqmin #fff);
+  opacity: 0;
+  animation: ds-gem 1.6s var(--d) cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes ds-gem {
+  0% { opacity: 0; transform: rotate(var(--a)) translate(0, 0) scale(0.2); }
+  25% { opacity: 1; }
+  100% { opacity: 1; transform: rotate(calc(var(--a) + 120deg)) translateX(46cqmin) rotate(calc(-1 * var(--a) - 120deg)) scaleY(1.6); }
+}
+.tbs-dama.dl9 .ds-tiara { width: 18cqmin; height: 18cqmin; margin-left: -9cqmin; top: calc(46% - 24cqmin); animation: ds-crown 0.7s 0.95s cubic-bezier(0.3, 1.3, 0.5, 1) both; }
+@keyframes ds-crown { 0% { opacity: 0; transform: translateY(-40cqh) rotate(-30deg) scale(1.6); } 70% { opacity: 1; transform: translateY(1cqmin) rotate(4deg); } 100% { opacity: 1; transform: none; } }
+.tbs-dama.dl9 .ds-word { animation-delay: 0.6s; }
+.tbs-dama.dl9 .ds-who { top: calc(46% + 13cqmin); animation-delay: 1.15s; }
+
+/* --- Dama doze: o grande baile --- */
+.ds-arrow.x1, .ds-arrow.x2 { top: 26%; }
+.ds-arrow.x1 { margin-left: -40cqmin; transform-origin: 85% 50%; animation: ds-arrow-x1 0.45s 0.85s cubic-bezier(0.5, 0, 0.9, 0.6) both, ds-arrow-out 0.4s 2.3s ease-in forwards; }
+.ds-arrow.x2 { margin-left: -6cqmin; animation: ds-arrow-x2 0.45s 0.95s cubic-bezier(0.5, 0, 0.9, 0.6) both, ds-arrow-out 0.4s 2.3s ease-in forwards; }
+@keyframes ds-arrow-x1 { 0% { transform: translate(-90cqw, -30cqh) rotate(25deg); opacity: 1; } 100% { transform: translate(0, 0) rotate(25deg); opacity: 1; } }
+@keyframes ds-arrow-x2 { 0% { transform: translate(90cqw, -30cqh) rotate(155deg); opacity: 1; } 100% { transform: translate(0, 0) rotate(155deg); opacity: 1; } }
+.ds-fw { position: absolute; width: 0; height: 0; z-index: 5; }
+.ds-fw b { position: absolute; left: -1.4cqmin; top: -1.4cqmin; width: 2.8cqmin; height: 2.8cqmin; opacity: 0; animation: ds-fw 0.9s var(--d) ease-out both; }
+.ds-fw b::before { content: '♥'; position: absolute; inset: 0; font-size: 3cqmin; line-height: 2.8cqmin; text-align: center; color: #ffd76a; text-shadow: 0 0 0.8cqmin #ff5a8a; }
+@keyframes ds-fw { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(0.3); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-13cqmin) scale(1); } }
+.fs-flourish { position: absolute; z-index: 4; left: 50%; top: calc(46% + 6.5cqmin); width: min(60cqw, 380px); height: 4cqmin; transform: translateX(-50%); overflow: visible; }
+.fs-flourish path { fill: none; stroke: #b8892a; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 320; stroke-dashoffset: 320; animation: fs-flourish 0.45s 1.05s ease-out forwards; }
+@keyframes fs-flourish { to { stroke-dashoffset: 0; } }
+.fs-glint {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: calc(46% - 8cqmin);
+  width: 10cqmin;
+  height: 16cqmin;
+  margin-left: -5cqmin;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 248, 220, 0.95) 50%, transparent 70%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: fs-glint 0.55s 1.2s ease-in-out both;
+}
+@keyframes fs-glint { 0% { opacity: 1; transform: translateX(-36cqw) skewX(-12deg); } 100% { opacity: 1; transform: translateX(36cqw) skewX(-12deg); } }
+.tbs-dama.dl3 .ds-twin { animation-delay: 0.55s; }
+
+/* ================================================================ FASE 2: manilha e zap dos kits exclusivos */
+/* --- Fundador ZAP: o decreto --- */
+.zf-night { inset: 0; background: radial-gradient(circle at var(--cx) var(--cy), rgba(26, 37, 71, 0.35), rgba(4, 8, 20, 0.82) 70%); animation: zf-night var(--zd) ease-out both; }
+@keyframes zf-night { 0% { opacity: 0; } 10%, 82% { opacity: 1; } 100% { opacity: 0; } }
+.zs-rays.fund { background: repeating-conic-gradient(from 0deg, rgba(240, 217, 140, 0.4) 0 6deg, transparent 6deg 16deg); width: 900px; height: 900px; margin: -450px 0 0 -450px; }
+.zf-decree { left: 0; right: 0; top: var(--cy); height: 34vmin; margin-top: -17vmin; }
+.zf-paper {
+  position: absolute;
+  inset: 0 6%;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 2.6vmin, rgba(106, 83, 40, 0.16) 2.6vmin 2.75vmin),
+    radial-gradient(ellipse at 50% 50%, #fbf3dc, #ecdcae 70%, #c9ad6a);
+  box-shadow: inset 0 0 0 0.8vmin #1a2547, inset 0 0 0 1.3vmin #d1aa55, 0 1vmin 3vmin rgba(0, 0, 0, 0.6);
+  transform: scaleX(0);
+  animation: zf-paper var(--zd) cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@keyframes zf-paper { 0% { transform: scaleX(0); opacity: 1; } 12% { transform: scaleX(1); } 82% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+.zf-rod { position: absolute; top: -8%; bottom: -8%; width: 4vmin; left: calc(50% - 2vmin); border-radius: 1.4vmin; background: linear-gradient(90deg, #8a6418, #fff2c0 45%, #c99a2e 60%, #6a4a0c); box-shadow: 0 0.6vmin 1.4vmin rgba(0, 0, 0, 0.6); animation: zf-rod-l var(--zd) cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.zf-rod.r { animation-name: zf-rod-r; }
+@keyframes zf-rod-l { 0% { transform: translateX(0); } 12%, 82% { transform: translateX(-44vw); opacity: 1; } 100% { transform: translateX(-44vw); opacity: 0; } }
+@keyframes zf-rod-r { 0% { transform: translateX(0); } 12%, 82% { transform: translateX(44vw); opacity: 1; } 100% { transform: translateX(44vw); opacity: 0; } }
+.zf-corner { width: 13vmin; height: 13vmin; margin: -6.5vmin 0 0 -6.5vmin; filter: drop-shadow(0 0.6vmin 0.8vmin rgba(0, 0, 0, 0.6)); opacity: 0; animation: zf-corner 0.5s cubic-bezier(0.5, 0, 0.75, 0) both, zf-out 0.4s calc(var(--zd) - 0.5s) forwards; }
+.zf-corner svg { width: 100%; height: 100%; }
+.zf-corner.k0 { left: 14%; top: calc(var(--cy) - 13vmin); --r: -14deg; animation-delay: 0.35s, calc(var(--zd) - 0.5s); }
+.zf-corner.k1 { left: 86%; top: calc(var(--cy) - 13vmin); --r: 12deg; animation-delay: 0.5s, calc(var(--zd) - 0.5s); }
+.zf-corner.k2 { left: 14%; top: calc(var(--cy) + 13vmin); --r: 10deg; animation-delay: 0.65s, calc(var(--zd) - 0.5s); }
+.zf-corner.k3 { left: 86%; top: calc(var(--cy) + 13vmin); --r: -10deg; animation-delay: 0.8s, calc(var(--zd) - 0.5s); }
+@keyframes zf-corner { 0% { opacity: 0; transform: translateY(-30vh) scale(2.4) rotate(var(--r)); } 20% { opacity: 1; } 70% { transform: scale(1.2, 0.8) rotate(var(--r)); } 100% { opacity: 1; transform: rotate(var(--r)); } }
+@keyframes zf-out { to { opacity: 0; transform: rotate(var(--r)) scale(0.85); } }
+.zs-seal-drop.zf-on-card { left: var(--cx); top: var(--cy); width: 34vmin; height: 34vmin; margin: -17vmin 0 0 -17vmin; z-index: 5; animation: zs-seal-drop 2s 0.7s cubic-bezier(0.5, 0, 0.75, 0) both; }
+.zs-shock.fund { left: var(--cx); top: var(--cy); }
+.zs-shock.fund.d3 { animation-delay: 1.35s !important; border-width: 2px; }
+.zs-fund-flake.zf-at { left: var(--cx); top: var(--cy); }
+.zf-coin { top: -6%; width: 3.2vmin; height: 3.2vmin; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8dc, #f0d98c 45%, #a87c22); box-shadow: inset 0 0 0 0.4vmin #c99a2e; opacity: 0; animation: zf-coin var(--d) linear both; }
+@keyframes zf-coin { 0% { opacity: 1; transform: translateY(0) rotateY(0); } 100% { opacity: 0.6; transform: translateY(110vh) rotateY(900deg); } }
+.zf-glint { top: -20%; bottom: -20%; left: 0; width: 30%; background: linear-gradient(90deg, transparent, rgba(255, 242, 192, 0.5), transparent); transform: translateX(-120%) skewX(-14deg); animation: zf-glint 0.8s 1.5s ease-in-out both; }
+@keyframes zf-glint { to { transform: translateX(450%) skewX(-14deg); } }
+.zs-fundador .zs-beta-stamp { animation-delay: 1.7s; }
+.zs-fundador .zs-text { animation-delay: 1.3s; animation-duration: 2.1s; }
+
+/* --- Fundador MANILHA: o lacre (fitas cruzadas + selo na carta) --- */
+.zf-ribbon { left: var(--cx); top: var(--cy); --rb: #1f9a63; --rb2: #0b5d3b; background: linear-gradient(180deg, #f0d98c 0 12%, var(--rb) 12% 50%, var(--rb2) 50% 88%, #f0d98c 88%); box-shadow: 0 0.4vmin 1vmin rgba(0, 0, 0, 0.5); animation: zf-ribbon-h var(--zd) cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.zf-ribbon.s-e { --rb: #3a4f9a; --rb2: #1a2547; }
+.zf-ribbon.s-c { --rb: #c3223e; --rb2: #7a0d22; }
+.zf-ribbon.h { width: 70vmin; height: 5vmin; margin: -2.5vmin 0 0 -35vmin; }
+.zf-ribbon.v { width: 5vmin; height: 56vmin; margin: -28vmin 0 0 -2.5vmin; background: linear-gradient(90deg, #f0d98c 0 12%, var(--rb) 12% 50%, var(--rb2) 50% 88%, #f0d98c 88%); animation-name: zf-ribbon-v; animation-delay: 0.1s; }
+@keyframes zf-ribbon-h { 0% { transform: scaleX(0); opacity: 1; } 22%, 80% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes zf-ribbon-v { 0% { transform: scaleY(0); opacity: 1; } 22%, 80% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+.zf-lacre { left: var(--cx); top: var(--cy); width: 20vmin; height: 20vmin; margin: -10vmin 0 0 -10vmin; filter: drop-shadow(0 0.8vmin 1vmin rgba(0, 0, 0, 0.6)); animation: zf-lacre var(--zd) cubic-bezier(0.5, 0, 0.75, 0) both; }
+.zf-lacre svg { width: 100%; height: 100%; }
+@keyframes zf-lacre {
+  0% { opacity: 0; transform: translateY(-40vh) scale(2.4) rotate(-20deg); }
+  8% { opacity: 1; }
+  26% { transform: translateY(0) scale(1.25, 0.8) rotate(-6deg); animation-timing-function: ease-out; }
+  34% { transform: scale(0.95, 1.05) rotate(-6deg); }
+  42%, 80% { transform: rotate(-6deg); opacity: 1; }
+  100% { transform: rotate(-6deg) scale(0.9); opacity: 0; }
+}
+.zs-shock.fund.m { animation-delay: 0.6s !important; }
+.zs-fundador-m .zs-text { color: #fff2c4; font-family: Georgia, serif; animation-delay: 0.6s; animation-duration: 1.7s; }
+
+/* --- Dama ZAP: a coroação --- */
+.zd-night { inset: 0; background: radial-gradient(circle at var(--cx) var(--cy), rgba(255, 120, 170, 0.25), rgba(60, 6, 26, 0.85) 70%); animation: zf-night var(--zd) ease-out both; }
+.zd-beams { left: var(--cx); top: var(--cy); width: 0; height: 0; animation: zd-spin var(--zd) linear both; }
+@keyframes zd-spin { to { transform: rotate(60deg); } }
+.zd-beams i { position: absolute; left: -3vmin; bottom: 0; width: 6vmin; height: 90vmax; transform-origin: 50% 100%; background: linear-gradient(0deg, rgba(255, 215, 106, 0.55), rgba(255, 160, 200, 0.25) 40%, transparent 80%); clip-path: polygon(40% 100%, 60% 100%, 100% 0, 0 0); transform: rotate(var(--a)); opacity: 0; animation: zd-beam var(--zd) ease-out both; }
+@keyframes zd-beam { 0% { opacity: 0; } 15%, 80% { opacity: 1; } 100% { opacity: 0; } }
+.zd-bigheart, .zd-heart-m {
+  left: var(--cx); top: var(--cy); width: 60vmin; height: 60vmin; margin: -30vmin 0 0 -30vmin;
+  background: radial-gradient(circle at 35% 30%, #ff7aa8, #e0245e 55%, #8a0f36);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cpath d='M0 42 C-30 18 -48 0 -48 -18 C-48 -38 -24 -46 0 -24 C24 -46 48 -38 48 -18 C48 0 30 18 0 42 Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cpath d='M0 42 C-30 18 -48 0 -48 -18 C-48 -38 -24 -46 0 -24 C24 -46 48 -38 48 -18 C48 0 30 18 0 42 Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0;
+  animation: zd-beat var(--zd) ease-out both;
+}
+@keyframes zd-beat { 0% { opacity: 0; transform: scale(0.2); } 14% { opacity: 0.9; transform: scale(1); } 22% { transform: scale(1.15); } 30% { transform: scale(1); } 38% { transform: scale(1.18); } 48%, 80% { transform: scale(1.02); opacity: 0.85; } 100% { opacity: 0; transform: scale(1.3); } }
+.zd-heart-m { width: 34vmin; height: 34vmin; margin: -17vmin 0 0 -17vmin; }
+.zd-oval { left: var(--cx); top: var(--cy); width: 50vmin; height: 62vmin; margin: -31vmin 0 0 -25vmin; border-radius: 50%; box-shadow: 0 0 0 0.7vmin #ffd76a, 0 0 0 1.4vmin #8a1a40, 0 0 0 2vmin #ffd76a, 0 0 4vmin 2vmin rgba(255, 120, 170, 0.7); transform: scale(0); animation: zd-oval var(--zd) cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+@keyframes zd-oval { 0% { transform: scale(0) rotate(-20deg); opacity: 1; } 18%, 82% { transform: none; opacity: 1; } 100% { transform: scale(1.1); opacity: 0; } }
+.zd-arrow-wrap { left: var(--cx); top: var(--cy); width: 44vmin; height: 5.4vmin; margin: -2.7vmin 0 0 -42vmin; transform-origin: 95% 50%; filter: drop-shadow(0 0 1vmin rgba(255, 120, 170, 0.9)); opacity: 0; }
+.zd-arrow-wrap svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.zd-arrow-wrap.l { animation: zd-arrow-l 0.38s 0.1s cubic-bezier(0.5, 0, 0.9, 0.6) both, zf-fade 0.4s calc(var(--zd) - 0.6s) forwards; }
+.zd-arrow-wrap.r { animation: zd-arrow-r 0.38s 0.22s cubic-bezier(0.5, 0, 0.9, 0.6) both, zf-fade 0.4s calc(var(--zd) - 0.6s) forwards; }
+.zd-arrow-wrap.t { animation: zd-arrow-t 0.38s 0.34s cubic-bezier(0.5, 0, 0.9, 0.6) both, zf-fade 0.4s calc(var(--zd) - 0.6s) forwards; }
+.zd-arrow-wrap.m.l, .zd-arrow-wrap.m.r, .zd-arrow-wrap.m.t { animation-delay: 0.05s, calc(var(--zd) - 0.5s); }
+@keyframes zd-arrow-l { 0% { opacity: 1; transform: translateX(-80vw) rotate(-12deg); } 100% { opacity: 1; transform: rotate(-12deg); } }
+@keyframes zd-arrow-r { 0% { opacity: 1; transform: rotate(192deg) translateX(-80vw); } 100% { opacity: 1; transform: rotate(192deg); } }
+@keyframes zd-arrow-t { 0% { opacity: 1; transform: rotate(80deg) translateX(-80vh); } 100% { opacity: 1; transform: rotate(80deg); } }
+@keyframes zf-fade { to { opacity: 0; } }
+.zs-shock.dama { left: var(--cx); top: var(--cy); border-color: #ff7aa8; box-shadow: 0 0 20px #ff5a8a, inset 0 0 20px #ffd76a; animation-delay: 0.45s; }
+.zs-shock.dama.d2 { animation-delay: 0.7s; border-color: #ffd76a; }
+.zs-shock.dama.m { animation-delay: 0.4s; }
+.zd-gems { left: var(--cx); top: var(--cy); width: 0; height: 0; animation: zd-spin var(--zd) linear both; }
+.zd-gem { position: absolute; left: -1.8vmin; top: -1.8vmin; width: 3.6vmin; height: 3.6vmin; background: linear-gradient(135deg, #fff, #ffc0d6 45%, #e0245e); clip-path: polygon(50% 0, 100% 40%, 80% 100%, 20% 100%, 0 40%); filter: drop-shadow(0 0 0.8vmin #fff); opacity: 0; animation: zd-gem var(--zd) cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+@keyframes zd-gem { 0% { opacity: 0; transform: rotate(var(--a)) translateY(0) scale(0.2); } 20% { opacity: 1; transform: rotate(var(--a)) translateY(-27vmin) scale(1); } 82% { opacity: 1; transform: rotate(var(--a)) translateY(-27vmin) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-34vmin) scale(0.6); } }
+.zd-crown { left: var(--cx); top: var(--cy); width: 22vmin; height: 22vmin; margin: -36vmin 0 0 -11vmin; color: #ffd76a; filter: drop-shadow(0 0 1.4vmin rgba(255, 215, 106, 0.95)); opacity: 0; animation: zd-crown var(--zd) cubic-bezier(0.3, 1.3, 0.5, 1) both; }
+.zd-crown svg { width: 100%; height: 100%; fill: currentColor; }
+@keyframes zd-crown { 0% { opacity: 0; transform: translateY(-40vh) rotate(-30deg) scale(1.5); } 12% { opacity: 0; transform: translateY(-40vh) rotate(-30deg) scale(1.5); } 30% { opacity: 1; transform: translateY(1vmin) rotate(4deg); } 36%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-3vmin); } }
+.zd-crown.m { width: 13vmin; height: 13vmin; margin: -24vmin 0 0 -6.5vmin; }
+.zs-heart-burst.zd-at { left: var(--cx); top: var(--cy); }
+.zd-fw { width: 0; height: 0; }
+.zd-fw b { position: absolute; left: -1.6vmin; top: -1.6vmin; width: 3.2vmin; height: 3.2vmin; opacity: 0; animation: ds-fw 0.9s var(--d) ease-out both; }
+.zd-fw b::before { content: '♥'; position: absolute; inset: 0; font-size: 3.4vmin; line-height: 3.2vmin; text-align: center; color: #ffd76a; text-shadow: 0 0 0.8vmin #ff5a8a; }
+.zd-fw b { --r: 15vmin; }
+.zd-petal { left: var(--cx); top: var(--cy); width: 2.8vmin; height: 2.8vmin; margin: -1.4vmin 0 0 -1.4vmin; border-radius: 80% 0 80% 0; background: linear-gradient(135deg, #ffc0d6, #ff5a8a); opacity: 0; animation: zd-petal 1.3s ease-out both; }
+@keyframes zd-petal { 0% { opacity: 0; transform: rotate(var(--a)) translateY(0) scale(0.3); } 15% { opacity: 1; } 100% { opacity: 0; transform: rotate(calc(var(--a) + 140deg)) translateY(-26vmin) rotate(200deg) scale(1.1); } }
+.zs-dama .zs-text { animation-delay: 0.95s; animation-duration: 2.5s; }
+.zs-dama-m .zs-text { color: #fff0f6; text-shadow: 0 0 8px #ff5a8a, 0 0 22px #ff7aa8, 0 3px 3px #000; animation-delay: 0.45s; animation-duration: 1.9s; }
+.zs-rays.fund.m { width: 560px; height: 560px; margin: -280px 0 0 -280px; }
+.zf-ribbon.h { width: 84vmin; margin-left: -42vmin; }
+.zf-ribbon.v { height: 66vmin; margin-top: -33vmin; }

@@ -54,10 +54,10 @@ export function FundadorSheet({ save }: { save: SaveData }) {
       </div>
     );
   if (p === 'zap') {
-    const fx = manilhaFxFor('kit:fundador', q.get('z') !== '0', 'o');
+    const fx = manilhaFxFor(q.get('e') === 'dama' ? 'kit:dama' : 'kit:fundador', q.get('z') !== '0', (q.get('s') ?? 'o') as 'o' | 'e' | 'c');
     return (
       <div className="game" style={{ position: 'fixed', inset: 0, background: 'radial-gradient(ellipse at 50% 45%, #1f6b45, #0b2a1c)' }}>
-        {q.get('z') !== '0' ? <ZapScene fx={fx} x={innerWidth / 2} y={innerHeight / 2} reduced={false} /> : <div style={{ position: 'absolute', left: '50%', top: '50%' }}><ManilhaFx fx={fx} reduced={false} /></div>}
+        {fx.scene ? <ZapScene fx={fx} x={innerWidth / 2} y={innerHeight / 2} reduced={false} /> : <div style={{ position: 'absolute', left: '50%', top: '50%' }}><ManilhaFx fx={fx} reduced={false} /></div>}
       </div>
     );
   }

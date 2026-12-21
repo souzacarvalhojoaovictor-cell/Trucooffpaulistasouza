@@ -34,6 +34,8 @@ export type ZapSceneId =
   | 'natal'
   | 'dama'
   | 'fundador'
+  | 'dama-m'
+  | 'fundador-m'
   | 'olimpo'
   | 'cofre';
 
@@ -90,12 +92,22 @@ export interface ManilhaFxDef {
   /** Só no Zap: a cena exclusiva. */
   scene?: ZapSceneId;
   shake: 0 | 1 | 2;
+  suit?: ManilhaSuit;
 }
+
+/** Kits exclusivos (Fundador/Primeira Dama): a manilha também ganha cena de mesa inteira. */
+const SPECIAL: Record<string, { zap: number; man: number }> = { fundador: { zap: 3.4, man: 2.3 }, dama: { zap: 3.7, man: 2.5 } };
 
 /** Qual efeito tocar. Manilhas comuns têm efeito por naipe; o Zap tem cena própria. */
 export function manilhaFxFor(kitId: string | undefined, zap: boolean, suit: ManilhaSuit = 'o'): ManilhaFxDef {
   const fx = (kitId && KIT_FX[kitId]) || PADRAO;
   const tier = kitId && KIT_FX[kitId] ? (TIER[itemById(kitId)?.rarity ?? 'incomum'] ?? 1) : 1;
+  const sp = SPECIAL[fx.scene];
+  if (sp) {
+    return zap
+      ? { kind: fx.kind, tier: 6, color: fx.color, sound: fx.zapSound, variant: 'zap', dur: sp.zap, icon: fx.icon, text: fx.zapText, scene: fx.scene, shake: 2, suit }
+      : { kind: fx.kind, tier: 5, color: fx.color, sound: 'legend', variant: 'manilha', dur: sp.man, icon: fx.icon, text: 'MANILHA!', scene: `${fx.scene}-m` as ZapSceneId, shake: 1, suit };
+  }
   if (zap) {
     return {
       kind: fx.kind,
@@ -154,6 +166,17 @@ export function ManilhaFx({ fx, reduced }: { fx: ManilhaFxDef; reduced: boolean 
 const icon = (name: string, cls: string, style?: CSSProperties, key?: number | string) => (
   <span key={key} className={cls} style={style} dangerouslySetInnerHTML={{ __html: `<svg viewBox="0 0 512 512">${ICONS[name] ?? ''}</svg>` }} />
 );
+
+/** Flecha do cupido (SVG). */
+function CupidArrow() {
+  return (
+    <svg viewBox="0 0 200 24" aria-hidden>
+      <path d="M0 12 L170 12" stroke="#ffd76a" strokeWidth="4" strokeLinecap="round" />
+      <path d="M4 12 L-8 2 M4 12 L-8 22 M18 12 L6 2 M18 12 L6 22" stroke="#ff9ec4" strokeWidth="4" strokeLinecap="round" transform="translate(10 0)" />
+      <path d="M170 2 C162 -6 150 2 160 12 C150 22 162 30 170 22 L198 12 Z" fill="#e0245e" stroke="#ffd76a" strokeWidth="2" />
+    </svg>
+  );
+}
 
 /** n partículas com posição/atraso determinísticos. */
 const many = (n: number, f: (i: number) => ReactNode) => Array.from({ length: n }, (_, i) => f(i));
@@ -397,38 +420,111 @@ export function ZapScene({ fx, x, y, reduced, card }: { fx: ManilhaFxDef; x: num
         </>
       );
       break;
-    case 'dama':
-      back = <i className="zs-spot dama" />;
+    case 'fundador':
+      back = (
+        <>
+          <i className="zf-night" />
+          <i className="zs-rays fund" />
+          <div className="zf-decree">
+            <i className="zf-paper" />
+            <i className="zf-rod l" />
+            <i className="zf-rod r" />
+          </div>
+        </>
+      );
       front = (
         <>
-          <svg className="zs-cupid-arrow" viewBox="0 0 200 24" aria-hidden>
-            <path d="M0 12 L170 12" stroke="#ffd76a" strokeWidth="4" strokeLinecap="round" />
-            <path d="M4 12 L-8 2 M4 12 L-8 22 M18 12 L6 2 M18 12 L6 22" stroke="#ff9ec4" strokeWidth="4" strokeLinecap="round" transform="translate(10 0)" />
-            <path d="M170 2 C162 -6 150 2 160 12 C150 22 162 30 170 22 L198 12 Z" fill="#e0245e" stroke="#ffd76a" strokeWidth="2" />
-          </svg>
-          <i className="zs-shock" />
-          <i className="zs-shock d2" />
-          {many(26, (i) => (
-            <b key={i} className={`zs-heart h${i % 3}`} style={{ left: pct(i, 37, 3), animationDelay: `${0.45 + (i % 8) * 0.11}s`, ['--s' as string]: `${0.7 + (i % 4) * 0.25}` } as CSSProperties}>
-              ♥
-            </b>
+          {many(4, (i) => (
+            <i key={'k' + i} className={`zf-corner k${i}`}>
+              <WaxSeal size={60} />
+            </i>
           ))}
-          {many(10, (i) => <b key={'b' + i} className="zs-heart-burst" style={{ ['--a' as string]: `${i * 36}deg`, animationDelay: `${0.5 + (i % 3) * 0.05}s` } as CSSProperties}>♥</b>)}
-          {icon('heart-wings', 'zs-emblem dama')}
+          <i className="zs-seal-drop zf-on-card">
+            <WaxSeal size={120} />
+          </i>
+          <i className="zs-shock fund" />
+          <i className="zs-shock fund d2" />
+          <i className="zs-shock fund d3" />
+          {many(24, (i) => (
+            <i key={i} className={`zs-fund-flake zf-at c${i % 3}`} style={{ ['--a' as string]: `${i * 15}deg`, animationDelay: `${1.05 + (i % 4) * 0.04}s` } as CSSProperties} />
+          ))}
+          {many(18, (i) => <i key={'g' + i} className="zf-coin" style={{ left: pct(i, 41, 4), animationDelay: `${1.3 + (i % 6) * 0.12}s`, ['--d' as string]: `${1.3 + (i % 4) * 0.25}s` } as CSSProperties} />)}
+          <i className="zf-glint" />
+          <i className="zs-beta-stamp">EDIÇÃO BETA</i>
         </>
       );
       break;
-    case 'fundador':
-      back = <i className="zs-spot fundador" />;
+    case 'fundador-m':
+      back = (
+        <>
+          <i className="zs-spot fundador" />
+          <i className="zs-rays fund m" />
+          <i className={`zf-ribbon h s-${fx.suit ?? 'o'}`} />
+          <i className={`zf-ribbon v s-${fx.suit ?? 'o'}`} />
+        </>
+      );
       front = (
         <>
-          <i className="zs-seal-drop"><WaxSeal size={120} /></i>
-          <i className="zs-shock fund" />
-          <i className="zs-shock fund d2" />
-          {many(18, (i) => (
-            <i key={i} className={`zs-fund-flake c${i % 3}`} style={{ ['--a' as string]: `${i * 20}deg`, animationDelay: `${0.55 + (i % 4) * 0.04}s` } as CSSProperties} />
+          <i className="zf-lacre">
+            <WaxSeal size={90} />
+          </i>
+          <i className="zs-shock fund m" />
+          {many(12, (i) => (
+            <i key={i} className={`zs-fund-flake zf-at m c${i % 3}`} style={{ ['--a' as string]: `${i * 30}deg`, animationDelay: `${0.62 + (i % 3) * 0.04}s` } as CSSProperties} />
           ))}
-          <i className="zs-beta-stamp">EDIÇÃO BETA</i>
+        </>
+      );
+      break;
+    case 'dama':
+      back = (
+        <>
+          <i className="zd-night" />
+          <div className="zd-beams">{many(10, (i) => <i key={i} style={{ ['--a' as string]: `${i * 36}deg` } as CSSProperties} />)}</div>
+          <i className="zd-bigheart" />
+          <i className="zd-oval" />
+        </>
+      );
+      front = (
+        <>
+          {['l', 'r', 't'].map((k) => (
+            <i key={k} className={`zd-arrow-wrap ${k}`}>
+              <CupidArrow />
+            </i>
+          ))}
+          <i className="zs-shock dama" />
+          <i className="zs-shock dama d2" />
+          <div className="zd-gems">{many(12, (i) => <i key={i} className="zd-gem" style={{ ['--a' as string]: `${i * 30}deg` } as CSSProperties} />)}</div>
+          {icon('tiara', 'zd-crown')}
+          {many(10, (i) => <b key={'b' + i} className="zs-heart-burst zd-at" style={{ ['--a' as string]: `${i * 36}deg`, animationDelay: `${0.5 + (i % 3) * 0.05}s` } as CSSProperties}>♥</b>)}
+          {many(28, (i) => (
+            <b key={i} className={`zs-heart h${i % 3}`} style={{ left: pct(i, 37, 3), animationDelay: `${0.9 + (i % 8) * 0.12}s`, ['--s' as string]: `${0.7 + (i % 4) * 0.25}` } as CSSProperties}>
+              ♥
+            </b>
+          ))}
+          {many(3, (k) => (
+            <div key={'f' + k} className="zd-fw" style={{ left: `${20 + k * 30}%`, top: `${18 + (k % 2) * 10}%`, ['--d' as string]: `${1.5 + k * 0.25}s` } as CSSProperties}>
+              {many(10, (i) => <b key={i} style={{ ['--a' as string]: `${i * 36}deg` } as CSSProperties} />)}
+            </div>
+          ))}
+        </>
+      );
+      break;
+    case 'dama-m':
+      back = (
+        <>
+          <i className="zs-spot dama" />
+          <i className="zd-heart-m" />
+        </>
+      );
+      front = (
+        <>
+          <i className={`zd-arrow-wrap m ${fx.suit === 'e' ? 'r' : fx.suit === 'c' ? 't' : 'l'}`}>
+            <CupidArrow />
+          </i>
+          <i className="zs-shock dama m" />
+          {many(10, (i) => <b key={'b' + i} className="zs-heart-burst zd-at" style={{ ['--a' as string]: `${i * 36}deg`, animationDelay: `${0.42 + (i % 3) * 0.05}s` } as CSSProperties}>♥</b>)}
+          {many(14, (i) => <i key={i} className="zd-petal" style={{ ['--a' as string]: `${i * 26}deg`, animationDelay: `${0.45 + (i % 4) * 0.06}s` } as CSSProperties} />)}
+          {icon('tiara', 'zd-crown m')}
         </>
       );
       break;
