@@ -156,7 +156,9 @@ export function DamaBackRich() {
         <circle key={i} className="dm-bokeh" cx={x} cy={y} r={r} fill={`url(#bk${u})`} style={{ animationDelay: `${-i * 1.3}s` } as CSSProperties} />
       ))}
       {/* moldura: filete duplo de ouro rosé e colar de pérolas */}
-      <rect x="4.5" y="4.5" width="91" height="131" rx="5" fill="none" stroke={`url(#g${u})`} strokeWidth="1.6" />
+      <rect x="1.2" y="1.2" width="97.6" height="137.6" rx="7" fill="none" stroke={`url(#g${u})`} strokeWidth="2.4" />
+      <rect x="2.6" y="2.6" width="94.8" height="134.8" rx="6" fill="none" stroke="#3a0414" strokeWidth="0.5" />
+      <rect x="4.5" y="4.5" width="91" height="131" rx="5" fill="none" stroke={`url(#g${u})`} strokeWidth="1.2" />
       <rect x="7.8" y="7.8" width="84.4" height="124.4" rx="3.5" fill="none" stroke={`url(#g${u})`} strokeWidth="0.6" />
       <g fill={`url(#pl${u})`} stroke="#8a6a78" strokeWidth="0.15">
         {pearlsH.map((x) => (
@@ -190,17 +192,22 @@ export function DamaBackRich() {
           const y = Math.sin(a) * 38.6;
           return <path key={i} d="M0 -2.2 C1.6 -0.6 1.6 0.6 0 2.2 C-1.6 0.6 -1.6 -0.6 0 -2.2 Z" fill={`url(#g${u})`} transform={`translate(${x} ${y}) rotate(${(a * 180) / Math.PI + 90})`} />;
         })}
-        {/* corações entrelaçados: o da direita passa por cima embaixo, o da esquerda por cima em cima */}
+        {/* corações entrelaçados: o da direita passa por cima embaixo; no cruzamento de cima o da esquerda
+            é redesenhado por cima (recorte), então cada um passa por cima uma vez, sem traço solto */}
+        <defs>
+          <clipPath id={`xc${u}`}>
+            <rect x="-6" y="-20" width="12" height="12" />
+          </clipPath>
+        </defs>
         <g fill="none" strokeLinejoin="round">
           <path d={HEART} transform="translate(-7 -1) scale(1.75) rotate(-12)" stroke="#3a0414" strokeWidth="2.6" />
           <path d={HEART} transform="translate(-7 -1) scale(1.75) rotate(-12)" stroke={`url(#g${u})`} strokeWidth="1.5" />
           <path d={HEART} transform="translate(7 1) scale(1.75) rotate(12)" stroke="#3a0414" strokeWidth="2.6" />
           <path d={HEART} transform="translate(7 1) scale(1.75) rotate(12)" stroke={`url(#g${u})`} strokeWidth="1.5" />
-          <path d="M-1.5 -11 C0.5 -9 1.5 -8 2.2 -6.5" stroke="#3a0414" strokeWidth="2.6" strokeLinecap="round" />
-          <path d="M-1.5 -11 C0.5 -9 1.5 -8 2.2 -6.5" stroke={`url(#g${u})`} strokeWidth="1.5" strokeLinecap="round" />
-        </g>
-        <g transform="translate(0 3)">
-          <RubyHeart s={0.55} u={u} />
+          <g clipPath={`url(#xc${u})`}>
+            <path d={HEART} transform="translate(-7 -1) scale(1.75) rotate(-12)" stroke="#3a0414" strokeWidth="2.6" />
+            <path d={HEART} transform="translate(-7 -1) scale(1.75) rotate(-12)" stroke={`url(#g${u})`} strokeWidth="1.5" />
+          </g>
         </g>
         {/* tiara de diamantes em cima do medalhão */}
         <g transform="translate(0 -39)">
@@ -312,20 +319,12 @@ export function DamaFrameFx() {
   );
 }
 
-/* ------------------------------------------------------------------ placar: rosas nas pontas, pérolas e brasão de coração */
+/* ------------------------------------------------------------------ placar: pérolas e brasão de coração (pedido 91: sem rosas nas laterais) */
 export function DamaBoardFx() {
   const u = useId().replace(/:/g, '');
   return (
     <>
       <i className="dm-pearls" aria-hidden />
-      {(['l', 'r'] as const).map((s) => (
-        <svg key={s} className={`dm-board-rose ${s}`} viewBox="-14 -14 28 28" aria-hidden>
-          <defs>
-            <RoseDefs u={u + s} />
-          </defs>
-          <Rose x={0} y={0} s={1.05} u={u + s} rot={s === 'l' ? -30 : 30} />
-        </svg>
-      ))}
       <svg className="dm-board-crest" viewBox="-16 -14 32 24" aria-hidden>
         <defs>
           <RoseGold id={`g${u}`} />

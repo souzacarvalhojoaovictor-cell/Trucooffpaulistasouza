@@ -96,6 +96,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `88-errata-prioridades.md` | Nova ordem: publicar 84 (1–5), Fundador Fase 2 + polimento, Dama 2.5, tela larga, avatares. |
 | `89-fase2-decisoes-mesa-nova.md` | Fase 2: decisões, 4 correções antes de publicar, 3 conceitos de mesa+moldura do Fundador, nova ordem. |
 | `90-mesa-fundador-old-money.md` | Mesa/moldura do Fundador: conceito único "old money", folha estática antes da animação; seguir Fase 2.5. |
+| `91-dama-ajustes-feedback-fundador.md` | Fase 2.5 aprovada com ajustes (verso, placar, Casal 20); old money recusado, Fundador pausado. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.
