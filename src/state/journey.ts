@@ -159,7 +159,7 @@ export const MODIFIERS: Record<ModifierId, { label: string; short: (m: ModifierR
   PARTIDA_CURTA: { label: 'Partida curta', short: (m) => `Vence quem fizer ${m.points ?? 6} pontos.`, icon: 'timer' },
   PARCEIRO_MUDO: { label: 'Parceiro mudo', short: () => 'Sem sinais nesta fase: confie no seu parceiro.', icon: 'speaker-slash' },
   SEM_TRUCO: { label: 'Sem truco', short: () => 'Ninguém pode pedir truco.', icon: 'hand-palm' },
-  TRUCO_DOBRADO: { label: 'Truco dobrado', short: () => 'Truco vale 6 e seis vale 12. A mão vale no máximo 12.', icon: 'arrows-out' },
+  TRUCO_DOBRADO: { label: 'Truco dobrado', short: () => 'Tudo vale o dobro: truco 6, seis 12, nove 18, doze 24.', icon: 'arrows-out' },
   MAO_DE_FERRO_SEMPRE: { label: 'Mão de ferro', short: () => 'Todas as mãos são jogadas às cegas.', icon: 'eye-slash' },
   TEMPO_CURTO: { label: 'Tempo curto', short: (m) => `Só ${m.seconds ?? 8} s por jogada.`, icon: 'hourglass' },
   DUAS_VIRAS: { label: 'Duas viras', short: () => 'Duas viras: 8 manilhas. O grupo da carta mais forte fica acima; dentro do grupo vale o naipe.', icon: 'copy' },
@@ -189,7 +189,7 @@ export function matchRules(l: JourneyLevel): { variant: Variant; targetScore: nu
   if (fixa) variant.fixedManilha = fixa.rank ?? '4';
   if (has(l, 'PARCEIRO_MUDO')) variant.noSignals = true;
   if (has(l, 'SEM_TRUCO')) variant.noTruco = true;
-  if (has(l, 'TRUCO_DOBRADO')) variant.trucoLadder = [1, 6, 12];
+  if (has(l, 'TRUCO_DOBRADO')) variant.trucoLadder = [1, 6, 12, 18, 24];
   if (has(l, 'MAO_DE_FERRO_SEMPRE')) variant.ferroAlways = true;
   if (has(l, 'DUAS_VIRAS')) variant.twoViras = true;
   if (has(l, 'CARTA_ABERTA')) variant.openCard = true;

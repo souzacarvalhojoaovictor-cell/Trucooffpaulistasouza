@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fullDeck, isManilha, isZap, manilhaRank, strength, type Card, type Rank, type Suit } from '../src/engine/cards';
 import { GameEngine } from '../src/engine/engine';
-import { DEFAULT_RULES, nextValue, valueName, type GameConfig } from '../src/engine/types';
+import { DEFAULT_RULES, nextValue, stepValue, valueName, type GameConfig } from '../src/engine/types';
 import { evaluateStars, LEVELS, levelById, matchRules, MODIFIERS, type JourneyLevel } from '../src/state/journey';
 
 const C = (rank: Rank, suit: Suit): Card => ({ rank, suit });
@@ -90,12 +90,17 @@ describe('modificadores da Jornada', () => {
     expect(() => e.act(seat, { type: 'truco' })).toThrow();
   });
 
-  it('TRUCO_DOBRADO: truco vale 6 e sobe para 12', () => {
+  it('TRUCO_DOBRADO: truco 6, seis 12, nove 18, doze 24; animação segue o pedido', () => {
     const ladder = matchRules(fake([{ id: 'TRUCO_DOBRADO' }])).variant.trucoLadder!;
     expect(nextValue(1, ladder)).toBe(6);
     expect(nextValue(6, ladder)).toBe(12);
-    expect(nextValue(12, ladder)).toBeNull();
-    expect(valueName(6, ladder)).toBe('TRUCO');
+    expect(nextValue(12, ladder)).toBe(18);
+    expect(nextValue(18, ladder)).toBe(24);
+    expect(nextValue(24, ladder)).toBeNull();
+    expect([6, 12, 18, 24].map((v) => valueName(v, ladder))).toEqual(['TRUCO', 'SEIS', 'NOVE', 'DOZE']);
+    expect([6, 12, 18, 24].map((v) => stepValue(v, ladder))).toEqual([3, 6, 9, 12]);
+    expect(stepValue(3, matchRules(fake([{ id: 'TRUCO_UNICO' }])).variant.trucoLadder!)).toBe(3);
+    expect([3, 6, 9, 12].map((v) => stepValue(v))).toEqual([3, 6, 9, 12]);
     const e = eng(fake([{ id: 'TRUCO_DOBRADO' }]));
     const seat = e.actor()!;
     e.act(seat, { type: 'truco' });

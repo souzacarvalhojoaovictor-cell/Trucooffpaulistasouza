@@ -46,7 +46,7 @@ export interface Variant {
   noSignals?: boolean;
   /** SEM_TRUCO */
   noTruco?: boolean;
-  /** TRUCO_DOBRADO: [1, 6, 12]. Padrão [1, 3, 6, 9, 12]. */
+  /** TRUCO_DOBRADO: [1, 6, 12, 18, 24]. Padrão [1, 3, 6, 9, 12]. */
   trucoLadder?: number[];
   /** MAO_DE_FERRO_SEMPRE */
   ferroAlways?: boolean;
@@ -286,6 +286,12 @@ export function teamOf(seat: Seat): TeamId {
 export function nextValue(v: number, ladder: number[] = DEFAULT_LADDER): number | null {
   const i = ladder.indexOf(v);
   return i >= 0 && i < ladder.length - 1 ? ladder[i + 1] : null;
+}
+
+/** Degrau do pedido na escada padrão (3/6/9/12), para escolher animação/som: no dobrado, o TRUCO (6) é degrau 3. */
+export function stepValue(v: number, ladder: number[] = DEFAULT_LADDER): number {
+  const i = ladder.indexOf(v);
+  return i >= 1 ? DEFAULT_LADDER[Math.min(i, DEFAULT_LADDER.length - 1)] : v;
 }
 
 /** Nome do pedido. No truco dobrado: TRUCO vale 6 e SEIS vale 12. */

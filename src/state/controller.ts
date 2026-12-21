@@ -15,6 +15,7 @@ import { makeRng, pick, randomSeed, type Rng } from '../engine/rng';
 import {
   teamOf,
   valueName,
+  stepValue,
   type Action,
   type ChatEvent,
   type GameConfig,
@@ -1438,23 +1439,25 @@ export class MatchController {
       case 'raise': {
         if (ev.seat === 1 && this.cfg.rival) this.rivalSay('truco', 400, 0.5);
         const word = valueName(ev.value, v.variant.trucoLadder);
+        // pedido 84: a animação/som seguem o pedido (TRUCO, SEIS…), não o valor da fase
+        const step = stepValue(ev.value, v.variant.trucoLadder);
         // a animação toca primeiro, sozinha; só depois corre o tempo e aparece a resposta
         const reduced = this.cfg.settings.reducedEffects;
         const shout = this.players[ev.seat]?.look?.shout ?? 'shout:classico';
         // pedido 82: Fundador e Primeira Dama têm coreografia mais longa
         const extra = reduced ? 0 : { padrao: 0, fundador: 250, dama: 450 }[shoutStructure(itemById(shout))];
-        const dur = (reduced ? 1000 : ev.value >= 12 ? 2500 : ev.value >= 9 ? 2100 : ev.value >= 6 ? 1900 : 1500) + extra;
-        this.banner = { id: ++this.idc, value: ev.value, text: `${word}!`, seat: ev.seat, until: Date.now() + dur, shout };
+        const dur = (reduced ? 1000 : step >= 12 ? 2500 : step >= 9 ? 2100 : step >= 6 ? 1900 : 1500) + extra;
+        this.banner = { id: ++this.idc, value: step, text: `${word}!`, seat: ev.seat, until: Date.now() + dur, shout };
         this.holdUntil = Math.max(this.holdUntil, Date.now() + dur);
-        sound.shout(word, ev.value, itemById(shout)?.sfx);
-        const vib = ev.value >= 12 ? [0, 1350, 80, 60, 80, 60, 300] : ev.value >= 9 ? [200, 80, 300] : ev.value >= 6 ? [120, 60, 120] : [0, 340, 70];
+        sound.shout(word, step, itemById(shout)?.sfx);
+        const vib = step >= 12 ? [0, 1350, 80, 60, 80, 60, 300] : step >= 9 ? [200, 80, 300] : step >= 6 ? [120, 60, 120] : [0, 340, 70];
         sound.vibrate(vib);
         if (ev.seat === this.me) {
           s.trucosAsked++;
           this.handFlags.humanAsked = true;
           this.profile.trucoCalls++;
         }
-        if (this.players[ev.seat]?.human && !this.isBot(ev.seat)) this.reactToHumanTruco(ev.value, ev.seat);
+        if (this.players[ev.seat]?.human && !this.isBot(ev.seat)) this.reactToHumanTruco(step, ev.seat);
         if (teamOf(ev.seat) !== this.myTeam) this.profile.trucoFaced++;
         this.later(dur + 50, () => this.emit());
         break;
