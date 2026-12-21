@@ -1,34 +1,28 @@
-# Instruções para o assistente
+# Economia (regras fixas)
+- Sem preâmbulo, sem recapitular, sem narrar passos. Status entre etapas: no máx. 1 linha, só quando mudar de etapa.
+- Relatório final: lista curta. Não repetir o pedido. Não listar arquivos alterados.
+- Não reler arquivo já lido na sessão, a não ser que tenha mudado. Ler só o trecho necessário (offset/limit, grep antes de abrir).
+- Procurar com grep/rg direcionado; nunca varrer o repositório inteiro.
+- Testes: rodar só os testes do que mudou durante o trabalho. Suíte completa + build UMA vez, no final, antes de publicar.
+- Saída de comandos: sempre filtrada (tail -20, grep "fail|error", --silent, --reporter=dot). Nunca despejar log inteiro.
+- Prints: só quando o pedido mandar. Não abrir/olhar os prints gerados, a não ser que o pedido peça conferência visual. Gerar em folha de contato (vários quadros numa imagem) quando possível.
+- Nada de servidor de dev, Playwright ou navegador para conferir coisa que um teste ou leitura de código resolve.
+- Não reescrever arquivo inteiro para mudar pouco: editar só o trecho.
+- Dúvida pequena: decidir pelo mais simples e anotar no relatório; dúvida grande: perguntar antes de gastar.
+- Desempenho: basta não travar (não otimizar FPS).
 
-- Antes de continuar qualquer trabalho neste projeto, leia `docs/especificacoes/` inteiro
-  (README.md primeiro). Ali estão, na íntegra, todas as especificações e ajustes pedidos.
-- Commit ao fim de cada fase e de cada ajuste, com mensagem clara do que mudou.
-- Tag de versão a cada entrega publicada (v1.0 = fim da parte 1; v1.1, v1.2… ajustes; v2.0 = parte 2)
-  e atualizar a lista "Versões" do README.
-- O endereço definitivo é o GitHub Pages deste repositório (o save local é ligado à origem).
-- Testes: `npx vitest run`; build: `npm run build`.
+# Projeto
+- Começo de sessão: ler `docs/ESTADO.md` (estado e prioridades) e `docs/MAPA.md` (onde fica cada coisa).
+  Especificações completas em `docs/especificacoes/` (README é o índice): abrir só a do pedido em questão.
+- Cada pedido novo: salvar o texto na íntegra em `docs/especificacoes/NN-*.md` + linha no índice.
+- Ao fim de cada pedido: atualizar `docs/ESTADO.md` em poucas linhas.
+- Testes: `npx vitest run <arquivos>`; tipos: `npx tsc --noEmit -p .`; build: `npm run build`.
+- Publicar (só com aprovação quando o pedido exigir): subir APP_VERSION em `src/version.ts`, linha em "Versões"
+  do README, build, commit, `git push origin main` e `main:refs/heads/vX.Y.Z` (tags não sobem; a versão vira ramo).
+  O GitHub Pages publica só a partir de main; conferir com `gh run list -L 1`.
+- Commit ao fim de cada fase/ajuste, mensagem clara.
 
-## Regra de esforço de teste (vale por cima dos pedidos anteriores)
-- Mudança pequena (texto, botão, cor, tamanho, esconder/mostrar algo, ajuste de um número):
-  implementar, rodar só os testes dos arquivos afetados e publicar. Sem prints, sem rodar a
-  suíte inteira, sem partidas simuladas.
-- Mudança média (regra nova de jogo, tela nova, IA): testes automatizados do que mudou + a
-  suíte completa UMA vez no final. Prints só da tela nova, no máximo 2–3.
-- Mudança grande (modo novo, online, sistema de economia): testes completos e prints das
-  telas principais.
-- Nunca repetir prints de telas que não mudaram.
-- Nada de revisar visualmente várias vezes a mesma coisa: uma conferência e pronto.
-- Juntar vários ajustes pequenos numa única publicação.
-- Se o usuário pedir explicitamente "com prints" ou "teste a fundo", aí sim.
-- Responder de forma curta: o que mudou e a versão publicada.
-
-## Economia (vale sempre)
-- Não narrar o passo a passo ("vou ver", "agora faço"). Trabalhar em silêncio e, no fim,
-  mandar um relatório curto em português: o que mudou (em tópicos) e a versão publicada.
-  Detalhes só se o usuário pedir.
-- PRINTS: não tirar print nem abrir imagens, a menos que o usuário peça "com prints".
-  Não reiniciar servidor só para tirar print.
-- Testes: seguir a regra de esforço acima (mudança pequena: só testes dos arquivos afetados).
-- Não reler arquivos grandes inteiros quando bastar um trecho.
-- Se algo der erro, tentar resolver; só escrever ao usuário se precisar de uma decisão dele.
-- Desempenho: basta não travar visivelmente; não otimizar além disso sem o usuário pedir.
+# Segurança (sempre)
+- Nenhum token, senha, chave ou código de presente em claro no repositório (só hashes). Nada do scratchpad vai para commit.
+- Nunca alterar saves sem migração; nunca sobrescrever progresso maior com menor.
+- Primeira Dama e Fundador: itens invisíveis/exclusivos para quem não tem (nem em contadores).
