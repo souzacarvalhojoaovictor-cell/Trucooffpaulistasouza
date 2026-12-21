@@ -3,9 +3,10 @@
 Versão no ar: **v1.36.0** (main). Site: GitHub Pages do repositório.
 
 ## Prioridades (pedidos 89–95, nesta ordem)
-0. **Pedido 95 em andamento:** mesa do Fundador por passos (1 centro → 2 borda → 3 moldura), cada um com antes × depois.
-   Passo 1: folha com 1A "Constelação do clube" × 1B "Cofre do clube", esperando a escolha (nada publicado).
-   Pedido 94 publicado na v1.36.0 (placar da Ata, Ver animação nos kits, caixa de presentes, baú) + índice das cartas de kit.
+0. **Mesa do Fundador por passos (pedidos 95–96, ramo `pedido-95-mesa`, nada publicado):** centro 1A "Constelação do clube"
+   ESCOLHIDO (cofre 1B saiu). Passo 2: folha com borda 2A "Madeira celestial" × 2B "Mapa celeste antigo", esperando a
+   escolha; depois passo 3 (moldura). Conceitos só aparecem com as chaves de teste `truco-offline:fund95`/`fund96` no
+   localStorage (`src/ui/fundadorFelt95.tsx`). No mesmo ramo: Placar da Ata com cantos, brasão e rótulo legível (esperando ok).
 1. **Fundador — mesa em passos (pedido 95); resto pausado (pedido 94):** mesa, moldura, verso e nome ficam como na versão publicada. Recusados:
    3 conceitos (`fundador-mesa-conceitos`) e "quiet luxury/old money" (`fundador-mesa-oldmoney`). Próxima tentativa:
    - Direção "céu do clube": feltro de céu noturno azul-meia-noite; constelação no formato do selo do clube se

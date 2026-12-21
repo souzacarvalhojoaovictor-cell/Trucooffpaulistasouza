@@ -4,7 +4,7 @@
  * 1A "Constelação do clube": céu de meia-noite com nebulosa; o selo (coroa sobre cartas cruzadas) em constelação.
  * 1B "Cofre do clube": porta de cofre redonda em ouro envelhecido, brilho vazando pelas frestas.
  */
-import { useId } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 export function felt95(): string | null {
   try {
@@ -318,5 +318,309 @@ function Cofre({ anim }: { anim: boolean }) {
         <stop offset="1" stopColor="#000" stopOpacity="0.6" />
       </radialGradient>
     </svg>
+  );
+}
+
+/* ================================================================== pedido 96: PASSO 2 — só a borda (centro 1A mantido)
+ * Chave de teste 'truco-offline:fund96' = 'A' | 'A2' | 'B' | 'B2' (2 = quadro do brilho/animação).
+ * 2A "Madeira celestial": ébano com marchetaria de estrelas e fases da lua em ouro.
+ * 2B "Mapa celeste antigo": pergaminho escuro com escala de graus, coordenadas, nomes de estrelas e rosas dos ventos. */
+export function border96(): string | null {
+  try {
+    return localStorage.getItem('truco-offline:fund96');
+  } catch {
+    return null;
+  }
+}
+
+export const BAND96 = 20;
+
+function useBox() {
+  const ref = useRef<SVGSVGElement>(null);
+  const [box, setBox] = useState<{ w: number; h: number; r: number } | null>(null);
+  useEffect(() => {
+    const el = ref.current?.parentElement;
+    if (!el) return;
+    const read = () => {
+      const b = el.getBoundingClientRect();
+      const r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 30;
+      setBox({ w: Math.round(b.width), h: Math.round(b.height), r: Math.min(r, 40) });
+    };
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return { ref, box };
+}
+
+const rr = (x: number, y: number, w: number, h: number, r: number) =>
+  `M${x + r} ${y} H${x + w - r} A${r} ${r} 0 0 1 ${x + w} ${y + r} V${y + h - r} A${r} ${r} 0 0 1 ${x + w - r} ${y + h} H${x + r} A${r} ${r} 0 0 1 ${x} ${y + h - r} V${y + r} A${r} ${r} 0 0 1 ${x + r} ${y} Z`;
+
+/** pontos ao longo dos 4 lados retos (sem os cantos), no meio da faixa */
+function along(w: number, h: number, r: number, b: number, step: number) {
+  const out: { x: number; y: number; side: 't' | 'r' | 'b' | 'l' }[] = [];
+  const m = b / 2;
+  const run = (len: number, f: (t: number) => void) => {
+    const n = Math.max(1, Math.floor((len - 2 * r - 24) / step));
+    const s = (len - 2 * r - 24) / n;
+    for (let i = 0; i <= n; i++) f(r + 12 + i * s);
+  };
+  run(w, (t) => out.push({ x: t, y: m, side: 't' }));
+  run(w, (t) => out.push({ x: w - t, y: h - m, side: 'b' }));
+  run(h, (t) => out.push({ x: w - m, y: t, side: 'r' }));
+  run(h, (t) => out.push({ x: m, y: h - t, side: 'l' }));
+  return out;
+}
+
+export function Border96({ v }: { v: string }) {
+  const { ref, box } = useBox();
+  return (
+    <svg ref={ref} className={`b96 b96-${v[0].toLowerCase()}`} width="100%" height="100%" viewBox={box ? `0 0 ${box.w} ${box.h}` : '0 0 10 10'} aria-hidden>
+      {box && (v.startsWith('A') ? <Madeira {...box} anim={v.endsWith('2')} /> : <Mapa {...box} anim={v.endsWith('2')} />)}
+    </svg>
+  );
+}
+
+function Star4({ s = 6, fill }: { s?: number; fill: string }) {
+  const k = s * 0.22;
+  return <path d={`M0 ${-s} L${k} ${-k} L${s} 0 L${k} ${k} L0 ${s} L${-k} ${k} L${-s} 0 L${-k} ${-k} Z`} fill={fill} stroke="#1a0c04" strokeWidth="0.5" />;
+}
+
+/* ------------------------------------------------------------------ 2A */
+function Madeira({ w, h, r, anim }: { w: number; h: number; r: number; anim: boolean }) {
+  const u = useId().replace(/:/g, '');
+  const B = BAND96;
+  const ring = rr(0, 0, w, h, r) + ' ' + rr(B, B, w - 2 * B, h - 2 * B, Math.max(4, r - B));
+  const pts = along(w, h, r, B, 30);
+  // marchetaria: estrela, lua, estrelinha, lua… (fases em sequência ao longo da volta)
+  const phases = [0.3, 0.5, 0.72, 1, 0.72, 0.5, 0.3];
+  let ph = 0;
+  // cantos chanfrados (meia-esquadria): faixas horizontais e verticais com veio em direções diferentes
+  const hClip = `M0 0 H${w} L${w - B} ${B} H${B} Z M0 ${h} H${w} L${w - B} ${h - B} H${B} Z`;
+  const vClip = `M0 0 L${B} ${B} V${h - B} L0 ${h} Z M${w} 0 L${w - B} ${B} V${h - B} L${w} ${h} Z`;
+  return (
+    <>
+      <defs>
+        <clipPath id={`ring${u}`}>
+          <path d={ring} clipRule="evenodd" fillRule="evenodd" />
+        </clipPath>
+        <clipPath id={`hc${u}`}><path d={hClip} /></clipPath>
+        <clipPath id={`vc${u}`}><path d={vClip} /></clipPath>
+        <filter id={`grH${u}`} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.008 0.32" numOctaves="3" seed="11" />
+          <feColorMatrix values="0.34 0 0 0 0.02  0.15 0 0 0 0.008  0.08 0 0 0 0.004  0 0 0 0 1" />
+        </filter>
+        <filter id={`grV${u}`} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.32 0.008" numOctaves="3" seed="5" />
+          <feColorMatrix values="0.34 0 0 0 0.02  0.15 0 0 0 0.008  0.08 0 0 0 0.004  0 0 0 0 1" />
+        </filter>
+        <linearGradient id={`g${u}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fff0bd" />
+          <stop offset="0.45" stopColor="#d9b45e" />
+          <stop offset="1" stopColor="#8a6418" />
+        </linearGradient>
+        <radialGradient id={`pearl${u}`} cx="38%" cy="32%" r="75%">
+          <stop offset="0" stopColor="#fffaf0" />
+          <stop offset="0.45" stopColor="#e4e2f2" />
+          <stop offset="0.75" stopColor="#c9d8e6" />
+          <stop offset="1" stopColor="#9aa6c8" />
+        </radialGradient>
+        <linearGradient id={`shade${u}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.16" />
+          <stop offset="0.5" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.35" />
+        </linearGradient>
+        <filter id={`fl${u}`} x="-100%" y="-100%" width="300%" height="300%">
+          <feGaussianBlur stdDeviation="1.6" />
+        </filter>
+        <filter id={`in${u}`} x="-10%" y="-10%" width="120%" height="120%">
+          <feGaussianBlur stdDeviation="4" />
+        </filter>
+      </defs>
+      {/* sombra da borda caindo para dentro do feltro */}
+      <path d={rr(B - 2, B - 2, w - 2 * B + 4, h - 2 * B + 4, Math.max(4, r - B + 2))} fill="none" stroke="#000" strokeWidth="8" opacity="0.6" filter={`url(#in${u})`} />
+      <g clipPath={`url(#ring${u})`}>
+        <rect width={w} height={h} fill="#1a0b05" />
+        <g clipPath={`url(#hc${u})`}><rect width={w} height={h} filter={`url(#grH${u})`} /></g>
+        <g clipPath={`url(#vc${u})`}><rect width={w} height={h} filter={`url(#grV${u})`} /></g>
+        {/* juntas da meia-esquadria */}
+        <g stroke="#0a0402" strokeWidth="0.8" opacity="0.8">
+          <line x1="0" y1="0" x2={B} y2={B} /><line x1={w} y1="0" x2={w - B} y2={B} />
+          <line x1="0" y1={h} x2={B} y2={h - B} /><line x1={w} y1={h} x2={w - B} y2={h - B} />
+        </g>
+        <rect width={w} height={h} fill={`url(#shade${u})`} />
+      </g>
+      {/* filetes de ouro embutidos (externo e interno) */}
+      <path d={rr(3, 3, w - 6, h - 6, r - 3)} fill="none" stroke={`url(#g${u})`} strokeWidth="1" />
+      <path d={rr(B - 3, B - 3, w - 2 * B + 6, h - 2 * B + 6, Math.max(4, r - B + 3))} fill="none" stroke={`url(#g${u})`} strokeWidth="1" />
+      <path d={rr(B, B, w - 2 * B, h - 2 * B, Math.max(4, r - B))} fill="none" stroke="#d1aa55" strokeWidth="1.6" />
+      <path d={rr(0.5, 0.5, w - 1, h - 1, r)} fill="none" stroke="#000" strokeWidth="1" />
+      {/* incrustações */}
+      {pts.map((p, i) => {
+        const kind = i % 3;
+        if (kind === 1) {
+          const f = phases[ph++ % phases.length];
+          return (
+            <g key={i} transform={`translate(${p.x} ${p.y})`}>
+              <circle r="4.2" fill={`url(#g${u})`} stroke="#1a0c04" strokeWidth="0.5" />
+              {f < 1 && <circle cx={-8.6 * f} r="4.4" fill="#1d0d06" />}
+              <circle r="4.2" fill="none" stroke="#d1aa55" strokeWidth="0.5" opacity="0.55" />
+              {f === 1 && <circle r="2.6" fill="none" stroke="#fff4cf" strokeWidth="0.5" opacity="0.6" />}
+            </g>
+          );
+        }
+        const tw = kind === 0 && i % 2 === 0;
+        return (
+          <g key={i} transform={`translate(${p.x} ${p.y})`} className={tw ? 'b96-tw' : ''} style={{ animationDelay: `-${(i * 0.73) % 4}s` }}>
+            {kind === 0 ? <Star4 s={5.6} fill={`url(#g${u})`} /> : <circle r="1.3" fill="#f0d98c" />}
+            {(tw || (anim && i % 6 === 0)) && (
+              <g className="b96-flare" opacity={anim ? 1 : undefined}>
+                <circle r="5" fill="#fff4cf" opacity="0.55" filter={`url(#fl${u})`} />
+                <path d="M0 -9 L0.6 -0.6 L9 0 L0.6 0.6 L0 9 L-0.6 0.6 L-9 0 L-0.6 -0.6 Z" fill="#fffbe8" />
+              </g>
+            )}
+          </g>
+        );
+      })}
+      {/* cantos: lua cheia de madrepérola num aro de ouro, com estrelinhas */}
+      {[[B * 0.85, B * 0.85, 0], [w - B * 0.85, B * 0.85, 90], [w - B * 0.85, h - B * 0.85, 180], [B * 0.85, h - B * 0.85, 270]].map(([x, y, d], i) => (
+        <g key={i} transform={`translate(${x} ${y}) rotate(${d})`}>
+          <circle r="11.5" fill="#000" opacity="0.5" filter={`url(#fl${u})`} />
+          <circle r="10.5" fill={`url(#g${u})`} stroke="#1a0c04" strokeWidth="0.6" />
+          <circle r="8.2" fill={`url(#pearl${u})`} />
+          <circle cx="2.2" cy="-1.6" r="1.6" fill="#b9c0d8" opacity="0.6" />
+          <circle cx="-2.4" cy="2.2" r="1.1" fill="#b9c0d8" opacity="0.5" />
+          <circle cx="-1" cy="-3.4" r="0.8" fill="#b9c0d8" opacity="0.5" />
+          <path d="M-5.5 -5.5 A8 8 0 0 1 3 -7.6" fill="none" stroke="#fff" strokeWidth="1" opacity="0.8" />
+          {[30, 60].map((a) => (
+            <g key={a} transform={`rotate(${a}) translate(0 -15.5)`}>
+              <Star4 s={2.6} fill="#f0d98c" />
+            </g>
+          ))}
+        </g>
+      ))}
+      {anim && <path className="b96-sweep" d={rr(1.5, 1.5, w - 3, h - 3, r - 1.5)} fill="none" stroke="#fff8dc" strokeWidth="2.2" strokeDasharray={`60 ${2 * (w + h)}`} strokeDashoffset={-w * 0.45} opacity="0.85" filter={`url(#fl${u})`} />}
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ 2B */
+const STARS = ['Polaris', 'Vega', 'Sirius', 'Capella', 'Rigel', 'Altair', 'Antares', 'Regulus', 'Deneb', 'Spica', 'Arcturus', 'Aldebaran'];
+
+function Rosa({ u, spin }: { u: string; spin: number }) {
+  const pt = (a: number, L: number, wd: number, light: string, dark: string, key: string) => (
+    <g key={key} transform={`rotate(${a})`}>
+      <path d={`M0 0 L0 ${-L} L${wd} ${-wd} Z`} fill={light} stroke="#1a1206" strokeWidth="0.4" />
+      <path d={`M0 0 L0 ${-L} L${-wd} ${-wd} Z`} fill={dark} stroke="#1a1206" strokeWidth="0.4" />
+    </g>
+  );
+  return (
+    <g>
+      <circle r="17" fill="#2a1e0c" opacity="0.85" />
+      <circle r="16" fill="none" stroke="#c9a04a" strokeWidth="0.8" />
+      <circle r="13.5" fill="none" stroke="#c9a04a" strokeWidth="0.5" strokeDasharray="0.6 1.4" />
+      <g transform={`rotate(${spin})`}>
+        {[45, 135, 225, 315].map((a) => pt(a, 9, 2.4, '#e9d6a0', '#8a6a2a', `s${a}`))}
+        {[90, 180, 270].map((a) => pt(a, 15, 3.2, '#f6e6b4', '#a07a30', `l${a}`))}
+        {pt(0, 15.5, 3.4, '#e0314d', '#7a0a1c', 'n')}
+        <circle r="2.2" fill={`url(#gB${u})`} stroke="#1a1206" strokeWidth="0.4" />
+      </g>
+    </g>
+  );
+}
+
+function Mapa({ w, h, r, anim }: { w: number; h: number; r: number; anim: boolean }) {
+  const u = useId().replace(/:/g, '');
+  const B = BAND96;
+  const ring = rr(0, 0, w, h, r) + ' ' + rr(B, B, w - 2 * B, h - 2 * B, Math.max(4, r - B));
+  const inner = rr(B, B, w - 2 * B, h - 2 * B, Math.max(4, r - B));
+  // escala de graus na beirada de dentro (faixas alternadas tinta/pergaminho)
+  const scale = rr(B - 4, B - 4, w - 2 * B + 8, h - 2 * B + 8, Math.max(4, r - B + 4));
+  const lab = along(w, h, r, B, 52);
+  return (
+    <>
+      <defs>
+        <clipPath id={`ring${u}`}>
+          <path d={ring} clipRule="evenodd" fillRule="evenodd" />
+        </clipPath>
+        <filter id={`mot${u}`} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="4" seed="21" />
+          <feColorMatrix values="0 0 0 0.5 0.13  0 0 0 0.38 0.09  0 0 0 0.2 0.04  0 0 0 0 1" />
+        </filter>
+        <linearGradient id={`gB${u}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fff0bd" />
+          <stop offset="0.5" stopColor="#d1aa55" />
+          <stop offset="1" stopColor="#7a5a1e" />
+        </linearGradient>
+        <radialGradient id={`burn${u}`} cx="50%" cy="50%" r="72%">
+          <stop offset="0.82" stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.55" />
+        </radialGradient>
+        <filter id={`in${u}`} x="-10%" y="-10%" width="120%" height="120%">
+          <feGaussianBlur stdDeviation="4" />
+        </filter>
+        <filter id={`gl${u}`} x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="2" />
+        </filter>
+        <linearGradient id={`sw${u}`} x1="0" y1="0" x2="1" y2="0.4">
+          <stop offset="0.35" stopColor="#fff4cf" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#fff4cf" stopOpacity="0.45" />
+          <stop offset="0.65" stopColor="#fff4cf" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d={rr(B - 2, B - 2, w - 2 * B + 4, h - 2 * B + 4, Math.max(4, r - B + 2))} fill="none" stroke="#000" strokeWidth="8" opacity="0.55" filter={`url(#in${u})`} />
+      <g clipPath={`url(#ring${u})`}>
+        <rect width={w} height={h} filter={`url(#mot${u})`} />
+        <rect width={w} height={h} fill={`url(#burn${u})`} />
+        {/* faixa de graus */}
+        <path d={scale} fill="none" stroke="#e8d6a8" strokeWidth="4" />
+        <path d={scale} fill="none" stroke="#1a1206" strokeWidth="4" strokeDasharray="6 6" />
+        <path d={rr(B - 6, B - 6, w - 2 * B + 12, h - 2 * B + 12, Math.max(4, r - B + 6))} fill="none" stroke="#1a1206" strokeWidth="0.6" />
+        {/* meridianos riscados na faixa (tracejado fino) */}
+        <path d={rr(6, 6, w - 12, h - 12, r - 6)} fill="none" stroke="#c9a04a" strokeWidth="0.5" strokeDasharray="1 2.5" opacity="0.8" />
+        {anim && <rect width={w} height={h} fill={`url(#sw${u})`} />}
+      </g>
+      <path d={rr(0.6, 0.6, w - 1.2, h - 1.2, r)} fill="none" stroke="#c9a04a" strokeWidth="1.2" />
+      <path d={rr(2.6, 2.6, w - 5.2, h - 5.2, r - 2)} fill="none" stroke="#1a1206" strokeWidth="0.8" />
+      <path d={inner} fill="none" stroke="#c9a04a" strokeWidth="1.2" />
+      {/* coordenadas e nomes de estrelas em letra antiga */}
+      {lab.map((p, i) => {
+        const rot = p.side === 't' ? 0 : p.side === 'b' ? 180 : p.side === 'r' ? 90 : -90;
+        const deg = `${(i * 15) % 360}°`;
+        const name = STARS[i % STARS.length];
+        return (
+          <g key={i} transform={`translate(${p.x} ${p.y - (p.side === 't' ? 1 : p.side === 'b' ? -1 : 0)}) rotate(${rot})`}>
+            {i % 2 === 0 ? (
+              <text y="2.4" textAnchor="middle" fontFamily="Georgia, 'Times New Roman', serif" fontSize="7" letterSpacing="0.4" fill="#e9d6a0">
+                {deg}
+              </text>
+            ) : (
+              <g>
+                <path d="M-1 -5 L-0.3 -3.3 L1.5 -3 L0.1 -1.9 L0.5 0 L-1 -1 L-2.5 0 L-2.1 -1.9 L-3.5 -3 L-1.7 -3.3 Z" transform="translate(-18 4) scale(0.9)" fill="#f0d98c" />
+                <text y="2.6" textAnchor="middle" fontFamily="'Playfair Display', Georgia, serif" fontStyle="italic" fontSize="7.6" fill="#f3e2b0">
+                  {name}
+                </text>
+              </g>
+            )}
+          </g>
+        );
+      })}
+      {/* cartela de baixo: o nome do mapa */}
+      <g transform={`translate(${w / 2} ${h - B / 2})`}>
+        <path d="M-58 -7 H58 L64 0 L58 7 H-58 L-64 0 Z" fill="#e9d6a0" stroke="#1a1206" strokeWidth="0.8" />
+        <path d="M-55 -5 H55 L60 0 L55 5 H-55 L-60 0 Z" fill="none" stroke="#7a5a1e" strokeWidth="0.5" />
+        <text y="2.6" textAnchor="middle" fontFamily="'Playfair Display', Georgia, serif" fontSize="7.4" letterSpacing="1.2" fill="#1a1206" fontWeight="700">
+          MAPPA CLUBIS · MMXXVI
+        </text>
+      </g>
+      {/* rosas dos ventos nos cantos */}
+      {[[B, B], [w - B, B], [w - B, h - B], [B, h - B]].map(([x, y], i) => (
+        <g key={i} transform={`translate(${x} ${y})`} className="b96-rose">
+          {anim && <circle r="17" fill="#ffe3a0" opacity="0.35" filter={`url(#gl${u})`} />}
+          <Rosa u={u} spin={anim ? 22 : 0} />
+        </g>
+      ))}
+    </>
   );
 }

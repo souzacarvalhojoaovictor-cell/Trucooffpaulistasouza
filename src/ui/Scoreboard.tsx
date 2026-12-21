@@ -3,6 +3,7 @@
  * animação ao pontuar (raro+), na mão de 11 (épico+), efeito contínuo e cena de vitória (lendário+).
  * Os nomes continuam vindo dos Times. Só transform/opacity nas animações.
  */
+import { FundadorBoardFx } from './fundadorArt';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { itemById } from '../state/catalog';
 import { DamaBoardFx } from './damaArt';
@@ -57,6 +58,7 @@ export function Scoreboard({ board = 'board:madeira', us, them, usName, themName
     <div className={`scorebar ${fx} bd-l${lvl} ${at11 ? 'at11' : ''} ${won && lvl >= 4 ? 'won' : ''}`}>
       {lvl >= 4 && <i className="bd-fx" aria-hidden />}
       {fx === 'bd-dama' && <DamaBoardFx />}
+      {fx === 'bd-fundador' && <FundadorBoardFx />}
       {cell('us', usName, usCls, us)}
       <div className="score-mid">{mid}</div>
       {cell('them', themName, themCls, them)}

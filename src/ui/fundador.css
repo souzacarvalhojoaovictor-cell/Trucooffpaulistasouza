@@ -1489,3 +1489,34 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 .fundador-table.f95-on :is(.fund-felt, .fund-lamp, .fund-lamp-core, .fund-sweep, .fund-mote) { display: none; }
 .f95 .f95-tw { animation: f95-tw 4.5s ease-in-out infinite; }
 @keyframes f95-tw { 50% { opacity: 0.2; } }
+/* pedido 96 (conceito, só com a chave de teste): borda nova da mesa do Fundador */
+.fundador-table.b96-on :is(.fund-wood, .fund-inlay, .fund-filet, .fund-orn, .fund-plaque) { display: none; }
+.fundador-table .b96 { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; overflow: visible; }
+.fundador-table.b96-on .f95 { left: 18px; top: 18px; width: calc(100% - 36px); height: calc(100% - 36px); }
+.felt:has(.b96-on) { border-width: 0; border-radius: 34px; box-shadow: 0 0 0 1px #000, 0 10px 24px rgba(0, 0, 0, 0.6); }
+.b96 .b96-tw { animation: b96-tw 4s ease-in-out infinite; transform-box: fill-box; }
+.b96 .b96-tw .b96-flare { opacity: 0; animation: b96-flare 4s ease-in-out infinite; animation-delay: inherit; }
+@keyframes b96-tw { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+@keyframes b96-flare { 0%, 70%, 100% { opacity: 0; } 82% { opacity: 1; } }
+
+/* pedido 96: Placar da Ata — filigrana nos cantos, brasão no topo e rótulo "FUNDADORES" legível no papel */
+.scorebar.bd-fundador { position: relative; overflow: visible; }
+.bd-fundador .fb-corner { position: absolute; width: 15px; height: 15px; z-index: 2; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6)); }
+.bd-fundador .fb-corner.tl { left: 3px; top: 3px; }
+.bd-fundador .fb-corner.tr { right: 3px; top: 3px; transform: scaleX(-1); }
+.bd-fundador .fb-corner.bl { left: 3px; bottom: 3px; transform: scaleY(-1); }
+.bd-fundador .fb-corner.br { right: 3px; bottom: 3px; transform: scale(-1, -1); }
+.bd-fundador .fb-crest { position: absolute; left: 50%; top: -9px; width: 50px; height: 25px; margin-left: -25px; z-index: 3; pointer-events: none; overflow: visible; filter: drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, 0.7)); }
+.bd-fundador .score small.team-fundador {
+  background:
+    linear-gradient(100deg, transparent 0 40%, rgba(255, 240, 190, 0.9) 48%, transparent 56%) 0 0 / 260% 100% no-repeat,
+    linear-gradient(180deg, #b8862a, #7a520c 55%, #5a3a06);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: 0.35px #2a1a04;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  filter: drop-shadow(0 0.6px 0 rgba(255, 248, 225, 0.95));
+}
+.bd-fundador .score small.team-fundador::after { background: #b8862a; }
+.bd-fundador .score-mid { padding-top: 7px; }

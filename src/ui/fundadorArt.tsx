@@ -5,7 +5,7 @@
  * e "FUNDADOR · MMXXVI" em volta. Todo SVG usa ids únicos por instância (useId).
  * Animações só com transform/opacity/stroke-dashoffset.
  */
-import { Felt95, felt95 } from './fundadorFelt95';
+import { Border96, border96, Felt95, felt95 } from './fundadorFelt95';
 import { useId } from 'react';
 import type React from 'react';
 
@@ -299,8 +299,9 @@ function TableCorner() {
  *  flutuando no facho; o brilho passando no centro continua. */
 export function FundadorTableFx() {
   const f95 = felt95();
+  const b96 = border96();
   return (
-    <div className={`tbfx fundador-table ${f95 ? 'f95-on' : ''}`} aria-hidden>
+    <div className={`tbfx fundador-table ${f95 ? 'f95-on' : ''} ${b96 ? 'b96-on' : ''}`} aria-hidden>
       <i className="fund-felt" />
       {f95 && <Felt95 v={f95} />}
       <i className="fund-lamp" />
@@ -326,6 +327,7 @@ export function FundadorTableFx() {
         FUNDADO EM 2026
         <i />
       </span>
+      {b96 && <Border96 v={b96} />}
     </div>
   );
 }
@@ -377,6 +379,68 @@ export function FundadorFrameFx() {
       <i className="fund-frame-seal" aria-hidden>
         <WaxSeal size={64} label={false} />
       </i>
+    </>
+  );
+}
+
+/** Pedido 96: Placar da Ata incrementado (um degrau abaixo do da Primeira Dama): filigrana de ouro nos
+ *  cantos e um brasão pequeno no topo (escudo azul com coroa sobre cartas cruzadas). */
+export function FundadorBoardFx() {
+  const u = useId().replace(/:/g, '');
+  return (
+    <>
+      {(['tl', 'tr', 'bl', 'br'] as const).map((c) => (
+        <svg key={c} className={`fb-corner ${c}`} viewBox="0 0 20 20" aria-hidden>
+          <defs>
+            <linearGradient id={`fc${u}${c}`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#fff2c0" />
+              <stop offset="0.5" stopColor="#d1aa55" />
+              <stop offset="1" stopColor="#7a5a1e" />
+            </linearGradient>
+          </defs>
+          <path d="M2 17 V6 Q2 2 6 2 H17" fill="none" stroke={`url(#fc${u}${c})`} strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M5.5 13 V8 Q5.5 5.5 8 5.5 H13" fill="none" stroke={`url(#fc${u}${c})`} strokeWidth="0.9" strokeLinecap="round" />
+          <path d="M8 8 q3 -1 4 2 q-3 1 -4 -2 Z" fill={`url(#fc${u}${c})`} />
+          <circle cx="17.5" cy="2" r="1.3" fill={`url(#fc${u}${c})`} />
+          <circle cx="2" cy="17.5" r="1.3" fill={`url(#fc${u}${c})`} />
+        </svg>
+      ))}
+      <svg className="fb-crest" viewBox="-30 -16 60 30" aria-hidden>
+        <defs>
+          <linearGradient id={`fg${u}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#fff2c0" />
+            <stop offset="0.45" stopColor="#d9b45e" />
+            <stop offset="1" stopColor="#7a5a1e" />
+          </linearGradient>
+          <linearGradient id={`fn${u}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#24306a" />
+            <stop offset="1" stopColor="#0a1024" />
+          </linearGradient>
+        </defs>
+        {/* ramos finos dos dois lados */}
+        <g fill="none" stroke={`url(#fg${u})`} strokeWidth="0.9" strokeLinecap="round">
+          <path d="M-9 6 C-15 6 -21 4 -28 6" />
+          <path d="M9 6 C15 6 21 4 28 6" />
+        </g>
+        <g fill={`url(#fg${u})`}>
+          {[-14, -19, -24].map((x) => (
+            <path key={x} d={`M${x} 5.4 q2 -3 4 -2 q-2 2.4 -4 2 Z`} />
+          ))}
+          {[14, 19, 24].map((x) => (
+            <path key={x} d={`M${x} 5.4 q-2 -3 -4 -2 q2 2.4 4 2 Z`} />
+          ))}
+        </g>
+        {/* escudo */}
+        <path d="M-8.5 -6 H8.5 V2 C8.5 8 4 11 0 12.5 C-4 11 -8.5 8 -8.5 2 Z" fill={`url(#fn${u})`} stroke={`url(#fg${u})`} strokeWidth="1.4" />
+        <g fill={`url(#fg${u})`}>
+          <rect x="-4.6" y="0" width="4" height="6.2" rx="0.6" transform="rotate(-16 -2.6 3)" />
+          <rect x="0.6" y="0" width="4" height="6.2" rx="0.6" transform="rotate(16 2.6 3)" />
+        </g>
+        <circle cx="0" cy="8" r="1.4" fill="#a3122c" />
+        {/* coroa */}
+        <path d="M-6.5 -7 L-7.5 -13 L-3.5 -10 L0 -15 L3.5 -10 L7.5 -13 L6.5 -7 Z" fill={`url(#fg${u})`} stroke="#5a3a0c" strokeWidth="0.5" />
+        <circle cx="0" cy="-10.5" r="1" fill="#e0314d" />
+      </svg>
     </>
   );
 }
