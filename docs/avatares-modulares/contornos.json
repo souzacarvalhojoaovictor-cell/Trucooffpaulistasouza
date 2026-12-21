@@ -1,0 +1,82 @@
+{
+  "redondo": {
+    "topo": 98,
+    "queixo": 350,
+    "temples": {
+      "y": 196,
+      "meiaLargura": 116
+    },
+    "cheeks": {
+      "y": 258,
+      "meiaLargura": 122
+    },
+    "jaw": {
+      "y": 318,
+      "meiaLargura": 93
+    }
+  },
+  "oval": {
+    "topo": 88,
+    "queixo": 362,
+    "temples": {
+      "y": 196,
+      "meiaLargura": 98
+    },
+    "cheeks": {
+      "y": 258,
+      "meiaLargura": 100
+    },
+    "jaw": {
+      "y": 318,
+      "meiaLargura": 79
+    }
+  },
+  "longo": {
+    "topo": 72,
+    "queixo": 374,
+    "temples": {
+      "y": 196,
+      "meiaLargura": 86
+    },
+    "cheeks": {
+      "y": 258,
+      "meiaLargura": 86
+    },
+    "jaw": {
+      "y": 318,
+      "meiaLargura": 82
+    }
+  },
+  "quadrado": {
+    "topo": 90,
+    "queixo": 356,
+    "temples": {
+      "y": 196,
+      "meiaLargura": 110
+    },
+    "cheeks": {
+      "y": 258,
+      "meiaLargura": 112
+    },
+    "jaw": {
+      "y": 318,
+      "meiaLargura": 110
+    }
+  },
+  "coracao": {
+    "topo": 88,
+    "queixo": 366,
+    "temples": {
+      "y": 196,
+      "meiaLargura": 118
+    },
+    "cheeks": {
+      "y": 258,
+      "meiaLargura": 106
+    },
+    "jaw": {
+      "y": 318,
+      "meiaLargura": 61
+    }
+  }
+}

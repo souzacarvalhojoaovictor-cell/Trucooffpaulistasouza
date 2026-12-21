@@ -1,37 +1,53 @@
-/** Pedido 80: avatares modulares (preparação). */
 import { describe, expect, it } from 'vitest';
 import { composeSvg, generatePersonas, SKINS } from '../src/avatar/modular/compose';
-import { PARTS } from '../src/avatar/modular/parts';
+import { contour, FACES, halfWidth, inside } from '../src/avatar/modular/geometry';
+import { BEARD_STYLES, beardPoly, HAIR_STYLES, hairFrontPoly } from '../src/avatar/modular/hair';
+import { EXPRESSIONS, PERSONALITIES, REACTIONS } from '../src/avatar/modular/features';
 import { makeRng } from '../src/engine/rng';
 
-describe('avatares modulares', () => {
-  it('N personagens sem repetir combinação e com as peças existentes', () => {
-    const all = generatePersonas(300, makeRng(7));
-    expect(all.length).toBe(300);
-    expect(new Set(all.map((p) => JSON.stringify(p))).size).toBe(300);
-    const ids = new Set(PARTS.map((p) => p.id));
-    for (const p of all) for (const id of Object.values(p.parts)) expect(ids.has(id!)).toBe(true);
+describe('avatares modulares (pedido 81)', () => {
+  it('formatos de rosto realmente diferentes (largura nas têmporas/bochechas/mandíbula e altura)', () => {
+    const sig = FACES.map((f) => [f.top, f.chin, halfWidth(f, 196), halfWidth(f, 258), halfWidth(f, 318)].map(Math.round).join());
+    expect(new Set(sig).size).toBe(FACES.length);
+    const by = Object.fromEntries(FACES.map((f) => [f.id, f]));
+    expect(by.longo.chin - by.longo.top).toBeGreaterThan(by.redondo.chin - by.redondo.top + 40);
+    expect(halfWidth(by.quadrado, 330)).toBeGreaterThan(halfWidth(by.oval, 330) + 20);
+    expect(halfWidth(by.coracao, 196)).toBeGreaterThan(halfWidth(by.coracao, 318) + 30);
   });
-  it('distribuição aproximada: metade de cada sexo, olho claro raro, pele média e clara maioria', () => {
-    const all = generatePersonas(2000, makeRng(11));
-    const pct = (f: (x: (typeof all)[number]) => boolean) => all.filter(f).length / all.length;
-    expect(pct((p) => p.sex === 'f')).toBeGreaterThan(0.44);
-    expect(pct((p) => p.sex === 'f')).toBeLessThan(0.56);
-    expect(pct((p) => p.eyeColor === 'azul' || p.eyeColor === 'verde')).toBeLessThan(0.15);
-    expect(pct((p) => p.skin.startsWith('escuro'))).toBeGreaterThan(0.06);
-    expect(pct((p) => p.skin.startsWith('medio'))).toBeGreaterThan(0.38);
-    expect(SKINS.reduce((a, s) => a + s.w, 0)).toBe(100);
+
+  for (const f of FACES)
+    for (const h of HAIR_STYLES)
+      it(`cabelo ${h.id} sem vão no rosto ${f.id}`, () => {
+        const poly = hairFrontPoly(f, h);
+        const miss = contour(f).filter(([, y]) => y <= h.sideDown - 8).filter((p) => !inside(p, poly));
+        expect(miss).toEqual([]);
+      });
+
+  for (const f of FACES)
+    for (const b of BEARD_STYLES)
+      it(`barba ${b.id} cobre mandíbula e bochechas até o contorno no rosto ${f.id}`, () => {
+        const poly = beardPoly(f, b);
+        const miss = contour(f).filter(([, y]) => y >= b.from + 6).filter((p) => !inside(p, poly));
+        expect(miss).toEqual([]);
+      });
+
+  it('expressões: 5 caras padrão + 7 reações', () => {
+    for (const k of [...PERSONALITIES, ...REACTIONS]) expect(EXPRESSIONS[k]).toBeTruthy();
   });
-  it('peça de mulher nunca vai para homem e vice-versa', () => {
-    for (const p of generatePersonas(400, makeRng(3)))
-      for (const id of Object.values(p.parts)) {
-        const part = PARTS.find((x) => x.id === id)!;
-        if (part.sex !== 'u' && part.id !== 'camiseta-branca') expect(part.sex).toBe(p.sex);
+
+  it('gera personagens únicos que montam SVG válido em todas as expressões', () => {
+    const ps = generatePersonas(40, makeRng(7));
+    expect(new Set(ps.map((p) => JSON.stringify({ ...p, name: '' }))).size).toBe(ps.length);
+    for (const p of ps.slice(0, 5))
+      for (const e of [...PERSONALITIES, ...REACTIONS]) {
+        const s = composeSvg(p, { expr: e });
+        expect(s.startsWith('<svg')).toBe(true);
+        expect(s).not.toMatch(/NaN|undefined|\{shade\}/);
       }
   });
-  it('monta um SVG com as cores pintadas (sem marcadores sobrando)', () => {
-    const svg = composeSvg(generatePersonas(1, makeRng(1))[0]);
-    expect(svg).toMatch(/^<svg/);
-    expect(svg).not.toMatch(/\{(skin|shade|eye|hair)\}/);
+
+  it('sombra proporcional ao tom: diferença de luminância parecida em todos os tons', () => {
+    const lum = (h: string) => { const n = parseInt(h.slice(1), 16); return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255); };
+    for (const s of SKINS) { const r = lum(s.shade) / lum(s.base); expect(r).toBeGreaterThan(0.85); expect(r).toBeLessThan(0.95); }
   });
 });

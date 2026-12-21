@@ -6,12 +6,20 @@ Depois importe com `scripts/importar-pecas-avatar.py` (ver `docs/avatares-modula
 
 ## Regras comuns (cole em todos)
 ```
-Folha de peças de avatar em estilo cartoon limpo, traço preto grosso e uniforme (mesma espessura em todas as peças, equivalente a 7 px numa tela de 512 px), cores chapadas com no máximo uma sombra simples, sem gradientes, sem textura, sem sombra projetada.
+Folha de peças de avatar em estilo cartoon com carisma, clima de boteco e cassino (personagens malandros, expressivos, de mesa de truco), traço preto grosso e uniforme (mesma espessura em todas as peças, equivalente a 7 px numa tela de 512 px), cores chapadas com no máximo uma sombra simples, sem gradientes, sem textura, sem sombra projetada.
 Use a imagem anexada como MOLDE: cada peça deve ter exatamente a mesma escala e posição em relação à cabeça do molde, como se fosse vestida nela. NÃO desenhe a cabeça, o rosto, o pescoço nem o corpo do molde: desenhe SÓ a peça.
 Organize as peças numa grade {GRADE} de células quadradas iguais, uma peça por célula, centralizada, com margem de pelo menos 8% da célula em volta, sem encostar nas bordas e sem sobrepor outra célula.
 Fundo de cor ÚNICA e lisa em toda a folha: verde chroma #00B140, sem sombras, sem degradê, sem linhas de grade, sem texto, sem números, sem marca d'água. A peça não pode usar esse verde.
 Vista frontal, simétrica quando a peça for simétrica.
+ENCAIXE: cabelo e barba devem SOBREPOR a borda do rosto do molde (entrar ~10 px para dentro e sair para fora), nunca parar antes dela: não pode sobrar vão entre cabeça e cabelo, nem pele entre barba e contorno.
 ```
+
+## Como o jogo encaixa nos 5 rostos
+A IA desenha tudo sobre o rosto **oval** do molde limpo. O jogo adapta cada cabelo/barba aos outros formatos
+(redondo, longo, quadrado, coração) pelo contorno: meia-largura nas têmporas, bochechas e mandíbula de
+`docs/avatares-modulares/contornos.json`, com escala por faixa de altura. O importador recusa a peça se a checagem
+automática achar vão (mesma regra de `tests/avatar-modular.test.ts`). Olhos, sobrancelhas e boca NÃO vêm da IA:
+são vetoriais, porque mudam com as expressões.
 
 ## Cabelo feminino — frente (franja e topo)
 ```
@@ -44,7 +52,7 @@ Cinza neutro (#8c8c8c, sombra #6e6e6e).
 ## Barbas
 ```
 {Regras comuns, GRADE = 3x3}
-Peças: 9 barbas e bigodes masculinos, posicionados no queixo e no buço do molde, SEM cobrir a boca (deixe um vão vazio no lugar da boca): bigode fino, bigode grosso, cavanhaque, barba por fazer (pontilhado), barba curta, barba cheia, barba longa, costeletas + barba, bigode + cavanhaque.
+Peças: 9 barbas e bigodes masculinos, posicionados no queixo e no buço do molde, SEM cobrir a boca (deixe um vão vazio no lugar da boca). Barbas cheias/curtas cobrem a mandíbula INTEIRA e as bochechas até a borda do rosto, saindo um pouco para fora do contorno: bigode fino, bigode grosso, cavanhaque, barba por fazer (pontilhado), barba curta, barba cheia, barba longa, costeletas + barba, bigode + cavanhaque.
 Cinza neutro (#8c8c8c, sombra #6e6e6e).
 ```
 

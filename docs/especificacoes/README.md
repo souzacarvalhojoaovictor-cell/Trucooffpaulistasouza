@@ -87,6 +87,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `78-cabecalho-equipado-nomes.md` | v1.29.3: cabeçalho em linha própria (Coleção encolhia), selo Equipado no canto esquerdo, nomes dos cards com margem; item 4 já feito na v1.29.2. |
 | `79-kit-primeira-dama-parte-2.md` | v1.30.0: nenhuma categoria faltava no kit (só itens 3 e 4 aprovados): chuva de pétalas no início da partida com o título Primeira Dama e mesa Primeira Dama compartilhada com todos da partida. |
 | `80-migracao-contas-bilhetes-avatares.md` | v1.31.0: contas e saves no Firebase (token do GitHub removido do site, migração das contas do truco-saves), bilhete da Primeira Dama cifrado com o código, preparação dos avatares modulares (molde, peças de vetor, prompts, importador; ainda não lançado). |
+| `81-avatares-ajustes-kit-fundador.md` | Parte A (preparação, não lançado): rostos com contorno próprio (5 formatos), cabelo/barba ajustados ao contorno com checagem automática, cara padrão por personalidade e 7 reações, pescoço mais curto/largo, novo molde e prompts. Parte B: barra de presentes, Kit Fundador (raridade Fundador), 3 estruturas de grito, prioridade Dama > Fundador. Encerra o pedido 79. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

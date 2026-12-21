@@ -1,4 +1,4 @@
-# Avatares modulares (pedido 80) — PREPARAÇÃO, ainda não lançado
+# Avatares modulares (pedidos 80 e 81) — PREPARAÇÃO, ainda não lançado
 
 Nada disto aparece no jogo ainda: os avatares atuais continuam. Este documento descreve o sistema novo
 de **peças encaixáveis**, o molde, o banco de peças e como adicionar peças.
@@ -11,27 +11,33 @@ de **peças encaixáveis**, o molde, o banco de peças e como adicionar peças.
   fundo e moldura. Personagem novo vem com **camiseta branca básica**.
 - Cada peça é **masculina (m), unissex (u) ou feminina (f)**.
 
-## Tela base e âncoras
-Tudo é desenhado numa tela **512×512**, enquadrada do começo das costelas (borda de baixo) para cima.
-As âncoras são fixas (arquivo `src/avatar/modular/anchors.ts`):
+## Tela base, rostos e contorno (pedido 81)
+Tela **512×512**, enquadrada do começo das costelas para cima. Eixo x = 256. Traço preto `#1b1414`, 7 px.
 
-| Âncora | Posição (px) |
-|---|---|
-| Topo da cabeça | y 78 |
-| Sobrancelhas | y 196 |
-| Linha dos olhos | y 228 (olho esquerdo x 214, direito x 298) |
-| Nariz | x 256, y 268 |
-| Boca | x 256, y 312 |
-| Queixo | y 356 |
-| Orelhas | y 250 (x 150 e 362) |
-| Pescoço | x 256, de y 340 a 410 (meia largura 38) |
-| Ombros | y 420 (x 70 a 442) |
+**5 formatos de rosto** (`src/avatar/modular/geometry.ts`, `FACES`): redondo, oval, longo, quadrado e
+coração. Cada um define seu contorno: topo, meia-largura nas **têmporas (y 196)**, **bochechas (y 258)**,
+**mandíbula (y 318)** e queixo. Valores em `docs/avatares-modulares/contornos.json`.
 
-Eixo do rosto: **x = 256**. Traço: preto `#1b1414`, **7 px** em todas as peças.
+**Cabelo e barba se ajustam ao contorno** (`hair.ts`): a borda de dentro do cabelo fica dentro do rosto e a de
+fora, fora; a barba vai do contorno (por fora) até a linha das bochechas. Checagem automática em
+`tests/avatar-modular.test.ts` para TODAS as combinações formato × cabelo × barba: nenhum ponto do contorno
+pode ficar sem cabelo (do topo até onde o cabelo desce) nem sem barba (da bochecha ao queixo).
 
-As **caixas de encaixe** de cada tipo (`SLOTS`) estão desenhadas no molde:
-- `docs/avatares-modulares/molde-512.png`: molde com as caixas e linhas (para conferir);
-- `docs/avatares-modulares/molde-limpo-512.png`: cabeça clarinha sem marcações (para anexar na IA de imagem).
+Âncoras fixas (`anchors.ts`): sobrancelhas y 198, olhos y 234 (x 212 e 300), nariz y 272, boca y 320,
+pescoço mais curto e largo (meia largura 52, até a gola em y 400). A sombra do queixo no pescoço usa
+um tom proporcional à pele (sempre ~10% mais escuro).
+
+- `docs/avatares-modulares/molde-512.png`: os 5 contornos sobrepostos com as âncoras e as caixas;
+- `docs/avatares-modulares/molde-limpo-512.png`: rosto oval clarinho (para anexar na IA de imagem).
+
+## Expressões (`features.ts`)
+- **Cara padrão fixa** por personagem, ligada à personalidade/nome: malandro, desconfiado, convencido,
+  sorridente, sério (blefador). Usada parada: menu, perfil, coleção, mesa.
+- **Reações na partida** (~1,5 s, `REACTION_MS`), trocando só olhos, sobrancelhas e boca: pediu truco
+  (confiante), recebeu truco (desconfiado), ganhou rodada (sorriso), perdeu rodada (careta), ganhou
+  partida (comemorando), perdeu partida (bravo), correu (sem graça). Valem para jogador, bots e online;
+  desligar animações nos Ajustes desativa (ao ligar no jogo).
+- Folha: `docs/avatares-modulares/folha-reacoes.png`. Exemplos: `amostra-6-personagens.png`.
 
 ## Camadas (de trás para a frente)
 fundo → cabelo de trás → tronco/roupa → pescoço/rosto → orelhas → boca → nariz → olhos → sobrancelha →
@@ -57,15 +63,16 @@ Em `src/avatar/modular/compose.ts`:
 Exemplo de 6 montados: `docs/avatares-modulares/amostra-6-personagens.png`.
 
 ## Quem faz cada peça
-- **Vetor (código, `src/avatar/modular/parts.ts`):** formatos de rosto (5), orelhas (2), olhos (5),
-  sobrancelhas (4), narizes (4), bocas (5) e a camiseta branca básica.
-  Cabelos e barbas que estão lá são **provisórios** (`temp: true`), só para os exemplos.
+- **Vetor (código):** rostos (5, `geometry.ts`), orelhas, olhos (5), sobrancelhas (4), narizes (4),
+  bocas (4) com as expressões (`features.ts`), pescoço e camiseta branca básica.
+  Os 3 cabelos e 2 barbas de `hair.ts` são **provisórios**, só para os exemplos.
 - **IA de imagem:** cabelos, barbas, roupas, chapéus, óculos, maquiagem e fundos.
   Prompts prontos em `docs/avatares-modulares/prompts.md`.
 
 ## Como adicionar peças
-**Vetor:** acrescente um objeto em `parts.ts` com `id`, `slot`, `sex` e o SVG interno na tela 512,
-usando os marcadores de cor. Confira no molde que ele fica dentro da caixa do tipo.
+**Vetor:** acrescente a entrada no catálogo do tipo (`FACES`, `EYE_SHAPES`, `BROW_STYLES`, `NOSES`,
+`MOUTH_STYLES`, `HAIR_STYLES`, `BEARD_STYLES`) e rode `npx vitest run tests/avatar-modular.test.ts`
+(a checagem de vão roda sozinha para a peça nova em todos os rostos).
 
 **IA de imagem:**
 1. Gere a folha com o prompt do tipo, anexando `molde-limpo-512.png`.
