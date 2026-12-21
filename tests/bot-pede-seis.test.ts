@@ -44,9 +44,12 @@ function third(botLast: Card) {
 
 describe('bot pede seis na 3ª rodada', () => {
   const LEVELS: Level[] = ['facil', 'medio', 'dificil', 'mestre'];
-  it('com vitória garantida (zap), sempre pede seis', () => {
+  it('com vitória garantida (zap), Médio para cima sempre pede seis; o Fácil na maioria das vezes', () => {
     const v = third(C('5', 'p'));
-    for (const level of LEVELS)
+    let easy = 0;
+    for (let seed = 0; seed < 300; seed++) if (decide({ view: v, params: { level: 'facil' }, seed: seed * 7919 + 3 }).action.type === 'truco') easy++;
+    expect(easy).toBeGreaterThan(150);
+    for (const level of LEVELS.slice(1))
       for (let seed = 0; seed < 300; seed++) {
         const d = decide({ view: v, params: { level }, seed: seed * 7919 + 3 });
         expect(d.action.type, `${level} sorteio ${seed}`).toBe('truco');
@@ -58,7 +61,6 @@ describe('bot pede seis na 3ª rodada', () => {
       let n = 0;
       for (let seed = 0; seed < 400; seed++) if (decide({ view: v, params: { level }, seed: seed * 7919 + 3 }).action.type === 'truco') n++;
       expect(n, level).toBeGreaterThan(0);
-      expect(n, level).toBeLessThan(400);
     }
   });
 });

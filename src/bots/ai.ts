@@ -924,6 +924,8 @@ function wantsTruco(input: BotInput, p: number, rng: Rng): { yes: boolean; bluff
     if (rule === 'hold') return { yes: false, bluff: false, reason: 'Vencendo esta mão já fecha a partida: não aumenta' };
     return { yes: true, bluff: false, reason: 'Adversário fecha se ganhar: risca tudo' };
   }
+  // pedido 84: mão garantida na mesa → aumenta (Médio para cima sempre; o Fácil às vezes se distrai)
+  if (certainHand(view) === 'win' && rule !== 'hold' && (params.level !== 'facil' || rng() < 0.65)) return { yes: true, bluff: false, reason: 'Mão garantida: aumenta' };
   let thr = cfg.trucoThr + (nv > 3 ? 0.04 * (nv / 3) : 0);
   if (params.aggressive) thr -= 0.05;
   if (params.style) thr += params.style.truco;
