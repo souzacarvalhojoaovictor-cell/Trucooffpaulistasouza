@@ -85,6 +85,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `76-codigo-dono.md` | v1.29.1: código dono — todos os itens do jogo menos os da Primeira Dama, uma vez só no jogo inteiro (qualquer conta). |
 | `77-filtro-raridade-mitico-dama.md` | v1.29.2: filtro de Raridade da Coleção com Mítico e Primeira Dama (só para quem tem item dela). |
 | `78-cabecalho-equipado-nomes.md` | v1.29.3: cabeçalho em linha própria (Coleção encolhia), selo Equipado no canto esquerdo, nomes dos cards com margem; item 4 já feito na v1.29.2. |
+| `79-kit-primeira-dama-parte-2.md` | v1.30.0: nenhuma categoria faltava no kit (só itens 3 e 4 aprovados): chuva de pétalas no início da partida com o título Primeira Dama e mesa Primeira Dama compartilhada com todos da partida. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

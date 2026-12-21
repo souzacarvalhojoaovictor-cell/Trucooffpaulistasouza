@@ -48,6 +48,8 @@ import { KitIcon } from './cardArt';
 import { ManilhaFx, manilhaFxFor, ZapScene, type ManilhaFxDef, type ManilhaSuit } from './manilhaFx';
 import { activeSetBonus } from '../state/themes';
 import { BOSSES, isSeries, levelById, matchRules, starText, withDrawn } from '../state/journey';
+import { matchTable, damaTitleInMatch } from '../state/damaShared';
+import { DamaPetalRain, useDamaPetals } from './damaPetals';
 
 interface Props {
   setup: GameSetup;
@@ -245,7 +247,9 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     if (ui && !ui.view.legal.canCover) setCover(false);
   }, [ui]);
 
-  const tableItem = itemById(save.equipped.table);
+  // pedido 79: a mesa Primeira Dama de quem estiver na partida aparece para todos (só durante a partida)
+  const tableItem = itemById(matchTable(save.equipped.table, (ui?.players ?? []).map((p) => p.look)));
+  const petals = useDamaPetals(damaTitleInMatch(save.equipped.title, (ui?.players ?? []).map((p) => p.look)));
   const tableBg = tableItem?.css;
   const style = useMemo(() => ({ ['--table-bg' as string]: tableBg }) as CSSProperties, [tableBg]);
 
@@ -577,6 +581,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       <div ref={feltRef} className={`felt ${feltShake ? `mfx-shake-${feltShake}` : ''} ${tableItem?.fx ?? ''} ${lay.compact ? 'compact' : ''}`}>
         <div className="felt-light" aria-hidden />
         <TableFx fx={tableItem?.fx} />
+        {petals && <DamaPetalRain />}
         {players.map((p) => {
           if (p.seat === me) return null;
           const partner = p.team === view.team;

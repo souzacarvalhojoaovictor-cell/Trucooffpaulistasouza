@@ -970,3 +970,12 @@
 /* nomes dos cards com margem interna: o auto-fit mede dentro dela */
 .shelf-item .shelf-name { width: 100%; padding: 0 8px; box-sizing: border-box; justify-content: center; }
 .shelf-item .shelf-name .fit-text { padding: 0; max-width: 100%; }
+
+/* pedido 79: chuva de pétalas da Primeira Dama no início da partida (por cima do feltro, atrás das cartas, sem bloquear toque) */
+.felt > .dama-rain { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; animation: dr-fade 3.2s ease-out forwards; }
+.dama-rain b { position: absolute; top: -8%; width: 12px; height: 9px; transform: scale(var(--sc)); animation: dr-fall var(--du) cubic-bezier(.35,.2,.6,1) var(--dl) both; }
+.dama-rain .dr-petal { border-radius: 70% 0 70% 0; background: linear-gradient(135deg, #ffc2d6, #ff7aa8); box-shadow: 0 0 4px rgba(255, 140, 180, .5); }
+.dama-rain .dr-heart { width: 11px; height: 11px; background: #ff8fbf; clip-path: path('M5.5 10 L1 5.5 A2.6 2.6 0 0 1 5.5 2 A2.6 2.6 0 0 1 10 5.5 Z'); }
+@keyframes dr-fall { 0% { opacity: 0; translate: 0 0; rotate: 0deg; } 10% { opacity: .95; } 85% { opacity: .9; } 100% { opacity: 0; translate: var(--sx) 105vh; rotate: 320deg; } }
+@keyframes dr-fade { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+.reduced-fx .dama-rain b { animation-duration: 3s; }

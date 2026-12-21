@@ -25,7 +25,7 @@ export function onlineMe(save: SaveData): OnlineMe {
     user: devName ? `teste-${devName.toLowerCase()}` : user,
     name: devName ?? save.profile?.name ?? user,
     avatar: save.profile?.avatar ?? 'av01',
-    look: { avatar: save.profile?.avatar ?? 'av01', frame: save.equipped.frame, nameFx: save.equipped.nameFx, title: save.equipped.title, shout: save.equipped.shout, kit, kitMap: save.kitMaps[kit] ?? null },
+    look: { avatar: save.profile?.avatar ?? 'av01', frame: save.equipped.frame, nameFx: save.equipped.nameFx, title: save.equipped.title, shout: save.equipped.shout, table: save.equipped.table, kit, kitMap: save.kitMaps[kit] ?? null },
     coins: save.coins,
   };
 }

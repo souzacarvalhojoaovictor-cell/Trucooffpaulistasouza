@@ -16,6 +16,8 @@ export interface BotLook {
   title?: string;
   /** Grito de truco (pedido 61): animação dos pedidos deste jogador. */
   shout?: string;
+  /** Mesa equipada (pedido 79: a mesa Primeira Dama aparece para todos da partida). */
+  table?: string;
 }
 
 /** Raridades sorteadas para os bots em cada lobby (com peso). */
