@@ -5,12 +5,12 @@ import { OnTop } from '../common';
  */
 import type { CSSProperties } from 'react';
 import { CATEGORIES, type ShopItem } from '../../state/catalog';
-import { presentBarLabel, type PendingPresent, type ReplayPresent } from '../../state/founders';
+import { inboxActions, presentBarLabel, type InboxEntry, type ReplayPresent } from '../../state/founders';
 import type { SaveData } from '../../state/store';
 import { ChestArt } from '../chestArt';
 import { ChipIcon } from '../design';
 import { WaxSeal } from '../fundadorArt';
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { ItemThumb } from './ItemPreview';
 
 /** Presente desenhado no estilo do jogo (caixa vinho com fita e laço dourados) — pedido 83: nada de emoji. */
@@ -43,7 +43,7 @@ export function GiftStrip({ count, onClick, replays = 0 }: { count: number; onCl
   if (count <= 0 && replays > 0)
     return (
       <button className="gift-strip quiet" onClick={onClick} aria-label="Seus presentes especiais">
-        <GiftIcon size={18} /> Seus presentes · <b>Ver de novo</b>
+        <GiftIcon size={18} /> Seus presentes · <b>Abrir caixa</b>
       </button>
     );
   if (count <= 0) return null;
@@ -55,27 +55,95 @@ export function GiftStrip({ count, onClick, replays = 0 }: { count: number; onCl
   );
 }
 
-export function GiftList({ list, onClaim, onClose, replays = [], onReplay }: { list: PendingPresent[]; onClaim: (p: PendingPresent) => void; onClose: () => void; replays?: ReplayPresent[]; onReplay?: (r: ReplayPresent) => void }) {
+/** Pedido 94: ícones desenhados da caixa (sem emoji). */
+function BoxCheck({ on, mixed }: { on: boolean; mixed?: boolean }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden>
+      <rect x="2" y="2" width="18" height="18" rx="4" fill={on || mixed ? '#e2bd5a' : 'rgba(0,0,0,.35)'} stroke="#e2bd5a" strokeWidth="1.6" />
+      {on && <path d="M6 11.5l3.4 3.4L16.5 7.5" fill="none" stroke="#1d1405" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />}
+      {!on && mixed && <path d="M6.5 11h9" stroke="#1d1405" strokeWidth="2.4" strokeLinecap="round" />}
+    </svg>
+  );
+}
+function DoneMark() {
+  return (
+    <svg className="gr-done" width="20" height="20" viewBox="0 0 20 20" aria-label="Resgatado">
+      <circle cx="10" cy="10" r="9" fill="#2f8f5b" stroke="#bff0cf" strokeWidth="1.2" />
+      <path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+function TrashIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
+      <path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function GiftList({ list, onClaim, onDelete, onClose, replays = [], onReplay }: { list: InboxEntry[]; onClaim: (p: InboxEntry[]) => void; onDelete?: (p: InboxEntry[]) => void; onClose: () => void; replays?: ReplayPresent[]; onReplay?: (r: ReplayPresent) => void }) {
+  const [sel, setSel] = useState<string[]>([]);
+  const picked = list.filter((e) => sel.includes(e.key));
+  const act = inboxActions(picked);
+  const all = list.length > 0 && picked.length === list.length;
+  const toggle = (k: string) => setSel((s) => (s.includes(k) ? s.filter((x) => x !== k) : [...s, k]));
+  const pending = list.filter((e) => !e.claimed);
+  const done = list.filter((e) => e.claimed);
+  const run = (fn: ((p: InboxEntry[]) => void) | undefined, ps: InboxEntry[]) => {
+    if (!ps.length || !fn) return;
+    fn(ps);
+    setSel([]);
+  };
   return (
     <OnTop>
-    <div className="gift-list-backdrop" role="dialog" aria-label="Presentes para resgatar" onClick={onClose}>
+    <div className="gift-list-backdrop" role="dialog" aria-label="Caixa de presentes" onClick={onClose}>
       <div className="gift-list" onClick={(e) => e.stopPropagation()}>
-        <h2><GiftIcon size={26} /> {list.length ? 'Presentes para resgatar' : 'Seus presentes'}</h2>
+        <h2><GiftIcon size={26} /> {pending.length ? 'Presentes para resgatar' : 'Seus presentes'}</h2>
+        {list.length > 0 && (
+          <div className="gift-tools">
+            <button className="gift-all" onClick={() => setSel(all ? [] : list.map((e) => e.key))} aria-pressed={all}>
+              <BoxCheck on={all} mixed={!all && picked.length > 0} /> Selecionar todos
+            </button>
+            <span className="gift-quick">
+              {pending.length > 1 && <button className="btn primary small" onClick={() => run(onClaim, pending)}>Resgatar todos</button>}
+              {done.length > 0 && <button className="btn secondary small" onClick={() => run(onDelete, done)}><TrashIcon /> Apagar resgatados</button>}
+            </span>
+          </div>
+        )}
         {list.map((p) => (
-          <div key={p.key} className={`gift-row ${p.source === 'kit' ? 'fundador' : ''}`}>
+          <div key={p.key} className={`gift-row ${p.source === 'kit' ? 'fundador' : ''} ${p.claimed ? 'claimed' : ''} ${sel.includes(p.key) ? 'picked' : ''}`} onClick={() => toggle(p.key)}>
+            <span className="gr-check" role="checkbox" aria-checked={sel.includes(p.key)} aria-label={`Selecionar ${p.title}`}>
+              <BoxCheck on={sel.includes(p.key)} />
+            </span>
             <span className="gr-icon" aria-hidden>
               {p.source === 'kit' ? <WaxSeal size={40} /> : p.gift?.kind === 'chest' ? <ChestArt tier="comum" size={36} /> : <ChipIcon size={30} />}
             </span>
             <span className="gr-text">
               <b>{p.title}</b>
-              <small>{p.sub}</small>
+              <small>{p.claimed ? `Resgatado · ${p.sub}` : p.sub}</small>
             </span>
-            <button className="btn primary small" onClick={() => onClaim(p)}>
-              Resgatar
-            </button>
+            {p.claimed ? (
+              <DoneMark />
+            ) : (
+              <button className="btn primary small" onClick={(e) => { e.stopPropagation(); run(onClaim, [p]); }}>
+                Resgatar
+              </button>
+            )}
           </div>
         ))}
-        {list.length === 0 && replays.length === 0 && <p style={{ textAlign: 'center', opacity: 0.8 }}>Tudo resgatado!</p>}
+        {picked.length > 0 && (
+          <div className="gift-sel-actions">
+            <button className="btn primary small" disabled={!act.claim} onClick={() => run(onClaim, picked)}>
+              Resgatar ({picked.length})
+            </button>
+            <button className="btn secondary small" disabled={!act.del} onClick={() => run(onDelete, picked)}>
+              <TrashIcon /> Apagar ({picked.length})
+            </button>
+          </div>
+        )}
+        {act.why && <p className="gift-why">{act.why}</p>}
+        {picked.length > 0 && !act.why && !act.del && <p className="gift-why soft">Presente não resgatado não pode ser apagado.</p>}
+        {list.length === 0 && replays.length === 0 && <p style={{ textAlign: 'center', opacity: 0.8 }}>Caixa vazia.</p>}
         {replays.length > 0 && <h3 className="gift-sub">Presentes especiais já resgatados</h3>}
         {replays.map((r) => (
           <div key={r.key} className={`gift-row ${r.key === 'kit' ? 'fundador' : 'dama'}`}>

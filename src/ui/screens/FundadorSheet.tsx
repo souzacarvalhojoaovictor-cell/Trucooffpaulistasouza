@@ -15,11 +15,14 @@ import { GiftList, GiftReveal, GiftStrip } from './GiftBar';
 import { PreviewTable } from './ItemPreview';
 import { DamaGift } from './DamaGift';
 import { ShelfItem } from './Shop';
+import { Scoreboard } from '../Scoreboard';
+import { useEffect, useState } from 'react';
 
 export function FundadorSheet({ save }: { save: SaveData }) {
   const q = new URLSearchParams(location.search);
   const p = q.get('p') ?? 'itens';
   const all = q.get('e') === 'dama' ? DAMA_ITEMS : [...FUNDADOR_ITEMS, DEV_TITLE];
+  if (p === 'placar') return <PlacarDemo />;
   if (p === 'barra') {
     const list: PendingPresent[] = [
       { key: 'k', source: 'kit', title: 'Kit Fundador', sub: 'Kit completo + título Desenvolvedor' },
@@ -32,7 +35,7 @@ export function FundadorSheet({ save }: { save: SaveData }) {
         <GiftStrip count={1} onClick={() => undefined} />
         <small style={{ opacity: 0.7, marginTop: 10 }}>3 presentes</small>
         <GiftStrip count={3} onClick={() => undefined} />
-        <GiftList list={list} onClaim={() => undefined} onClose={() => undefined} />
+        <GiftList list={[...list.map((e) => ({ ...e, claimed: false })), ...list.slice(1).map((e) => ({ ...e, key: e.key + 'x', claimed: true }))]} onClaim={() => undefined} onClose={() => undefined} />
       </div>
     );
   }
@@ -79,6 +82,20 @@ export function FundadorSheet({ save }: { save: SaveData }) {
           </div>
         </div>
       ))}
+    </div>
+  );
+}
+
+/** Pedido 94 (2.5): placar da Ata — marca um ponto depois de 600 ms (us) e põe a mão de 11 no outro lado. */
+function PlacarDemo() {
+  const [us, setUs] = useState(Number(new URLSearchParams(location.search).get('us') ?? 4));
+  useEffect(() => {
+    const t = window.setTimeout(() => setUs((x) => x + 1), 600);
+    return () => window.clearTimeout(t);
+  }, []);
+  return (
+    <div className="screen game" style={{ padding: 16 }}>
+      <Scoreboard board="board:fundador" us={us} them={11} usName="Fundadores" themName="Eles" usCls="team-fundador" />
     </div>
   );
 }

@@ -78,6 +78,28 @@ export function RepeatedItem({ it, coins, save, small }: { it: ShopItem; coins: 
   );
 }
 
+/** Pedido 94 (4b): o item é o centro da cena — o baú abre embaixo e o item sobe, grande, com o brilho atrás. Igual para novo e repetido. */
+function RevealStage({ tier, color, it, repeated, save, rank = 0, reduced }: { tier: OwnedChest['tier']; color: string; it?: ShopItem; repeated?: boolean; save: SaveData; rank?: number; reduced?: boolean }) {
+  return (
+    <div className="cr-stage">
+      <div className="chest-aura big" />
+      {rank === 4 && !reduced && <div className="chest-burst" />}
+      {!reduced && <div className="cr-light" aria-hidden />}
+      <span className="cr-chest">
+        <ChestArt tier={tier} size={78} open glow={color} />
+      </span>
+      {it && (
+        <span className={`cr-rise r-${it.rarity}`}>
+          <span className={`cr-big shelf-preview ${repeated ? 'rep' : ''}`}>
+            <ItemThumb it={it} save={save} />
+            {repeated && <i className="rep-stamp corner">REPETIDO</i>}
+          </span>
+        </span>
+      )}
+    </div>
+  );
+}
+
 /** "Abrir todos": um baú depois do outro (dá para pular) e o resumo no fim. */
 function BulkOpener({ items, save, onClose }: { items: BulkItem[]; save: SaveData; onClose: () => void }) {
   const [i, setI] = useState(0);
@@ -98,24 +120,17 @@ function BulkOpener({ items, save, onClose }: { items: BulkItem[]; save: SaveDat
     <div className="modal-backdrop chest-backdrop">
       <div className="modal chest-modal bulk-open" style={{ ['--glow' as string]: CHEST_COLOR[cur.res.rarity] } as CSSProperties}>
         {!done ? (
-          <div className="chest-reveal" key={i}>
+          <div className="chest-reveal v94" key={i}>
             <small className="muted tabnum">
               Baú {i + 1} de {items.length}
             </small>
-            <div className="chest-aura big" />
-            <ChestArt tier={cur.chest.tier} size={90} open glow={CHEST_COLOR[cur.res.rarity]} />
-            {curItem &&
-              (cur.res.item ? (
-                <div className={`cr-item r-${curItem.rarity}`}>
-                  <span className="cr-thumb shelf-preview">
-                    <ItemThumb it={curItem} save={save} />
-                  </span>
-                  <b>{curItem.name}</b>
-                  <small style={{ color: CHEST_COLOR[curItem.rarity] }}>{RARITY[curItem.rarity].label} · novo!</small>
-                </div>
-              ) : (
-                <RepeatedItem it={curItem} coins={cur.res.repeatedCoins} save={save} />
-              ))}
+            <RevealStage tier={cur.chest.tier} color={CHEST_COLOR[cur.res.rarity]} it={curItem} repeated={!cur.res.item} save={save} reduced={save.settings.reducedEffects} />
+            {curItem && (
+              <div className="cr-caption">
+                <b>{curItem.name}</b>
+                {cur.res.item ? <small style={{ color: CHEST_COLOR[curItem.rarity] }}>{RARITY[curItem.rarity].label} · novo!</small> : <small className="rep-coins">Repetido: +{cur.res.repeatedCoins} moedas</small>}
+              </div>
+            )}
             <p className="end-coins ok">+{cur.res.coins} moedas do baú</p>
             <div className="modal-actions">
               <button className="btn" onClick={() => setI(items.length)}>
@@ -252,22 +267,14 @@ function ChestOpener({ chest, save, update, onClose }: { chest: OwnedChest; save
           </div>
         )}
         {stage === 'reveal' && res && (
-          <div className="chest-reveal">
-            <div className="chest-aura big" />
-            {rank === 4 && !reduced && <div className="chest-burst" />}
-            {!reduced && <div className="cr-light" aria-hidden />}
+          <div className="chest-reveal v94">
             {!reduced && rank >= 3 && <div className="cr-flash" aria-hidden />}
-            <ChestArt tier={chest.tier} size={90 + rank * 10} open glow={color} />
-            {item ? (
-              <div className={`cr-item r-${item.rarity}`}>
-                <span className="cr-thumb shelf-preview">
-                  <ItemThumb it={item} save={save} />
-                </span>
-                <b>{item.name}</b>
-                <small style={{ color }}>{RARITY[item.rarity].label} · novo!</small>
+            <RevealStage tier={chest.tier} color={color} it={item ?? rep ?? undefined} repeated={!item} save={save} rank={rank} reduced={reduced} />
+            {(item ?? rep) && (
+              <div className="cr-caption">
+                <b>{(item ?? rep)!.name}</b>
+                {item ? <small style={{ color }}>{RARITY[item.rarity].label} · novo!</small> : <small className="rep-coins">Repetido</small>}
               </div>
-            ) : (
-              rep && <RepeatedItem it={rep} coins={res.repeatedCoins} save={save} />
             )}
             <p className="end-coins ok">
               +{res.coins} moedas do baú{res.repeatedCoins ? ` · +${res.repeatedCoins} do repetido` : ''}

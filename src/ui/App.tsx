@@ -1,4 +1,4 @@
-import { DAMA_ITEMS, teamName } from '../state/catalog';
+import { DAMA_ITEMS, teamName, type ShopItem } from '../state/catalog';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { sound } from '../audio/sound';
 import type { Level } from '../bots/ai';
@@ -43,7 +43,7 @@ import { StyleGuide } from './screens/StyleGuide';
 import { requestPersistentStorage, saveRepository } from '../state/repository';
 import { fetchSummary, getSession, listGifts, mergeSaves, saveDuelResult, sync as cloudSync } from '../state/cloud';
 import { type Gift as Present } from '../state/presents';
-import { claimPresent, founderItems, pendingPresents, replayPresents, type PendingPresent, type ReplayPresent } from '../state/founders';
+import { claimPresent, deleteInbox, founderItems, inboxPresents, pendingPresents, replayPresents, type PendingPresent, type ReplayPresent } from '../state/founders';
 import { GiftList, GiftReveal, GiftStrip, type Reveal } from './screens/GiftBar';
 import { FundadorSheet } from './screens/FundadorSheet';
 import { DamaGift, damaNote, equipAll } from './screens/DamaGift';
@@ -692,6 +692,8 @@ export function App() {
   // pedido 82: fila única de presentes (Kit Fundador, amigos…) mostrada pela barra do menu
   const presents = pendingPresents(save, giftMe, gifts);
   const replays = replayPresents(save, giftMe);
+  const inbox = inboxPresents(save, giftMe, gifts);
+  const claimedInbox = inbox.length - presents.length;
   const [damaReplay, setDamaReplay] = useState(false);
   const replay = (r: ReplayPresent) => {
     setGiftListOpen(false);
@@ -707,6 +709,25 @@ export function App() {
     update((s) => claimPresent(s, giftMe, p).save);
     sound.play(p.source === 'kit' ? 'legend' : 'coins');
     setReveal({ title: p.title, sub: p.source === 'kit' ? 'Obrigado por estar aqui desde a versão beta.' : p.sub, kit: p.source === 'kit', items: r.items, coins: r.coins, chests: r.chests });
+  };
+  // pedido 94: resgate de vários de uma vez (uma revelação só, somando tudo)
+  const openPresents = (ps: PendingPresent[]) => {
+    if (ps.length === 1) return openPresent(ps[0]);
+    let cur = saveRef.current;
+    const items: ShopItem[] = [];
+    let coins = 0;
+    let chests = 0;
+    for (const p of ps) {
+      const r = claimPresent(cur, giftMe, p);
+      cur = r.save;
+      items.push(...r.items);
+      coins += r.coins;
+      chests += r.chests;
+    }
+    update((s) => ps.reduce((acc, p) => claimPresent(acc, giftMe, p).save, s));
+    const kit = ps.some((p) => p.source === 'kit');
+    sound.play(kit ? 'legend' : 'coins');
+    setReveal({ title: `${ps.length} presentes`, sub: kit ? 'Obrigado por estar aqui desde a versão beta.' : 'Tudo resgatado!', kit, items, coins, chests });
   };
   const daily = dailyAvailable(save);
   // v1.27 (3.2): sequência de dias — aparece sozinha 1x por dia ao abrir (no menu)
@@ -808,7 +829,7 @@ export function App() {
                 <Globe size={20} weight="duotone" /> {i.fromName} te chamou para jogar {i.mode} online <b>Entrar</b>
               </button>
             ))}
-            <GiftStrip count={presents.length} replays={replays.length} onClick={() => (presents.length === 1 && replays.length === 0 ? openPresent(presents[0]) : setGiftListOpen(true))} />
+            <GiftStrip count={presents.length} replays={replays.length + claimedInbox} onClick={() => (presents.length === 1 && replays.length + claimedInbox === 0 ? openPresent(presents[0]) : setGiftListOpen(true))} />
             {damaReplay && (
               <DamaGift
                 items={DAMA_ITEMS.filter((i) => save.owned.includes(i.id))}
@@ -822,11 +843,12 @@ export function App() {
               <GiftList
                 replays={replays}
                 onReplay={replay}
-                list={presents}
-                onClaim={(p) => {
-                  openPresent(p);
-                  if (presents.length <= 1) setGiftListOpen(false);
+                list={inbox}
+                onClaim={(ps) => {
+                  openPresents(ps);
+                  setGiftListOpen(false);
                 }}
+                onDelete={(ps) => update((s) => deleteInbox(s, ps))}
                 onClose={() => setGiftListOpen(false)}
               />
             )}

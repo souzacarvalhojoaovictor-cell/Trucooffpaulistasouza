@@ -12,6 +12,7 @@ import { TableFx } from '../themeArt';
 import { TrucoBanner } from '../TrucoBanner';
 import { shoutCls } from '../ShoutBanner';
 import { Scoreboard } from '../Scoreboard';
+import { KitAnimButton } from './KitAnimPreview';
 
 const C = (rank: Card['rank'], suit: Suit): Card => ({ rank, suit });
 /** Vira J → manilhas são os Reis. */
@@ -216,11 +217,15 @@ export function PreviewTable({ it, save }: { it: ShopItem; save: SaveData }) {
       break;
     case 'kit':
       body = (
-        <div className="pv-row">
+        <>
+          <div className="pv-row">
           {SUIT_ORDER.map((st) => (
             <CardView key={st} card={C('K', st)} vira={VIRA} highlight front={eq.front} suits={eq.suits} kit={{ kit: it.id, map: kitMap }} />
           ))}
-        </div>
+          </div>
+          {/* pedido 94: a animação de manilha/zap não roda sozinha; o botão mostra as duas cenas */}
+          {it.designs && <KitAnimButton kitId={it.id} front={eq.front} suits={eq.suits} />}
+        </>
       );
       break;
     case 'table':

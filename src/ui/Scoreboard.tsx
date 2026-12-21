@@ -45,7 +45,7 @@ export function Scoreboard({ board = 'board:madeira', us, them, usName, themName
   }, [us, them, lvl]);
   const at11 = lvl >= 3 && (us === 11 || them === 11);
   const cell = (side: 'us' | 'them', name: ReactNode, cls: string, v: number) => (
-    <div className={`score ${side} ${pop?.side === side ? 'scored' : ''}`}>
+    <div className={`score ${side} ${pop?.side === side ? 'scored' : ''} ${v === 11 ? 'on11' : ''}`}>
       {lvl >= 2 && <i className="bd-deco" aria-hidden />}
       <small className={cls}>{name}</small>
       <b key={pop?.side === side ? `p${pop.n}` : 'v'} className={pop?.side === side ? 'pop' : ''}>

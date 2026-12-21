@@ -984,3 +984,12 @@
 @keyframes dr-fall { 0% { opacity: 0; translate: 0 0; rotate: 0deg; } 10% { opacity: .95; } 85% { opacity: .9; } 100% { opacity: 0; translate: var(--sx) 105vh; rotate: 320deg; } }
 @keyframes dr-fade { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
 .reduced-fx .dama-rain b { animation-duration: 3s; }
+
+/* pedido 94: Coleção — "Ver animação" do kit de manilha (manilha e depois zap, por cima de tudo) */
+.kit-anim-btn { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 5; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; font-size: .8rem; border-radius: 999px; white-space: nowrap; }
+.kit-anim { position: fixed; inset: 0; z-index: 9999; background: radial-gradient(ellipse at 50% 45%, #1f6b45, #0b2a1c); }
+.kit-anim-felt { position: absolute; inset: 0; overflow: hidden; border-radius: 0; }
+.kit-anim-card { position: absolute; left: 50%; top: 50%; width: min(32vw, 150px); transform: translate(-50%, -50%); }
+.kit-anim-fx { position: absolute; left: 50%; top: 50%; }
+.kit-anim-label { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); transform: translateX(-50%); padding: 6px 18px; border-radius: 999px; background: rgba(0, 0, 0, .55); color: #ffe08a; font-size: 1rem; letter-spacing: .08em; text-transform: uppercase; z-index: 70; }
+.kit-anim-close { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); right: 14px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 224, 138, .6); background: rgba(0, 0, 0, .5); color: #ffe08a; display: grid; place-items: center; z-index: 70; }
