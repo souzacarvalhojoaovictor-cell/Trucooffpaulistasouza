@@ -190,7 +190,7 @@ export function ZapScene({ fx, x, y, reduced, card }: { fx: ManilhaFxDef; x: num
   const scene = fx.scene ?? 'padrao';
   const dur = reduced ? 0.9 : fx.dur;
   const style = { ['--fx' as string]: fx.color, ['--zd' as string]: `${dur}s`, ['--cx' as string]: `${x}px`, ['--cy' as string]: `${y}px` } as CSSProperties;
-  const text = <b className="zs-text">{fx.text}</b>;
+  const text = scene === 'fundador' ? null : <b className="zs-text">{fx.text}</b>;
   if (reduced) {
     return (
       <div className={`zap-scene zs-${scene} short`} style={style} aria-hidden data-scene={scene}>
@@ -427,6 +427,19 @@ export function ZapScene({ fx, x, y, reduced, card }: { fx: ManilhaFxDef; x: num
           <i className="zs-rays fund" />
           <div className="zf-decree">
             <i className="zf-paper" />
+            <svg className="zf-writing" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden>
+              <text x="200" y="22" textAnchor="middle" fontSize="15" fontWeight="900" fill="#1a2547" fontFamily="Georgia, serif" letterSpacing="3">DECRETO DO CLUBE</text>
+              <path d="M150 30 H250" stroke="#b08a34" strokeWidth="1.5" />
+              <g fill="none" stroke="#1d2a58" strokeWidth="1.6" strokeLinecap="round">
+                {many(4, (i) => (
+                  <path key={'l' + i} className="zf-line" pathLength={100} style={{ animationDelay: `${0.35 + i * 0.12}s` } as CSSProperties} d={`M34 ${48 + i * 16} q8 -4 16 0 t16 0 t16 -1 t16 1 t16 0 t16 -1 t16 0 ${i === 3 ? '' : 't16 0'}`} />
+                ))}
+                {many(4, (i) => (
+                  <path key={'r' + i} className="zf-line" pathLength={100} style={{ animationDelay: `${0.4 + i * 0.12}s` } as CSSProperties} d={`M246 ${48 + i * 16} q8 -4 16 0 t16 0 t16 -1 t16 1 t16 0 t16 -1 t16 0 ${i === 3 ? '' : 't16 0'}`} />
+                ))}
+                <path className="zf-line sig" pathLength={100} d="M290 110 c6 -12 10 -12 8 0 c-2 8 6 -12 12 -8 c4 2 -2 10 4 8 c6 -2 8 -10 12 -6 c2 4 0 6 6 2" />
+              </g>
+            </svg>
             <i className="zf-rod l" />
             <i className="zf-rod r" />
           </div>
@@ -451,6 +464,7 @@ export function ZapScene({ fx, x, y, reduced, card }: { fx: ManilhaFxDef; x: num
           {many(18, (i) => <i key={'g' + i} className="zf-coin" style={{ left: pct(i, 41, 4), animationDelay: `${1.3 + (i % 6) * 0.12}s`, ['--d' as string]: `${1.3 + (i % 4) * 0.25}s` } as CSSProperties} />)}
           <i className="zf-glint" />
           <i className="zs-beta-stamp">EDIÇÃO BETA</i>
+          <b className="zf-title">SELADO!</b>
         </>
       );
       break;

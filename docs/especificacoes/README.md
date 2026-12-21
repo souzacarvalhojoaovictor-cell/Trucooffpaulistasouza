@@ -94,6 +94,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `86-polimento-kit-fundador.md` | Polimento do Kit Fundador (feedback da v1.32.0) junto com a Fase 2: bugs da prévia de grito, time, placar, verso, kit de manilha e contador da Coleção; moldura, nome, verso, mesa e naipes mais ricos; Primeira Dama sobe junto. Sem publicar antes da aprovação. |
 | `87-economia-de-tokens.md` | Regras de economia no topo do CLAUDE.md; docs/ESTADO.md e docs/MAPA.md. |
 | `88-errata-prioridades.md` | Nova ordem: publicar 84 (1–5), Fundador Fase 2 + polimento, Dama 2.5, tela larga, avatares. |
+| `89-fase2-decisoes-mesa-nova.md` | Fase 2: decisões, 4 correções antes de publicar, 3 conceitos de mesa+moldura do Fundador, nova ordem. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

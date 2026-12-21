@@ -35,6 +35,8 @@ export function FitText({ children, min = 9, className = '', style, title }: { c
     if (!el) return;
     const run = () => fitElement(el, min);
     run();
+    // pedido 89: mede de novo quando as fontes terminam de carregar (a largura do nome muda)
+    document.fonts?.ready.then(run).catch(() => undefined);
     if (typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(run);
     ro.observe(el.parentElement ?? el);

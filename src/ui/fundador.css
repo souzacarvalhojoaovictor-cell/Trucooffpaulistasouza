@@ -1349,4 +1349,39 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
   border-radius: 6px 0 0 0;
 }
 /* pedido 86: o texto das cenas exclusivas fica acima dos balões dos lugares */
-.zap-scene.zs-fundador:not(.back), .zap-scene.zs-fundador-m:not(.back), .zap-scene.zs-dama:not(.back), .zap-scene.zs-dama-m:not(.back) { z-index: 60; }
+.felt .zap-scene.back:is(.zs-fundador, .zs-fundador-m, .zs-dama, .zs-dama-m) { z-index: 50; }
+.felt .zap-scene:not(.back):is(.zs-fundador, .zs-fundador-m, .zs-dama, .zs-dama-m) { z-index: 66; }
+/* pedido 89: zap do Fundador — decreto escrito, "SELADO!" forte e o carimbo fica até o fim */
+.zf-writing { position: absolute; inset: 6% 9%; width: 82%; height: 88%; opacity: 0; animation: zf-night var(--zd) ease-out both; }
+.zf-line { stroke-dasharray: 100; stroke-dashoffset: 100; animation: zf-line 0.5s ease-out forwards; }
+.zf-line.sig { animation-delay: 0.95s; stroke-width: 2; }
+@keyframes zf-line { to { stroke-dashoffset: 0; } }
+.zs-seal-drop.zf-on-card { animation: zf-seal-big var(--zd) cubic-bezier(0.5, 0, 0.75, 0) both; }
+@keyframes zf-seal-big {
+  0%, 18% { transform: translateY(-80vh) scale(2.2) rotate(-20deg); opacity: 0; }
+  22% { opacity: 1; }
+  34% { transform: translateY(0) scale(1.25, 0.78) rotate(-6deg); animation-timing-function: ease-out; }
+  40% { transform: scale(0.95, 1.06) rotate(-6deg); }
+  46%, 92% { transform: rotate(-6deg); opacity: 1; }
+  100% { transform: rotate(-6deg) scale(0.95); opacity: 0; }
+}
+.zf-title {
+  left: 50%; top: max(8%, calc(var(--cy) - 36vmin)); z-index: 8;
+  padding: 1.2vmin 4vmin 1.6vmin;
+  font: italic 900 clamp(1.9rem, 10vmin, 3rem)/1 Georgia, 'Playfair Display', serif; letter-spacing: 0.06em; white-space: nowrap;
+  color: #fff2c0;
+  background: linear-gradient(180deg, #1d2a58, #070b1a);
+  border: 0.6vmin solid #d1aa55; border-radius: 1vmin;
+  box-shadow: 0 0 0 0.4vmin #070b1a, 0 0 3vmin rgba(240, 217, 140, 0.7), 0 1vmin 2vmin rgba(0, 0, 0, 0.7);
+  text-shadow: 0 0.3vmin 0 #7a5a1e, 0 0 1.4vmin rgba(240, 217, 140, 0.9);
+  transform: translateX(-50%) scale(0);
+  animation: zf-title var(--zd) cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes zf-title { 0%, 38% { transform: translateX(-50%) scale(2.4); opacity: 0; } 46% { transform: translateX(-50%) scale(1); opacity: 1; } 92% { transform: translateX(-50%) scale(1.03); opacity: 1; } 100% { transform: translateX(-50%) scale(1.03); opacity: 0; } }
+/* pedido 89: os dois números do Placar da Ata com o mesmo contraste */
+.bd-fundador .score b, .bd-fundador .score b.pop { background: none !important; -webkit-text-fill-color: #1a2547 !important; color: #1a2547 !important; opacity: 1 !important; filter: none; }
+/* pedido 89: na plaquinha da mesa o nome aparece sempre inteiro (sem o efeito de escrita) */
+.plate-name .pname-text.nfx-fundador { animation: fund-ink 3.6s ease-in-out infinite; clip-path: none; }
+.plate-name .pname-text.nfx-fundador::after { animation: none; }
+.game .pname-text.nfx-fundador { animation: fund-ink 3.6s ease-in-out infinite; clip-path: none; }
+.game .pname-text.nfx-fundador::after { animation: none; }
