@@ -896,3 +896,13 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
   animation: lavada-in 0.5s 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) both;
 }
 @keyframes lavada-in { 0% { transform: rotate(-12deg) scale(2.4); opacity: 0; } 100% { transform: rotate(-12deg) scale(1); opacity: 1; } }
+
+/* pedido 84: baú no topo do menu, ao lado das moedas */
+.mt-chests { position: relative; display: grid; place-items: center; width: 38px; height: 36px; border: 0; border-radius: 10px; background: none; padding: 0; margin-right: 4px; }
+.mt-chests.empty { filter: grayscale(0.85) brightness(0.7); opacity: 0.55; }
+.mt-chests .mt-chest-count {
+  position: absolute; right: -3px; top: -2px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px;
+  display: grid; place-items: center; font-size: 11px; font-weight: 900; color: #fff; background: #c0263c; border: 1.5px solid #fff3d6;
+}
+.mt-chests:not(.empty) { animation: mt-chest-bob 2.4s ease-in-out infinite; }
+@keyframes mt-chest-bob { 0%, 100% { transform: none; } 50% { transform: translateY(-2px); } }

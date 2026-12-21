@@ -1,3 +1,4 @@
+import { ChestArt } from './chestArt';
 /** Pedido 75: faixa fina do topo do menu — avatar+nome (Perfil) · 🔥 sequência · moedas · engrenagem. */
 import { Crown, Fire, GearSix } from '@phosphor-icons/react';
 import { hasDailyCrown } from '../state/cloud';
@@ -5,7 +6,7 @@ import { localDate, type SaveData } from '../state/store';
 import { Avatar, Coins } from './common';
 import { mythicGlowClass } from './mythicShowcase';
 
-export function MenuTop({ save, streakDay, onProfile, onStreak, onSettings }: { save: SaveData; streakDay: number | null; onProfile: () => void; onStreak: () => void; onSettings: () => void }) {
+export function MenuTop({ save, streakDay, onProfile, onStreak, onSettings, onChests }: { save: SaveData; streakDay: number | null; onProfile: () => void; onStreak: () => void; onSettings: () => void; onChests?: () => void }) {
   if (!save.profile) return null;
   const glow = mythicGlowClass(Object.values(save.equipped).filter((v): v is string => typeof v === 'string').concat(`avatar:${save.profile.avatar}`));
   return (
@@ -25,6 +26,12 @@ export function MenuTop({ save, streakDay, onProfile, onStreak, onSettings }: { 
       {streakDay !== null && (
         <button className="mt-streak" onClick={onStreak} aria-label={`Sequência de ${streakDay} dias`}>
           <Fire size={16} weight="fill" /> {streakDay}
+        </button>
+      )}
+      {onChests && (
+        <button className={`mt-chests ${save.chests.length ? '' : 'empty'}`} onClick={onChests} aria-label={save.chests.length ? `${save.chests.length} baús guardados` : 'Nenhum baú guardado'}>
+          <ChestArt tier={save.chests.length ? 'raro' : 'comum'} size={24} />
+          {save.chests.length > 0 && <b className="mt-chest-count">{save.chests.length}</b>}
         </button>
       )}
       <Coins n={save.coins} pill />

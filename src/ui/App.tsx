@@ -67,6 +67,7 @@ import { applyRival, pickRival, rivalById, rivalRecord } from '../state/rivals';
 import { applyRanked, rankedLevel, rankedState, settleSeason, type RankedResult } from '../state/ranked';
 import { activeSetBonus, equipItems } from '../state/themes';
 import { JourneyCredits, JourneyEnd, JourneyMap, ModifierBadges } from './screens/Journey';
+import { ChestsScreen } from './screens/Chests';
 import { MissionsScreen } from './screens/Missions';
 import { EventScreen, EventSlide, LogoLights, Snow } from './screens/Event';
 import { applyEventMatch, applyTrail, claimableEvent, EVENT_BOSS_ID, eventEnds, eventPhase } from '../state/event';
@@ -127,6 +128,7 @@ type Screen =
   | { id: 'end'; duelInfo?: { score: number; vs: string; status: string }; setup: GameSetup; summary: MatchSummary; coinsDelta: number; unlocked: string[]; normal?: NormalInfo; trailStars?: [boolean, boolean, boolean]; ranked?: RankedResult }
   | { id: 'ranked' }
   | { id: 'missions' }
+  | { id: 'chests' }
   | { id: 'event' }
   | { id: 'shop'; focus?: string }
   | { id: 'inventory'; from: 'menu' | 'shop' }
@@ -232,6 +234,19 @@ export function App() {
     setToast(t);
     window.setTimeout(() => setToast(null), 2600);
   };
+  // pedido 84: ganhou baú → aviso curto apontando para o baú do topo
+  const chestCount = useRef(save.chests.length);
+  useEffect(() => {
+    const n = save.chests.length;
+    if (n > chestCount.current && screen.id !== 'chests') {
+      window.setTimeout(() => {
+        setToast('Baú guardado. Toque no baú lá em cima para abrir.');
+        window.setTimeout(() => setToast(null), 3200);
+      }, 900);
+    }
+    chestCount.current = n;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [save.chests.length]);
 
   const unlockedRef = useRef<string[]>([]);
 
@@ -727,7 +742,7 @@ export function App() {
     update((s) => touchStreak(s));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const toClaim = claimableMissions(save) + claimableAchievements(save).length + save.chests.length;
+  const toClaim = claimableMissions(save) + claimableAchievements(save).length;
   const evPhase = eventPhase();
 
   const body = useMemo(() => {
@@ -769,6 +784,7 @@ export function App() {
               onProfile={() => setScreen({ id: 'profile' })}
               onStreak={() => setStreakView(true)}
               onSettings={() => setScreen({ id: 'settings' })}
+              onChests={() => setScreen({ id: 'chests' })}
             />
             {daily && (
               <button
@@ -877,7 +893,7 @@ export function App() {
                   if (r.coins || r.chest) {
                     update((s) => claimStreak(s).save);
                     sound.play('coins');
-                    flash(r.chest ? 'Dia 7: Baú Épico! Abra em Missões › Baús' : `Dia ${r.day}: +${r.coins} moedas!`);
+                    flash(r.chest ? 'Dia 7: Baú Épico! Toque no baú lá em cima para abrir.' : `Dia ${r.day}: +${r.coins} moedas!`);
                   }
                   setStreakHidden(true);
                   setStreakView(false);
@@ -1107,6 +1123,8 @@ export function App() {
         );
       case 'event':
         return <EventScreen save={save} update={update} flash={flash} onBack={() => setScreen({ id: 'menu' })} onPlay={(id) => startJourney(id)} />;
+      case 'chests':
+        return <ChestsScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} />;
       case 'missions':
         return <MissionsScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} />;
       case 'friends':

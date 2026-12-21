@@ -7,7 +7,9 @@ import { applyChestResult, CHEST_COINS, CHEST_COLOR, CHEST_LABEL, CHEST_ODDS, ro
 import type { SaveData } from '../../state/store';
 import { equipItems } from '../../state/themes';
 import { ChestArt } from '../chestArt';
-import { Coins } from '../common';
+import { Coins, TopBar } from '../common';
+import { Header } from '../App';
+import { FloatingDecor } from '../design';
 import { ItemThumb } from './ItemPreview';
 
 export function MyChests({ save, update }: { save: SaveData; update: (fn: (s: SaveData) => SaveData) => void }) {
@@ -279,6 +281,20 @@ function ChestOpener({ chest, save, update, onClose }: { chest: OwnedChest; save
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Pedido 84: tela própria de Baús (aberta pelo baú do topo do menu). */
+export function ChestsScreen({ save, update, onBack }: { save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onBack: () => void }) {
+  return (
+    <div className="screen missions chests-screen decor">
+      <FloatingDecor />
+      <TopBar save={save} />
+      <Header title="Baús" onBack={onBack} />
+      <section className="mission-sec grow">
+        <MyChests save={save} update={update} />
+      </section>
     </div>
   );
 }

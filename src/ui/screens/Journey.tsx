@@ -338,7 +338,7 @@ export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { sav
                 onClick={() => {
                   if (st === 'ready') {
                     update((s) => claimMilestone(s, m));
-                    flash(`Marco de ${m.stars} estrelas: ${CHEST_LABEL[m.chest]}${prize ? ` e ${prize.name}` : ''}! Abra em Missões › Baús`);
+                    flash(`Marco de ${m.stars} estrelas: ${CHEST_LABEL[m.chest]}${prize ? ` e ${prize.name}` : ''}! Toque no baú lá em cima (no menu) para abrir.`);
                   } else if (st === 'locked') flash(`Marco de ${m.stars} estrelas: ${CHEST_LABEL[m.chest]}${prize ? ` + ${prize.name}` : ''} (você tem ${stars})`);
                   else flash('Marco já resgatado');
                 }}
@@ -643,7 +643,7 @@ export function JourneyEnd({ level: l, result, won, scores, series, coins, save,
           <ChestArt tier={result.chests[0]} size={54} />
           <span>
             <b>{CHEST_LABEL[result.chests[0]]}</b> ganho!
-            <small className="block muted">Abra quando quiser em Missões › Baús</small>
+            <small className="block muted">Abra quando quiser no baú do topo do menu</small>
           </span>
         </div>
       )}
