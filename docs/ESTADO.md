@@ -4,10 +4,9 @@ Versão no ar: **v1.33.0** (main). Site: GitHub Pages do repositório.
 
 ## Prioridades (errata do usuário, nesta ordem)
 1. ~~Publicar itens 1–5 do pedido 84~~ (feito na v1.33.0).
-2. **Fundador:** Fase 2 (pedido 83: 4 gritos por kit truco/seis/nove/doze, zap e manilha novos) + polimento
-   do pedido 86 (bugs da prévia de grito, time, placar, verso, kit de manilha, contador da Coleção; moldura,
-   nome, verso, mesa e naipes mais ricos). Prints numerados na mesa. **Não publicar antes de aprovar.**
-   Conflitos entre o planejado e o pedido 86: listar no início do relatório, com as duas opções.
+2. **Fundador:** Fase 2 + polimento 86 **feitos no ramo `fase2-fundador`** (não publicado), aguardando aprovação.
+   Gritos em `ShoutSpecial.tsx` (4 coreografias por kit); manilha/zap dos kits exclusivos = cenas `fundador(-m)`/`dama(-m)`
+   em `manilhaFx.tsx`. Prints em scratchpad `fase2/01–15`. Ao aprovar: merge em main e publicar.
 3. **Primeira Dama:** Fase 2.5 (pedido 83): todos os itens no nível da mesa "Jantar à Luz de Velas";
    prints (miniatura + aplicado; animados em 3–5 quadros). Parar para aprovação.
 4. **PC e tablet:** retomar o item 6 do pedido 84 (ramo `pedido-84-tela-larga`, não publicado; prints de

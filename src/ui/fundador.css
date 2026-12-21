@@ -1348,3 +1348,5 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
   box-shadow: inset 0 0 0 1px #6a4a14;
   border-radius: 6px 0 0 0;
 }
+/* pedido 86: o texto das cenas exclusivas fica acima dos balões dos lugares */
+.zap-scene.zs-fundador:not(.back), .zap-scene.zs-fundador-m:not(.back), .zap-scene.zs-dama:not(.back), .zap-scene.zs-dama-m:not(.back) { z-index: 60; }
