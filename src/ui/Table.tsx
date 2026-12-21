@@ -633,6 +633,17 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                     ))}
               </div>
               {voteChip(p.seat)}
+              {(() => {
+                // pedido 84: histórico curto dos sinais desta mão (fica ao lado do jogador até a mão acabar)
+                const hs = view.signals.filter((s) => s.seat === p.seat && s.handNo === view.handNo);
+                return hs.length > 0 ? (
+                  <span className="sig-history" aria-label={`Sinais desta mão: ${hs.length}`}>
+                    {hs.slice(-5).map((s, i) => (
+                      <SignalIcon key={i} type={s.type} size={14} />
+                    ))}
+                  </span>
+                ) : null;
+              })()}
               <div className="bubble-stack">
                 {bubblesFor(p.seat).map((b) => (
                   <div key={b.id} className={`bubble ${b.kind}`}>

@@ -265,6 +265,8 @@ export const VIRA_MS = 600;
 /** depois da vira: todos olham a mão antes da primeira jogada */
 export const LOOK_MS = 1500;
 /** pausa depois de cada carta jogada */
+/** Pedido 84: tempo mínimo de cada sinal na tela quando vários chegam seguidos. */
+export const SIG_MIN_MS = 1500;
 const AFTER_PLAY_MS = 500;
 /** Duração da apresentação do chefão. */
 export const BOSS_INTRO_MS = 2800;
@@ -306,6 +308,8 @@ export class MatchController {
   private rng: Rng;
   private listeners = new Set<(s: UiState) => void>();
   private bubbles: Bubble[] = [];
+  /** Pedido 84: quando o próximo sinal de cada cadeira pode aparecer (fila de sinais). */
+  private sigQueueAt = new Map<Seat, number>();
   private banner: Banner | null = null;
   private thinking: Seat | null = null;
   private hint: Hint | null = null;
@@ -1402,10 +1406,23 @@ export class MatchController {
       this.lastSignalT = Math.max(this.lastSignalT, s.t);
       const count = v.signals.filter((x) => x.seat === s.seat && x.type === s.type && x.handNo === s.handNo && x.t <= s.t).length;
       const combo = s.type === 'nada' && v.signals.some((x) => x.seat === s.seat && x.handNo === s.handNo && x.type !== 'nada');
-      if (s.seat !== this.me) {
-        this.bubble(s.seat, combo ? 'Carta fraca' : SIGNAL_LABEL[s.type], 'signal', 3000, s.type, count);
-        sound.play('signal');
-      } else this.bubble(s.seat, combo ? 'Carta fraca' : SIGNAL_LABEL[s.type], 'signal', 1800, s.type, count);
+      // pedido 84: sinais em fila — cada um fica pelo menos SIG_MIN_MS na tela antes do próximo
+      const label = combo ? 'Carta fraca' : SIGNAL_LABEL[s.type];
+      const show = () => {
+        if (s.seat !== this.me) {
+          this.bubble(s.seat, label, 'signal', 3000, s.type, count);
+          sound.play('signal');
+        } else this.bubble(s.seat, label, 'signal', 1800, s.type, count);
+      };
+      const now = Date.now();
+      const at = Math.max(now, this.sigQueueAt.get(s.seat) ?? 0);
+      this.sigQueueAt.set(s.seat, at + SIG_MIN_MS);
+      if (at <= now) show();
+      else
+        this.later(at - now, () => {
+          show();
+          this.emit();
+        });
     }
     for (const c of newChat) {
       this.lastChatT = Math.max(this.lastChatT, c.t);
