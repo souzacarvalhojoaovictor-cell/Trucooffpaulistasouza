@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import {
   C2, C3, C4, C5, C6, C7, Ca, Cj, Ck, Cq,
   D2, D3, D4, D5, D6, D7, Da, Dj, Dk, Dq,
@@ -53,7 +54,7 @@ interface Props {
 
 /** Verso clássico (desenho próprio, SVG): moldura branca, treliça e ornamento central. */
 function ClassicBack({ color, dark }: { color: string; dark: string }) {
-  const id = `p${color.replace('#', '')}`;
+  const id = `p${color.replace('#', '')}${useId().replace(/:/g, '')}`;
   return (
     <svg viewBox="0 0 250 350" width="100%" height="100%" style={{ display: 'block' }} aria-hidden>
       <defs>
@@ -78,19 +79,20 @@ function ClassicBack({ color, dark }: { color: string; dark: string }) {
 
 /** Verso fixo da casa: só o monte da mesa usa (não é item da loja). */
 function HouseBack() {
+  const uid = useId().replace(/:/g, '');
   return (
     <svg viewBox="0 0 60 84" width="100%" height="100%" preserveAspectRatio="none" aria-hidden>
       <defs>
-        <radialGradient id="hb-felt" cx="50%" cy="45%" r="70%">
+        <radialGradient id={`hb-felt${uid}`} cx="50%" cy="45%" r="70%">
           <stop offset="0" stopColor="#1d6b4a" />
           <stop offset="1" stopColor="#0b3324" />
         </radialGradient>
-        <pattern id="hb-grid" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <pattern id={`hb-grid${uid}`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <path d="M0 3h6" stroke="#d9b45a" strokeOpacity=".14" strokeWidth=".8" />
         </pattern>
       </defs>
-      <rect x="0" y="0" width="60" height="84" rx="5" fill="url(#hb-felt)" />
-      <rect x="0" y="0" width="60" height="84" rx="5" fill="url(#hb-grid)" />
+      <rect x="0" y="0" width="60" height="84" rx="5" fill={`url(#hb-felt${uid})`} />
+      <rect x="0" y="0" width="60" height="84" rx="5" fill={`url(#hb-grid${uid})`} />
       <rect x="3" y="3" width="54" height="78" rx="3.5" fill="none" stroke="#d9b45a" strokeWidth="1.2" />
       <rect x="5.5" y="5.5" width="49" height="73" rx="2.5" fill="none" stroke="#d9b45a" strokeOpacity=".5" strokeWidth=".6" />
       <circle cx="30" cy="42" r="13" fill="#7a1a24" stroke="#e8c66a" strokeWidth="1.4" />

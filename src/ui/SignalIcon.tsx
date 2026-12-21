@@ -4,6 +4,7 @@
  * dourada (Zap com o brilho mais forte), A/2/3 com o valor em destaque e o
  * joinha para baixo para "não tenho nada".
  */
+import { useId } from 'react';
 import type { SignalType } from '../engine/types';
 import { SuitShape } from './cardArt';
 
@@ -21,19 +22,20 @@ export const SIGNAL_NAME: Record<SignalType, string> = {
 };
 
 export function SignalIcon({ type, size = 34 }: { type: SignalType; size?: number }) {
+  const uid = useId().replace(/:/g, '');
   const w = size * (5 / 7);
   const suit = SUIT_OF[type];
   if (type === 'nada')
     return (
       <svg className="sig-ico sig-nada" width={size} height={size} viewBox="0 0 70 70" role="img" aria-label="Não tenho nada">
         <defs>
-          <linearGradient id="sg-gold-n" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id={`sg-gold-n${uid}`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#f3d98b" />
             <stop offset="0.55" stopColor="#c9a04a" />
             <stop offset="1" stopColor="#8a6a25" />
           </linearGradient>
         </defs>
-        <circle cx="35" cy="35" r="32" fill="#1b1f1b" stroke="url(#sg-gold-n)" strokeWidth="4" />
+        <circle cx="35" cy="35" r="32" fill="#1b1f1b" stroke={`url(#sg-gold-n${uid})`} strokeWidth="4" />
         {/* joinha para baixo: punho + polegar */}
         <g fill="#f5ebd7" transform="translate(35 37) rotate(180) translate(-35 -35)">
           <path d="M22 33 h9 v22 h-9 a3 3 0 0 1 -3 -3 v-16 a3 3 0 0 1 3 -3 z" />

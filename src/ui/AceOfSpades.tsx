@@ -3,6 +3,7 @@
  * @letele/playing-cards), mas sem o QR code e o endereço que a versão original
  * traz no centro. O crédito do baralho fica na tela de Créditos.
  */
+import { useId } from 'react';
 import type { CSSProperties } from 'react';
 
 const SPADE =
@@ -10,25 +11,26 @@ const SPADE =
 const LETTER_A = 'M-270 460h160m-90-10L0-460l200 910m-90 10h160m-390-330h240';
 
 export function CleanAceOfSpades({ style }: { style?: CSSProperties }) {
+  const uid = useId().replace(/:/g, '');
   const corner = (
     <>
-      <use href="#S-A-clean__b" height={32} width={32} x={-114.4} y={-156} />
-      <use href="#S-A-clean__a" height={26.769} width={26.769} x={-111.784} y={-119} />
+      <use href={`#S-A-clean__b${uid}`} height={32} width={32} x={-114.4} y={-156} />
+      <use href={`#S-A-clean__a${uid}`} height={26.769} width={26.769} x={-111.784} y={-119} />
     </>
   );
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="-120 -168 240 336" width={240} height={336} preserveAspectRatio="none" style={style} aria-hidden>
       <defs>
-        <symbol id="S-A-clean__b" viewBox="-500 -500 1000 1000" preserveAspectRatio="xMinYMid">
+        <symbol id={`S-A-clean__b${uid}`} viewBox="-500 -500 1000 1000" preserveAspectRatio="xMinYMid">
           <path d={LETTER_A} stroke="#000" strokeWidth={80} strokeLinecap="square" strokeMiterlimit={1.5} fill="none" />
         </symbol>
-        <symbol id="S-A-clean__a" viewBox="-600 -600 1200 1200" preserveAspectRatio="xMinYMid">
+        <symbol id={`S-A-clean__a${uid}`} viewBox="-600 -600 1200 1200" preserveAspectRatio="xMinYMid">
           <path d={SPADE} />
         </symbol>
       </defs>
       <rect width={239} height={335} x={-119.5} y={-167.5} rx={12} ry={12} fill="#fff" stroke="#000" />
       {/* espadão central, maior que os outros ases, como no baralho tradicional */}
-      <use href="#S-A-clean__a" height={120} width={120} x={-60} y={-60} />
+      <use href={`#S-A-clean__a${uid}`} height={120} width={120} x={-60} y={-60} />
       {corner}
       <g transform="rotate(180)">{corner}</g>
     </svg>

@@ -243,7 +243,7 @@
 .title-badge.tt-magnata .tt-text::before { content: '$ '; -webkit-text-fill-color: #ffd76a; }
 .title-badge.tt-invicto { box-shadow: 0 0 10px rgba(255, 59, 92, 0.85); }
 .title-badge.tt-ranqueado .tt-text::before { content: '♛ '; -webkit-text-fill-color: #ff7a1a; }
-.title-badge.tt-rivais .tt-text::before { content: '⚔ '; -webkit-text-fill-color: #ffd76a; }
+.title-badge.tt-rivais .tt-text::before { content: '\2694\FE0E '; -webkit-text-fill-color: #ffd76a; }
 .title-badge.tt-rei-doze .tt-text::before { content: '12 '; -webkit-text-fill-color: #ffd76a; }
 .title-badge.tt-natal { background: linear-gradient(90deg, #b3141e, #1f6a3a); color: #fff; }
 .title-badge.tt-natal .tt-text::before { content: '★ '; -webkit-text-fill-color: #ffd76a; }

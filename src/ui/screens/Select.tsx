@@ -5,7 +5,7 @@
 import { rankedState, rankLabel } from '../../state/ranked';
 import { ArrowClockwise, Club, Diamond, Globe, Heart, LockSimple, MapTrifold, Robot, Spade, Cards, PokerChip, Medal } from '@phosphor-icons/react';
 import type { CSSProperties, ReactNode } from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { Level } from '../../bots/ai';
 import { BETS, NORMAL_DAILY_CAP, NORMAL_REWARD, normalRemaining, type ModeKey, type SaveData } from '../../state/store';
 import { Header, LEVEL_LABEL } from '../App';
@@ -28,16 +28,17 @@ const SEATS: Record<number, [number, number][]> = {
 
 /** Mesa vista de cima: você em destaque, parceiros na cor do time, adversários na deles. */
 export function MiniTable({ players }: { players: 2 | 4 | 6 }) {
+  const uid = useId().replace(/:/g, '');
   return (
     <svg viewBox="0 0 100 100" className="mini-table" aria-hidden>
       <defs>
-        <radialGradient id="mt-felt" cx="0.5" cy="0.45" r="0.6">
+        <radialGradient id={`mt-felt${uid}`} cx="0.5" cy="0.45" r="0.6">
           <stop offset="0" stopColor="#1f7a4d" />
           <stop offset="1" stopColor="#0b3a26" />
         </radialGradient>
       </defs>
       <rect x="14" y="16" width="72" height="68" rx="20" fill="#4a2511" />
-      <rect x="18" y="20" width="64" height="60" rx="17" fill="url(#mt-felt)" stroke="rgba(243,217,139,.55)" strokeWidth="0.8" />
+      <rect x="18" y="20" width="64" height="60" rx="17" fill={`url(#mt-felt${uid})`} stroke="rgba(243,217,139,.55)" strokeWidth="0.8" />
       <g>
         {[-7, 0, 7].map((dx, i) => (
           <rect key={i} x={45 + dx} y={44 + Math.abs(dx) * 0.2} width="9" height="13" rx="1.6" fill="#f5ebd7" stroke="#8a6a25" strokeWidth="0.5" transform={`rotate(${dx * 2.2} ${49.5 + dx} 50)`} />

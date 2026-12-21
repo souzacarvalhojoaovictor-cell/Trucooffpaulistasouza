@@ -100,4 +100,4 @@ export function openChest(save: SaveData, chestId: string, rand: () => number = 
   return { result, save: applyChestResult(save, chestId, result) };
 }
 
-export const CHEST_COLOR: Record<ChestTier, string> = { comum: '#b9bec4', incomum: '#3fb96b', raro: '#4a8ef0', epico: '#b066ff', lendario: '#ffc94a', mitico: '#ff3b5c', fundador: '#2fbf7f', dama: '#ff8fbf' };
+export const CHEST_COLOR: Record<ChestTier, string> = { comum: '#b9bec4', incomum: '#3fb96b', raro: '#4a8ef0', epico: '#b066ff', lendario: '#ffc94a', mitico: '#ff3b5c', fundador: '#d6b25e', dama: '#ff8fbf' };

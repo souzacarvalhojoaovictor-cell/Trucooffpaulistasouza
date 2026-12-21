@@ -19,7 +19,7 @@ export const RARITY: Record<Rarity, { label: string; color: string; min: number;
   // pedido 70: raridade exclusiva e invisível para quem não tem (só pelo código Primeira Dama)
   dama: { label: 'Primeira Dama', color: '#ff8fbf', min: 0, max: 0 },
   // pedido 82: kit dos fundadores (souza, camara, nineiva); abaixo só da Primeira Dama, invisível para quem não tem
-  fundador: { label: 'Fundador', color: '#2fbf7f', min: 0, max: 0 },
+  fundador: { label: 'Fundador', color: '#d6b25e', min: 0, max: 0 },
 };
 /** Raridades da loja, dos baús e dos filtros (o Mítico fica de fora: só Jornada e conquistas). */
 export type ShopRarity = Exclude<Rarity, 'mitico' | 'dama' | 'fundador'>;
@@ -614,17 +614,17 @@ AVATAR_GENDER['primeira-dama'] = 'f';
 const FUND = { rarity: 'fundador' as const, price: 0, exclusive: 'Kit Fundador · edição beta' };
 /** Kit Fundador: fora de ALL_ITEMS, como a Primeira Dama. Entregue uma vez às contas fundadoras (state/founders.ts). */
 export const FUNDADOR_ITEMS: ShopItem[] = [
-  { id: 'avatar:fundador', kind: 'avatar', name: 'Sócio Fundador', ...FUND, avatar: 'fundador', desc: 'Paletó esmeralda de lapela dourada e o selo de cera do clube na lapela.' },
-  { id: 'frame:fundador', kind: 'frame', name: 'Selo de Fundação', ...FUND, fx: 'fr-fundador', animated: true, desc: 'Aro esmeralda com filete dourado, marcas de "edição beta" girando e o selo de cera embaixo.' },
-  { id: 'name:fundador', kind: 'name', name: 'Tinta de Ata', ...FUND, fx: 'nfx-fundador', animated: true, desc: 'Dourado de pena antiga com um brilho esmeralda passando.' },
+  { id: 'avatar:fundador', kind: 'avatar', name: 'Sócio Fundador', ...FUND, avatar: 'fundador', desc: 'Paletó azul-meia-noite de lapela dourada e o selo de cera do clube na lapela.' },
+  { id: 'frame:fundador', kind: 'frame', name: 'Selo de Fundação', ...FUND, fx: 'fr-fundador', animated: true, desc: 'Aro de ouro ornamentado com filete gravado, folhagem dourada, brilho passando e o selo de cera embaixo.' },
+  { id: 'name:fundador', kind: 'name', name: 'Tinta de Ata', ...FUND, fx: 'nfx-fundador', animated: true, desc: 'Dourado de pena antiga sobre azul-meia-noite, com brilho passando.' },
   { id: 'title:fundador', kind: 'title', name: 'Fundador', ...FUND, fx: 'tt-fundador', animated: true },
-  { id: 'back:fundador', kind: 'back', name: 'Ata de Fundação', ...FUND, fx: 'bk-fundador', animated: true, desc: 'Papel antigo com moldura esmeralda, selo de cera e o carimbo "edição beta".' },
-  { id: 'front:fundador', kind: 'front', name: 'Clube dos Fundadores', ...FUND, desc: 'Papel de ata e a diretoria do clube: Rei Presidente, Dama Madrinha, Valete Sócio.' },
-  { id: 'suits:fundador', kind: 'suits', name: 'Naipes do Estatuto', ...FUND, desc: 'Naipes esmeralda e vinho com filete dourado.' },
-  { id: 'table:fundador', kind: 'table', name: 'Salão do Clube', ...FUND, fx: 'tb-fundador', animated: true, css: 'radial-gradient(ellipse at 50% 50%,rgba(120,255,190,.10),transparent 60%),linear-gradient(160deg,#0d4a33,#073424 55%,#03180f)', desc: 'Feltro esmeralda, moldura dourada gravada e selos de cera nos cantos.' },
-  { id: 'kit:fundador', kind: 'kit', name: 'Selo do Clube', ...FUND, animated: true, designs: ['wax-seal', 'quill-ink', 'scroll-unfurled', 'skeleton-key', 'emerald', 'ancient-columns'], theme: { bg: 'linear-gradient(160deg,#fbf3dc,#e6d3a0)', ring: '#0f5a3e' }, desc: 'Zap: o selo de cera desce e carimba a mesa.' },
+  { id: 'back:fundador', kind: 'back', name: 'Ata de Fundação', ...FUND, fx: 'bk-fundador', animated: true, desc: 'Ata envelhecida em capa azul-meia-noite: filigrana de ouro, assinaturas se desenhando, selo de cera com reflexo e brilho no ouro.' },
+  { id: 'front:fundador', kind: 'front', name: 'Clube dos Fundadores', ...FUND, desc: 'Papel de ata e a diretoria do clube: Presidente (faixa com medalha), Madrinha (taças de brinde), Sócio (aperto de mão).' },
+  { id: 'suits:fundador', kind: 'suits', name: 'Naipes do Estatuto', ...FUND, desc: 'Naipes de sempre com filete dourado, leve relevo e uma gota de lacre.' },
+  { id: 'table:fundador', kind: 'table', name: 'Salão do Clube', ...FUND, fx: 'tb-fundador', animated: true, css: 'radial-gradient(ellipse at 50% 42%,rgba(255,220,150,.10),transparent 62%),linear-gradient(160deg,#1c2954,#0f1834 55%,#070b1a)', desc: 'Feltro azul-meia-noite, madeira escura com marchetaria dourada, cantos de filigrana, placa de latão e luz de luminária de clube.' },
+  { id: 'kit:fundador', kind: 'kit', name: 'Selo do Clube', ...FUND, animated: true, designs: ['banging-gavel', 'shaking-hands', 'star-medal', 'glass-celebration', 'laurels-trophy', 'top-hat'], theme: { bg: 'linear-gradient(160deg,#1c2954,#070b1a)', ring: '#d1aa55' }, desc: 'Zap: o selo de cera desce e carimba a mesa.' },
   { id: 'shout:fundador', kind: 'shout', name: 'Brado do Fundador', ...FUND, animated: true, sfx: 'royal', desc: 'A ata se desenrola e o selo de cera carimba o pedido.' },
-  { id: 'board:fundador', kind: 'board', name: 'Placar da Ata', ...FUND, animated: true, fx: 'bd-fundador', desc: 'Pergaminho com moldura esmeralda e números em dourado.' },
+  { id: 'board:fundador', kind: 'board', name: 'Placar da Ata', ...FUND, animated: true, fx: 'bd-fundador', desc: 'Pergaminho com moldura azul-meia-noite e números em dourado.' },
   { id: 'team:fundadores', kind: 'team', name: 'Fundadores', ...FUND, icon: 'wax-seal' },
   { id: 'phrases:fundador', kind: 'phrases', name: 'Ata do Clube', ...FUND, desc: '"Eu tava aqui na beta", "Assina a ata e desce"…' },
 ];

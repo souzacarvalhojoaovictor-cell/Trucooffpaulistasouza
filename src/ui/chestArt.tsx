@@ -1,10 +1,10 @@
 /** Baú no visual Cassino Clássico: madeira escura, ferragens douradas e pedra na cor da raridade. */
-import type { CSSProperties } from 'react';
+import { useId, type CSSProperties } from 'react';
 import { CHEST_COLOR, type ChestTier } from '../state/chests';
 
 export function ChestArt({ tier, size = 64, open = false, glow, className = '', style }: { tier: ChestTier; size?: number; open?: boolean; glow?: string; className?: string; style?: CSSProperties }) {
   const gem = CHEST_COLOR[tier];
-  const uid = `ch-${tier}`;
+  const uid = `ch-${tier}${useId().replace(/:/g, '')}`;
   return (
     <svg className={`chest-art t-${tier} ${open ? 'is-open' : ''} ${className}`} viewBox="0 0 100 90" width={size} height={size * 0.9} style={{ ...style, ['--glow' as string]: glow ?? gem }} aria-hidden>
       <defs>

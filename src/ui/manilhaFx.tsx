@@ -6,6 +6,7 @@
  *   em cada kit (e no baralho padrão). Ver `ZapScene`.
  * - Intensidade cresce com a raridade do kit. Efeitos reduzidos: versão curta.
  */
+import { WaxSeal } from './fundadorArt';
 import type { CSSProperties, ReactNode } from 'react';
 import type { Sfx } from '../audio/sound';
 import { itemById } from '../state/catalog';
@@ -65,7 +66,7 @@ export const KIT_FX: Record<string, KitFx> = {
   'kit:natal': { kind: 'gems', icon: 'santa-hat', color: '#ff5a64', scene: 'natal', zapText: 'HO HO HO!', zapSound: 'sleigh', shake: 1 },
   'kit:dama': { kind: 'gems', icon: 'cupidon-arrow', color: '#ff7aa8', scene: 'dama', zapText: 'FLECHADA!', zapSound: 'royal', shake: 1 },
   // pedido 82: Fundador — o selo de cera desce e carimba a mesa
-  'kit:fundador': { kind: 'gems', icon: 'wax-seal', color: '#3fe0a0', scene: 'fundador', zapText: 'SELADO!', zapSound: 'royal', shake: 1 },
+  'kit:fundador': { kind: 'gems', icon: 'wax-seal', color: '#f0d98c', scene: 'fundador', zapText: 'SELADO!', zapSound: 'royal', shake: 1 },
   'kit:fichas': { kind: 'chips', icon: 'poker-hand', color: '#7dffb0', scene: 'fichas', zapText: 'ALL-IN!', zapSound: 'allin', shake: 1 },
 };
 
@@ -421,7 +422,7 @@ export function ZapScene({ fx, x, y, reduced, card }: { fx: ManilhaFxDef; x: num
       back = <i className="zs-spot fundador" />;
       front = (
         <>
-          <i className="zs-seal-drop" />
+          <i className="zs-seal-drop"><WaxSeal size={120} /></i>
           <i className="zs-shock fund" />
           <i className="zs-shock fund d2" />
           {many(18, (i) => (

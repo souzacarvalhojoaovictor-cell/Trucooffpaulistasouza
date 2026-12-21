@@ -2,6 +2,7 @@
  * Arte das peças animadas das coleções temáticas (SVG + classes em theme.css).
  * Viking: verso "Drakkar na Tempestade" e anel de runas da mesa "Salão de Valhalla".
  */
+import { useId } from 'react';
 import { FundadorBack, FundadorTableFx } from './fundadorArt';
 import { GaleriaFx, PantheonBack, NaipesLendaBack, LendariosFx } from './mythicArt';
 import type React from 'react';
@@ -27,20 +28,21 @@ export function Rune({ i, x, y, s = 1 }: { i: number; x: number; y: number; s?: 
 
 /** Verso lendário Viking: céu de tempestade, drakkar balançando nas ondas, relâmpago e moldura de nós. */
 export function VikingBack() {
+  const uid = useId().replace(/:/g, '');
   return (
     <svg className="vk-back" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden>
       <defs>
-        <linearGradient id="vkb-sky" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`vkb-sky${uid}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#0b1626" />
           <stop offset="0.55" stopColor="#1f3b57" />
           <stop offset="1" stopColor="#0e2133" />
         </linearGradient>
-        <linearGradient id="vkb-sea" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`vkb-sea${uid}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#2a5a7a" />
           <stop offset="1" stopColor="#0b1b2a" />
         </linearGradient>
       </defs>
-      <rect width="100" height="140" fill="url(#vkb-sky)" />
+      <rect width="100" height="140" fill={`url(#vkb-sky${uid})`} />
       <circle cx="72" cy="30" r="11" fill="#e9eef2" opacity="0.85" />
       <circle cx="76" cy="27" r="10" fill="#1f3b57" opacity="0.55" />
       <g className="vkb-clouds" fill="#0a1320" opacity="0.8">
@@ -51,7 +53,7 @@ export function VikingBack() {
       <g className="vkb-ship">
         <svg x="18" y="50" width="64" height="64" viewBox="0 0 512 512" style={{ color: '#d9b25a' }} dangerouslySetInnerHTML={{ __html: ICONS['drakkar'] ?? '' }} />
       </g>
-      <g className="vkb-wave w1" fill="url(#vkb-sea)">
+      <g className="vkb-wave w1" fill={`url(#vkb-sea${uid})`}>
         <path d="M-40 104 Q-30 96 -20 104 T0 104 T20 104 T40 104 T60 104 T80 104 T100 104 T120 104 T140 104 V140 H-40 Z" />
       </g>
       <g className="vkb-wave w2" fill="#0c1d2c" opacity="0.92">
@@ -129,16 +131,17 @@ const frame = (color: string) => (
 
 /** Verso lendário Ninja: sol carmesim, bambus ao vento, pétalas e shuriken cruzando. */
 export function NinjaBack() {
+  const uid = useId().replace(/:/g, '');
   return (
     <svg className="vk-back th-back" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden>
       <defs>
-        <linearGradient id="njb-sky" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`njb-sky${uid}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#14060a" />
           <stop offset="0.6" stopColor="#5a0e16" />
           <stop offset="1" stopColor="#d0704a" />
         </linearGradient>
       </defs>
-      <rect width="100" height="140" fill="url(#njb-sky)" />
+      <rect width="100" height="140" fill={`url(#njb-sky${uid})`} />
       <circle cx="50" cy="62" r="26" fill="#e2242f" />
       <circle cx="50" cy="62" r="31" fill="none" stroke="#ff8a7a" strokeOpacity="0.35" strokeWidth="2" />
       <g fill="#070304" className="thb-sway">
@@ -165,20 +168,21 @@ export function NinjaBack() {
 
 /** Verso lendário Lobisomem: lua cheia com nuvens passando, lobo uivando e olhos na mata. */
 export function WolfBack() {
+  const uid = useId().replace(/:/g, '');
   return (
     <svg className="vk-back th-back" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden>
       <defs>
-        <linearGradient id="wfb-sky" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`wfb-sky${uid}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#03050f" />
           <stop offset="1" stopColor="#24305e" />
         </linearGradient>
-        <radialGradient id="wfb-halo">
+        <radialGradient id={`wfb-halo${uid}`}>
           <stop offset="0.5" stopColor="#c9d2ff" stopOpacity="0.5" />
           <stop offset="1" stopColor="#c9d2ff" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <rect width="100" height="140" fill="url(#wfb-sky)" />
-      <circle className="thb-pulse" cx="56" cy="44" r="34" fill="url(#wfb-halo)" />
+      <rect width="100" height="140" fill={`url(#wfb-sky${uid})`} />
+      <circle className="thb-pulse" cx="56" cy="44" r="34" fill={`url(#wfb-halo${uid})`} />
       <circle cx="56" cy="44" r="19" fill="#eef0fa" />
       <circle cx="50" cy="38" r="4" fill="#c8cce0" />
       <circle cx="62" cy="50" r="3" fill="#c8cce0" />
@@ -202,20 +206,21 @@ export function WolfBack() {
 
 /** Verso lendário Pirata: galeão balançando no mar dourado do pôr do sol. */
 export function PirateBack() {
+  const uid = useId().replace(/:/g, '');
   return (
     <svg className="vk-back th-back" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden>
       <defs>
-        <linearGradient id="prb-sky" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`prb-sky${uid}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#24183f" />
           <stop offset="0.55" stopColor="#c0603a" />
           <stop offset="0.75" stopColor="#ffd27a" />
         </linearGradient>
-        <linearGradient id="prb-sea" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`prb-sea${uid}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#1a5a66" />
           <stop offset="1" stopColor="#06222c" />
         </linearGradient>
       </defs>
-      <rect width="100" height="140" fill="url(#prb-sky)" />
+      <rect width="100" height="140" fill={`url(#prb-sky${uid})`} />
       <circle cx="50" cy="98" r="16" fill="#ffe7a0" />
       <g className="vkb-clouds" fill="#3a2050" opacity="0.55">
         <ellipse cx="22" cy="30" rx="22" ry="4" />
@@ -224,7 +229,7 @@ export function PirateBack() {
       <g className="vkb-ship">
         <Ico name="galleon" x={22} y={50} size={56} color="#1a0f08" />
       </g>
-      <g className="vkb-wave w1" fill="url(#prb-sea)">
+      <g className="vkb-wave w1" fill={`url(#prb-sea${uid})`}>
         <path d="M-40 104 Q-30 98 -20 104 T0 104 T20 104 T40 104 T60 104 T80 104 T100 104 T120 104 T140 104 V140 H-40 Z" />
       </g>
       <g className="vkb-foam" stroke="#ffd27a" strokeWidth="0.8" fill="none" opacity="0.7">
@@ -240,26 +245,27 @@ export function PirateBack() {
 
 /** Verso lendário Cassino Real: veludo, losangos de ouro, coroa e diamantes faiscando. */
 export function RoyalBack() {
+  const uid = useId().replace(/:/g, '');
   return (
     <svg className="vk-back th-back" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden>
       <defs>
-        <radialGradient id="ryb-vel" cx="0.5" cy="0.45" r="0.8">
+        <radialGradient id={`ryb-vel${uid}`} cx="0.5" cy="0.45" r="0.8">
           <stop offset="0" stopColor="#c0203e" />
           <stop offset="0.65" stopColor="#6a0a1e" />
           <stop offset="1" stopColor="#2a030a" />
         </radialGradient>
-        <pattern id="ryb-lat" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <pattern id={`ryb-lat${uid}`} width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <path d="M0 0 H12 M0 0 V12" stroke="#f3c969" strokeOpacity="0.3" strokeWidth="0.5" />
           <circle r="0.9" fill="#f3c969" fillOpacity="0.6" />
         </pattern>
-        <linearGradient id="ryb-sheen" x1="0" y1="0" x2="1" y2="0">
+        <linearGradient id={`ryb-sheen${uid}`} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0.35" stopColor="#fff" stopOpacity="0" />
           <stop offset="0.5" stopColor="#fff" stopOpacity="0.35" />
           <stop offset="0.65" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
       </defs>
-      <rect width="100" height="140" fill="url(#ryb-vel)" />
-      <rect width="100" height="140" fill="url(#ryb-lat)" />
+      <rect width="100" height="140" fill={`url(#ryb-vel${uid})`} />
+      <rect width="100" height="140" fill={`url(#ryb-lat${uid})`} />
       <ellipse cx="50" cy="70" rx="30" ry="40" fill="none" stroke="#f3c969" strokeWidth="1.4" />
       <ellipse cx="50" cy="70" rx="26" ry="36" fill="#4a0614" stroke="#f3c969" strokeOpacity="0.5" strokeWidth="0.6" />
       <Ico name="imperial-crown" x={30} y={44} size={40} color="#f3c969" />
@@ -274,7 +280,7 @@ export function RoyalBack() {
           <path key={i} className="thb-gem" d={`M${x} ${y - 4} l3 4 l-3 4 l-3 -4 Z`} style={{ animationDelay: `${-i * 0.5}s` }} />
         ))}
       </g>
-      <rect className="thb-sheen" x="-100" width="100" height="140" fill="url(#ryb-sheen)" />
+      <rect className="thb-sheen" x="-100" width="100" height="140" fill={`url(#ryb-sheen${uid})`} />
       {frame('#f3c969')}
     </svg>
   );
@@ -282,15 +288,16 @@ export function RoyalBack() {
 
 /** Verso do evento de Natal: pinheiro iluminado, presentes e neve caindo. */
 export function NatalBack() {
+  const uid = useId().replace(/:/g, '');
   return (
     <svg className="vk-back th-back" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden>
       <defs>
-        <linearGradient id="ntb-sky" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`ntb-sky${uid}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#0a1a3a" />
           <stop offset="1" stopColor="#1e4a7a" />
         </linearGradient>
       </defs>
-      <rect width="100" height="140" fill="url(#ntb-sky)" />
+      <rect width="100" height="140" fill={`url(#ntb-sky${uid})`} />
       <path d="M0 118 Q25 108 50 116 T100 112 V140 H0 Z" fill="#eef4ff" />
       <path d="M50 24 L74 62 H62 L80 90 H66 L86 116 H14 L34 90 H20 L38 62 H26 Z" fill="#1f6a3a" stroke="#0c2a16" strokeWidth="1" />
       <rect x="45" y="116" width="10" height="10" fill="#5a3a1a" />
@@ -316,21 +323,22 @@ export function NatalBack() {
 
 /** Verso de Natal "Trenó na Lua" (pedido 64): o trenó do Noel cruzando a lua cheia, neve caindo. */
 export function TrenoBack() {
+  const uid = useId().replace(/:/g, '');
   return (
     <svg className="vk-back th-back" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden>
       <defs>
-        <linearGradient id="trb-sky" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`trb-sky${uid}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#060d2a" />
           <stop offset="1" stopColor="#24326a" />
         </linearGradient>
-        <radialGradient id="trb-moon" cx="0.5" cy="0.5" r="0.5">
+        <radialGradient id={`trb-moon${uid}`} cx="0.5" cy="0.5" r="0.5">
           <stop offset="0" stopColor="#fffbe6" />
           <stop offset="0.8" stopColor="#ffe9a8" />
           <stop offset="1" stopColor="#ffe9a8" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <rect width="100" height="140" fill="url(#trb-sky)" />
-      <circle cx="58" cy="52" r="30" fill="url(#trb-moon)" />
+      <rect width="100" height="140" fill={`url(#trb-sky${uid})`} />
+      <circle cx="58" cy="52" r="30" fill={`url(#trb-moon${uid})`} />
       <g fill="#0a1022">
         {/* renas e trenó em silhueta */}
         <path d="M22 60 q3 -6 8 -4 l2 -5 l1 5 l2 -4 l0 5 q4 1 4 5 l-3 1 l-1 5 h-2 l0 -4 h-6 l-1 4 h-2 l0 -5 q-3 -1 -2 -3 z" />
@@ -358,15 +366,16 @@ export function TrenoBack() {
 
 /** Verso do Réveillon "Virada": relógio no 12, taças brindando e fogos no céu. */
 export function ViradaBack() {
+  const uid = useId().replace(/:/g, '');
   return (
     <svg className="vk-back th-back" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden>
       <defs>
-        <linearGradient id="vrb-sky" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`vrb-sky${uid}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#05051a" />
           <stop offset="1" stopColor="#1a1446" />
         </linearGradient>
       </defs>
-      <rect width="100" height="140" fill="url(#vrb-sky)" />
+      <rect width="100" height="140" fill={`url(#vrb-sky${uid})`} />
       {[
         [28, 30, '#ffd76a'], [72, 26, '#ff6b8a'], [52, 46, '#7ad8ff'],
       ].map(([x, y, c], i) => (
@@ -397,41 +406,42 @@ export function ViradaBack() {
 
 /** Pedido 70: verso Primeira Dama — corações dourados entrelaçados sobre vinho, brilho passando. */
 export function DamaBack() {
+  const uid = useId().replace(/:/g, '');
   const heart = 'M0 9 C-16 -4 -11 -16 0 -8 C11 -16 16 -4 0 9 Z';
   return (
     <svg className="vk-back th-back dama-back" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden>
       <defs>
-        <radialGradient id="dmb-bg" cx="0.5" cy="0.45" r="0.75">
+        <radialGradient id={`dmb-bg${uid}`} cx="0.5" cy="0.45" r="0.75">
           <stop offset="0" stopColor="#8a1a40" />
           <stop offset="0.6" stopColor="#5a0d28" />
           <stop offset="1" stopColor="#2a0512" />
         </radialGradient>
-        <linearGradient id="dmb-gold" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={`dmb-gold${uid}`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#fff2c0" />
           <stop offset="0.5" stopColor="#e0b04a" />
           <stop offset="1" stopColor="#9a6a1a" />
         </linearGradient>
-        <pattern id="dmb-pat" width="14" height="14" patternUnits="userSpaceOnUse">
+        <pattern id={`dmb-pat${uid}`} width="14" height="14" patternUnits="userSpaceOnUse">
           <path d="M7 10 C2 6 3 2 7 4.5 C11 2 12 6 7 10 Z" fill="#ff8fbf" fillOpacity="0.12" />
         </pattern>
-        <linearGradient id="dmb-shine" x1="0" y1="0" x2="1" y2="0">
+        <linearGradient id={`dmb-shine${uid}`} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#fff" stopOpacity="0" />
           <stop offset="0.5" stopColor="#fff" stopOpacity="0.35" />
           <stop offset="1" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
       </defs>
-      <rect width="100" height="140" fill="url(#dmb-bg)" />
-      <rect width="100" height="140" fill="url(#dmb-pat)" />
-      <g transform="translate(50 70)" fill="none" stroke="url(#dmb-gold)" strokeWidth="2.6" strokeLinejoin="round">
+      <rect width="100" height="140" fill={`url(#dmb-bg${uid})`} />
+      <rect width="100" height="140" fill={`url(#dmb-pat${uid})`} />
+      <g transform="translate(50 70)" fill="none" stroke={`url(#dmb-gold${uid})`} strokeWidth="2.6" strokeLinejoin="round">
         <path d={heart} transform="translate(-8 -2) scale(1.6) rotate(-12)" />
         <path d={heart} transform="translate(8 2) scale(1.6) rotate(12)" />
       </g>
-      <g fill="url(#dmb-gold)">
+      <g fill={`url(#dmb-gold${uid})`}>
         {[[50, 22], [50, 118], [18, 70], [82, 70]].map(([x, y], i) => (
           <path key={i} d={heart} transform={`translate(${x} ${y}) scale(.32)`} />
         ))}
       </g>
-      <rect className="dmb-shine" x="-60" y="-10" width="40" height="160" fill="url(#dmb-shine)" transform="rotate(18 50 70)" />
+      <rect className="dmb-shine" x="-60" y="-10" width="40" height="160" fill={`url(#dmb-shine${uid})`} transform="rotate(18 50 70)" />
       {frame('#e0b04a')}
     </svg>
   );
@@ -457,22 +467,23 @@ export const THEME_BACKS: Record<string, () => React.ReactElement> = {
  *  rosas e candelabros nos cantos, medalhão bem suave no centro, luzes e pétalas passando. */
 const DAMA_HEART = 'M0 8 C-13 -3 -9 -14 0 -7 C9 -14 13 -3 0 8 Z';
 function DamaCorner({ cls }: { cls: string }) {
+  const uid = useId().replace(/:/g, '');
   return (
     <svg className={`dama-corner ${cls}`} viewBox="0 0 120 120" aria-hidden>
       <defs>
-        <radialGradient id="dmc-rose" cx="0.45" cy="0.4" r="0.6">
+        <radialGradient id={`dmc-rose${uid}`} cx="0.45" cy="0.4" r="0.6">
           <stop offset="0" stopColor="#ff9ab8" />
           <stop offset="0.6" stopColor="#d81b55" />
           <stop offset="1" stopColor="#7a0a2a" />
         </radialGradient>
-        <linearGradient id="dmc-gold" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={`dmc-gold${uid}`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#fff2c0" />
           <stop offset="0.5" stopColor="#e0b04a" />
           <stop offset="1" stopColor="#9a6a1a" />
         </linearGradient>
       </defs>
       {/* filigrana dourada */}
-      <g fill="none" stroke="url(#dmc-gold)" strokeWidth="1.6" strokeLinecap="round" opacity="0.85">
+      <g fill="none" stroke={`url(#dmc-gold${uid})`} strokeWidth="1.6" strokeLinecap="round" opacity="0.85">
         <path d="M6 70 C6 30 30 6 70 6" />
         <path d="M14 96 C16 60 30 40 50 34 C40 46 40 58 52 62" />
         <path d="M96 14 C60 16 40 30 34 50 C46 40 58 40 62 52" />
@@ -486,38 +497,39 @@ function DamaCorner({ cls }: { cls: string }) {
       </g>
       {/* rosa */}
       <g transform="translate(40 40)">
-        <circle r="15" fill="url(#dmc-rose)" />
+        <circle r="15" fill={`url(#dmc-rose${uid})`} />
         <path d="M-9 -2 C-8 -10 2 -12 7 -6 C11 -1 7 7 0 7 C-5 7 -7 2 -3 -1 C0 -3 3 -1 2 2" fill="none" stroke="#5a0620" strokeWidth="1.6" strokeLinecap="round" />
         <path d="M-13 4 C-10 12 4 15 11 8" fill="none" stroke="#ffb3c9" strokeWidth="1.2" opacity="0.7" />
       </g>
       {/* botões de rosa menores */}
-      <circle cx="66" cy="24" r="6" fill="url(#dmc-rose)" />
-      <circle cx="24" cy="66" r="6" fill="url(#dmc-rose)" />
+      <circle cx="66" cy="24" r="6" fill={`url(#dmc-rose${uid})`} />
+      <circle cx="24" cy="66" r="6" fill={`url(#dmc-rose${uid})`} />
     </svg>
   );
 }
 function DamaTableFx() {
+  const uid = useId().replace(/:/g, '');
   return (
     <div className="tbfx dama-table" aria-hidden>
       <svg className="dama-damask" width="100%" height="100%" aria-hidden>
         <defs>
-          <pattern id="dm-damask" width="44" height="44" patternUnits="userSpaceOnUse">
+          <pattern id={`dm-damask${uid}`} width="44" height="44" patternUnits="userSpaceOnUse">
             <path d={DAMA_HEART} transform="translate(22 22) scale(.55)" fill="#ffb3c9" />
             <path d="M0 0 C6 6 6 16 0 22 M44 0 C38 6 38 16 44 22 M0 44 C6 38 6 28 0 22 M44 44 C38 38 38 28 44 22" fill="none" stroke="#ffd76a" strokeWidth="0.7" />
             <circle cx="22" cy="2" r="1" fill="#ffd76a" />
             <circle cx="22" cy="42" r="1" fill="#ffd76a" />
           </pattern>
-          <radialGradient id="dm-fade" cx="0.5" cy="0.5" r="0.6">
+          <radialGradient id={`dm-fade${uid}`} cx="0.5" cy="0.5" r="0.6">
             <stop offset="0" stopColor="#000" />
             <stop offset="0.45" stopColor="#000" />
             <stop offset="1" stopColor="#fff" />
           </radialGradient>
-          <mask id="dm-edge">
-            <rect width="100%" height="100%" fill="url(#dm-fade)" />
+          <mask id={`dm-edge${uid}`}>
+            <rect width="100%" height="100%" fill={`url(#dm-fade${uid})`} />
           </mask>
         </defs>
         {/* estampa só perto das bordas: o centro fica limpo para as cartas */}
-        <rect width="100%" height="100%" fill="url(#dm-damask)" mask="url(#dm-edge)" opacity="0.22" />
+        <rect width="100%" height="100%" fill={`url(#dm-damask${uid})`} mask={`url(#dm-edge${uid})`} opacity="0.22" />
       </svg>
       <i className="dama-frame" />
       <svg className="dama-medallion" viewBox="-60 -60 120 120" aria-hidden>
@@ -538,14 +550,14 @@ function DamaTableFx() {
         <i key={'g' + c} className={`dama-candle ${c}`}>
           <svg viewBox="-14 -30 28 56" aria-hidden>
             <defs>
-              <linearGradient id="dmk-gold" x1="0" y1="0" x2="1" y2="1">
+              <linearGradient id={`dmk-gold${uid}`} x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0" stopColor="#fff2c0" />
                 <stop offset="0.5" stopColor="#e0b04a" />
                 <stop offset="1" stopColor="#9a6a1a" />
               </linearGradient>
             </defs>
-            <ellipse cx="0" cy="22" rx="11" ry="3" fill="url(#dmk-gold)" />
-            <path d="M-2 22 L-3 8 C-8 7 -8 4 -6 4 L6 4 C8 4 8 7 3 8 L2 22 Z" fill="url(#dmk-gold)" />
+            <ellipse cx="0" cy="22" rx="11" ry="3" fill={`url(#dmk-gold${uid})`} />
+            <path d="M-2 22 L-3 8 C-8 7 -8 4 -6 4 L6 4 C8 4 8 7 3 8 L2 22 Z" fill={`url(#dmk-gold${uid})`} />
             <rect x="-4" y="-14" width="8" height="18" rx="1.5" fill="#fff6ea" stroke="#e8d0b0" strokeWidth="0.6" />
             <path d="M-4 -12 C-2 -10 -3 -6 -4 -5" stroke="#f0dcc0" strokeWidth="1" fill="none" />
             <path d="M0 -14 L0 -17" stroke="#3a2010" strokeWidth="0.8" />

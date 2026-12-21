@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useId, type CSSProperties, type ReactNode } from 'react';
 import { FundadorFrameFx } from './fundadorArt';
 import { Crown } from '@phosphor-icons/react';
 import { hasDailyCrown } from '../state/cloud';
@@ -195,7 +195,7 @@ export function TitleBadge({ id, small }: { id?: string; small?: boolean }) {
 export function RankBadge({ points, size = 22, showLabel = false }: { points: number; size?: number; showLabel?: boolean }) {
   const d = divisionOf(points);
   const t = tierOf(points);
-  const gid = `rb-${d.id}`;
+  const gid = `rb-${d.id}${useId().replace(/:/g, '')}`;
   return (
     <span className={`rank-badge rb-${d.id}`} title={rankLabel(points)}>
       <svg width={size} height={size * 1.15} viewBox="0 0 40 46" aria-hidden>

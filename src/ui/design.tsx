@@ -3,12 +3,12 @@
  * pilhas de fichas, estrelas de dificuldade e o fundo com cartas e fichas flutuando.
  */
 import { Star } from '@phosphor-icons/react';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 
 /** Ficha de cassino dourada (SVG próprio). */
 export function ChipIcon({ size = 18, tone = 'gold' }: { size?: number; tone?: 'gold' | 'wine' | 'emerald' }) {
   const c = tone === 'wine' ? ['#7A1F2B', '#4a0f18'] : tone === 'emerald' ? ['#1F7A4D', '#0f3d2e'] : ['#C9A04A', '#8A6A25'];
-  const id = `chip-${tone}`;
+  const id = `chip-${tone}${useId().replace(/:/g, '')}`;
   return (
     <svg className="chip-ico" width={size} height={size} viewBox="0 0 40 40" aria-hidden>
       <defs>

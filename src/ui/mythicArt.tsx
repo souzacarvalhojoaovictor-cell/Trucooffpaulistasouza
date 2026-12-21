@@ -2,6 +2,7 @@
  * Arte dos itens MÍTICOS (pedido 55): as animações mais caprichadas do jogo.
  * Paleta: carmim, ouro e brilho prismático (arco-íris passando por cima).
  */
+import { useId } from 'react';
 import type { CSSProperties, ReactElement } from 'react';
 import iconData from '../generated/icons.json';
 import { avatarUrl } from '../state/catalog';
@@ -15,17 +16,18 @@ const Ico = ({ name, x, y, size, color, className }: { name: string; x: number; 
 /** Verso mítico "Panteão dos Rivais": os 10 rivais em medalhões girando em volta da coroa de louros.
  *  Pedido 60: cada parte que se mexe é uma camada própria animada só com transform (GPU). */
 export function PantheonBack() {
+  const uid = useId().replace(/:/g, '');
   return (
     <div className="vk-back th-back myth-back myth-layers" aria-hidden>
       <svg className="ml" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <radialGradient id="pt-bg" cx="0.5" cy="0.45" r="0.85">
+          <radialGradient id={`pt-bg${uid}`} cx="0.5" cy="0.45" r="0.85">
             <stop offset="0" stopColor="#8a0f26" />
             <stop offset="0.6" stopColor="#3a0410" />
             <stop offset="1" stopColor="#120006" />
           </radialGradient>
         </defs>
-        <rect width="100" height="140" fill="url(#pt-bg)" />
+        <rect width="100" height="140" fill={`url(#pt-bg${uid})`} />
       </svg>
       {/* raios dourados girando devagar */}
       <svg className="ml pt-rays" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice">
@@ -39,13 +41,13 @@ export function PantheonBack() {
       <div className="ml pt-ring">
         <svg className="ml" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice">
           <defs>
-            <linearGradient id="pt-gold" x1="0" y1="0" x2="1" y2="1">
+            <linearGradient id={`pt-gold${uid}`} x1="0" y1="0" x2="1" y2="1">
               <stop offset="0" stopColor="#fff6c8" />
               <stop offset="0.5" stopColor="#f0c040" />
               <stop offset="1" stopColor="#8a5a10" />
             </linearGradient>
           </defs>
-          <circle cx="50" cy="70" r="33" fill="none" stroke="url(#pt-gold)" strokeWidth="0.8" strokeDasharray="2 2" />
+          <circle cx="50" cy="70" r="33" fill="none" stroke={`url(#pt-gold${uid})`} strokeWidth="0.8" strokeDasharray="2 2" />
         </svg>
         {RIVALS.map((r, i) => {
           const a = (i / RIVALS.length) * Math.PI * 2 - Math.PI / 2;
@@ -61,16 +63,16 @@ export function PantheonBack() {
       </svg>
       <svg className="ml" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <linearGradient id="pt-gold2" x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id={`pt-gold2${uid}`} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#fff6c8" />
             <stop offset="0.5" stopColor="#f0c040" />
             <stop offset="1" stopColor="#8a5a10" />
           </linearGradient>
         </defs>
-        <text x="50" y="128" textAnchor="middle" fontSize="6.4" fontWeight="800" fill="url(#pt-gold2)" letterSpacing="1.2" fontFamily="Georgia, serif">
+        <text x="50" y="128" textAnchor="middle" fontSize="6.4" fontWeight="800" fill={`url(#pt-gold2${uid})`} letterSpacing="1.2" fontFamily="Georgia, serif">
           PANTEÃO
         </text>
-        <g fill="none" stroke="url(#pt-gold2)" strokeWidth="1.5">
+        <g fill="none" stroke={`url(#pt-gold2${uid})`} strokeWidth="1.5">
           <rect x="4" y="4" width="92" height="132" rx="5" />
           <rect x="7" y="7" width="86" height="126" rx="3" strokeOpacity="0.55" strokeDasharray="3 2" />
         </g>
@@ -133,11 +135,11 @@ function Crest({ v }: { v: 1 | 2 }) {
 }
 
 /** Friso de naipes gravado na moldura (padrão que se repete pela borda). */
-function Frieze() {
+function Frieze({ uid }: { uid: string }) {
   return (
     <svg className="gl2-frieze-defs" width="0" height="0" aria-hidden>
       <defs>
-        <pattern id="gl2-suits" width="28" height="10" patternUnits="userSpaceOnUse">
+        <pattern id={`gl2-suits${uid}`} width="28" height="10" patternUnits="userSpaceOnUse">
           <text x="2" y="8.5" fontSize="8" fill="rgba(70,40,5,0.75)">♠</text>
           <text x="9" y="8.5" fontSize="8" fill="rgba(70,40,5,0.75)">♥</text>
           <text x="16" y="8.5" fontSize="8" fill="rgba(70,40,5,0.75)">♦</text>
@@ -151,9 +153,10 @@ function Frieze() {
 export function GaleriaFx() {
   const v = galeriaVariant();
   const veins = v === 1 ? VEINS_A : VEINS_B;
+  const uid = useId().replace(/:/g, '');
   return (
     <div className={`tbfx galeria2 gv${v}`} aria-hidden>
-      <Frieze />
+      <Frieze uid={uid} />
       {/* veios de ouro: camada base e a mesma camada mais clara respirando por cima */}
       <svg className="gl2-veins" viewBox="0 0 100 100" preserveAspectRatio="none">
         {veins.map((d, i) => (
@@ -171,8 +174,8 @@ export function GaleriaFx() {
       </span>
       {/* moldura dourada esculpida com friso de naipes */}
       <span className="gl2-frame">
-        <svg className="gl2-band top" preserveAspectRatio="none"><rect width="100%" height="100%" fill="url(#gl2-suits)" /></svg>
-        <svg className="gl2-band bottom" preserveAspectRatio="none"><rect width="100%" height="100%" fill="url(#gl2-suits)" /></svg>
+        <svg className="gl2-band top" preserveAspectRatio="none"><rect width="100%" height="100%" fill={`url(#gl2-suits${uid})`} /></svg>
+        <svg className="gl2-band bottom" preserveAspectRatio="none"><rect width="100%" height="100%" fill={`url(#gl2-suits${uid})`} /></svg>
         <i className="gl2-sweep h" />
         <i className="gl2-sweep v" />
       </span>
@@ -231,13 +234,14 @@ const Suit = ({ i, x, y, s, fill, op }: { i: number; x: number; y: number; s: nu
 /** Uma camada da chuva, com DUAS telas de altura: a camada inteira desce uma tela (transform) e volta sem emenda.
  *  O passo divide 140 em 4 linhas (ou 8), então o desenho se repete a cada tela. */
 function SuitRain({ cls, cols, step, s, fill, op, shift }: { cls: string; cols: number[]; step: number; s: number; fill: string; op: number; shift: number }) {
+  const uid = useId().replace(/:/g, '');
   const items: ReactElement[] = [];
   for (let r = -1; r * step <= 280 + step; r++)
-    cols.forEach((x, c) => items.push(<Suit key={`${r}-${c}`} i={(r + c + 40) % 4} x={x + (r & 1 ? shift : 0)} y={r * step} s={s} fill={fill} op={op} />));
+    cols.forEach((x, c) => items.push(<Suit key={`${r}-${c}`} i={(r + c + 40) % 4} x={x + (r & 1 ? shift : 0)} y={r * step} s={s} fill={fill === 'gold' ? `url(#nl-gold-r${uid})` : fill} op={op} />));
   return (
     <svg className={`nl-rain ${cls}`} viewBox="0 0 100 280" preserveAspectRatio="none">
       <defs>
-        <linearGradient id="nl-gold-r" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={`nl-gold-r${uid}`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#fff6c8" />
           <stop offset="0.45" stopColor="#f0c040" />
           <stop offset="1" stopColor="#8a5a10" />
@@ -259,19 +263,20 @@ const NlGold = ({ id }: { id: string }) => (
 /** Verso mítico "Chuva de Naipes da Lenda": chuva de naipes em duas camadas, filigrana de ouro e medalhão da Lenda.
  *  Pedido 60: camadas separadas (chuva, halo, órbita) animadas só com transform. */
 export function NaipesLendaBack() {
+  const uid = useId().replace(/:/g, '');
   return (
     <div className="vk-back th-back myth-back myth-layers nl-back" aria-hidden>
       <svg className="ml" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <radialGradient id="nl-bg" cx="0.5" cy="0.5" r="0.9">
+          <radialGradient id={`nl-bg${uid}`} cx="0.5" cy="0.5" r="0.9">
             <stop offset="0" stopColor="#a8122f" />
             <stop offset="0.55" stopColor="#4a0614" />
             <stop offset="1" stopColor="#140006" />
           </radialGradient>
-          <NlGold id="nl-gold" />
+          <NlGold id={`nl-gold${uid}`} />
         </defs>
-        <rect width="100" height="140" fill="url(#nl-bg)" />
-        <rect x="3.5" y="3.5" width="93" height="133" rx="6" fill="none" stroke="url(#nl-gold)" strokeWidth="1.6" />
+        <rect width="100" height="140" fill={`url(#nl-bg${uid})`} />
+        <rect x="3.5" y="3.5" width="93" height="133" rx="6" fill="none" stroke={`url(#nl-gold${uid})`} strokeWidth="1.6" />
         <rect x="6.5" y="6.5" width="87" height="127" rx="4" fill="none" stroke="#ffd76a" strokeOpacity="0.55" strokeWidth="0.6" strokeDasharray="1.6 1.4" />
         {[
           [10, 10, 0],
@@ -279,12 +284,12 @@ export function NaipesLendaBack() {
           [10, 130, 2],
           [90, 130, 3],
         ].map(([x, y, i]) => (
-          <Suit key={i} i={i} x={x} y={y} s={0.07} fill="url(#nl-gold)" />
+          <Suit key={i} i={i} x={x} y={y} s={0.07} fill={`url(#nl-gold${uid})`} />
         ))}
       </svg>
       <div className="nl-rain-wrap">
         <SuitRain cls="far" cols={[8, 30, 52, 74, 96]} step={17.5} s={0.06} fill="#ff8aa2" op={0.35} shift={11} />
-        <SuitRain cls="near" cols={[16, 50, 84]} step={35} s={0.11} fill="url(#nl-gold-r)" op={0.85} shift={17} />
+        <SuitRain cls="near" cols={[16, 50, 84]} step={35} s={0.11} fill="gold" op={0.85} shift={17} />
       </div>
       <svg className="ml nl-halo" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice">
         <g transform="translate(50 70)">
@@ -295,17 +300,17 @@ export function NaipesLendaBack() {
       </svg>
       <svg className="ml" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <NlGold id="nl-gold2" />
+          <NlGold id={`nl-gold2${uid}`} />
         </defs>
         <g transform="translate(50 70)">
-          <circle r="17" fill="#1c0208" stroke="url(#nl-gold2)" strokeWidth="2" />
+          <circle r="17" fill="#1c0208" stroke={`url(#nl-gold2${uid})`} strokeWidth="2" />
           <circle r="13.6" fill="none" stroke="#ff3b5c" strokeOpacity="0.7" strokeWidth="0.6" />
           <Ico name="crown" x={-8} y={-14} size={16} color="#ffd76a" />
-          <text y="10" textAnchor="middle" fontSize="11" fontWeight="900" fill="url(#nl-gold2)" fontFamily="Georgia, serif">
+          <text y="10" textAnchor="middle" fontSize="11" fontWeight="900" fill={`url(#nl-gold2${uid})`} fontFamily="Georgia, serif">
             L
           </text>
         </g>
-        <text x="50" y="121" textAnchor="middle" fontSize="6" fontWeight="800" fill="url(#nl-gold2)" letterSpacing="1.6" fontFamily="Georgia, serif">
+        <text x="50" y="121" textAnchor="middle" fontSize="6" fontWeight="800" fill={`url(#nl-gold2${uid})`} letterSpacing="1.6" fontFamily="Georgia, serif">
           LENDA
         </text>
       </svg>

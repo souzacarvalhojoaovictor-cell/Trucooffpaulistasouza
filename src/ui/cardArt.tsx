@@ -2,6 +2,7 @@
  * Desenho próprio das cartas (frentes e naipes da loja) e do centro das manilhas (kits).
  * Regras: ♦ e ♥ sempre vermelhos, ♠ e ♣ sempre escuros; formas reconhecíveis.
  */
+import { WaxSealG } from './fundadorArt';
 import { svgFit } from './FitText';
 import type { ReactNode } from 'react';
 import iconData from '../generated/icons.json';
@@ -19,6 +20,8 @@ interface SuitStyle {
   glow?: boolean;
   /** Pedido 70: só as copas brilham (versão romântica). */
   heartGlow?: boolean;
+  /** pedido 83: relevo + gota de lacre (Fundador) */
+  club?: boolean;
 }
 export const SUIT_STYLES: Record<string, SuitStyle> = {
   'suits:classicos': { red: '#c8102e', dark: '#111418', mode: 'classic' },
@@ -37,8 +40,8 @@ export const SUIT_STYLES: Record<string, SuitStyle> = {
   'suits:lenda': { red: '#c0102e', dark: '#2a0610', mode: 'geo', gold: true, glow: true },
   // pedido 70: Primeira Dama, copas em destaque
   'suits:dama': { red: '#d0124f', dark: '#3a0d1f', mode: 'classic', gold: true, heartGlow: true },
-  // pedido 82: Fundador, esmeralda e vinho com filete dourado
-  'suits:fundador': { red: '#a3122c', dark: '#0c4a32', mode: 'classic', gold: true },
+  // pedido 83: Fundador — naipes de sempre com filete dourado, leve relevo e gota de lacre
+  'suits:fundador': { red: '#a3122c', dark: '#0e1631', mode: 'classic', gold: true, club: true },
 };
 
 export function suitColor(suit: Suit, set = 'suits:classicos'): string {
@@ -108,8 +111,16 @@ export function SuitShape({ suit, set = 'suits:classicos', size = 1 }: { suit: S
       );
   }
   return (
-    <g transform={`scale(${size})`} className={st.glow ? 'suit-glow' : undefined} style={st.glow ? { filter: `drop-shadow(0 0 6px ${color})` } : st.heartGlow && suit === 'c' ? { filter: 'drop-shadow(0 0 5px #ff7aa8)' } : undefined}>
+    <g transform={`scale(${size})`} className={st.glow ? 'suit-glow' : undefined} style={st.glow ? { filter: `drop-shadow(0 0 6px ${color})` } : st.heartGlow && suit === 'c' ? { filter: 'drop-shadow(0 0 5px #ff7aa8)' } : st.club ? { filter: 'drop-shadow(0 3px 0 rgba(0,0,0,.28))' } : undefined}>
       {body}
+      {st.club && (
+        <>
+          {/* relevo: brilho no alto e gota de lacre no pé do naipe */}
+          <ellipse cx="-13" cy="-18" rx="11" ry="6" fill="#fff" opacity=".3" transform="rotate(-30 -13 -18)" />
+          <circle cx="27" cy="31" r="8.5" fill="#a3122c" stroke="#c9a04a" strokeWidth="2.4" />
+          <circle cx="24.5" cy="28.5" r="2.6" fill="#ff9aac" opacity=".75" />
+        </>
+      )}
     </g>
   );
 }
@@ -141,7 +152,7 @@ export const FRONT_STYLES: Record<string, FrontStyle> = {
   'front:pirata': { paper: '#f1e3c2', border: '#5a3a1a', double: true, theme: 'pirata', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['pirate-captain', 'CAPITÃO'], Q: ['parrot-head', 'IMEDIATA'], J: ['pirate-hook', 'GRUMETE'] } },
   'front:natal': { paper: '#fffaf2', border: '#c8141e', double: true, theme: 'natal', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['santa-hat', 'NOEL'], Q: ['present', 'MAMÃE NOEL'], J: ['elf-helmet', 'DUENDE'] } },
   'front:dama': { paper: '#fff6f8', border: '#a0163f', double: true, theme: 'dama', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['crowned-heart', 'REI'], Q: ['tiara', 'PRIMEIRA DAMA'], J: ['lovers', 'NAMORADO'] } },
-  'front:fundador': { paper: '#f6edd4', border: '#0f5a3e', double: true, theme: 'fundador', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['ancient-columns', 'PRESIDENTE'], Q: ['quill-ink', 'MADRINHA'], J: ['skeleton-key', 'SÓCIO'] } },
+  'front:fundador': { paper: '#f6edd4', border: '#1a2547', double: true, theme: 'fundador', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['ribbon-medal', 'PRESIDENTE'], Q: ['glass-celebration', 'MADRINHA'], J: ['shaking-hands', 'SÓCIO'] } },
   'front:realeza': { paper: '#fffaf0', border: '#c9a04a', double: true, theme: 'realeza', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['imperial-crown', 'REI'], Q: ['queen-crown', 'RAINHA'], J: ['cut-diamond', 'VALETE'] } },
 };
 
@@ -252,10 +263,15 @@ export function CustomFace({ card, front = 'front:classica', suits = 'suits:clas
       )}
       {f.theme === 'fundador' && (
         <g>
-          <circle cx="210" cy="300" r="20" fill="#a3122c" stroke="#5a0614" strokeWidth="2" opacity=".9" />
-          <circle cx="210" cy="300" r="13" fill="none" stroke="#e8a0a8" strokeWidth="1.5" opacity=".8" />
-          <text x="210" y="304" textAnchor="middle" fontSize="11" fontWeight="900" fill="#ffe0e4" fontFamily="Georgia, serif">F</text>
-          <text x="125" y="336" textAnchor="middle" fontSize="8" fontWeight="800" letterSpacing="2" fill="#0f5a3e" opacity=".75" fontFamily="Georgia, serif">EDIÇÃO BETA</text>
+          {/* pedido 83: nada cobre os índices — enfeites só nos cantos livres (alto-direita e baixo-esquerda) */}
+          <rect x="14" y="14" width="222" height="322" rx="8" fill="none" stroke="#c9a04a" strokeWidth="1.2" strokeDasharray="2 3" />
+          <g fill="none" stroke="#c9a04a" strokeWidth="2.4" strokeLinecap="round">
+            <path d="M232 46 C232 30 226 20 206 18 M224 40 C222 30 218 26 210 25" />
+            <path d="M18 304 C18 320 24 330 44 332" />
+          </g>
+          <g transform="translate(36 318) scale(0.25) rotate(-10)">
+            <WaxSealG />
+          </g>
         </g>
       )}
       {f.theme === 'natal' && <rect x="6" y="6" width="238" height="338" rx="12" fill="none" stroke="#c8141e" strokeWidth="5" strokeDasharray="10 8" />}

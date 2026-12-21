@@ -1,6 +1,6 @@
 import { FitText } from '../FitText';
 import type React from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { PHRASES } from '../../bots/phrases';
 import type { Card, Suit } from '../../engine/cards';
 import { DEFAULT_KIT_MAP, itemById, teamName, type ShopItem } from '../../state/catalog';
@@ -95,7 +95,8 @@ export function ItemThumb({ it, save }: { it: ShopItem; save: SaveData }) {
         <span className={`team-thumb2 r-${it.rarity}`}>
           <TeamEmblem it={it} size={40} />
           <span className="tt-plate">
-            <span className={teamCls(it.id)}>{teamName(it.id, 'NÓS')}</span>
+            {/* pedido 83: auto-fit do nome (não corta em miniaturas estreitas, como na revelação) */}
+            <FitText min={6} className={teamCls(it.id)}>{teamName(it.id, 'NÓS')}</FitText>
             <b>7x5</b>
           </span>
         </span>
@@ -359,7 +360,7 @@ export function TeamEmblem({ it, size = 40 }: { it: ShopItem; size?: number }) {
   const hue = h % 360;
   const hue2 = (hue + 40 + ((h >> 9) % 80)) % 360;
   const ring = it.rarity === 'mitico' ? '#ff3b5c' : it.rarity === 'lendario' ? '#ffd76a' : it.rarity === 'epico' ? '#c48bff' : it.rarity === 'raro' ? '#7ab8ff' : '#e8dcc0';
-  const gid = `te-${it.id.replace(/[^a-z0-9]/gi, '')}`;
+  const gid = `te-${it.id.replace(/[^a-z0-9]/gi, '')}${useId().replace(/:/g, '')}`;
   return (
     <svg className="team-emblem" width={size} height={size} viewBox="0 0 100 100" aria-hidden>
       <defs>
