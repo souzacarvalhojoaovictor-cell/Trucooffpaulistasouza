@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useId, type CSSProperties, type ReactNode } from 'react';
 import { FundadorFrameFx } from './fundadorArt';
 import { Crown } from '@phosphor-icons/react';
@@ -111,14 +112,20 @@ export function TopBar({ save }: { save: SaveData }) {
   );
 }
 
-export function Modal({ children, onClose, className = '' }: { children: ReactNode; onClose?: () => void; className?: string }) {
-  return (
-    <div className="modal-backdrop" onClick={onClose}>
+/** Hotfix v1.32.1: janelas abrem num portal no topo da página (por cima de TUDO, nunca por baixo do menu). */
+export function OnTop({ children }: { children: ReactNode }) {
+  return typeof document === 'undefined' ? <>{children}</> : createPortal(children, document.body);
+}
+
+export function Modal({ children, onClose, className = '', inline = false }: { children: ReactNode; onClose?: () => void; className?: string; inline?: boolean }) {
+  const box = (
+    <div className={`modal-backdrop ${inline ? '' : 'on-top'}`} onClick={onClose}>
       <div className={`modal ${className}`} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
         {children}
       </div>
     </div>
   );
+  return inline ? box : <OnTop>{box}</OnTop>;
 }
 
 export function Toggle({ label, value, onChange, hint }: { label: string; value: boolean; onChange: (v: boolean) => void; hint?: string }) {

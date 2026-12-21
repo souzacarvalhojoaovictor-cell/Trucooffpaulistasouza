@@ -1,4 +1,4 @@
-import { teamName } from '../state/catalog';
+import { DAMA_ITEMS, teamName } from '../state/catalog';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { sound } from '../audio/sound';
 import type { Level } from '../bots/ai';
@@ -43,10 +43,10 @@ import { StyleGuide } from './screens/StyleGuide';
 import { requestPersistentStorage, saveRepository } from '../state/repository';
 import { fetchSummary, getSession, listGifts, mergeSaves, saveDuelResult, sync as cloudSync } from '../state/cloud';
 import { type Gift as Present } from '../state/presents';
-import { claimPresent, pendingPresents, type PendingPresent } from '../state/founders';
+import { claimPresent, founderItems, pendingPresents, replayPresents, type PendingPresent, type ReplayPresent } from '../state/founders';
 import { GiftList, GiftReveal, GiftStrip, type Reveal } from './screens/GiftBar';
 import { FundadorSheet } from './screens/FundadorSheet';
-import { equipAll } from './screens/DamaGift';
+import { DamaGift, damaNote, equipAll } from './screens/DamaGift';
 import { AccountPanel } from './screens/Account';
 import { Credits } from './screens/Credits';
 import { EndScreen } from './screens/EndScreen';
@@ -676,6 +676,14 @@ export function App() {
   const giftMe = import.meta.env.DEV && location.search.includes('amigosdemo') ? 'joana' : getSession()?.username ?? '';
   // pedido 82: fila única de presentes (Kit Fundador, amigos…) mostrada pela barra do menu
   const presents = pendingPresents(save, giftMe, gifts);
+  const replays = replayPresents(save, giftMe);
+  const [damaReplay, setDamaReplay] = useState(false);
+  const replay = (r: ReplayPresent) => {
+    setGiftListOpen(false);
+    sound.play('legend');
+    if (r.key === 'kit') setReveal({ title: 'Kit Fundador', sub: 'Obrigado por estar aqui desde a versão beta.', kit: true, items: founderItems(giftMe).filter((i) => saveRef.current.owned.includes(i.id)), coins: 0, chests: 0 });
+    else setDamaReplay(true);
+  };
   const giftsWaiting = presents.filter((p) => p.source === 'amigo');
   const [giftListOpen, setGiftListOpen] = useState(false);
   const [reveal, setReveal] = useState<Reveal | null>(null);
@@ -784,9 +792,20 @@ export function App() {
                 <Globe size={20} weight="duotone" /> {i.fromName} te chamou para jogar {i.mode} online <b>Entrar</b>
               </button>
             ))}
-            <GiftStrip count={presents.length} onClick={() => (presents.length === 1 ? openPresent(presents[0]) : setGiftListOpen(true))} />
+            <GiftStrip count={presents.length} replays={replays.length} onClick={() => (presents.length === 1 && replays.length === 0 ? openPresent(presents[0]) : setGiftListOpen(true))} />
+            {damaReplay && (
+              <DamaGift
+                items={DAMA_ITEMS.filter((i) => save.owned.includes(i.id))}
+                message={damaNote()}
+                save={save}
+                onEquipAll={() => { update((s) => equipAll(s, DAMA_ITEMS.filter((i) => s.owned.includes(i.id)))); setDamaReplay(false); }}
+                onClose={() => setDamaReplay(false)}
+              />
+            )}
             {giftListOpen && (
               <GiftList
+                replays={replays}
+                onReplay={replay}
                 list={presents}
                 onClaim={(p) => {
                   openPresent(p);
@@ -1111,7 +1130,7 @@ export function App() {
         return <Credits onBack={() => setScreen({ id: 'menu' })} />;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [screen, save, daily, toClaim, gifts, giftMe, playOnline, onlineBusy, invites, resumeCode, streakHidden, streakView, friendReqs]);
+  }, [screen, save, daily, toClaim, gifts, giftMe, playOnline, onlineBusy, invites, resumeCode, streakHidden, streakView, friendReqs, reveal, giftListOpen, damaReplay]);
 
   // cena de desbloqueio mítico: nunca no meio da partida
   const mythScene = screen.id === 'game' || screen.id === 'lobby' || screen.id === 'onboarding' || screen.id === 'tutorial' ? null : (pendingMythicScenes(save)[0] ?? null);

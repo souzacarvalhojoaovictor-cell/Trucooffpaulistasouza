@@ -4,7 +4,7 @@ import { sound } from '../audio/sound';
 import { itemById } from '../state/catalog';
 import { mythicById } from '../state/mythic';
 import type { SaveData } from '../state/store';
-import { TitleBadge } from './common';
+import { OnTop, TitleBadge } from './common';
 import { ItemThumb } from './screens/ItemPreview';
 
 const SPARKS = Array.from({ length: 24 }, (_, i) => i);
@@ -20,6 +20,7 @@ export function MythicUnlock({ id, save, onClose, onEquip }: { id: string; save:
   const items = m.items.filter((i) => !i.startsWith('title:'));
   const title = m.items.find((i) => i.startsWith('title:'));
   return (
+    <OnTop>
     <div className="myth-unlock" role="dialog" aria-label={`Mítico desbloqueado: ${m.name}`}>
       <div className="mu-rays" />
       <div className="mu-prism" />
@@ -63,5 +64,6 @@ export function MythicUnlock({ id, save, onClose, onEquip }: { id: string; save:
         </div>
       </div>
     </div>
+    </OnTop>
   );
 }

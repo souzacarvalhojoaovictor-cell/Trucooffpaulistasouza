@@ -1035,7 +1035,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
 
       {/* resposta de truco (o humano decide pelo time) */}
       {view.legal.mustRespond && pending && !ui.paused && !bannerOn && (
-        <Modal className="truco-modal">
+        <Modal inline className="truco-modal">
           <div className="truco-ask">
             <Avatar id={players[pending.bySeat].avatar} size={56} frame={players[pending.bySeat].look.frame} />
             <h2>
@@ -1102,7 +1102,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
 
       {/* mão de 11 */}
       {view.legal.mao11Decision && !dealing && !ui.paused && (
-        <Modal className="mao11-modal">
+        <Modal inline className="mao11-modal">
           <h2>Mão de 11!</h2>
           {teach && <p className="muted">Jogar vale 3 pontos (sem truco). Correr dá 1 ponto ao adversário.</p>}
           {ui.turn && <TimeBar start={ui.turn.start} duration={ui.turn.duration} key={ui.turn.key} />}

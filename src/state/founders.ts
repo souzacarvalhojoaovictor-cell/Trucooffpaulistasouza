@@ -76,5 +76,17 @@ export function claimPresent(s: SaveData, me: string, p: PendingPresent): ClaimR
   return { save: r.save, items: [], coins: r.coins, chests: r.chests };
 }
 
+/** Hotfix v1.32.1: presentes especiais já resgatados que podem ser revistos (sem entregar nada). */
+export interface ReplayPresent {
+  key: 'kit' | 'dama';
+  title: string;
+}
+export function replayPresents(s: SaveData, me: string | null | undefined): ReplayPresent[] {
+  const out: ReplayPresent[] = [];
+  if (isFounder(me) && claimed(s, FOUNDER_REWARD)) out.push({ key: 'kit', title: 'Kit Fundador' });
+  if (s.owned.includes('title:primeira-dama')) out.push({ key: 'dama', title: 'Primeira Dama' });
+  return out;
+}
+
 /** Texto da barra: 1 presente → "Presente para resgatar"; 2 ou mais → "3 presentes". */
 export const presentBarLabel = (n: number) => (n <= 1 ? 'Presente para resgatar' : `${n} presentes`);

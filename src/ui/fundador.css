@@ -826,3 +826,59 @@
 .me-tag .team-plate .plate-name { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; }
 .me-tag .team-plate .title-badge, .me-tag .team-plate .rank-badge { flex: none; }
 .pname-text.nfx-fundador { padding-right: 0.22em; }
+
+/* ------------------------------------------------------------ hotfix v1.32.1: janelas por cima de tudo */
+body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
+.gift-list-backdrop { z-index: 1100; background: #05070f; }
+.chest-backdrop { z-index: 1100 !important; background: #05070f !important; }
+.myth-unlock { z-index: 1150; }
+.dama-gift { z-index: 1150; }
+.gift-reveal {
+  z-index: 1200;
+  overflow: hidden;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 12px calc(14px + env(safe-area-inset-bottom, 0px));
+  background: radial-gradient(circle at 50% 40%, #17213f, #05070f 70%);
+}
+.gift-reveal .gv-card {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 28px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  padding-bottom: 0;
+}
+.gift-reveal .gv-card > h2, .gift-reveal .gv-card > .gv-sub { flex: none; }
+.gift-reveal .gv-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 2px 2px 8px;
+  margin: 0 -2px;
+}
+.gift-reveal .gv-scroll > .gv-items + .gv-items { margin-top: 8px; }
+.gift-reveal .gv-actions {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin: 0 -16px;
+  padding: 10px 16px 14px;
+  border-top: 1px solid rgba(26, 37, 71, 0.25);
+  background: inherit;
+  border-radius: 0 0 6px 6px;
+}
+.gift-reveal .gv-actions .btn { flex: 1 1 0; max-width: 200px; opacity: 1; }
+.gift-reveal .btn.gv-close {
+  color: #fff3d6;
+  background: linear-gradient(180deg, #2a3a6e, #1a2547);
+  border: 1.5px solid #d1aa55;
+  font-weight: 800;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.gift-reveal.plain .btn.gv-close { background: linear-gradient(180deg, #2f4a3a, #1b2c22); }
+.gift-list .gift-sub { margin: 14px 0 8px; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: #d1aa55; text-align: center; }
+.gift-row.dama { background: linear-gradient(90deg, rgba(122, 31, 43, 0.4), rgba(40, 8, 16, 0.4)); border-color: rgba(240, 160, 190, 0.45); }
+.gift-strip.quiet { animation: none; opacity: 0.85; font-size: 0.78rem; padding-top: 4px; padding-bottom: 4px; }
+.gift-reveal.kit { padding-top: calc(44px + env(safe-area-inset-top, 0px)); }
+.gift-reveal.kit .gv-card { max-height: calc(100dvh - 58px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+.gift-list .gv-actions { justify-content: center; display: flex; margin-top: 12px; }
