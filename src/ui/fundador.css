@@ -319,7 +319,7 @@
 @keyframes fe-ring { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(2.6); opacity: 0; } }
 .fund-entrance .fe-text {
   position: absolute;
-  top: calc(50% + 22vmin);
+  top: calc(50% - 27vmin);
   font: 900 4.2vmin/1 Georgia, serif;
   letter-spacing: 0.25em;
   color: #fff2c0;
@@ -819,3 +819,10 @@
   transform: rotate(10deg);
 }
 .gift-reveal .gv-actions { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+
+/* pedido 83 (ajuste): sua plaquinha na mesa — nome e título lado a lado, nome encolhe para caber */
+.status-line > .me-tag { flex: 0 1 auto; min-width: 0; }
+.me-tag .team-plate { align-items: center; gap: 4px; min-width: 0; }
+.me-tag .team-plate .plate-name { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; }
+.me-tag .team-plate .title-badge, .me-tag .team-plate .rank-badge { flex: none; }
+.pname-text.nfx-fundador { padding-right: 0.22em; }

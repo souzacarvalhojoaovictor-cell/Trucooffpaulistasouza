@@ -846,7 +846,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               {teamBadge('us')}
             </span>
             <span className="team-plate us">
-              <PlayerName name={players[me].name} fx={save.equipped.nameFx} />
+              <FitText min={7} className="plate-name"><PlayerName name={players[me].name} fx={save.equipped.nameFx} /></FitText>
               {rankPts !== null && <RankBadge points={rankPts} size={16} />}
               <TitleBadge id={save.equipped.title} small />
             </span>
