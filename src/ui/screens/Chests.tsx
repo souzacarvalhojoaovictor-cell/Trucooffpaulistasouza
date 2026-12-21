@@ -68,7 +68,7 @@ interface BulkItem {
 export function RepeatedItem({ it, coins, save, small }: { it: ShopItem; coins: number; save: SaveData; small?: boolean }) {
   return (
     <div className={`cr-item repeated ${small ? 'small' : ''}`}>
-      <span className="rep-thumb">
+      <span className="rep-thumb cr-thumb shelf-preview">
         <ItemThumb it={it} save={save} />
         <i className="rep-stamp">REPETIDO</i>
       </span>
@@ -107,7 +107,9 @@ function BulkOpener({ items, save, onClose }: { items: BulkItem[]; save: SaveDat
             {curItem &&
               (cur.res.item ? (
                 <div className={`cr-item r-${curItem.rarity}`}>
-                  <ItemThumb it={curItem} save={save} />
+                  <span className="cr-thumb shelf-preview">
+                    <ItemThumb it={curItem} save={save} />
+                  </span>
                   <b>{curItem.name}</b>
                   <small style={{ color: CHEST_COLOR[curItem.rarity] }}>{RARITY[curItem.rarity].label} · novo!</small>
                 </div>
@@ -258,7 +260,9 @@ function ChestOpener({ chest, save, update, onClose }: { chest: OwnedChest; save
             <ChestArt tier={chest.tier} size={90 + rank * 10} open glow={color} />
             {item ? (
               <div className={`cr-item r-${item.rarity}`}>
-                <ItemThumb it={item} save={save} />
+                <span className="cr-thumb shelf-preview">
+                  <ItemThumb it={item} save={save} />
+                </span>
                 <b>{item.name}</b>
                 <small style={{ color }}>{RARITY[item.rarity].label} · novo!</small>
               </div>

@@ -906,3 +906,14 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 }
 .mt-chests:not(.empty) { animation: mt-chest-bob 2.4s ease-in-out infinite; }
 @keyframes mt-chest-bob { 0%, 100% { transform: none; } 50% { transform: translateY(-2px); } }
+
+/* pedido 84: baú — miniatura em caixa de tamanho fixo (novo e repetido iguais), janela opaca, carimbo menor */
+.chest-modal { background: linear-gradient(180deg, #1d2a22, #0e1611) !important; backdrop-filter: none !important; }
+.cr-item .cr-thumb { width: 128px; height: 96px; display: grid; grid-template-columns: 128px; place-items: center; overflow: hidden; border-radius: 10px; background: rgba(0, 0, 0, 0.35); position: relative; }
+.cr-item .cr-thumb > :first-child { max-width: 124px; max-height: 92px; min-width: 0; }
+.cr-item .cr-thumb .board-thumb { width: 190px; max-width: none; zoom: 0.62; }
+.cr-item .cr-thumb .team-thumb2, .cr-item .cr-thumb .table-thumb { width: 120px; }
+.cr-item.repeated { opacity: 1; }
+.cr-item.repeated .rep-thumb > :first-child { filter: grayscale(0.85) brightness(0.8); }
+.cr-item .rep-thumb .rep-stamp { left: auto; top: auto; right: 4px; bottom: 4px; transform: rotate(-8deg); font-size: 0.62rem; letter-spacing: 1px; padding: 1px 5px; border-width: 2px; }
+.bulk-list .rep-thumb .rep-stamp { font-size: 0.5rem; letter-spacing: 0.5px; padding: 0 3px; border-width: 1.5px; }
