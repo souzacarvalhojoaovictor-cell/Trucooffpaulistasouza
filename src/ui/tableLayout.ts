@@ -62,7 +62,9 @@ export function tableLayout(W: number, H: number, n: number): TableLayout {
   side[0] = 'me';
   const at = (s: number, cx: number, y: number) => (seats[s] = { x: cx - sw / 2, y, w: sw, h: sh });
   const top = n / 2;
-  at(top, W / 2, PAD);
+  // pedido 84: folga para a moldura (aro, aura e ornamentos saem ~10px da foto) não encostar na borda da mesa
+  const FRAME = compact ? 4 : H >= 420 && W >= 360 ? 10 : 3;
+  at(top, W / 2, PAD + FRAME);
   const leftX = PAD + sw / 2;
   const rightX = W - PAD - sw / 2;
   if (n === 4) {
