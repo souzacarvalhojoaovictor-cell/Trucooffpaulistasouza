@@ -145,7 +145,8 @@ export function KitFace({ card, design, style: k, front, suits, zap, animate = t
     { x: ib.x, y: ib.y, w: ib.w, h: ib.h },
     { x: 250 - ib.x - ib.w, y: 350 - ib.y - ib.h, w: ib.w, h: ib.h },
   ];
-  const iconSize = full ? 158 : k.tier === 'raro' ? 128 : 150;
+  // pedido 86: no Fundador o ícone fica um pouco menor (o malhete encostava na borda)
+  const iconSize = k.scene === 'ata' ? 138 : full ? 158 : k.tier === 'raro' ? 128 : 150;
   const cx = 125;
   const cy = full ? 168 : k.tier === 'raro' ? 168 : 165;
   const ix = cx - iconSize / 2;
@@ -194,8 +195,13 @@ export function KitFace({ card, design, style: k, front, suits, zap, animate = t
             <rect className="kf-sheen" x={-60} y={iy - 20} width={70} height={iconSize + 40} fill={`url(#${id('sheen')})`} />
           </g>
         </g>
-        {k.tier === 'lendario' && <Legendary k={k} id={id} />}
-        <rect x="0" y="0" width="250" height="350" fill={`url(#${id('foil')})`} className="kf-foil" style={{ mixBlendMode: 'overlay' }} />
+        {k.tier === 'lendario' && <Legendary k={k} id={id} band={k.scene === 'ata'} />}
+        {k.scene === 'ata' ? (
+          // pedido 86: brilho = faixa diagonal que atravessa a carta por dentro (entra e sai fora da borda)
+          <rect className="kf-band" x="-90" y="-140" width="56" height="630" fill={`url(#${id('band')})`} transform="rotate(24 125 175)" style={{ mixBlendMode: 'screen' }} />
+        ) : (
+          <rect x="0" y="0" width="250" height="350" fill={`url(#${id('foil')})`} className="kf-foil" style={{ mixBlendMode: 'overlay' }} />
+        )}
         {k.mythic && (
           <g className="kf-mythic" aria-hidden>
             <defs>
@@ -254,6 +260,13 @@ export function KitFace({ card, design, style: k, front, suits, zap, animate = t
           <stop offset="0" stopColor={k.accent} stopOpacity="0.55" />
           <stop offset="1" stopColor={k.accent} stopOpacity="0" />
         </radialGradient>
+        <linearGradient id={id('band')} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#fff2c4" stopOpacity="0" />
+          <stop offset="0.35" stopColor="#fff2c4" stopOpacity="0.18" />
+          <stop offset="0.5" stopColor="#fffaf0" stopOpacity="0.55" />
+          <stop offset="0.65" stopColor="#fff2c4" stopOpacity="0.18" />
+          <stop offset="1" stopColor="#fff2c4" stopOpacity="0" />
+        </linearGradient>
         <linearGradient id={id('foil')} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#ff6ad5" stopOpacity="0" />
           <stop offset="0.35" stopColor="#ff9de2" stopOpacity="0.35" />
@@ -640,7 +653,7 @@ function Scene({ k, id }: { k: KitStyle; id: (s: string) => string }) {
 }
 
 /** Raios, holográfico e faíscas (lendário). */
-function Legendary({ k, id }: { k: KitStyle; id: (s: string) => string }) {
+function Legendary({ k, id, band }: { k: KitStyle; id: (s: string) => string; band?: boolean }) {
   return (
     <g>
       <defs>
@@ -668,7 +681,7 @@ function Legendary({ k, id }: { k: KitStyle; id: (s: string) => string }) {
           style={{ animationDelay: `${-s.d * 4}s`, animationDuration: `${3 + s.r * 2}s` }}
         />
       ))}
-      <rect x="0" y="0" width="250" height="350" fill={`url(#${id('holo')})`} className="kf-holo" style={{ mixBlendMode: 'color-dodge' }} />
+      {!band && <rect x="0" y="0" width="250" height="350" fill={`url(#${id('holo')})`} className="kf-holo" style={{ mixBlendMode: 'color-dodge' }} />}
     </g>
   );
 }

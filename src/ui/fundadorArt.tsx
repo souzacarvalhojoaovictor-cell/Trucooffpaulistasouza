@@ -146,6 +146,14 @@ export function FundadorBack() {
       </defs>
       {/* capa azul-meia-noite com filete de ouro, papel de ata por dentro */}
       <rect width="100" height="140" fill={`url(#${u('n')})`} />
+      {/* pedido 86: faixa de guilhoché na margem azul (contas e losangos de ouro) */}
+      <rect x="1.4" y="1.4" width="97.2" height="137.2" rx="6" fill="none" stroke={FUND.gold} strokeWidth=".5" strokeDasharray="0.01 1.6" strokeLinecap="round" opacity=".9" />
+      {Array.from({ length: 14 }, (_, i) => (
+        <path key={'gt' + i} d={`M${7 + i * 6.6} 1.6 l1 1 l-1 1 l-1 -1 Z M${7 + i * 6.6} 136.4 l1 1 l-1 1 l-1 -1 Z`} fill={FUND.goldHi} opacity=".75" />
+      ))}
+      {Array.from({ length: 20 }, (_, i) => (
+        <path key={'gs' + i} d={`M1.6 ${8 + i * 6.4} l1 1 l-1 1 l-1 -1 Z M98.4 ${8 + i * 6.4} l1 1 l-1 1 l-1 -1 Z`} fill={FUND.goldHi} opacity=".75" />
+      ))}
       <rect x="3" y="3" width="94" height="134" rx="5" fill="none" stroke={`url(#${u('g')})`} strokeWidth="1.6" />
       <rect x="5.2" y="5.2" width="89.6" height="129.6" rx="4" fill="none" stroke={FUND.gold} strokeWidth=".4" strokeDasharray=".8 1.2" opacity=".8" />
       <rect x="8" y="8" width="84" height="124" rx="2" fill={`url(#${u('p')})`} />
@@ -167,6 +175,16 @@ export function FundadorBack() {
           <circle cx="4" cy="4" r="2.4" fill={FUND.wax} stroke={FUND.goldLo} strokeWidth=".8" />
         </g>
       ))}
+      {/* louros sobre o cabeçalho */}
+      <g fill={FUND.gold} stroke={FUND.goldLo} strokeWidth=".25">
+        {Array.from({ length: 5 }, (_, i) => (
+          <g key={i}>
+            <ellipse cx={38 - i * 3.4} cy={15.6 + i * 0.9} rx="1.9" ry=".8" transform={`rotate(${-20 - i * 8} ${38 - i * 3.4} ${15.6 + i * 0.9})`} />
+            <ellipse cx={62 + i * 3.4} cy={15.6 + i * 0.9} rx="1.9" ry=".8" transform={`rotate(${20 + i * 8} ${62 + i * 3.4} ${15.6 + i * 0.9})`} />
+          </g>
+        ))}
+        <path d="M47.6 15.2 L50 12.6 L52.4 15.2 L50 17 Z" fill={FUND.wax} />
+      </g>
       {/* cabeçalho */}
       <text x="50" y="24" textAnchor="middle" fontSize="6.2" fontWeight="900" fill={FUND.night} fontFamily="Georgia, serif" letterSpacing="0.7">
         ATA DE FUNDAÇÃO
@@ -181,6 +199,13 @@ export function FundadorBack() {
         {Array.from({ length: 8 }, (_, i) => (
           <path key={i} d={`M17 ${42 + i * 5} q3 -1.4 6 0 t6 0 t6 -0.4 t6 0.3 t6 0 t6 -0.2 t6 0 ${i % 3 === 2 ? '' : 't6 0 t6 0.2'}`} />
         ))}
+      </g>
+      {/* roseta de guilhoché girando atrás do selo */}
+      <g className="fdb-rose" fill="none" stroke={FUND.goldLo} strokeWidth=".3" opacity=".55">
+        {Array.from({ length: 18 }, (_, i) => (
+          <ellipse key={i} cx="50" cy="96" rx="19" ry="7" transform={`rotate(${i * 10} 50 96)`} />
+        ))}
+        <circle cx="50" cy="96" r="19.5" stroke={FUND.gold} strokeWidth=".6" />
       </g>
       {/* fitas e selo */}
       <path d="M43 98 L36 125 L42 121 L46 127 L49 100 Z M57 98 L64 125 L58 121 L54 127 L51 100 Z" fill={FUND.night2} stroke={FUND.gold} strokeWidth=".6" />
@@ -202,10 +227,21 @@ export function FundadorBack() {
       <g transform="translate(64 117) rotate(-10)" opacity=".75">
         <rect x="-13" y="-4.2" width="26" height="8.4" rx="1.2" fill="none" stroke={FUND.wax} strokeWidth=".8" />
         <rect x="-11.8" y="-3" width="23.6" height="6" rx=".8" fill="none" stroke={FUND.wax} strokeWidth=".3" />
-        <text x="0" y="1.4" textAnchor="middle" fontSize="3.6" fontWeight="900" fill={FUND.wax} fontFamily="Georgia, serif" letterSpacing="0.4">
+        <text x="0" y="1.3" textAnchor="middle" fontSize="3.4" fontWeight="900" fill={FUND.wax} fontFamily="Georgia, serif" textLength="20.5" lengthAdjust="spacingAndGlyphs">
           EDIÇÃO BETA
         </text>
       </g>
+      {/* poeira de ouro flutuando */}
+      {[
+        [18, 60, 0],
+        [82, 52, 1.2],
+        [30, 112, 2.1],
+        [74, 106, 0.6],
+        [50, 40, 1.7],
+        [14, 100, 2.8],
+      ].map(([x, y, d], i) => (
+        <circle key={'du' + i} className="fdb-dust" cx={x} cy={y} r=".7" fill="#fff6d0" style={{ animationDelay: `${d}s` }} />
+      ))}
       {/* brilho percorrendo o ouro */}
       <g clipPath={`url(#${u('gold')})`}>
         <rect className="fdb-shine" x="-40" y="-10" width="22" height="160" fill={`url(#${u('s')})`} transform="rotate(18 50 70)" style={{ mixBlendMode: 'screen' }} />
@@ -263,7 +299,9 @@ function TableCorner() {
 export function FundadorTableFx() {
   return (
     <div className="tbfx fundador-table" aria-hidden>
+      <i className="fund-felt" />
       <i className="fund-lamp" />
+      <i className="fund-lamp-core" />
       <i className="fund-sweep" />
       {Array.from({ length: 10 }, (_, i) => (
         <i
@@ -303,19 +341,35 @@ export function FundadorFrameFx() {
             <stop offset="1" stopColor={FUND.goldLo} />
           </linearGradient>
         </defs>
+        <mask id={`fo-m${uid}`} maskUnits="userSpaceOnUse" x="-60" y="-60" width="120" height="120">
+          <circle r="54.5" fill="none" stroke="#fff" strokeWidth="5" />
+        </mask>
+        {/* aro: azul-meia-noite, ouro com contas gravadas e filetes */}
         <circle r="54.5" fill="none" stroke={FUND.night} strokeWidth="7.5" />
         <circle r="54.5" fill="none" stroke={`url(#fo-g${uid})`} strokeWidth="5" />
-        <circle r="54.5" fill="none" stroke={FUND.goldLo} strokeWidth="1" strokeDasharray="1 2.4" />
+        <circle r="54.5" fill="none" stroke={FUND.goldLo} strokeWidth="1.1" strokeDasharray="0.01 3.4" strokeLinecap="round" />
         <circle r="50.6" fill="none" stroke={FUND.night} strokeWidth="1.6" />
         <circle r="58.4" fill="none" stroke={FUND.goldLo} strokeWidth=".8" />
-        {/* folhagem dourada em cima e nos lados */}
+        {/* brilho correndo pelo ouro (só dentro do aro, por baixo dos ornamentos) */}
+        <g mask={`url(#fo-m${uid})`}>
+          <circle className="fund-glint" r="54.5" fill="none" stroke="#fffbe8" strokeWidth="6" strokeDasharray="10 332.4" strokeLinecap="round" />
+          <circle className="fund-glint g2" r="54.5" fill="none" stroke="#fff2c0" strokeWidth="6" strokeDasharray="4 338.4" strokeLinecap="round" opacity=".7" />
+        </g>
+        {/* rebites de ouro */}
+        {[22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5].map((a) => (
+          <circle key={a} cx={Math.sin((a * Math.PI) / 180) * 54.5} cy={-Math.cos((a * Math.PI) / 180) * 54.5} r="1.5" fill={FUND.goldHi} stroke={FUND.goldLo} strokeWidth=".5" />
+        ))}
+        {/* ornamentos fixos: crista no alto e flores-de-lis de volutas nos lados */}
         {[0, -90, 90].map((a) => (
           <g key={a} transform={`rotate(${a}) translate(0 -55)`}>
-            <path d="M0 0 C-5 -3 -11 -2 -14 2 C-9 1 -5 3 -3 6 Z M0 0 C5 -3 11 -2 14 2 C9 1 5 3 3 6 Z" fill={`url(#fo-g${uid})`} stroke={FUND.goldLo} strokeWidth=".7" />
-            <path d="M-3 -1 L0 -6 L3 -1 L0 3 Z" fill={FUND.wax} stroke={FUND.goldLo} strokeWidth=".7" />
+            <path d="M0 -1 C-4 -6 -10 -8 -15 -5 C-17 -3 -16 0 -13 0 C-11 0 -10 -2 -12 -3 C-9 -4 -5 -2 -3 2 Z" fill={`url(#fo-g${uid})`} stroke={FUND.goldLo} strokeWidth=".6" />
+            <path d="M0 -1 C4 -6 10 -8 15 -5 C17 -3 16 0 13 0 C11 0 10 -2 12 -3 C9 -4 5 -2 3 2 Z" fill={`url(#fo-g${uid})`} stroke={FUND.goldLo} strokeWidth=".6" />
+            <path d="M-6 3 C-9 6 -13 5 -14 3 C-11 4 -8 2 -6 0 Z M6 3 C9 6 13 5 14 3 C11 4 8 2 6 0 Z" fill={FUND.goldHi} stroke={FUND.goldLo} strokeWidth=".5" />
+            <path d="M0 -12 C-2.6 -9 -2.6 -6 0 -3 C2.6 -6 2.6 -9 0 -12 Z" fill={`url(#fo-g${uid})`} stroke={FUND.goldLo} strokeWidth=".6" />
+            <path d="M-3.4 -1.5 L0 -6.5 L3.4 -1.5 L0 3.4 Z" fill={FUND.wax} stroke={FUND.goldHi} strokeWidth=".7" />
+            <path d="M-1.2 -3 L0 -4.8 L1 -3.2" stroke="#ffd0d6" strokeWidth=".5" fill="none" opacity=".8" />
           </g>
         ))}
-        <circle className="fund-glint" r="54.5" fill="none" stroke="#fff8dc" strokeWidth="3.4" strokeDasharray="14 330" strokeLinecap="round" />
       </svg>
       <i className="fund-frame-seal" aria-hidden>
         <WaxSeal size={64} label={false} />

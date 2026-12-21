@@ -49,6 +49,24 @@ export function suitColor(suit: Suit, set = 'suits:classicos'): string {
   return RED_SUITS.includes(suit) ? st.red : st.dark;
 }
 
+/** Naipes clássicos (forma única, usada também para o filete interno). */
+function classicShape(suit: Suit, p: Record<string, unknown>): ReactNode {
+  return suit === 'o' ? (
+    <path {...p} d="M0 -46 Q12 -18 34 0 Q12 18 0 46 Q-12 18 -34 0 Q-12 -18 0 -46 Z" />
+  ) : suit === 'c' ? (
+    <path {...p} d="M0 38 C-12 26 -46 6 -46 -14 C-46 -34 -20 -42 0 -22 C20 -42 46 -34 46 -14 C46 6 12 26 0 38 Z" />
+  ) : suit === 'e' ? (
+    <path {...p} d="M0 -44 C-12 -30 -46 -10 -46 8 C-46 26 -22 32 -6 18 L-14 44 L14 44 L6 18 C22 32 46 26 46 8 C46 -10 12 -30 0 -44 Z" />
+  ) : (
+    <g {...p}>
+      <circle cx="0" cy="-22" r="18" />
+      <circle cx="-21" cy="8" r="18" />
+      <circle cx="21" cy="8" r="18" />
+      <path d="M-5 0 L-14 44 L14 44 L5 0 Z" />
+    </g>
+  );
+}
+
 /** Forma do naipe centrada em (0,0), cabendo em ~90×90. */
 export function SuitShape({ suit, set = 'suits:classicos', size = 1 }: { suit: Suit; set?: string; size?: number }) {
   const st = SUIT_STYLES[set] ?? SUIT_STYLES['suits:classicos'];
@@ -94,21 +112,7 @@ export function SuitShape({ suit, set = 'suits:classicos', size = 1 }: { suit: S
         </g>
       );
   } else {
-    body =
-      suit === 'o' ? (
-        <path {...p} d="M0 -46 Q12 -18 34 0 Q12 18 0 46 Q-12 18 -34 0 Q-12 -18 0 -46 Z" />
-      ) : suit === 'c' ? (
-        <path {...p} d="M0 38 C-12 26 -46 6 -46 -14 C-46 -34 -20 -42 0 -22 C20 -42 46 -34 46 -14 C46 6 12 26 0 38 Z" />
-      ) : suit === 'e' ? (
-        <path {...p} d="M0 -44 C-12 -30 -46 -10 -46 8 C-46 26 -22 32 -6 18 L-14 44 L14 44 L6 18 C22 32 46 26 46 8 C46 -10 12 -30 0 -44 Z" />
-      ) : (
-        <g {...p}>
-          <circle cx="0" cy="-22" r="18" />
-          <circle cx="-21" cy="8" r="18" />
-          <circle cx="21" cy="8" r="18" />
-          <path d="M-5 0 L-14 44 L14 44 L5 0 Z" />
-        </g>
-      );
+    body = classicShape(suit, p);
   }
   return (
     <g transform={`scale(${size})`} className={st.glow ? 'suit-glow' : undefined} style={st.glow ? { filter: `drop-shadow(0 0 6px ${color})` } : st.heartGlow && suit === 'c' ? { filter: 'drop-shadow(0 0 5px #ff7aa8)' } : st.club ? { filter: 'drop-shadow(0 3px 0 rgba(0,0,0,.28))' } : undefined}>
@@ -116,6 +120,9 @@ export function SuitShape({ suit, set = 'suits:classicos', size = 1 }: { suit: S
       {st.club && (
         <>
           {/* relevo: brilho no alto e gota de lacre no pé do naipe */}
+          {/* pedido 86: filete de ouro gravado por dentro e bisel */}
+          {suit !== 'p' && <g transform="scale(0.72)">{classicShape(suit, { fill: 'none', stroke: '#f0d98c', strokeWidth: 3.2, strokeOpacity: 0.85, strokeLinejoin: 'round' })}</g>}
+          {suit === 'p' && <path d="M-3 4 L-8 38 M3 4 L8 38" stroke="#f0d98c" strokeWidth="2" strokeOpacity=".8" />}
           <ellipse cx="-13" cy="-18" rx="11" ry="6" fill="#fff" opacity=".3" transform="rotate(-30 -13 -18)" />
           <circle cx="27" cy="31" r="8.5" fill="#a3122c" stroke="#c9a04a" strokeWidth="2.4" />
           <circle cx="24.5" cy="28.5" r="2.6" fill="#ff9aac" opacity=".75" />

@@ -67,7 +67,9 @@
   box-shadow: 0 0 0 1px #0a1024, 0 0 10px rgba(209, 170, 85, 0.55);
 }
 .fund-ornate { position: absolute; inset: -16%; width: 132%; height: 132%; z-index: 2; pointer-events: none; overflow: visible; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6)); }
-.fund-ornate .fund-glint { transform-origin: 0 0; animation: fund-spin 4.8s linear infinite; opacity: 0.9; }
+.fund-ornate .fund-glint { transform-origin: 0 0; animation: fund-spin 5.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; opacity: 0.95; }
+.fund-ornate .fund-glint.g2 { animation-delay: -2.75s; }
+.fr-fundador::before { animation: none !important; }
 .fund-frame-seal {
   position: absolute;
   left: 50%;
@@ -83,8 +85,10 @@
 
 /* ------------------------------------------------------------ nome: dourado de pena com brilho esmeralda */
 .pname-text.nfx-fundador {
-  background: linear-gradient(100deg, #c99a2e, #fff2c0 30%, #f0d98c 48%, #d1aa55 60%, #c99a2e);
-  background-size: 220% 100%;
+  /* pedido 86 — "Tinta de Ata": escrito à pena em tinta dourada, gota de lacre no fim e brilho correndo nas letras */
+  background:
+    linear-gradient(100deg, transparent 0 40%, rgba(255, 252, 236, 0.95) 47%, transparent 54%) 0 0 / 300% 100% no-repeat,
+    linear-gradient(180deg, #fff2c0, #e8c770 45%, #b08a34 60%, #f0d98c);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -92,10 +96,26 @@
   font-family: Georgia, 'Playfair Display', serif;
   font-weight: 900;
   font-style: italic;
-  filter: drop-shadow(0 0 3px rgba(7, 11, 26, 0.9)) drop-shadow(0 0 4px rgba(214, 178, 94, 0.55));
-  animation: fund-ink 4s ease-in-out infinite;
+  filter: drop-shadow(0 0 2px rgba(7, 11, 26, 0.95)) drop-shadow(0 0.6px 0 #6a4a0c) drop-shadow(0 0 4px rgba(214, 178, 94, 0.5));
+  animation: fund-write 1.1s steps(12, end) both, fund-ink 3.6s 1.1s ease-in-out infinite;
 }
-@keyframes fund-ink { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+.pname-text.nfx-fundador::after {
+  content: '';
+  display: inline-block;
+  width: 0.34em;
+  height: 0.34em;
+  margin-left: 0.12em;
+  vertical-align: 0.05em;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: radial-gradient(circle at 35% 30%, #ff8a9a, #c3223e 45%, #6a0614);
+  box-shadow: 0 0 0 0.04em #d1aa55;
+  -webkit-text-fill-color: initial;
+  animation: fund-drop 0.35s 1.05s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+@keyframes fund-write { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -10% -20% -2%); } }
+@keyframes fund-drop { from { transform: rotate(-45deg) scale(0); } to { transform: rotate(-45deg) scale(1); } }
+@keyframes fund-ink { 0% { background-position: 100% 0, 0 0; } 60%, 100% { background-position: -50% 0, 0 0; } }
 
 /* ------------------------------------------------------------ títulos: Fundador e Desenvolvedor */
 .title-badge.tt-fundador {
@@ -202,22 +222,7 @@
 .bd-fundador .score { background: linear-gradient(180deg, #f6edd4, #e6d3a0); border-radius: 4px; }
 .bd-fundador .score b { color: #1a2547; font-family: Georgia, serif; text-shadow: 0 1px 0 #fff2c0; }
 .bd-fundador .score small { color: #3a2a0a; font-weight: 800; }
-.bd-fundador .score-mid::before {
-  content: 'F';
-  position: absolute;
-  top: -12px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font: 900 0.7rem/1 Georgia, serif;
-  color: #ffe0e4;
-  background: radial-gradient(circle at 35% 30%, #e0314d, #a3122c 60%, #5a0614);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-}
+/* pedido 86: o "F" vermelho saiu (ficava cortado) */
 .bd-fundador .bd-deco { background: repeating-linear-gradient(0deg, transparent 0 6px, rgba(106, 83, 40, 0.25) 6px 7px); opacity: 0.6; }
 
 /* ------------------------------------------------------------ grito: tema de cores (vale nas bordas do doze) */
@@ -1280,3 +1285,66 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 .zs-rays.fund.m { width: 560px; height: 560px; margin: -280px 0 0 -280px; }
 .zf-ribbon.h { width: 84vmin; margin-left: -42vmin; }
 .zf-ribbon.v { height: 66vmin; margin-top: -33vmin; }
+
+/* ================================================================ pedido 86: correções */
+.pv-shout { cursor: pointer; }
+.pv-score.big.one-line { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; width: min(100%, 360px); box-sizing: border-box; padding: 10px 14px; gap: 10px; margin: 0 auto; }
+.pv-score.big.one-line > .fit-text { white-space: nowrap; min-width: 0; overflow: hidden; text-align: center; }
+.pv-score.big.one-line > b { white-space: nowrap; }
+.bd-fundador .hand-value, .scorebar .hand-value { white-space: nowrap; }
+.bd-fundador .hand-value { font-size: clamp(0.55rem, 2.6vw, 0.72rem); letter-spacing: 0; padding-left: 6px; padding-right: 6px; }
+.kit-face .kf-band { opacity: 0; }
+.kit-face.animate .kf-band { opacity: 1; animation: kf-band 4.2s ease-in-out infinite; }
+@keyframes kf-band { 0% { transform: translateX(-130px) rotate(24deg); } 55%, 100% { transform: translateX(420px) rotate(24deg); } }
+.kit-face .kf-band { transform-box: view-box; transform-origin: 125px 175px; }
+.fundador-back .fdb-rose { transform-box: view-box; transform-origin: 50px 96px; animation: fund-spin 40s linear infinite; }
+.fundador-back .fdb-dust { opacity: 0; animation: fdb-dust 4.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes fdb-dust { 0% { opacity: 0; transform: translateY(3px) scale(0.5); } 40% { opacity: 0.95; } 100% { opacity: 0; transform: translateY(-9px) scale(1.2); } }
+
+/* ---------------------------------------------- pedido 86: mesa do clube — couro capitonê bordô, moldura de nogueira com cordão de ouro,
+   estampa sutil no feltro, luz de luminária marcada e placas de latão nos cantos */
+.fundador-table .fund-felt {
+  position: absolute; inset: 14px; border-radius: 6px; pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(240, 217, 140, 0.09) 0 1.4px, transparent 1.8px) 0 0 / 22px 22px,
+    radial-gradient(circle at 50% 50%, rgba(240, 217, 140, 0.05) 0 1px, transparent 1.4px) 11px 11px / 22px 22px,
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 11px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 11px);
+  -webkit-mask: radial-gradient(ellipse at 50% 50%, transparent 22%, #000 60%);
+  mask: radial-gradient(ellipse at 50% 50%, transparent 22%, #000 60%);
+}
+.fundador-table .fund-lamp { background: radial-gradient(ellipse 46% 62% at 50% 22%, rgba(255, 222, 160, 0.42), rgba(255, 200, 120, 0.12) 55%, transparent 76%); }
+.fundador-table .fund-lamp-core {
+  position: absolute; left: 50%; top: 18%; width: 60%; height: 50%; transform: translateX(-50%); pointer-events: none;
+  background: radial-gradient(ellipse at 50% 40%, rgba(255, 240, 200, 0.16), transparent 65%);
+  mix-blend-mode: screen;
+  animation: fund-lamp 6s ease-in-out infinite;
+}
+.fundador-table .fund-wood {
+  padding: 14px;
+  background:
+    radial-gradient(circle at 50% 50%, #fff2c0 0 0.9px, #b08a34 1.3px, #3a1a08 1.9px, transparent 2.3px) 0 0 / 12px 12px,
+    linear-gradient(45deg, transparent 45%, rgba(0, 0, 0, 0.5) 49% 51%, transparent 55%) 0 0 / 12px 12px,
+    linear-gradient(-45deg, transparent 45%, rgba(0, 0, 0, 0.5) 49% 51%, transparent 55%) 0 0 / 12px 12px,
+    radial-gradient(circle at 50% 50%, rgba(255, 180, 160, 0.16), transparent 62%) 6px 6px / 12px 12px,
+    linear-gradient(180deg, #5c1a1e, #3a0c10 55%, #4a1216);
+  box-shadow: inset 0 0 0 1px #000, inset 0 0 6px rgba(0, 0, 0, 0.8);
+}
+.fundador-table .fund-inlay {
+  inset: 0; padding: 4px; opacity: 1;
+  background:
+    repeating-linear-gradient(60deg, #f0d98c 0 1.6px, #8a6418 1.6px 3.2px) 0 0 / 100% 100%,
+    linear-gradient(180deg, #2a170a, #140a04);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  box-shadow: inset 0 0 0 1.2px #140a04;
+}
+.fundador-table .fund-filet { inset: 13px; box-shadow: inset 0 0 0 2px #d1aa55, inset 0 0 0 3px #0a1024, inset 0 0 0 3.6px rgba(240, 217, 140, 0.6), inset 0 0 46px rgba(0, 0, 0, 0.65); }
+.fundador-table .fund-orn { width: 56px; height: 56px; }
+.fundador-table .fund-orn::before {
+  content: ''; position: absolute; left: -2px; top: -2px; width: 34px; height: 34px; z-index: -1;
+  background: linear-gradient(135deg, #fff2c0, #d1aa55 40%, #7a5a1e);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  box-shadow: inset 0 0 0 1px #6a4a14;
+  border-radius: 6px 0 0 0;
+}

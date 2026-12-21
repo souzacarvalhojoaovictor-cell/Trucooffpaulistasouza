@@ -3,7 +3,7 @@ import type React from 'react';
 import { useEffect, useId, useState } from 'react';
 import { PHRASES } from '../../bots/phrases';
 import type { Card, Suit } from '../../engine/cards';
-import { DEFAULT_KIT_MAP, itemById, teamName, type ShopItem } from '../../state/catalog';
+import { DEFAULT_KIT_MAP, itemById, shoutStructure, teamName, type ShopItem } from '../../state/catalog';
 import type { Equipped, SaveData } from '../../state/store';
 import { CardBack, CardView } from '../CardView';
 import { ICONS, KitIcon } from '../cardArt';
@@ -154,18 +154,33 @@ function BoardPreview({ id, us, them }: { id: string; us: string; them: string }
 /** Prévia do grito: toca truco → seis → nove → doze, em ciclo. */
 function ShoutPreview({ id, reduced }: { id: string; reduced: boolean }) {
   const [step, setStep] = useState(0);
+  const [run, setRun] = useState(0);
+  const extra = SHOUT_EXTRA[shoutStructure(itemById(id))];
   useEffect(() => {
-    const t = window.setTimeout(() => setStep((s) => (s + 1) % SHOUT_STEPS.length), SHOUT_STEPS[step][2]);
+    const t = window.setTimeout(() => setStep((s) => (s + 1) % SHOUT_STEPS.length), SHOUT_STEPS[step][2] + extra);
     return () => window.clearTimeout(t);
-  }, [step]);
+  }, [step, run, extra]);
   const [value, text] = SHOUT_STEPS[step];
+  // pedido 86: tocar em qualquer lugar da prévia recomeça a animação inteira (truco → doze)
   return (
-    <div className="pv-shout">
+    <div
+      className="pv-shout"
+      role="button"
+      aria-label="Tocar a animação do grito de novo"
+      onClick={(e) => {
+        e.stopPropagation();
+        setStep(0);
+        setRun((r) => r + 1);
+      }}
+    >
       <small className="pv-level">{step + 1}/4</small>
-      <TrucoBanner key={`${id}-${step}`} value={value} text={text} who="Você" ours reduced={reduced} shout={id} />
+      <TrucoBanner key={`${id}-${step}-${run}`} value={value} text={text} who="Você" ours reduced={reduced} shout={id} />
     </div>
   );
 }
+
+/** Tempo a mais das estruturas próprias (igual ao da mesa). */
+const SHOUT_EXTRA = { padrao: 0, fundador: 250, dama: 450 } as const;
 
 /**
  * Prévia do item: mostra só o que ele muda, sobre a mesa equipada (ou a mesa do item).
@@ -224,10 +239,11 @@ export function PreviewTable({ it, save }: { it: ShopItem; save: SaveData }) {
       break;
     case 'team':
       body = (
-        <div className="pv-score big">
-          <span className={teamCls(eq.teamUs)}>{teamName(eq.teamUs, 'NÓS')}</span>
-          <b>7 x 5</b>
-          <span>{teamName(eq.teamThem === it.id ? 'team:eles' : eq.teamThem, 'ELES')}</span>
+        // pedido 86: plaquinha numa linha só; os nomes se ajustam (auto-fit) sem cortar
+        <div className="pv-score big one-line">
+          <FitText min={8} className={teamCls(eq.teamUs)}>{teamName(eq.teamUs, 'NÓS')}</FitText>
+          <b>7&nbsp;x&nbsp;5</b>
+          <FitText min={8}>{teamName(eq.teamThem === it.id ? 'team:eles' : eq.teamThem, 'ELES')}</FitText>
         </div>
       );
       break;
@@ -315,23 +331,9 @@ export function KitBuilder({ kitId, save, onSave, onClose }: { kitId: string; sa
 
 /** Pedido 73: tocar na miniatura do grito toca a animação ali mesmo. */
 function ShoutThumb({ id }: { id: string }) {
-  const [play, setPlay] = useState(0);
-  useEffect(() => {
-    if (!play) return;
-    const t = window.setTimeout(() => setPlay(0), 1300);
-    return () => window.clearTimeout(t);
-  }, [play]);
+  // pedido 86: tocar na miniatura abre a prévia (o toque sobe até a prateleira), que toca a animação inteira
   return (
-    <span
-      className={`shout-thumb ${shoutCls(id) || 'classic'} ${play ? 'playing' : ''}`}
-      role="button"
-      aria-label="Tocar a animação do grito"
-      onClick={(e) => {
-        e.stopPropagation();
-        setPlay(Date.now());
-      }}
-    >
-      {play ? <span key={play} className="st-burst" /> : null}
+    <span className={`shout-thumb ${shoutCls(id) || 'classic'}`} aria-label="Ver a animação do grito">
       <FitText className="tb-word" min={9}>
         TRUCO!
       </FitText>

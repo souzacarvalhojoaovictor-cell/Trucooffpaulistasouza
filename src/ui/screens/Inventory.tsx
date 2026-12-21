@@ -41,6 +41,8 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
   // míticos que você não tem ficam só na aba Míticos (com o requisito)
   // pedido 70: itens Primeira Dama só aparecem para quem os tem (e não contam na coleção)
   const allOfKind = tab === 'colecoes' || tab === 'miticos' || tab === 'title' ? [] : [...ownedSecret(save.owned, tab), ...itemsOf(tab).filter((i) => !isMythic(i) || has(i))];
+  // pedido 86: exclusivos (Fundador/Primeira Dama) aparecem à parte no contador, e só para quem os tem
+  const secretN = tab === 'colecoes' || tab === 'miticos' || tab === 'title' ? 0 : ownedSecret(save.owned, tab).length;
   const grid = tab !== 'colecoes' && tab !== 'miticos' && tab !== 'title';
   const items = applyFilter(allOfKind, filter, has);
   const nActive = activeFilters(filter);
@@ -196,6 +198,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
       {grid && <div className="coll-line small">
         <span>
           {cur.label} {cur.have}/{cur.total}
+          {secretN > 0 && <small className="muted"> + {secretN} exclusivo{secretN > 1 ? 's' : ''}</small>}
         </span>
         <div className="coll-bar thin">
           <i style={{ width: pct(cur.have, cur.total) }} />
