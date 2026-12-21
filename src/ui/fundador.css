@@ -530,7 +530,7 @@
   right: 0;
   bottom: 0;
   height: 2.2cqmin;
-  background: repeating-linear-gradient(90deg, #ffd76a 0 1.2cqmin, #c9962a 1.2cqmin 2.4cqmin);
+  background: repeating-linear-gradient(90deg, #e79882 0 1.2cqmin, #b05d43 1.2cqmin 2.4cqmin);
 }
 .ds-curtain.l { left: 0; transform-origin: 0 0; animation: ds-curtain-l 0.75s cubic-bezier(0.6, 0, 0.3, 1) both; }
 .ds-curtain.r { right: 0; transform-origin: 100% 0; animation: ds-curtain-r 0.75s cubic-bezier(0.6, 0, 0.3, 1) both; }
@@ -569,7 +569,7 @@
   position: absolute;
   inset: 12%;
   border-radius: 50%;
-  border: 0.6cqmin solid #ffd76a;
+  border: 0.6cqmin solid #e79882;
   opacity: 0;
   animation: ds-twin 0.9s 0.85s ease-out both;
 }
@@ -583,7 +583,7 @@
   transform: translateY(-50%);
   text-align: center;
   font: italic 900 13cqmin/1 'Playfair Display', Georgia, serif;
-  background: linear-gradient(180deg, #fff6d8, #ffd76a 55%, #c9962a);
+  background: linear-gradient(180deg, #f9e4de, #e79882 55%, #b05d43);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -613,8 +613,8 @@
   width: 12cqmin;
   height: 12cqmin;
   margin-left: -6cqmin;
-  color: #ffd76a;
-  filter: drop-shadow(0 0 1cqmin rgba(255, 215, 106, 0.9));
+  color: #e79882;
+  filter: drop-shadow(0 0 1cqmin rgba(231, 152, 130, 0.9));
   animation: ds-tiara 0.5s 1s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
 .tbs-dama.dl12 .ds-tiara { animation-delay: 1.7s; top: calc(46% - 21cqmin); }
@@ -631,7 +631,7 @@
   animation: ds-vortex 1.3s var(--d) cubic-bezier(0.2, 0.7, 0.4, 1) both;
 }
 .ds-vortex b.petal { border-radius: 80% 0 80% 0; background: linear-gradient(135deg, #ffc0d6, #ff5a8a); }
-.ds-vortex b.heart::before { content: '♥'; position: absolute; inset: 0; font-size: 3cqmin; line-height: 2.6cqmin; text-align: center; color: #ffd76a; text-shadow: 0 0 0.8cqmin #ff5a8a; }
+.ds-vortex b.heart::before { content: '♥'; position: absolute; inset: 0; font-size: 3cqmin; line-height: 2.6cqmin; text-align: center; color: #e79882; text-shadow: 0 0 0.8cqmin #ff5a8a; }
 @keyframes ds-vortex {
   0% { transform: rotate(var(--a)) translateY(0) scale(0.2); opacity: 0; }
   15% { opacity: 1; }
@@ -642,7 +642,7 @@
   z-index: 5;
   width: 2.4cqmin;
   height: 2.4cqmin;
-  background: #fff6d8;
+  background: #f9e4de;
   clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
   opacity: 0;
   animation: ds-spark 0.7s var(--d) ease-out both;
@@ -657,7 +657,7 @@
   height: 90cqmax;
   transform-origin: 50% 100%;
   transform: rotate(var(--a));
-  background: linear-gradient(0deg, rgba(255, 215, 106, 0.55), transparent 70%);
+  background: linear-gradient(0deg, rgba(231, 152, 130, 0.55), transparent 70%);
   opacity: 0;
   animation: ds-beams 1.2s 0.8s ease-out both;
 }
@@ -689,7 +689,7 @@
   animation: ds-rain var(--t) var(--d) linear both;
 }
 .ds-rain b.petal { border-radius: 80% 0 80% 0; background: linear-gradient(135deg, #ffc0d6, #ff5a8a); }
-.ds-rain b.heart::before { content: '♥'; position: absolute; inset: 0; font-size: 2.8cqmin; line-height: 2.4cqmin; color: #ffd76a; }
+.ds-rain b.heart::before { content: '♥'; position: absolute; inset: 0; font-size: 2.8cqmin; line-height: 2.4cqmin; color: #e79882; }
 @keyframes ds-rain { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(110cqh) rotate(300deg); opacity: 0.8; } }
 
 /* ================================================================ BARRA DE PRESENTES */
@@ -1098,7 +1098,7 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
   top: calc(46% - 0.4cqmin);
   width: 50%;
   height: 0.8cqmin;
-  background: linear-gradient(90deg, transparent, rgba(255, 215, 106, 0.9));
+  background: linear-gradient(90deg, transparent, rgba(231, 152, 130, 0.9));
   transform-origin: 100% 50%;
   transform: rotate(-8deg) scaleX(0);
   animation: ds-trail 0.6s 0.15s ease-out both;
@@ -1117,7 +1117,7 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
   height: 50cqmin;
   border-radius: 50%;
   background: radial-gradient(ellipse at 50% 40%, rgba(255, 240, 248, 0.22), rgba(255, 120, 170, 0.08) 60%, transparent 72%);
-  box-shadow: 0 0 0 0.8cqmin #ffd76a, 0 0 0 1.6cqmin #8a1a40, 0 0 0 2.2cqmin #ffd76a, 0 0 4cqmin 2cqmin rgba(255, 120, 170, 0.7);
+  box-shadow: 0 0 0 0.8cqmin #e79882, 0 0 0 1.6cqmin #8a1a40, 0 0 0 2.2cqmin #e79882, 0 0 4cqmin 2cqmin rgba(255, 120, 170, 0.7);
   transform: scale(0) rotate(-20deg);
   animation: ds-oval 0.55s 0.15s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
@@ -1153,7 +1153,7 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 @keyframes ds-arrow-x2 { 0% { transform: translate(90cqw, -30cqh) rotate(155deg); opacity: 1; } 100% { transform: translate(0, 0) rotate(155deg); opacity: 1; } }
 .ds-fw { position: absolute; width: 0; height: 0; z-index: 5; }
 .ds-fw b { position: absolute; left: -1.4cqmin; top: -1.4cqmin; width: 2.8cqmin; height: 2.8cqmin; opacity: 0; animation: ds-fw 0.9s var(--d) ease-out both; }
-.ds-fw b::before { content: '♥'; position: absolute; inset: 0; font-size: 3cqmin; line-height: 2.8cqmin; text-align: center; color: #ffd76a; text-shadow: 0 0 0.8cqmin #ff5a8a; }
+.ds-fw b::before { content: '♥'; position: absolute; inset: 0; font-size: 3cqmin; line-height: 2.8cqmin; text-align: center; color: #e79882; text-shadow: 0 0 0.8cqmin #ff5a8a; }
 @keyframes ds-fw { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(0.3); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-13cqmin) scale(1); } }
 .fs-flourish { position: absolute; z-index: 4; left: 50%; top: calc(46% + 6.5cqmin); width: min(60cqw, 380px); height: 4cqmin; transform: translateX(-50%); overflow: visible; }
 .fs-flourish path { fill: none; stroke: #b8892a; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 320; stroke-dashoffset: 320; animation: fs-flourish 0.45s 1.05s ease-out forwards; }
@@ -1239,7 +1239,7 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 .zd-night { inset: 0; background: radial-gradient(circle at var(--cx) var(--cy), rgba(255, 120, 170, 0.25), rgba(60, 6, 26, 0.85) 70%); animation: zf-night var(--zd) ease-out both; }
 .zd-beams { left: var(--cx); top: var(--cy); width: 0; height: 0; animation: zd-spin var(--zd) linear both; }
 @keyframes zd-spin { to { transform: rotate(60deg); } }
-.zd-beams i { position: absolute; left: -3vmin; bottom: 0; width: 6vmin; height: 90vmax; transform-origin: 50% 100%; background: linear-gradient(0deg, rgba(255, 215, 106, 0.55), rgba(255, 160, 200, 0.25) 40%, transparent 80%); clip-path: polygon(40% 100%, 60% 100%, 100% 0, 0 0); transform: rotate(var(--a)); opacity: 0; animation: zd-beam var(--zd) ease-out both; }
+.zd-beams i { position: absolute; left: -3vmin; bottom: 0; width: 6vmin; height: 90vmax; transform-origin: 50% 100%; background: linear-gradient(0deg, rgba(231, 152, 130, 0.55), rgba(255, 160, 200, 0.25) 40%, transparent 80%); clip-path: polygon(40% 100%, 60% 100%, 100% 0, 0 0); transform: rotate(var(--a)); opacity: 0; animation: zd-beam var(--zd) ease-out both; }
 @keyframes zd-beam { 0% { opacity: 0; } 15%, 80% { opacity: 1; } 100% { opacity: 0; } }
 .zd-bigheart, .zd-heart-m {
   left: var(--cx); top: var(--cy); width: 60vmin; height: 60vmin; margin: -30vmin 0 0 -30vmin;
@@ -1251,7 +1251,7 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 }
 @keyframes zd-beat { 0% { opacity: 0; transform: scale(0.2); } 14% { opacity: 0.9; transform: scale(1); } 22% { transform: scale(1.15); } 30% { transform: scale(1); } 38% { transform: scale(1.18); } 48%, 80% { transform: scale(1.02); opacity: 0.85; } 100% { opacity: 0; transform: scale(1.3); } }
 .zd-heart-m { width: 34vmin; height: 34vmin; margin: -17vmin 0 0 -17vmin; }
-.zd-oval { left: var(--cx); top: var(--cy); width: 50vmin; height: 62vmin; margin: -31vmin 0 0 -25vmin; border-radius: 50%; box-shadow: 0 0 0 0.7vmin #ffd76a, 0 0 0 1.4vmin #8a1a40, 0 0 0 2vmin #ffd76a, 0 0 4vmin 2vmin rgba(255, 120, 170, 0.7); transform: scale(0); animation: zd-oval var(--zd) cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+.zd-oval { left: var(--cx); top: var(--cy); width: 50vmin; height: 62vmin; margin: -31vmin 0 0 -25vmin; border-radius: 50%; box-shadow: 0 0 0 0.7vmin #e79882, 0 0 0 1.4vmin #8a1a40, 0 0 0 2vmin #e79882, 0 0 4vmin 2vmin rgba(255, 120, 170, 0.7); transform: scale(0); animation: zd-oval var(--zd) cubic-bezier(0.2, 1.3, 0.4, 1) both; }
 @keyframes zd-oval { 0% { transform: scale(0) rotate(-20deg); opacity: 1; } 18%, 82% { transform: none; opacity: 1; } 100% { transform: scale(1.1); opacity: 0; } }
 .zd-arrow-wrap { left: var(--cx); top: var(--cy); width: 44vmin; height: 5.4vmin; margin: -2.7vmin 0 0 -42vmin; transform-origin: 95% 50%; filter: drop-shadow(0 0 1vmin rgba(255, 120, 170, 0.9)); opacity: 0; }
 .zd-arrow-wrap svg { width: 100%; height: 100%; display: block; overflow: visible; }
@@ -1263,20 +1263,20 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 @keyframes zd-arrow-r { 0% { opacity: 1; transform: rotate(192deg) translateX(-80vw); } 100% { opacity: 1; transform: rotate(192deg); } }
 @keyframes zd-arrow-t { 0% { opacity: 1; transform: rotate(80deg) translateX(-80vh); } 100% { opacity: 1; transform: rotate(80deg); } }
 @keyframes zf-fade { to { opacity: 0; } }
-.zs-shock.dama { left: var(--cx); top: var(--cy); border-color: #ff7aa8; box-shadow: 0 0 20px #ff5a8a, inset 0 0 20px #ffd76a; animation-delay: 0.45s; }
-.zs-shock.dama.d2 { animation-delay: 0.7s; border-color: #ffd76a; }
+.zs-shock.dama { left: var(--cx); top: var(--cy); border-color: #ff7aa8; box-shadow: 0 0 20px #ff5a8a, inset 0 0 20px #e79882; animation-delay: 0.45s; }
+.zs-shock.dama.d2 { animation-delay: 0.7s; border-color: #e79882; }
 .zs-shock.dama.m { animation-delay: 0.4s; }
 .zd-gems { left: var(--cx); top: var(--cy); width: 0; height: 0; animation: zd-spin var(--zd) linear both; }
 .zd-gem { position: absolute; left: -1.8vmin; top: -1.8vmin; width: 3.6vmin; height: 3.6vmin; background: linear-gradient(135deg, #fff, #ffc0d6 45%, #e0245e); clip-path: polygon(50% 0, 100% 40%, 80% 100%, 20% 100%, 0 40%); filter: drop-shadow(0 0 0.8vmin #fff); opacity: 0; animation: zd-gem var(--zd) cubic-bezier(0.2, 0.7, 0.3, 1) both; }
 @keyframes zd-gem { 0% { opacity: 0; transform: rotate(var(--a)) translateY(0) scale(0.2); } 20% { opacity: 1; transform: rotate(var(--a)) translateY(-27vmin) scale(1); } 82% { opacity: 1; transform: rotate(var(--a)) translateY(-27vmin) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-34vmin) scale(0.6); } }
-.zd-crown { left: var(--cx); top: var(--cy); width: 22vmin; height: 22vmin; margin: -36vmin 0 0 -11vmin; color: #ffd76a; filter: drop-shadow(0 0 1.4vmin rgba(255, 215, 106, 0.95)); opacity: 0; animation: zd-crown var(--zd) cubic-bezier(0.3, 1.3, 0.5, 1) both; }
+.zd-crown { left: var(--cx); top: var(--cy); width: 22vmin; height: 22vmin; margin: -36vmin 0 0 -11vmin; color: #e79882; filter: drop-shadow(0 0 1.4vmin rgba(231, 152, 130, 0.95)); opacity: 0; animation: zd-crown var(--zd) cubic-bezier(0.3, 1.3, 0.5, 1) both; }
 .zd-crown svg { width: 100%; height: 100%; fill: currentColor; }
 @keyframes zd-crown { 0% { opacity: 0; transform: translateY(-40vh) rotate(-30deg) scale(1.5); } 12% { opacity: 0; transform: translateY(-40vh) rotate(-30deg) scale(1.5); } 30% { opacity: 1; transform: translateY(1vmin) rotate(4deg); } 36%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-3vmin); } }
 .zd-crown.m { width: 13vmin; height: 13vmin; margin: -24vmin 0 0 -6.5vmin; }
 .zs-heart-burst.zd-at { left: var(--cx); top: var(--cy); }
 .zd-fw { width: 0; height: 0; }
 .zd-fw b { position: absolute; left: -1.6vmin; top: -1.6vmin; width: 3.2vmin; height: 3.2vmin; opacity: 0; animation: ds-fw 0.9s var(--d) ease-out both; }
-.zd-fw b::before { content: '♥'; position: absolute; inset: 0; font-size: 3.4vmin; line-height: 3.2vmin; text-align: center; color: #ffd76a; text-shadow: 0 0 0.8vmin #ff5a8a; }
+.zd-fw b::before { content: '♥'; position: absolute; inset: 0; font-size: 3.4vmin; line-height: 3.2vmin; text-align: center; color: #e79882; text-shadow: 0 0 0.8vmin #ff5a8a; }
 .zd-fw b { --r: 15vmin; }
 .zd-petal { left: var(--cx); top: var(--cy); width: 2.8vmin; height: 2.8vmin; margin: -1.4vmin 0 0 -1.4vmin; border-radius: 80% 0 80% 0; background: linear-gradient(135deg, #ffc0d6, #ff5a8a); opacity: 0; animation: zd-petal 1.3s ease-out both; }
 @keyframes zd-petal { 0% { opacity: 0; transform: rotate(var(--a)) translateY(0) scale(0.3); } 15% { opacity: 1; } 100% { opacity: 0; transform: rotate(calc(var(--a) + 140deg)) translateY(-26vmin) rotate(200deg) scale(1.1); } }

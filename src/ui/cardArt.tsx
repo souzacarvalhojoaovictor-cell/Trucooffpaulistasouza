@@ -20,6 +20,8 @@ interface SuitStyle {
   glow?: boolean;
   /** Pedido 70: só as copas brilham (versão romântica). */
   heartGlow?: boolean;
+  /** pedido 93: cor do filete (Primeira Dama em ouro rosé) */
+  goldColor?: string;
   /** pedido 83: relevo + gota de lacre (Fundador) */
   club?: boolean;
 }
@@ -39,7 +41,7 @@ export const SUIT_STYLES: Record<string, SuitStyle> = {
   // pedido 55: mítico da Lenda do Truco
   'suits:lenda': { red: '#c0102e', dark: '#2a0610', mode: 'geo', gold: true, glow: true },
   // pedido 70: Primeira Dama, copas em destaque
-  'suits:dama': { red: '#d0124f', dark: '#3a0d1f', mode: 'classic', gold: true, heartGlow: true },
+  'suits:dama': { red: '#d0124f', dark: '#3a0d1f', mode: 'classic', gold: true, heartGlow: true, goldColor: '#d4907c' },
   // pedido 83: Fundador — naipes de sempre com filete dourado, leve relevo e gota de lacre
   'suits:fundador': { red: '#a3122c', dark: '#0e1631', mode: 'classic', gold: true, club: true },
 };
@@ -72,7 +74,7 @@ export function SuitShape({ suit, set = 'suits:classicos', size = 1 }: { suit: S
   const st = SUIT_STYLES[set] ?? SUIT_STYLES['suits:classicos'];
   const color = suitColor(suit, set);
   const fill = st.mode === 'outline' ? 'none' : color;
-  const stroke = st.mode === 'outline' ? color : st.gold ? '#c9a04a' : 'none';
+  const stroke = st.mode === 'outline' ? color : st.gold ? (st.goldColor ?? '#c9a04a') : 'none';
   const sw = st.mode === 'outline' ? 8 : st.gold ? 4 : 0;
   const p = { fill, stroke, strokeWidth: sw, strokeLinejoin: 'round' as const };
   let body: ReactNode;
@@ -262,7 +264,7 @@ export function CustomFace({ card, front = 'front:classica', suits = 'suits:clas
       {f.double && <rect x="10" y="10" width="230" height="330" rx="10" fill="none" stroke={f.border} strokeWidth="1.2" />}
       {f.theme === 'viking' && <VikingBorder />}
       {f.theme === 'dama' && (
-        <g fill="#d4a24a">
+        <g fill="#d4907c">
           {[[22, 22], [228, 22], [22, 328], [228, 328]].map(([x, y]) => (
             <path key={`${x}-${y}`} transform={`translate(${x} ${y}) scale(.5)`} d="M0 8 C-14 -6 -10 -16 0 -9 C10 -16 14 -6 0 8 Z" />
           ))}

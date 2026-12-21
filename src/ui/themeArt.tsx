@@ -418,9 +418,9 @@ export function DamaBack() {
           <stop offset="1" stopColor="#2a0512" />
         </radialGradient>
         <linearGradient id={`dmb-gold${uid}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff2c0" />
-          <stop offset="0.5" stopColor="#e0b04a" />
-          <stop offset="1" stopColor="#9a6a1a" />
+          <stop offset="0" stopColor="#f5d3ca" />
+          <stop offset="0.5" stopColor="#c87862" />
+          <stop offset="1" stopColor="#86432e" />
         </linearGradient>
         <pattern id={`dmb-pat${uid}`} width="14" height="14" patternUnits="userSpaceOnUse">
           <path d="M7 10 C2 6 3 2 7 4.5 C11 2 12 6 7 10 Z" fill="#ff8fbf" fillOpacity="0.12" />
@@ -443,7 +443,7 @@ export function DamaBack() {
         ))}
       </g>
       <rect className="dmb-shine" x="-60" y="-10" width="40" height="160" fill={`url(#dmb-shine${uid})`} transform="rotate(18 50 70)" />
-      {frame('#e0b04a')}
+      {frame('#c87862')}
     </svg>
   );
 }
@@ -478,9 +478,9 @@ function DamaCorner({ cls }: { cls: string }) {
           <stop offset="1" stopColor="#7a0a2a" />
         </radialGradient>
         <linearGradient id={`dmc-gold${uid}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff2c0" />
-          <stop offset="0.5" stopColor="#e0b04a" />
-          <stop offset="1" stopColor="#9a6a1a" />
+          <stop offset="0" stopColor="#f5d3ca" />
+          <stop offset="0.5" stopColor="#c87862" />
+          <stop offset="1" stopColor="#86432e" />
         </linearGradient>
       </defs>
       {/* filigrana dourada */}
@@ -516,9 +516,9 @@ function DamaTableFx() {
         <defs>
           <pattern id={`dm-damask${uid}`} width="44" height="44" patternUnits="userSpaceOnUse">
             <path d={DAMA_HEART} transform="translate(22 22) scale(.55)" fill="#ffb3c9" />
-            <path d="M0 0 C6 6 6 16 0 22 M44 0 C38 6 38 16 44 22 M0 44 C6 38 6 28 0 22 M44 44 C38 38 38 28 44 22" fill="none" stroke="#ffd76a" strokeWidth="0.7" />
-            <circle cx="22" cy="2" r="1" fill="#ffd76a" />
-            <circle cx="22" cy="42" r="1" fill="#ffd76a" />
+            <path d="M0 0 C6 6 6 16 0 22 M44 0 C38 6 38 16 44 22 M0 44 C6 38 6 28 0 22 M44 44 C38 38 38 28 44 22" fill="none" stroke="#e79882" strokeWidth="0.7" />
+            <circle cx="22" cy="2" r="1" fill="#e79882" />
+            <circle cx="22" cy="42" r="1" fill="#e79882" />
           </pattern>
           <radialGradient id={`dm-fade${uid}`} cx="0.5" cy="0.5" r="0.6">
             <stop offset="0" stopColor="#000" />
@@ -534,7 +534,7 @@ function DamaTableFx() {
       </svg>
       <i className="dama-frame" />
       <svg className="dama-medallion" viewBox="-60 -60 120 120" aria-hidden>
-        <g fill="none" stroke="#ffd76a" strokeLinecap="round">
+        <g fill="none" stroke="#e79882" strokeLinecap="round">
           <circle r="54" strokeWidth="0.8" strokeDasharray="2 4" />
           <circle r="47" strokeWidth="0.5" />
           <path d={DAMA_HEART} transform="translate(-7 2) scale(2.6) rotate(-12)" strokeWidth="0.5" />
@@ -552,9 +552,9 @@ function DamaTableFx() {
           <svg viewBox="-14 -30 28 56" aria-hidden>
             <defs>
               <linearGradient id={`dmk-gold${uid}`} x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#fff2c0" />
-                <stop offset="0.5" stopColor="#e0b04a" />
-                <stop offset="1" stopColor="#9a6a1a" />
+                <stop offset="0" stopColor="#f5d3ca" />
+                <stop offset="0.5" stopColor="#c87862" />
+                <stop offset="1" stopColor="#86432e" />
               </linearGradient>
             </defs>
             <ellipse cx="0" cy="22" rx="11" ry="3" fill={`url(#dmk-gold${uid})`} />

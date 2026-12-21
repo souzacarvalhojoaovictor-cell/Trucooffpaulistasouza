@@ -9,11 +9,11 @@ const n = (k: number) => Array.from({ length: k }, (_, i) => i);
 const HEART = 'M0 8 C-13 -3 -9 -14 0 -7 C9 -14 13 -3 0 8 Z';
 
 /** pedido 92: teste de ouro rosé (verso, placar e time). false = volta ao dourado. */
-export const ROSE_TEST = true;
+export const ROSE_TEST = true; // pedido 93: ouro rosé no kit inteiro (RoseGold já é rosé por padrão)
 const ROSE_STOPS = ['#ffeae2', '#f4bfac', '#e29a84', '#b06a5a', '#ffdccf'];
 const DAMASK = ROSE_TEST ? '#f4bfac' : '#ffd76a';
 
-function RoseGold({ id, rose = false }: { id: string; rose?: boolean }) {
+function RoseGold({ id, rose = true }: { id: string; rose?: boolean }) {
   if (rose)
     return (
       <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">

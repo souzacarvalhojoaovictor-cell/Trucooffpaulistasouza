@@ -13,6 +13,7 @@ import { ManilhaFx, manilhaFxFor, ZapScene } from '../manilhaFx';
 import { DamaShout, FundadorShout } from '../ShoutSpecial';
 import { GiftList, GiftReveal, GiftStrip } from './GiftBar';
 import { PreviewTable } from './ItemPreview';
+import { DamaGift } from './DamaGift';
 import { ShelfItem } from './Shop';
 
 export function FundadorSheet({ save }: { save: SaveData }) {
@@ -47,6 +48,8 @@ export function FundadorSheet({ save }: { save: SaveData }) {
       </div>
     );
   }
+  if (p === 'presente')
+    return <DamaGift items={DAMA_ITEMS} message="Para a dona do meu coração." save={save} onEquipAll={() => undefined} onClose={() => undefined} />;
   if (p === 'entrada')
     return (
       <div className="game" style={{ position: 'fixed', inset: 0, background: 'radial-gradient(ellipse at 50% 45%, #1f6b45, #0b2a1c)' }}>

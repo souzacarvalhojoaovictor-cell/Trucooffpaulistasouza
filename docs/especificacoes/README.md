@@ -98,6 +98,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `90-mesa-fundador-old-money.md` | Mesa/moldura do Fundador: conceito único "old money", folha estática antes da animação; seguir Fase 2.5. |
 | `91-dama-ajustes-feedback-fundador.md` | Fase 2.5 aprovada com ajustes (verso, placar, Casal 20); old money recusado, Fundador pausado. |
 | `92-dama-rosa-placar-teste-ouro-rose.md` | Rosa do placar de volta (inteira por cima ou por baixo de caixa opaca); teste de ouro rosé em verso, placar e time. |
+| `93-dama-ouro-rose-kit-inteiro.md` | Ouro rosé no kit Primeira Dama inteiro; folha antes × depois dos itens ainda não vistos. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

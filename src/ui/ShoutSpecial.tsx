@@ -136,9 +136,9 @@ export function FundadorShout({ lvl, text, who, ours }: Props) {
 function Arrow({ cls }: { cls: string }) {
   return (
     <svg className={cls} viewBox="0 0 220 28" aria-hidden>
-      <path d="M8 14 L186 14" stroke="#ffd76a" strokeWidth="4" strokeLinecap="round" />
+      <path d="M8 14 L186 14" stroke="#e79882" strokeWidth="4" strokeLinecap="round" />
       <path d="M8 14 L-4 4 M8 14 L-4 24 M22 14 L10 4 M22 14 L10 24 M36 14 L24 4 M36 14 L24 24" stroke="#ff9ec4" strokeWidth="4" strokeLinecap="round" transform="translate(8 0)" />
-      <path d="M184 4 C176 -4 164 4 174 14 C164 24 176 32 184 24 L218 14 Z" fill="#e0245e" stroke="#ffd76a" strokeWidth="2" />
+      <path d="M184 4 C176 -4 164 4 174 14 C164 24 176 32 184 24 L218 14 Z" fill="#e0245e" stroke="#e79882" strokeWidth="2" />
     </svg>
   );
 }

@@ -171,9 +171,9 @@ const icon = (name: string, cls: string, style?: CSSProperties, key?: number | s
 function CupidArrow() {
   return (
     <svg viewBox="0 0 200 24" aria-hidden>
-      <path d="M0 12 L170 12" stroke="#ffd76a" strokeWidth="4" strokeLinecap="round" />
+      <path d="M0 12 L170 12" stroke="#e79882" strokeWidth="4" strokeLinecap="round" />
       <path d="M4 12 L-8 2 M4 12 L-8 22 M18 12 L6 2 M18 12 L6 22" stroke="#ff9ec4" strokeWidth="4" strokeLinecap="round" transform="translate(10 0)" />
-      <path d="M170 2 C162 -6 150 2 160 12 C150 22 162 30 170 22 L198 12 Z" fill="#e0245e" stroke="#ffd76a" strokeWidth="2" />
+      <path d="M170 2 C162 -6 150 2 160 12 C150 22 162 30 170 22 L198 12 Z" fill="#e0245e" stroke="#e79882" strokeWidth="2" />
     </svg>
   );
 }

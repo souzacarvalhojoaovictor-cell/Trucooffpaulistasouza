@@ -9,13 +9,13 @@
 /* ------------------------------------------------------------ moldura: ouro rosé, pérolas, tiara e pingente */
 .dm-frame { position: absolute; inset: -16%; width: 132%; height: 132%; z-index: 3; pointer-events: none; overflow: visible; filter: drop-shadow(0 1px 1.5px rgba(40, 0, 12, 0.7)); }
 .dm-frame .dm-glint { transform-origin: 0 0; animation: dm-spin 4.6s linear infinite; }
-.fr-dama::before { box-shadow: 0 0 12px rgba(255, 143, 191, 0.85), 0 0 22px rgba(255, 215, 106, 0.45) !important; }
+.fr-dama::before { box-shadow: 0 0 12px rgba(255, 143, 191, 0.85), 0 0 22px rgba(231, 152, 130, 0.45) !important; }
 
 /* ------------------------------------------------------------ nome: ouro rosé com brilho correndo e coração de rubi */
 .pname-text.nfx-dama {
   background:
     linear-gradient(100deg, transparent 0 42%, rgba(255, 255, 255, 0.95) 50%, transparent 58%) 0 0 / 250% 100% no-repeat,
-    linear-gradient(180deg, #fff4e0, #ffc6d8 38%, #f2b866 58%, #ffd9a8 78%, #ff9cbc);
+    linear-gradient(180deg, #faeae5, #ffc6d8 38%, #dc917c 58%, #f1c3b6 78%, #ff9cbc);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -43,7 +43,7 @@
 .title-badge.tt-dama {
   background:
     linear-gradient(90deg, #3e0619, #8a1a40 50%, #3e0619) padding-box,
-    linear-gradient(90deg, #ffc6d8, #f2c879, #fff4d6, #f2c879, #ffc6d8) border-box;
+    linear-gradient(90deg, #ffc6d8, #df9e8c, #f8e3dd, #df9e8c, #ffc6d8) border-box;
   box-shadow: 0 0 10px rgba(255, 143, 191, 0.7), inset 0 0 6px rgba(0, 0, 0, 0.4);
 }
 .title-badge.tt-dama::after {
@@ -60,14 +60,14 @@
   overflow: visible;
   background:
     radial-gradient(ellipse at 50% 0%, rgba(255, 170, 200, 0.28), transparent 60%),
-    radial-gradient(circle at 50% 50%, rgba(255, 215, 106, 0.1) 0 2px, transparent 2.5px) 0 0 / 12px 12px,
+    radial-gradient(circle at 50% 50%, rgba(231, 152, 130, 0.1) 0 2px, transparent 2.5px) 0 0 / 12px 12px,
     linear-gradient(180deg, #7e1238, #3e0619);
-  border: 2px solid #f2c879;
+  border: 2px solid #df9e8c;
   box-shadow: inset 0 0 0 3px #3e0619, inset 0 0 0 4px rgba(255, 198, 216, 0.75), 0 0 14px rgba(255, 143, 191, 0.5), 0 2px 6px rgba(0, 0, 0, 0.5);
 }
-.bd-dama .score { background: linear-gradient(180deg, rgba(40, 0, 14, 0.55), rgba(90, 10, 40, 0.45)); box-shadow: inset 0 0 0 1px rgba(242, 200, 121, 0.7); border-radius: 6px; }
+.bd-dama .score { background: linear-gradient(180deg, rgba(40, 0, 14, 0.55), rgba(90, 10, 40, 0.45)); box-shadow: inset 0 0 0 1px rgba(223, 158, 140, 0.7); border-radius: 6px; }
 .bd-dama .score b, .bd-dama .score b.pop {
-  background: linear-gradient(180deg, #fff6d8, #ffd76a 55%, #e0a64a) !important;
+  background: linear-gradient(180deg, #f9e4de, #e79882 55%, #c87862) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
@@ -90,7 +90,7 @@
   font-variant-numeric: lining-nums;
   background:
     linear-gradient(100deg, transparent 0 42%, rgba(255, 255, 255, 0.95) 50%, transparent 58%) 0 0 / 250% 100% no-repeat,
-    linear-gradient(180deg, #fff4e0, #ffc6d8 40%, #f2b866 70%, #ffd9a8);
+    linear-gradient(180deg, #faeae5, #ffc6d8 40%, #dc917c 70%, #f1c3b6);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -104,15 +104,15 @@
 .pv-score.big.one-line:has(.team-dama) {
   background:
     radial-gradient(ellipse at 30% 0%, rgba(255, 170, 200, 0.3), transparent 60%),
-    radial-gradient(circle at 50% 50%, rgba(255, 215, 106, 0.1) 0 2px, transparent 2.5px) 0 0 / 12px 12px,
+    radial-gradient(circle at 50% 50%, rgba(231, 152, 130, 0.1) 0 2px, transparent 2.5px) 0 0 / 12px 12px,
     linear-gradient(180deg, #7e1238, #3e0619);
-  border: 2px solid #f2c879;
+  border: 2px solid #df9e8c;
   box-shadow: inset 0 0 0 3px #3e0619, inset 0 0 0 4px rgba(255, 198, 216, 0.7), 0 0 14px rgba(255, 143, 191, 0.5);
 }
-.pv-score.big.one-line:has(.team-dama) > b { color: #ffd76a; text-shadow: 0 0 6px rgba(255, 143, 191, 0.8); }
+.pv-score.big.one-line:has(.team-dama) > b { color: #e79882; text-shadow: 0 0 6px rgba(255, 143, 191, 0.8); }
 .team-badge.team-dama {
   background: radial-gradient(circle at 35% 30%, #c62a5c, #6e0f32) !important;
-  border-color: #f2c879 !important;
+  border-color: #df9e8c !important;
   box-shadow: 0 0 0 1px #3e0619, 0 0 8px rgba(255, 143, 191, 0.85);
 }
 
