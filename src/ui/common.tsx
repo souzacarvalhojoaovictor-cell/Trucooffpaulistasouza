@@ -188,7 +188,7 @@ export function PlayerName({ name, fx }: { name: string; fx?: string }) {
 /** Classe do nome do time mítico (pedido 56): texto prismático animado no placar. */
 export const teamCls = (id?: string) => {
   const r = id ? itemById(id)?.rarity : undefined;
-  return r === 'mitico' ? 'team-mythic' : r === 'dama' ? 'team-dama' : '';
+  return r === 'mitico' ? 'team-mythic' : r === 'dama' ? 'team-dama' : r === 'fundador' ? 'team-fundador' : '';
 };
 
 /** Título embaixo do nome (pedido 55). Os míticos têm texto animado. */

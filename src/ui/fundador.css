@@ -1385,3 +1385,41 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 .plate-name .pname-text.nfx-fundador::after { animation: none; }
 .game .pname-text.nfx-fundador { animation: fund-ink 3.6s ease-in-out infinite; clip-path: none; }
 .game .pname-text.nfx-fundador::after { animation: none; }
+
+/* ------------------------------------------------------------ pedido 94 */
+/* 2.1: a miniatura da Coleção mostra o efeito (sem a escrita, que pausada deixava o nome invisível) */
+.name-thumb .pname-text.nfx-fundador { animation: fund-ink 3.6s ease-in-out infinite; clip-path: none; }
+.name-thumb .pname-text.nfx-fundador::after { animation: none; }
+/* selo "Equipado" abaixo da etiqueta da raridade (não cobre "FUNDADOR · BETA" nem "PRIMEIRA DAMA") */
+.shelf-item.r-fundador .gold-check.equipped, .shelf-item.r-dama .gold-check.equipped { top: 26px; }
+
+/* 2.2: time Fundadores em ouro com brilho correndo e cintilância discreta */
+@keyframes fund-team-twinkle { 0%, 100% { opacity: 0; transform: scale(0.4) rotate(0); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
+.score small.team-fundador,
+.sp-score small.team-fundador,
+.pv-score .team-fundador {
+  position: relative;
+  background:
+    linear-gradient(100deg, transparent 0 40%, rgba(255, 252, 236, 0.95) 48%, transparent 56%) 0 0 / 260% 100% no-repeat,
+    linear-gradient(180deg, #fff2c0, #e8c770 45%, #b08a34 62%, #f0d98c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  font-weight: 900;
+  filter: drop-shadow(0 0 1px rgba(7, 11, 26, 0.9)) drop-shadow(0 0 4px rgba(214, 178, 94, 0.6));
+  animation: fund-ink 3.2s ease-in-out infinite;
+}
+.score small.team-fundador::after,
+.sp-score small.team-fundador::after,
+.pv-score .team-fundador::after {
+  content: ''; position: absolute; right: -0.45em; top: -0.25em; width: 0.5em; height: 0.5em; pointer-events: none;
+  background: #fff6d0;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  -webkit-text-fill-color: initial;
+  animation: fund-team-twinkle 2.6s ease-in-out infinite;
+}
+.team-badge.team-fundador { border-color: #d1aa55 !important; box-shadow: 0 0 0 1px #0a1024, 0 0 8px rgba(214, 178, 94, 0.8); }
+/* 2.4: a pena agora é a cena do seis (2 selos): o segundo carimba do outro lado da faixa */
+.tbs-fund.fl3 .fs-seal-slot.k1 { left: calc(50% - min(33cqw, 206px)) !important; --d: 1.3s !important; }
+.tbs-fund.fl3 .fs-seal-slot.k1 .fs-flake { --dd: 1.3s !important; }

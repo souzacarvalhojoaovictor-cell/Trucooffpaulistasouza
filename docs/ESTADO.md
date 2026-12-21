@@ -2,15 +2,23 @@
 
 Versão no ar: **v1.35.1** (main). Site: GitHub Pages do repositório.
 
-## Prioridades (pedidos 89/90, nesta ordem)
-1. **Fundador:** mesa/moldura PAUSADAS (pedido 91). Recusados: 3 conceitos (`fundador-mesa-conceitos`) e o
-   "old money" (`fundador-mesa-oldmoney`, não gastar mais). Direção futura: "céu do clube", conforme o pedido
-   de feedback do Fundador.
+## Prioridades (pedidos 89–94, nesta ordem)
+1. **Fundador — PAUSADO (pedido 94):** mesa, moldura, verso e nome ficam como na versão publicada. Recusados:
+   3 conceitos (`fundador-mesa-conceitos`) e "quiet luxury/old money" (`fundador-mesa-oldmoney`). Próxima tentativa:
+   - Direção "céu do clube": feltro de céu noturno azul-meia-noite; constelação no formato do selo do clube se
+     desenhando estrela por estrela e acendendo; o ouro e o lacre do kit; animação clara e visível; NÃO copiar a
+     Mesa dos Lendários.
+   - Referências de que ele gosta: Primeira Dama, Mesa dos Lendários (Noite Estrelada), Convés do Galeão e Salão de
+     Valhalla (todas com animação clara). O céu da moldura do Fundador foi aprovado.
+   - Verso: conceito fraco; manter a assinatura se desenhando e tirar a borda branca grossa.
+   - Nome: digitar é bom, mas o selo do fim parece emoji de balão e o texto fica chapado.
 2. **Primeira Dama (Fase 2.5):** PUBLICADA na v1.35.0 (pedido 93 aprovado): kit inteiro em ouro rosé
    (`src/ui/damaArt.tsx`, `src/ui/dama25.css`; cores trocadas nas regiões da Dama em dama.css, fundador.css, v127.css,
    themeArt, ShoutSpecial, manilhaFx, cardArt, kitArt e no gerador do avatar `scripts/gen-assets.ts`). Regra: Dama em ouro rosé, Fundador em ouro.
-3. **Revisão das mesas simples:** listar mesas cujo centro é só degradê/brilho (ex.: Vulcão não parece lava) e propor
-   melhoria para cada, começando por míticas e lendárias. Folha de contato antes de mexer.
+3. **Revisão das mesas simples** (avaliação do pedido 94): ruins: Vulcão (não parece lava), Cassino Real, Salão Real,
+   Clareira da Lua, Porão Secreto; simples mas ok: Dojo ao Luar, Mármore Carrara, Galeria das Lendas; Mesa de Natal:
+   a faixa vermelha transparente ficou ruim, a neve é boa. Regra: toda mesa lendária ou acima tem animação clara e visível.
+   Depois: revisão geral de naipes e frentes (muitos sem graça).
 4. **Avatares (Fase 3, ramo `pedido-81`):** retomar e parar na aprovação.
 5. **PC/tablet:** item 6 do pedido 84 (ramo `pedido-84-tela-larga`).
 

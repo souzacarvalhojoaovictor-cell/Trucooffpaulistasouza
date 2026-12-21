@@ -99,6 +99,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `91-dama-ajustes-feedback-fundador.md` | Fase 2.5 aprovada com ajustes (verso, placar, Casal 20); old money recusado, Fundador pausado. |
 | `92-dama-rosa-placar-teste-ouro-rose.md` | Rosa do placar de volta (inteira por cima ou por baixo de caixa opaca); teste de ouro rosé em verso, placar e time. |
 | `93-dama-ouro-rose-kit-inteiro.md` | Ouro rosé no kit Primeira Dama inteiro; folha antes × depois dos itens ainda não vistos. |
+| `94-feedback-fundador-caixa-presentes.md` | Fundador pausado (direção "céu do clube"), ajustes diretos, "Ver animação" nos kits, caixa de presentes com seleção, abertura de baú. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

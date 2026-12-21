@@ -496,7 +496,7 @@ const credits = { lorelei: { title: meta.title, creator: meta.creator, source: m
 writeFileSync(join(root, 'src', 'generated', 'avatars.json'), JSON.stringify({ avatars: list, credits }, null, 2));
 
 // ---------------------------------------------------------------- ícones
-const ICONS = `banging-gavel star-medal glass-celebration laurels-trophy top-hat ribbon-medal
+const ICONS = `banging-gavel gavel star-medal glass-celebration laurels-trophy top-hat ribbon-medal
 wolf-head bear-head owl fox-head snake tiger-head
 horned-helm viking-helmet battle-axe drakkar rune-stone thor-hammer
 octopus shark-fin sea-turtle jellyfish seahorse anchor

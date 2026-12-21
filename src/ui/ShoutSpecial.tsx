@@ -56,9 +56,9 @@ function Quill() {
 }
 
 /** Selo que desce e carimba (com anel de impacto e lascas de cera). */
-function SealSlot({ x, y, r, i, size, small }: { x: number; y: number; r: number; i: number; size: number; small?: boolean }) {
+function SealSlot({ x, y, r, i, size, small, k = 0 }: { x: number; y: number; r: number; i: number; size: number; small?: boolean; k?: number }) {
   return (
-    <div className={`fs-seal-slot ${small ? 'sm' : ''}`} style={v({ left: `${x}%`, top: `${y}%`, '--r': `${r}deg`, '--d': `${0.5 + i * 0.22}s` })} aria-hidden>
+    <div className={`fs-seal-slot k${k} ${small ? 'sm' : ''}`} style={v({ left: `${x}%`, top: `${y}%`, '--r': `${r}deg`, '--d': `${0.5 + i * 0.22}s` })} aria-hidden>
       <i className="fs-ring" />
       <WaxSeal size={size} className="fs-seal" />
       {n(8).map((k) => (
@@ -70,14 +70,16 @@ function SealSlot({ x, y, r, i, size, small }: { x: number; y: number; r: number
 
 /**
  * Fundador — quatro coreografias:
- *  truco: "a pena"      — a pena de ouro escreve a palavra numa faixa de ata; gota de tinta; 1 selo.
- *  seis:  "o pergaminho" — a ata se desenrola, 2 selos carimbam dos lados, fita de cetim.
+ *  truco: "o pergaminho" — a ata se desenrola, o selo carimba, fita de cetim.
+ *  seis:  "a pena"       — a pena de ouro escreve a palavra numa faixa de ata; gota de tinta; 2 selos (pedido 94: trocados).
  *  nove:  "a medalha"    — o selo gira como medalha sobre raios, a palavra sai numa faixa dourada, 3 selos em órbita.
  *  doze:  "o carimbo"    — (aprovado) 4 selos, a ata dobra e o selo gigante carimba a tela.
  */
 export function FundadorShout({ lvl, text, who, ours }: Props) {
   const seals = SEALS[lvl] ?? SEALS[3];
-  const L = lvl >= 12 ? 12 : lvl >= 9 ? 9 : lvl >= 6 ? 6 : 3;
+  const lv = lvl >= 12 ? 12 : lvl >= 9 ? 9 : lvl >= 6 ? 6 : 3;
+  // pedido 94: a pena escrevendo passou do truco para o seis (e o pergaminho, do seis para o truco)
+  const L = lv === 3 ? 6 : lv === 6 ? 3 : lv;
   return (
     <div className={`tbs tbs-fund fl${L} ${ours ? 'ours' : 'theirs'}`} role="alert">
       <i className="fs-dim" aria-hidden />
@@ -123,7 +125,7 @@ export function FundadorShout({ lvl, text, who, ours }: Props) {
       <span className="fs-word">{text}</span>
       <small className="fs-who">{who}</small>
       {seals.map(([x, y, r], i) => (
-        <SealSlot key={i} x={x} y={y} r={r} i={i + (L === 9 ? 3 : 0)} size={L === 12 ? 70 : 84} small={L === 12 || L === 9} />
+        <SealSlot key={i} k={i} x={x} y={y} r={r} i={i + (L === 9 ? 3 : 0)} size={L === 12 ? 70 : 84} small={L === 12 || L === 9} />
       ))}
       <i className="fs-beta" aria-hidden>
         EDIÇÃO BETA
