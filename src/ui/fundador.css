@@ -1620,3 +1620,24 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 .zap-scene.zs-fundador-m { --cx: 50% !important; --cy: 50% !important; }
 .zs-fundador-m .zf-ribbon.h { left: 0; width: 100%; margin-left: 0; }
 .zs-fundador-m .zf-ribbon.v { top: 0; height: 100%; margin-top: 0; }
+
+/* ================================================================ pedido 108 (aprovado no 107) */
+/* placar na mão de 11: sem selo; a moldura pulsa em ouro e as estrelinhas do filete acendem */
+.bd-fundador .score.on11::before {
+  top: 0; right: 0; bottom: 0; left: 0; width: auto; height: auto; filter: none; border-radius: inherit;
+  background:
+    radial-gradient(circle at 7px 6px, #fff 0 1.4px, #ffe58a 2.4px, rgba(255, 220, 120, 0.5) 4px, transparent 6px),
+    radial-gradient(circle at calc(100% - 7px) 6px, #fff 0 1.2px, #ffe58a 2.1px, rgba(255, 220, 120, 0.5) 3.6px, transparent 5.5px),
+    radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), #fff 0 1.2px, #ffe58a 2.1px, rgba(255, 220, 120, 0.5) 3.6px, transparent 5.5px),
+    radial-gradient(circle at 6px calc(100% - 6px), #fff 0 1.2px, #ffe58a 2.1px, rgba(255, 220, 120, 0.5) 3.6px, transparent 5.5px);
+  animation: fund-11-stars 1.6s ease-in-out infinite;
+}
+@keyframes fund-11-stars { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+.scorebar.bd-fundador.at11::after {
+  content: ''; position: absolute; inset: -3px; border-radius: inherit; pointer-events: none; z-index: 4;
+  border: 2px solid #ffe9a0;
+  box-shadow: 0 0 10px 2px rgba(255, 214, 110, 0.75), inset 0 0 8px rgba(255, 214, 110, 0.55);
+  animation: fund-11-frame 1.6s ease-in-out infinite;
+}
+@keyframes fund-11-frame { 0%, 100% { opacity: 0.15; } 50% { opacity: 1; } }
+
