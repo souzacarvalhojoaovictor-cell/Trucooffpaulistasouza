@@ -110,6 +110,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `102-kit-fundador-abertura-cartas-identidade.md` | Abertura única da constelação (mesa livre), cartas do kit sem lacre, identidade única céu + ata (folha antes×depois) |
 | `103-abertura-online-e-ajustes-leves-fundador.md` | Abertura da constelação antes da 1ª distribuição (online sincronizado pelo dono); item 3 recusado → ajustes leves (verso sem borda branca, estrelinhas, flâmula lacre) |
 | `104-abertura-primeira-dama-rosa.md` | Publicar ajustes 103; abertura da Primeira Dama "Rosa que floresce" (uma vez, antes da 1ª distribuição); folha do Vulcão |
+| `106-acabamento-rosa-vulcao-e-lendarios.md` | Acabamento da rosa da PD; publicar Vulcão A; Mesa dos Lendários sem constelação (Galáxia × Aurora) |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

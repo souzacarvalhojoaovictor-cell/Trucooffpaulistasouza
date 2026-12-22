@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Versão no ar: **v1.38.4** (main). Site: GitHub Pages do repositório.
+Versão no ar: **v1.39.0** (main). Site: GitHub Pages do repositório.
 
 ## Prioridades (pedidos 89–95, nesta ordem)
 0. **Kit Fundador (pedidos 102/103):** abertura única da constelação ANTES da 1ª distribuição (v1.38.3:
@@ -10,8 +10,8 @@ Versão no ar: **v1.38.4** (main). Site: GitHub Pages do repositório.
    Pedido 104 (abertura da Primeira Dama "Rosa que floresce", `damaBloom.tsx`, mesmo esquema `openingMs`) no ramo
    `pedido-104-dama` — pedido 105: virou ROSA DE LADO COM CAULE (caule se desenha, folhas brotam, pétalas se
    encaixam com contorno ouro rosé); placar da PD sobressai com a mesa dela. Folha de 5 quadros enviada; esperando.
-   Vulcão: escolhida a A (Basalto rachado); lava mais baixa e rio fora do centro — folha enviada, esperando (ramo
-   `pedido-100-vulcao`, só com a chave de teste `truco-offline:vulc100`=A).
+   Vulcão A (Basalto rachado) PUBLICADO na v1.39.0 (`vulcao100.tsx`).
+   Pedido 106: acabamento da rosa (folha 5 quadros) e Mesa dos Lendários sem constelação — folha A Galáxia × B Aurora.
 0b. **Hotfix v1.38.1 (pedido 101):** estado padrão visível (selo completo; traço por stroke-dashoffset em <path>
    pathLength=1; sem contain:strict; transform-origin 0 0 em vez de fill-box); `tableLayout(W,H,n,edge)` desconta a
    madeira de 20px da Noite da Fundação; selo GRANDE e centralizado atrás de tudo, remonta a cada mão (`handKey`):
