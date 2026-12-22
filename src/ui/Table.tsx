@@ -50,10 +50,14 @@ import { KitIcon } from './cardArt';
 import { ManilhaFx, manilhaFxFor, ZapScene, type ManilhaFxDef, type ManilhaSuit } from './manilhaFx';
 import { activeSetBonus } from '../state/themes';
 import { BOSSES, isSeries, levelById, matchRules, starText, withDrawn } from '../state/journey';
-import { matchTable, matchEntrance, FUNDADOR_TABLE } from '../state/damaShared';
+import { matchTable, matchEntrance, FUNDADOR_TABLE, DAMA_TABLE } from '../state/damaShared';
+import { DAMA_INTRO_MS } from './damaBloom';
 
 /** a constelação começa logo depois do carimbo do selo do Fundador */
-const skyOpeningLead = (kind: string | null) => (kind === 'fundador' ? 3000 : 300);
+/** pedidos 102–104: abertura da mesa antes da 1ª distribuição — atraso (ms) e duração por mesa da partida.
+ *  Mesa da Primeira Dama: só a rosa (a entrada do Fundador não roda junto). */
+const openingPlan = (table: string, entrance: string | null) =>
+  table === DAMA_TABLE ? { lead: 200, ms: DAMA_INTRO_MS } : table === FUNDADOR_TABLE ? { lead: entrance === 'fundador' ? 3000 : 300, ms: SKY_INTRO_MS } : null;
 import { DamaPetalRain, FundadorEntrance, useMatchEntrance } from './damaPetals';
 
 interface Props {
@@ -205,9 +209,9 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       // pedido 103: abertura da Noite da Fundação antes da 1ª distribuição (offline com efeitos reduzidos: pula)
       openingMs: (players) => {
         const looks = players.map((p) => p.look);
-        if (matchTable(save.equipped.table, looks) !== FUNDADOR_TABLE) return 0;
-        if (!online && save.settings.reducedEffects) return 0;
-        return skyOpeningLead(matchEntrance(save.equipped.title, looks)) + SKY_INTRO_MS;
+        const plan = openingPlan(matchTable(save.equipped.table, looks), matchEntrance(save.equipped.title, looks));
+        if (!plan || (!online && save.settings.reducedEffects)) return 0;
+        return plan.lead + plan.ms;
       },
     });
     let dead = false;
@@ -277,9 +281,9 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     if (skyStarted.current || !openingEnd) return;
     skyStarted.current = true;
     const now = Date.now();
-    const lead = skyOpeningLead(entranceKind);
+    const plan = openingPlan(tableItem?.id ?? '', entranceKind) ?? { lead: 0, ms: 0 };
     // convidado que chegou no meio: a animação começa adiantada (atraso negativo)
-    setSkyLead(lead - (now - (openingEnd - lead - SKY_INTRO_MS)));
+    setSkyLead(plan.lead - (now - (openingEnd - plan.lead - plan.ms)));
     setSkyIntro('run');
     skyTimers.current.push(window.setTimeout(() => setSkyIntro('reveal'), Math.max(0, openingEnd - now)));
     skyTimers.current.push(window.setTimeout(() => setSkyIntro('off'), Math.max(0, openingEnd - now) + 800));
@@ -617,8 +621,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       <div ref={feltRef} className={`felt ${feltShake ? `mfx-shake-${feltShake}` : ''} ${tableItem?.fx ?? ''} ${lay.compact ? 'compact' : ''}`}>
         <div className="felt-light" aria-hidden />
         <TableFx fx={tableItem?.fx} skyLead={skyIntro !== 'off' && !reduced ? skyLead : undefined} />
-        {matchFx === 'dama' && <DamaPetalRain />}
-        {matchFx === 'fundador' && <FundadorEntrance />}
+        {matchFx === 'dama' && tableItem?.fx !== 'tb-dama' && <DamaPetalRain />}
+        {matchFx === 'fundador' && tableItem?.fx !== 'tb-dama' && <FundadorEntrance />}
         {players.map((p) => {
           if (p.seat === me) return null;
           const partner = p.team === view.team;

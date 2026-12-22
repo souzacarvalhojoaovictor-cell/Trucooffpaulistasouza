@@ -5,6 +5,7 @@
 import { useId } from 'react';
 import { FundadorBack, FundadorTableFx } from './fundadorArt';
 import { Vulcao100 } from './vulcao100';
+import { DamaBloom } from './damaBloom';
 import { DamaBackRich } from './damaArt';
 import { GaleriaFx, PantheonBack, NaipesLendaBack, LendariosFx } from './mythicArt';
 import type React from 'react';
@@ -509,7 +510,7 @@ function DamaCorner({ cls }: { cls: string }) {
     </svg>
   );
 }
-function DamaTableFx() {
+function DamaTableFx({ lead }: { lead?: number }) {
   const uid = useId().replace(/:/g, '');
   return (
     <div className="tbfx dama-table" aria-hidden>
@@ -579,6 +580,7 @@ function DamaTableFx() {
       {Array.from({ length: 6 }, (_, i) => (
         <i key={'d' + i} className="dama-drift" style={{ top: `${12 + i * 14}%`, animationDelay: `${-i * 2.7}s`, animationDuration: `${14 + (i % 3) * 3}s` }} />
       ))}
+      <DamaBloom lead={lead} />
     </div>
   );
 }
@@ -599,7 +601,7 @@ export function TableFx({ fx, skyLead }: { fx?: string; skyLead?: number }) {
     );
   // pedido 70: luz de velas e pétalas só na borda (centro limpo)
   if (fx === 'tb-vulcao') return <Vulcao100 />;
-  if (fx === 'tb-dama') return <DamaTableFx />;
+  if (fx === 'tb-dama') return <DamaTableFx lead={skyLead} />;
   // pedido 82: Salão do Clube (Fundador)
   if (fx === 'tb-fundador') return <FundadorTableFx skyLead={skyLead} />;
   if (fx === 'tb-natal')
