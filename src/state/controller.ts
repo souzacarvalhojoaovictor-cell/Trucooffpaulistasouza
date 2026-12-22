@@ -75,6 +75,8 @@ export interface RemoteSnap {
   away: Seat[];
   /** Há quanto tempo começou a distribuição desta mão (ms). */
   dealAge: number;
+  /** Pedido 103: quanto falta da abertura da mesa (ms); as cartas só são dadas depois. */
+  opening?: number;
 }
 
 export type RemoteMsg =
@@ -204,6 +206,8 @@ export interface UiState {
   /** Mesa parada há muito tempo: mostra o botão "Destravar partida" (pedido 67). */
   stuck?: boolean;
   online: boolean;
+  /** Pedido 102/103: abertura da mesa antes da 1ª distribuição; hora (relógio local) em que termina. 0 = sem abertura. */
+  openingEnd: number;
 }
 
 export interface MatchConfig {
@@ -238,6 +242,9 @@ export interface MatchConfig {
   ghost?: Ghost;
   /** Modo online: dono da sala (roda o motor) ou convidado (espelho). */
   online?: OnlineCfg;
+  /** Pedido 103: espera de abertura (ms) antes de dar as cartas da 1ª mão, decidida com os jogadores já sentados.
+   *  No online só o dono da sala decide; os convidados seguem a espera que ele publica. */
+  openingMs?: (players: PlayerInfo[]) => number;
   onAchievement?: (id: string) => void;
   onProfile?: (p: OpponentProfile) => void;
   onFinish?: (s: MatchSummary) => void;
@@ -318,6 +325,8 @@ export class MatchController {
   private hint: Hint | null = null;
   private holdRound: number | null = null;
   private holdUntil = 0;
+  /** Pedido 103: abertura da mesa em curso até esta hora (ninguém age; cartas ainda não dadas). */
+  private openingUntil = 0;
   private deal: DealAnim | null = null;
   private turn: TurnClock | null = null;
   private paused = false;
@@ -488,10 +497,26 @@ export class MatchController {
     }
     // rival: cumprimento com a fala dele
     if (this.cfg.rival && !this.cfg.boss && !this.cfg.tutorial) this.rivalSay('hello', 900);
+    if (!this.cfg.tutorial) this.watchdog = setInterval(() => this.watch(), 1000);
+    // pedido 103: abertura da mesa ANTES da primeira distribuição (mesmo tempo para todos, decidido pelo dono)
+    const opening = this.cfg.boss || this.cfg.tutorial ? 0 : Math.max(0, this.cfg.openingMs?.(this.players) ?? 0);
+    if (opening > 0) {
+      this.openingUntil = Date.now() + opening;
+      this.later(opening, () => {
+        this.openingUntil = 0;
+        this.firstDeal();
+      });
+      this.emit();
+      return;
+    }
+    this.firstDeal();
+  }
+
+  private firstDeal() {
+    if (this.disposed || this.summary) return;
     this.onHandStart();
     this.processLog();
     this.pump();
-    if (!this.cfg.tutorial) this.watchdog = setInterval(() => this.watch(), 1000);
   }
 
   // ------------------------------------------------------------- vigia (pedido 67)
@@ -525,6 +550,7 @@ export class MatchController {
     const humanTurn = actor !== null && (actor === this.me || this.isRemoteHuman(actor));
     if (humanTurn && this.turn) allowed = Math.max(allowed, this.turn.start + this.turn.duration + 4000 - this.progressAt);
     if (this.holdUntil > now) allowed = Math.max(allowed, this.holdUntil + 4000 - this.progressAt);
+    if (this.openingUntil > now) allowed = Math.max(allowed, this.openingUntil + 6000 - this.progressAt);
     if (this.engine.phase === 'handEnd') allowed = Math.max(allowed, HAND_END_MS + 6000);
     return allowed;
   }
@@ -723,6 +749,7 @@ export class MatchController {
       waitingHost: this.waitingHost,
       stuck: this.stuck,
       online: this.role !== 'local',
+      openingEnd: this.openingUntil > Date.now() ? this.openingUntil : 0,
     };
   }
 
@@ -793,6 +820,10 @@ export class MatchController {
 
   private pump() {
     if (this.disposed) return;
+    if (this.role !== 'client' && this.openingUntil > Date.now()) {
+      this.emit();
+      return;
+    }
     if (this.role === 'client') {
       this.emit();
       return;
@@ -1165,7 +1196,7 @@ export class MatchController {
   }
 
   humanAct(action: Action) {
-    if (this.disposed || this.paused || this.engine.actor() !== this.me) return;
+    if (this.disposed || this.paused || this.openingUntil > Date.now() || this.engine.actor() !== this.me) return;
     if (this.deal && Date.now() < this.deal.end) return;
     if (this.role === 'client') {
       this.send({ t: 'act', action });
@@ -1187,6 +1218,7 @@ export class MatchController {
 
   /** Voto do humano no truco (quando quem decide é um bot do time). */
   humanVote(vote: TrucoVote) {
+    if (this.openingUntil > Date.now()) return;
     const v = this.engine.getViewFor(this.me);
     if (!v.legal.canVote) return;
     if (this.role === 'client') {
@@ -1660,6 +1692,7 @@ export class MatchController {
         notice: this.notice,
         away,
         dealAge: this.deal ? now - this.deal.start : 99999,
+        opening: this.openingUntil > now ? this.openingUntil - now : 0,
       };
       on.publish(p.seat, snap);
     }
@@ -1670,6 +1703,8 @@ export class MatchController {
     if (this.role !== 'host' || this.disposed || this.summary) return;
     const p = this.players[seat];
     if (!p?.remote || p.gone) return;
+    // pedido 103: durante a abertura da mesa ninguém joga nem pede truco
+    if (this.openingUntil > Date.now() && (m.t === 'act' || m.t === 'vote')) return;
     switch (m.t) {
       case 'act':
         if (p.away) return;
@@ -1759,6 +1794,15 @@ export class MatchController {
     }
     re.setView(snap.v);
     this.remoteSnap = snap;
+    // pedido 103: abertura da mesa do dono — as cartas ainda não foram dadas; espera junto com ele
+    if (first && (snap.opening ?? 0) > 0) {
+      this.openingUntil = Date.now() + snap.opening!;
+      this.notice = snap.notice;
+      this.waitingHost = snap.hostAway;
+      this.emit();
+      return;
+    }
+    this.openingUntil = 0;
     for (const p of this.players) if (p.remote !== undefined || p.human) p.away = snap.away.includes(p.seat);
     this.notice = snap.notice;
     this.waitingHost = snap.hostAway;

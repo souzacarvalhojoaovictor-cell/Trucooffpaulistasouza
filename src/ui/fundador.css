@@ -1543,9 +1543,12 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 @keyframes fsky-name { 0% { opacity: 0; } 10%, 68% { opacity: 1; } 88%, 100% { opacity: 0; } }
 .fundador-table.sky .fsky-halo.intro { animation: fsky-halo 2.2s ease-out both; }
 @keyframes fsky-halo { 0% { opacity: 0; } 20% { opacity: 0.6; } 100% { opacity: 0; } }
-/* durante a abertura a mesa fica livre (só o céu e o carimbo); depois os jogadores e as cartas entram */
-.felt.sky-intro > :not(.tbfx):not(.fund-entrance):not(.felt-light) { opacity: 0 !important; pointer-events: none; }
-.felt.sky-reveal > :not(.tbfx):not(.fund-entrance):not(.felt-light):not(.played) { animation: sky-reveal 0.7s ease-out both; }
+/* durante a abertura a mesa fica livre (só o céu e o carimbo); depois os jogadores e as cartas entram (pedido 103:
+   também a minha mão e a minha plaquinha; ninguém age — o controlador segura a 1ª distribuição) */
+.game.sky-intro .felt > :not(.tbfx):not(.fund-entrance):not(.felt-light),
+.game.sky-intro :is(.me-area, .hand) { opacity: 0 !important; pointer-events: none; }
+.game.sky-reveal .felt > :not(.tbfx):not(.fund-entrance):not(.felt-light):not(.played),
+.game.sky-reveal .me-area { animation: sky-reveal 0.7s ease-out both; }
 @keyframes sky-reveal { from { opacity: 0; } to { opacity: 1; } }
 .fsky .fsky-tw { animation: fsky-tw 4.5s ease-in-out infinite; }
 @keyframes fsky-tw { 50% { opacity: 0.2; } }

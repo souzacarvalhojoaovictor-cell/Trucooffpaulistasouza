@@ -50,7 +50,10 @@ import { KitIcon } from './cardArt';
 import { ManilhaFx, manilhaFxFor, ZapScene, type ManilhaFxDef, type ManilhaSuit } from './manilhaFx';
 import { activeSetBonus } from '../state/themes';
 import { BOSSES, isSeries, levelById, matchRules, starText, withDrawn } from '../state/journey';
-import { matchTable, matchEntrance } from '../state/damaShared';
+import { matchTable, matchEntrance, FUNDADOR_TABLE } from '../state/damaShared';
+
+/** a constelação começa logo depois do carimbo do selo do Fundador */
+const skyOpeningLead = (kind: string | null) => (kind === 'fundador' ? 3000 : 300);
 import { DamaPetalRain, FundadorEntrance, useMatchEntrance } from './damaPetals';
 
 interface Props {
@@ -199,6 +202,13 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       onProfile: (p) => cbRef.current.onProfile(p),
       onFinish: (s) => cbRef.current.onFinish(s),
       online,
+      // pedido 103: abertura da Noite da Fundação antes da 1ª distribuição (offline com efeitos reduzidos: pula)
+      openingMs: (players) => {
+        const looks = players.map((p) => p.look);
+        if (matchTable(save.equipped.table, looks) !== FUNDADOR_TABLE) return 0;
+        if (!online && save.settings.reducedEffects) return 0;
+        return skyOpeningLead(matchEntrance(save.equipped.title, looks)) + SKY_INTRO_MS;
+      },
     });
     let dead = false;
     let cleanup = () => {};
@@ -245,8 +255,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
 
   // pausa o jogo enquanto o menu de pausa está aberto (e durante a abertura da mesa do Fundador)
   useEffect(() => {
-    ctrlRef.current?.setPaused(panel === 'pause' || panel === 'quit' || skyIntro === 'run');
-  }, [panel, skyIntro]);
+    ctrlRef.current?.setPaused(panel === 'pause' || panel === 'quit');
+  }, [panel]);
 
   useEffect(() => {
     setSelected(null);
@@ -261,17 +271,19 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   // pedido 82: entrada da partida — Primeira Dama (pétalas) > Fundador (selo)
   const entranceKind = matchEntrance(save.equipped.title, (ui?.players ?? []).map((p) => p.look));
   const matchFx = useMatchEntrance(entranceKind);
+  // pedido 103: a abertura vem do controlador (no online, do dono da sala): as cartas só são dadas quando ela acaba
+  const openingEnd = ui?.openingEnd ?? 0;
   useEffect(() => {
-    if (skyStarted.current || tableItem?.fx !== 'tb-fundador' || !ui) return;
+    if (skyStarted.current || !openingEnd) return;
     skyStarted.current = true;
-    if (save.settings.reducedEffects) return;
-    // começa logo depois do carimbo do selo (entrada do Fundador)
-    const lead = entranceKind === 'fundador' ? 3000 : 300;
-    setSkyLead(lead);
+    const now = Date.now();
+    const lead = skyOpeningLead(entranceKind);
+    // convidado que chegou no meio: a animação começa adiantada (atraso negativo)
+    setSkyLead(lead - (now - (openingEnd - lead - SKY_INTRO_MS)));
     setSkyIntro('run');
-    skyTimers.current.push(window.setTimeout(() => setSkyIntro('reveal'), lead + SKY_INTRO_MS));
-    skyTimers.current.push(window.setTimeout(() => setSkyIntro('off'), lead + SKY_INTRO_MS + 800));
-  }, [tableItem?.fx, ui, entranceKind, save.settings.reducedEffects]);
+    skyTimers.current.push(window.setTimeout(() => setSkyIntro('reveal'), Math.max(0, openingEnd - now)));
+    skyTimers.current.push(window.setTimeout(() => setSkyIntro('off'), Math.max(0, openingEnd - now) + 800));
+  }, [openingEnd, entranceKind]);
   const tableBg = tableItem?.css;
   const style = useMemo(() => ({ ['--table-bg' as string]: tableBg }) as CSSProperties, [tableBg]);
 
@@ -523,7 +535,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
 
   return (
     <div
-      className={`game n${n} ${wide ? 'wide' : ''} ${shake} ${reduced ? 'reduced' : ''} ${doze ? 'is-doze' : ''}`}
+      className={`game n${n} ${skyIntro === 'run' ? 'sky-intro' : skyIntro === 'reveal' ? 'sky-reveal' : ''} ${wide ? 'wide' : ''} ${shake} ${reduced ? 'reduced' : ''} ${doze ? 'is-doze' : ''}`}
       style={style}
       data-phase={view.phase}
       onClick={(e) => {
@@ -602,9 +614,9 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       </Scoreboard>
 
       {/* mesa */}
-      <div ref={feltRef} className={`felt ${skyIntro === 'run' ? 'sky-intro' : skyIntro === 'reveal' ? 'sky-reveal' : ''} ${feltShake ? `mfx-shake-${feltShake}` : ''} ${tableItem?.fx ?? ''} ${lay.compact ? 'compact' : ''}`}>
+      <div ref={feltRef} className={`felt ${feltShake ? `mfx-shake-${feltShake}` : ''} ${tableItem?.fx ?? ''} ${lay.compact ? 'compact' : ''}`}>
         <div className="felt-light" aria-hidden />
-        <TableFx fx={tableItem?.fx} skyLead={skyIntro !== 'off' ? skyLead : undefined} />
+        <TableFx fx={tableItem?.fx} skyLead={skyIntro !== 'off' && !reduced ? skyLead : undefined} />
         {matchFx === 'dama' && <DamaPetalRain />}
         {matchFx === 'fundador' && <FundadorEntrance />}
         {players.map((p) => {

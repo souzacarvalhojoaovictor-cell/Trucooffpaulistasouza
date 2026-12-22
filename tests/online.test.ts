@@ -28,7 +28,7 @@ async function flush(ms: number, step = 250) {
   for (let t = 0; t < ms; t += step) await vi.advanceTimersByTimeAsync(step);
 }
 
-async function setup(mode: ModeKey, humans: number, opts: { stake?: number | null; level?: 'facil' | 'medio' } = {}) {
+async function setup(mode: ModeKey, humans: number, opts: { stake?: number | null; level?: 'facil' | 'medio'; opening?: number } = {}) {
   const hub = new MemoryHub();
   const stake = opts.stake ?? null;
   const host = await createRoom(hub.db('u0'), me('Dono'), { kind: stake ? 'apostado' : 'normal', mode, level: opts.level ?? 'facil', aggressive: false, stake }, () => 0.37);
@@ -54,6 +54,7 @@ async function setup(mode: ModeKey, humans: number, opts: { stake?: number | nul
       mode, level: s.meta.level, aggressive: false, stake, playerName: s.me.name, playerAvatar: 'av02',
       settings: { ...DEFAULT_SETTINGS, rules: { ...DEFAULT_RULES }, hints: false }, turnSeconds: 3,
       humanProfile: { ...EMPTY_PROFILE }, seed: s.meta.seed, fastDeal: true, targetScore: 3, online,
+      openingMs: opts.opening ? () => opts.opening! : undefined,
     });
     s.attach(c);
     const d: Dev = { s, c, ui: null };
@@ -143,6 +144,27 @@ describe('modo online (pedido 54)', () => {
       }
     }, 120_000);
   }
+
+  it('abertura da mesa (pedido 103): o dono só dá as cartas depois; ninguém age durante a espera', async () => {
+    const { devs } = await setup('1x1', 2, { opening: 6000 });
+    const [h, g] = devs;
+    await flush(1000);
+    expect(h.ui!.openingEnd).toBeGreaterThan(0);
+    expect(g.ui!.openingEnd).toBeGreaterThan(0);
+    const plays = () => hostEngine(h).getViewFor(0).log.filter((l) => l.ev.type === 'play' || l.ev.type === 'truco').length;
+    g.c.humanAct({ type: 'play', index: 0 });
+    h.c.humanAct({ type: 'play', index: 0 });
+    g.c.humanAct({ type: 'truco' });
+    h.c.humanAct({ type: 'truco' });
+    await flush(4000);
+    expect(plays()).toBe(0);
+    expect(g.ui!.openingEnd).toBeGreaterThan(0);
+    await flush(3000);
+    expect(h.ui!.openingEnd).toBe(0);
+    expect(g.ui!.openingEnd).toBe(0);
+    await flush(20000);
+    expect(plays()).toBeGreaterThan(0);
+  });
 
   it('sinais só chegam ao próprio time', async () => {
     const { devs } = await setup('2x2', 4);
