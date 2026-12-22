@@ -36,6 +36,7 @@ import { DozeEdges, TrucoBanner } from './TrucoBanner';
 import { Scoreboard } from './Scoreboard';
 import { SignalChip, SignalIcon } from './SignalIcon';
 import { tableLayout } from './tableLayout';
+import { SKY_INTRO_MS } from './fundadorSky';
 
 import { styleText } from '../state/ghost';
 import { ChipIcon } from './design';
@@ -235,10 +236,17 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     if (c) c.cfg.settings = { ...save.settings, rules: c.cfg.settings.rules, hints: save.settings.hints && setup.stake === null };
   }, [save.settings, setup.stake]);
 
-  // pausa o jogo enquanto o menu de pausa está aberto
+  // pedido 102: abertura da Noite da Fundação (uma vez por partida): mesa livre enquanto a constelação se desenha
+  const [skyIntro, setSkyIntro] = useState<'off' | 'run' | 'reveal'>('off');
+  const [skyLead, setSkyLead] = useState(0);
+  const skyStarted = useRef(false);
+  const skyTimers = useRef<number[]>([]);
+  useEffect(() => () => skyTimers.current.forEach((t) => clearTimeout(t)), []);
+
+  // pausa o jogo enquanto o menu de pausa está aberto (e durante a abertura da mesa do Fundador)
   useEffect(() => {
-    ctrlRef.current?.setPaused(panel === 'pause' || panel === 'quit');
-  }, [panel]);
+    ctrlRef.current?.setPaused(panel === 'pause' || panel === 'quit' || skyIntro === 'run');
+  }, [panel, skyIntro]);
 
   useEffect(() => {
     setSelected(null);
@@ -253,6 +261,17 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   // pedido 82: entrada da partida — Primeira Dama (pétalas) > Fundador (selo)
   const entranceKind = matchEntrance(save.equipped.title, (ui?.players ?? []).map((p) => p.look));
   const matchFx = useMatchEntrance(entranceKind);
+  useEffect(() => {
+    if (skyStarted.current || tableItem?.fx !== 'tb-fundador' || !ui) return;
+    skyStarted.current = true;
+    if (save.settings.reducedEffects) return;
+    // começa logo depois do carimbo do selo (entrada do Fundador)
+    const lead = entranceKind === 'fundador' ? 3000 : 300;
+    setSkyLead(lead);
+    setSkyIntro('run');
+    skyTimers.current.push(window.setTimeout(() => setSkyIntro('reveal'), lead + SKY_INTRO_MS));
+    skyTimers.current.push(window.setTimeout(() => setSkyIntro('off'), lead + SKY_INTRO_MS + 800));
+  }, [tableItem?.fx, ui, entranceKind, save.settings.reducedEffects]);
   const tableBg = tableItem?.css;
   const style = useMemo(() => ({ ['--table-bg' as string]: tableBg }) as CSSProperties, [tableBg]);
 
@@ -583,9 +602,9 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       </Scoreboard>
 
       {/* mesa */}
-      <div ref={feltRef} className={`felt ${feltShake ? `mfx-shake-${feltShake}` : ''} ${tableItem?.fx ?? ''} ${lay.compact ? 'compact' : ''}`}>
+      <div ref={feltRef} className={`felt ${skyIntro === 'run' ? 'sky-intro' : skyIntro === 'reveal' ? 'sky-reveal' : ''} ${feltShake ? `mfx-shake-${feltShake}` : ''} ${tableItem?.fx ?? ''} ${lay.compact ? 'compact' : ''}`}>
         <div className="felt-light" aria-hidden />
-        <TableFx fx={tableItem?.fx} handKey={view.handNo} />
+        <TableFx fx={tableItem?.fx} skyLead={skyIntro !== 'off' ? skyLead : undefined} />
         {matchFx === 'dama' && <DamaPetalRain />}
         {matchFx === 'fundador' && <FundadorEntrance />}
         {players.map((p) => {

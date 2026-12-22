@@ -2,7 +2,6 @@
  * Desenho próprio das cartas (frentes e naipes da loja) e do centro das manilhas (kits).
  * Regras: ♦ e ♥ sempre vermelhos, ♠ e ♣ sempre escuros; formas reconhecíveis.
  */
-import { WaxSealG } from './fundadorArt';
 import { svgFit } from './FitText';
 import type { ReactNode } from 'react';
 import iconData from '../generated/icons.json';
@@ -42,7 +41,7 @@ export const SUIT_STYLES: Record<string, SuitStyle> = {
   'suits:lenda': { red: '#c0102e', dark: '#2a0610', mode: 'geo', gold: true, glow: true },
   // pedido 70: Primeira Dama, copas em destaque
   'suits:dama': { red: '#d0124f', dark: '#3a0d1f', mode: 'classic', gold: true, heartGlow: true, goldColor: '#d4907c' },
-  // pedido 83: Fundador — naipes de sempre com filete dourado, leve relevo e gota de lacre
+  // pedido 83: Fundador — naipes de sempre com filete dourado e leve relevo (pedido 102: sem lacre)
   'suits:fundador': { red: '#a3122c', dark: '#0e1631', mode: 'classic', gold: true, club: true },
 };
 
@@ -121,13 +120,11 @@ export function SuitShape({ suit, set = 'suits:classicos', size = 1 }: { suit: S
       {body}
       {st.club && (
         <>
-          {/* relevo: brilho no alto e gota de lacre no pé do naipe */}
+          {/* relevo: brilho no alto (pedido 102: sem gota de lacre — cartas limpas) */}
           {/* pedido 86: filete de ouro gravado por dentro e bisel */}
           {suit !== 'p' && <g transform="scale(0.72)">{classicShape(suit, { fill: 'none', stroke: '#f0d98c', strokeWidth: 3.2, strokeOpacity: 0.85, strokeLinejoin: 'round' })}</g>}
           {suit === 'p' && <path d="M-3 4 L-8 38 M3 4 L8 38" stroke="#f0d98c" strokeWidth="2" strokeOpacity=".8" />}
           <ellipse cx="-13" cy="-18" rx="11" ry="6" fill="#fff" opacity=".3" transform="rotate(-30 -13 -18)" />
-          <circle cx="27" cy="31" r="8.5" fill="#a3122c" stroke="#c9a04a" strokeWidth="2.4" />
-          <circle cx="24.5" cy="28.5" r="2.6" fill="#ff9aac" opacity=".75" />
         </>
       )}
     </g>
@@ -280,9 +277,6 @@ export function CustomFace({ card, front = 'front:classica', suits = 'suits:clas
           <g fill="none" stroke="#c9a04a" strokeWidth="2.4" strokeLinecap="round">
             <path d="M232 46 C232 30 226 20 206 18 M224 40 C222 30 218 26 210 25" />
             <path d="M18 304 C18 320 24 330 44 332" />
-          </g>
-          <g transform="translate(36 318) scale(0.25) rotate(-10)">
-            <WaxSealG />
           </g>
         </g>
       )}

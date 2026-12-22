@@ -176,9 +176,13 @@ function haloSvg(bb: { x0: number; x1: number; y0: number; y1: number }, pw: num
 <g stroke="#f0d98c" stroke-width="6" stroke-linecap="round" filter="url(#g)">${lines}</g></svg>`;
 }
 
-/** Pedido 101 (A2): o selo é estampa do feltro — grande, centralizado, atrás de tudo. A cada mão (handKey muda) ele
- *  acende forte e se desenha (~2 s) com os nomes; depois baixa para um brilho suave de fundo e os nomes somem. */
-export function FundadorSky({ handKey = 0 }: { handKey?: number }) {
+/** abertura: desenho (~2 s) + nomes acesos + baixa para o brilho suave (ms, depois do atraso inicial) */
+export const SKY_INTRO_MS = 4600;
+
+/** Pedido 101/102: o selo é estampa do feltro — grande, centralizado, atrás de tudo. Só na abertura da partida
+ *  (lead = atraso em ms, depois do carimbo do Fundador) ele acende forte e se desenha com os nomes; depois fica no
+ *  brilho suave de fundo, sem nomes, até o fim (estado parado = esse brilho suave). */
+export function FundadorSky({ lead }: { lead?: number }) {
   const { ref, size } = useSize<HTMLDivElement>();
   let f: SkyFit | null = null;
   if (size) {
@@ -199,14 +203,15 @@ export function FundadorSky({ handKey = 0 }: { handKey?: number }) {
           <circle cx="318" cy="74" r="1.8" fill="#fff" />
         </g>
       </svg>
-      {f && <Selo key={handKey} fit={f} />}
+      {f && <Selo fit={f} lead={lead} />}
       <Moldura />
     </div>
   );
 }
 
 /* ------------------------------------------------------------------ centro: o selo se traçando */
-function Selo({ fit }: { fit: SkyFit }) {
+function Selo({ fit, lead }: { fit: SkyFit; lead?: number }) {
+  const L = (lead ?? 0) / 1000;
   const bb = fit.labels ? SKY_SEAL.labels : SKY_SEAL.plain;
   const sc = fit.scale;
   const box: React.CSSProperties = {
@@ -218,8 +223,8 @@ function Selo({ fit }: { fit: SkyFit }) {
   return (
     <>
       {/* brilho das linhas quando o selo se completa: imagem já desfocada, só a opacidade anima */}
-      <Bitmap id={`fsky-halo-${fit.labels ? 'l' : 'p'}`} className="fsky-halo" style={{ ...box, animationDelay: `${DONE}s` }} svg={(_w, _h, pw, ph) => haloSvg(bb, pw, ph)} />
-      <svg className="fsky-seal" style={box} viewBox={`${bb.x0} ${bb.y0} ${bb.x1 - bb.x0} ${bb.y1 - bb.y0}`} aria-hidden>
+      <Bitmap id={`fsky-halo-${fit.labels ? 'l' : 'p'}`} className={`fsky-halo ${lead !== undefined ? 'intro' : ''}`} style={{ ...box, animationDelay: `${f1(L + DONE)}s` }} svg={(_w, _h, pw, ph) => haloSvg(bb, pw, ph)} />
+      <svg className={`fsky-seal ${lead !== undefined ? 'intro' : ''}`} style={box} viewBox={`${bb.x0} ${bb.y0} ${bb.x1 - bb.x0} ${bb.y1 - bb.y0}`} aria-hidden>
         <defs>
           <radialGradient id="fsky-star">
             <stop offset="0" stopColor="#fffbe8" />
@@ -234,18 +239,18 @@ function Selo({ fit }: { fit: SkyFit }) {
           </radialGradient>
         </defs>
         {/* linhas: traço com pathLength=1; parado = completo (a animação só o redesenha por cima) */}
-        <g className="fsky-lines" stroke="#e6c877" strokeWidth="1.3" strokeLinecap="round" fill="none">
+        <g className="fsky-lines" style={{ animationDelay: `${f1(L)}s` }} stroke="#e6c877" strokeWidth="1.3" strokeLinecap="round" fill="none">
           {SEGS.map(([a, b], i) => (
-            <path key={i} className="fsky-seg" pathLength={1} d={`M${f1(a[0])} ${f1(a[1])} L${f1(b[0])} ${f1(b[1])}`} style={{ animationDelay: `${i * SEG_STEP}s` }} />
+            <path key={i} className="fsky-seg" pathLength={1} d={`M${f1(a[0])} ${f1(a[1])} L${f1(b[0])} ${f1(b[1])}`} style={{ animationDelay: `${f1(L + i * SEG_STEP)}s` }} />
           ))}
         </g>
-        <g className="fsky-stars">
+        <g className="fsky-stars" style={{ animationDelay: `${f1(L)}s` }}>
         {NODES.map((n, i) => {
           const hero = HEROES.includes(n);
           const isMain = n === MAIN;
           return (
             <g key={i} transform={`translate(${f1(n[0])} ${f1(n[1])})`}>
-              <g className={`fsky-node ${hero ? 'hero' : ''}`} style={{ animationDelay: `${firstAt(n) * SEG_STEP}s` }}>
+              <g className={`fsky-node ${hero ? 'hero' : ''}`} style={{ animationDelay: `${f1(L + firstAt(n) * SEG_STEP)}s` }}>
                 <circle r={isMain ? 15 : hero ? 11 : 7} fill={isMain ? 'url(#fsky-wax)' : 'url(#fsky-star)'} />
                 <circle r={isMain ? 2.8 : hero ? 2.3 : 1.6} fill={isMain ? '#fff0f2' : '#fffbea'} />
                 {hero && <path d="M0 -14 L0.8 -0.8 L14 0 L0.8 0.8 L0 14 L-0.8 0.8 L-14 0 L-0.8 -0.8 Z" fill={isMain ? '#ffd0d8' : '#fff6d6'} opacity="0.85" />}
@@ -267,7 +272,7 @@ function Selo({ fit }: { fit: SkyFit }) {
               fontSize="10.5"
               letterSpacing="0.3"
               fill={n === MAIN ? '#ffb3bf' : '#f0d98c'}
-              style={{ animationDelay: `${firstAt(n) * SEG_STEP + 0.3}s` }}
+              style={{ animationDelay: `${f1(L + firstAt(n) * SEG_STEP + 0.3)}s` }}
             >
               {label}
             </text>

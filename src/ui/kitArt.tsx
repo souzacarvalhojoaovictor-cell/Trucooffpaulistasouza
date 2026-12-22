@@ -11,7 +11,6 @@
  *  - lendário: tudo do épico + animação rica, holográfico, partículas e efeito ao entrar/ser jogada.
  * Zap: moldura dourada mais rica e brilho extra, em qualquer raridade.
  */
-import { WaxSealG } from './fundadorArt';
 import { useId, type ReactNode } from 'react';
 import type { Card } from '../engine/cards';
 import iconData from '../generated/icons.json';
@@ -607,13 +606,9 @@ function Scene({ k, id }: { k: KitStyle; id: (s: string) => string }) {
         ].map(([x, y, sx, sy], i) => (
           <g key={i} transform={`translate(${x} ${y}) scale(${sx} ${sy})`} fill="none" stroke={`url(#${id('atag')})`} strokeWidth="3" strokeLinecap="round">
             <path d="M0 34 C0 14 14 0 34 0 M8 34 C8 20 20 8 34 8 M4 22 C12 22 22 12 22 4" />
-            <circle cx="6" cy="6" r="4" fill="#a3122c" stroke="#7a5a1e" strokeWidth="1.5" />
           </g>
         ))}
         <path d="M70 286 H180" stroke={`url(#${id('atag')})`} strokeWidth="1.6" />
-        <g transform="translate(125 302) scale(0.3)">
-          <WaxSealG />
-        </g>
       </g>
     );
   if (k.scene === 'velvet')

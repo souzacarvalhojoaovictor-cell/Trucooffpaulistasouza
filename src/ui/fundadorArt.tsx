@@ -279,10 +279,10 @@ function WaxSealInner({ uid }: { uid: string }) {
 }
 
 /** Mesa "Noite da Fundação" (pedidos 95–97): constelação do selo no centro e moldura de madeira celestial. */
-export function FundadorTableFx({ handKey }: { handKey?: number }) {
+export function FundadorTableFx({ skyLead }: { skyLead?: number }) {
   return (
     <div className="tbfx fundador-table sky" aria-hidden>
-      <FundadorSky handKey={handKey} />
+      <FundadorSky lead={skyLead} />
     </div>
   );
 }

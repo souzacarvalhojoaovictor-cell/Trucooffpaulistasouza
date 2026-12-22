@@ -1522,20 +1522,31 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 .fsky-glint.v { width: 5px; height: 70px; animation-name: fsky-gv; }
 @keyframes fsky-gh { 0% { opacity: 0; transform: translateX(0); } 2% { opacity: 0.9; } 23% { opacity: 0.9; } 25%, 100% { opacity: 0; transform: translateX(var(--d)); } }
 @keyframes fsky-gv { 0% { opacity: 0; transform: translateY(0); } 2% { opacity: 0.9; } 23% { opacity: 0.9; } 25%, 100% { opacity: 0; transform: translateY(var(--d)); } }
-/* pedido 101 (A2): a cada mão (o selo remonta) acende forte e se desenha em ~2 s com os nomes, fica aceso ~1 s e baixa
-   para o brilho suave de fundo. Estado parado (sem animação / efeitos reduzidos) = selo completo no brilho suave. */
-.fsky-seal .fsky-lines { opacity: 0.3; animation: fsky-dim 4.6s ease-in-out both; }
-.fsky-seal .fsky-stars { opacity: 0.5; animation: fsky-dim-s 4.6s ease-in-out both; }
+/* pedido 102: a abertura roda UMA vez por partida (classe .intro, com atraso para depois do carimbo do Fundador):
+   acende forte e se desenha em ~2 s com os nomes, fica aceso ~1 s e baixa para o brilho suave. Fora da abertura
+   (mãos seguintes, efeitos reduzidos, Safari sem animação) o estado parado É o brilho suave, sem nomes. */
+.fsky-seal .fsky-lines { opacity: 0.3; }
+.fsky-seal .fsky-stars { opacity: 0.5; }
+.fsky-seal .fsky-seg { stroke-dasharray: 1 1; stroke-dashoffset: 0; }
+.fsky-seal .fsky-node { transform-origin: 0 0; }
+.fsky-seal .fsky-name { opacity: 0; }
+.fundador-table.sky .fsky-halo { opacity: 0; }
+.fsky-seal.intro .fsky-lines { animation: fsky-dim 4.6s ease-in-out both; }
+.fsky-seal.intro .fsky-stars { animation: fsky-dim-s 4.6s ease-in-out both; }
 @keyframes fsky-dim { 0%, 70% { opacity: 1; } 100% { opacity: 0.3; } }
 @keyframes fsky-dim-s { 0%, 70% { opacity: 1; } 100% { opacity: 0.5; } }
-.fsky-seal .fsky-seg { stroke-dasharray: 1 1; stroke-dashoffset: 0; animation: fsky-draw 0.3s linear both; }
+.fsky-seal.intro .fsky-seg { animation: fsky-draw 0.3s linear both; }
 @keyframes fsky-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-.fsky-seal .fsky-node { transform-origin: 0 0; animation: fsky-node 0.55s ease-out both; }
+.fsky-seal.intro .fsky-node { animation: fsky-node 0.55s ease-out both; }
 @keyframes fsky-node { 0% { opacity: 0; transform: scale(0.4); } 45% { opacity: 1; transform: scale(1.7); } 100% { opacity: 1; transform: scale(1); } }
-.fsky-seal .fsky-name { opacity: 0; animation: fsky-name 4.6s ease-in-out both; }
-@keyframes fsky-name { 0% { opacity: 0; } 12%, 70% { opacity: 0.95; } 90%, 100% { opacity: 0; } }
-.fundador-table.sky .fsky-halo { opacity: 0; animation: fsky-halo 2.2s ease-out both; }
+.fsky-seal.intro .fsky-name { animation: fsky-name 4.4s ease-in-out both; }
+@keyframes fsky-name { 0% { opacity: 0; } 10%, 68% { opacity: 1; } 88%, 100% { opacity: 0; } }
+.fundador-table.sky .fsky-halo.intro { animation: fsky-halo 2.2s ease-out both; }
 @keyframes fsky-halo { 0% { opacity: 0; } 20% { opacity: 0.6; } 100% { opacity: 0; } }
+/* durante a abertura a mesa fica livre (só o céu e o carimbo); depois os jogadores e as cartas entram */
+.felt.sky-intro > :not(.tbfx):not(.fund-entrance):not(.felt-light) { opacity: 0 !important; pointer-events: none; }
+.felt.sky-reveal > :not(.tbfx):not(.fund-entrance):not(.felt-light):not(.played) { animation: sky-reveal 0.7s ease-out both; }
+@keyframes sky-reveal { from { opacity: 0; } to { opacity: 1; } }
 .fsky .fsky-tw { animation: fsky-tw 4.5s ease-in-out infinite; }
 @keyframes fsky-tw { 50% { opacity: 0.2; } }
 .fsky .fsky-shoot { opacity: 0; transform-box: view-box; animation: fsky-shoot 11s ease-out infinite 3s; }

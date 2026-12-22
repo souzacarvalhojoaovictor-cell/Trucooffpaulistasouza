@@ -107,6 +107,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `99-hotfix-desempenho-noite-da-fundacao.md` | Hotfix: mesa Noite da Fundação leve no iPhone (bitmap em cache, só transform/opacity) e selo na área livre de cada modo |
 | `100-moldura-aprovada-mesas-simples.md` | Moldura 3B aprovada e publicada; próximo: revisão das mesas simples (Vulcão primeiro), folha com 2 opções do centro |
 | `101-hotfix-iphone-mesa-layout-placar.md` | Hotfix iPhone: selo/animação visíveis por padrão (sem contain/transform em SVG), mesa respeita a madeira, cartas jogadas no centro, placar com brasão sobre o Vale, área do jogador compacta |
+| `102-kit-fundador-abertura-cartas-identidade.md` | Abertura única da constelação (mesa livre), cartas do kit sem lacre, identidade única céu + ata (folha antes×depois) |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

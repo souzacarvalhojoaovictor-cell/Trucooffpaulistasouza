@@ -583,7 +583,7 @@ function DamaTableFx() {
 }
 
 /** Camada animada sobre o feltro das mesas lendárias das coleções. */
-export function TableFx({ fx, handKey }: { fx?: string; handKey?: number }) {
+export function TableFx({ fx, skyLead }: { fx?: string; skyLead?: number }) {
   // pedido 55: mesas míticas
   if (fx === 'tb-galeria') return <GaleriaFx />;
   if (fx === 'tb-estrelas') return <LendariosFx />;
@@ -599,7 +599,7 @@ export function TableFx({ fx, handKey }: { fx?: string; handKey?: number }) {
   // pedido 70: luz de velas e pétalas só na borda (centro limpo)
   if (fx === 'tb-dama') return <DamaTableFx />;
   // pedido 82: Salão do Clube (Fundador)
-  if (fx === 'tb-fundador') return <FundadorTableFx handKey={handKey} />;
+  if (fx === 'tb-fundador') return <FundadorTableFx skyLead={skyLead} />;
   if (fx === 'tb-natal')
     return (
       <div className="tbfx snowfx" aria-hidden>
