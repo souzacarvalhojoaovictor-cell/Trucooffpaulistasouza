@@ -131,9 +131,9 @@ function AuroraB() {
   return (
     <div className="tbfx l106 l106-b" aria-hidden>
       <Bitmap id="l106b-sky" className="l106-layer" svg={skyB} />
-      <Bitmap id="l106b-c1" className="l106-curtain c1" svg={(_w, _h, pw, ph) => curtainB(pw, ph, 3, '#3dffb0', '#7a4cff', 330, 50)} />
-      <Bitmap id="l106b-c2" className="l106-curtain c2" svg={(_w, _h, pw, ph) => curtainB(pw, ph, 8, '#b45cff', '#ff6ad0', 250, 40)} />
-      <Bitmap id="l106b-c3" className="l106-curtain c3" svg={(_w, _h, pw, ph) => curtainB(pw, ph, 13, '#5cffd0', '#4a8cff', 420, 36)} />
+      {/* pedido 107: só 2 cortinas, só verde e roxo, mais fundo escuro aparecendo */}
+      <Bitmap id="l106b-c1s" className="l106-curtain c1" svg={(_w, _h, pw, ph) => curtainB(pw, ph, 3, '#3ddc9a', '#6a44d8', 300, 46)} />
+      <Bitmap id="l106b-c2s" className="l106-curtain c2" svg={(_w, _h, pw, ph) => curtainB(pw, ph, 8, '#8a52e0', '#4a2aa0', 220, 36)} />
     </div>
   );
 }
