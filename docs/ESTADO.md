@@ -11,7 +11,8 @@ Versão no ar: **v1.39.0** (main). Site: GitHub Pages do repositório.
    `pedido-104-dama` — pedido 105: virou ROSA DE LADO COM CAULE (caule se desenha, folhas brotam, pétalas se
    encaixam com contorno ouro rosé); placar da PD sobressai com a mesa dela. Folha de 5 quadros enviada; esperando.
    Vulcão A (Basalto rachado) PUBLICADO na v1.39.0 (`vulcao100.tsx`).
-   Pedido 106: acabamento da rosa (folha 5 quadros) e Mesa dos Lendários sem constelação — folha A Galáxia × B Aurora.
+   Pedido 106: acabamento da rosa feito (ramo `pedido-104-dama`, folha 5 quadros enviada). Mesa dos Lendários sem
+   constelação: ramo `pedido-106-lendarios` (`lendarios106.tsx`, chave `truco-offline:lend106`=A|B) — folha enviada.
 0b. **Hotfix v1.38.1 (pedido 101):** estado padrão visível (selo completo; traço por stroke-dashoffset em <path>
    pathLength=1; sem contain:strict; transform-origin 0 0 em vez de fill-box); `tableLayout(W,H,n,edge)` desconta a
    madeira de 20px da Noite da Fundação; selo GRANDE e centralizado atrás de tudo, remonta a cada mão (`handKey`):
