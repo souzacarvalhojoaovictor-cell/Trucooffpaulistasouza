@@ -4,7 +4,7 @@
  */
 import { useId } from 'react';
 import { FundadorBack, FundadorTableFx } from './fundadorArt';
-import { Vulcao100, vulc100 } from './vulcao100';
+import { Vulcao100 } from './vulcao100';
 import { DamaBackRich } from './damaArt';
 import { GaleriaFx, PantheonBack, NaipesLendaBack, LendariosFx } from './mythicArt';
 import type React from 'react';
@@ -598,7 +598,7 @@ export function TableFx({ fx, skyLead }: { fx?: string; skyLead?: number }) {
       </div>
     );
   // pedido 70: luz de velas e pétalas só na borda (centro limpo)
-  if (fx === 'tb-vulcao' && vulc100()) return <Vulcao100 v={vulc100()!} />;
+  if (fx === 'tb-vulcao') return <Vulcao100 />;
   if (fx === 'tb-dama') return <DamaTableFx />;
   // pedido 82: Salão do Clube (Fundador)
   if (fx === 'tb-fundador') return <FundadorTableFx skyLead={skyLead} />;

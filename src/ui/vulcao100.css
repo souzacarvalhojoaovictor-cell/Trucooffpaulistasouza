@@ -1,4 +1,4 @@
-/* Pedido 100 — Vulcão: 2 conceitos do centro (só com localStorage truco-offline:vulc100 = A | B).
+/* Pedido 100/105 — Vulcão A "Basalto rachado".
    Camadas pesadas em bitmap (canvas); animação só com transform/opacity. */
 .v100 { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; z-index: 0; }
 .felt.tb-vulcao:has(.v100)::after { display: none; }

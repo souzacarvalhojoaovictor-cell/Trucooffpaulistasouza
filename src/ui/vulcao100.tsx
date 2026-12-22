@@ -1,26 +1,15 @@
 /**
- * Pedido 100 — revisão das mesas simples, Vulcão: 2 conceitos do centro (só com localStorage
- * 'truco-offline:vulc100' = 'A' | 'B'). Método do pedido 99: tudo que é parado e pesado vai num bitmap pintado uma vez;
- * a animação é só transform/opacity em poucas camadas.
- *  A "Basalto rachado": chão de basalto partido em placas, com lava viva brilhando nas rachaduras e um rio de lava
- *    atravessando a mesa; as rachaduras respiram em ondas e brasas sobem.
- *  B "Cratera": anel de rocha em volta de um lago de lava no centro; a crosta escura gira devagar sobre a lava,
- *    bolhas estouram e brasas sobem.
+ * Pedido 100/105 — revisão das mesas simples, Vulcão: conceito A "Basalto rachado" (aprovado; o B "Cratera" saiu).
+ * Método do pedido 99: tudo que é parado e pesado vai num bitmap pintado uma vez; a animação é só transform/opacity.
+ * Basalto partido em placas, lava baixa nas rachaduras (apagada no centro, onde caem as cartas jogadas) e um rio de
+ * lava contornando o canto de baixo; as rachaduras respiram em ondas e brasas sobem.
  */
 import type React from 'react';
-import { Bitmap, useSize } from './bitmap';
+import { Bitmap } from './bitmap';
 import './vulcao100.css';
 
 const W = 400;
 const H = 500;
-
-export function vulc100(): string | null {
-  try {
-    return localStorage.getItem('truco-offline:vulc100');
-  } catch {
-    return null;
-  }
-}
 
 function rng(seed: number) {
   let s = seed;
@@ -149,95 +138,8 @@ function VulcaoA() {
   );
 }
 
-/* ----------------------------------------------------------- B: cratera */
-const POOL = 118; // raio do lago (unidades do desenho)
-function baseB(pw: number, ph: number) {
-  const net = cracks(7, 4, 5, -10, -10, W + 20, H + 20)
-    .map((c) => `<path d="${c.d}"/>`)
-    .join('');
-  return `${svgOpen(pw, ph)}<defs>${rockDefs(29)}
-<radialGradient id="bg" cx="50%" cy="50%" r="70%"><stop offset="0.3" stop-color="#3a1a10"/><stop offset="1" stop-color="#0c0605"/></radialGradient>
-<radialGradient id="lava" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffe9a0"/><stop offset="0.35" stop-color="#ffa21e"/><stop offset="0.75" stop-color="#e63a00"/><stop offset="1" stop-color="#7a1200"/></radialGradient>
-<radialGradient id="rimIn" cx="50%" cy="50%" r="50%"><stop offset="0.82" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.75"/></radialGradient>
-<linearGradient id="rimL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a40"/><stop offset="0.5" stop-color="#3a2216"/><stop offset="1" stop-color="#140906"/></linearGradient>
-</defs>
-<rect width="${W}" height="${H}" fill="url(#bg)"/>
-<rect width="${W}" height="${H}" fill="#fff" filter="url(#rock)" opacity="0.8"/>
-<g fill="none" stroke-linecap="round"><g stroke="#ff4a00" stroke-width="6" opacity="0.25" filter="url(#glow)">${net}</g><g stroke="#0e0604" stroke-width="2.4">${net}</g><g stroke="#a82200" stroke-width="0.9" opacity="0.8">${net}</g></g>
-<circle cx="200" cy="250" r="${POOL + 46}" fill="#ff5a00" opacity="0.28" filter="url(#glow)"/>
-<circle cx="200" cy="250" r="${POOL + 18}" fill="url(#rimL)"/>
-<circle cx="200" cy="250" r="${POOL + 18}" fill="#fff" filter="url(#rock)" opacity="0.55"/>
-<circle cx="200" cy="250" r="${POOL + 4}" fill="#1a0a06"/>
-<circle cx="200" cy="250" r="${POOL}" fill="url(#lava)"/>
-<circle cx="200" cy="250" r="${POOL}" fill="url(#rimIn)"/>
-<circle cx="200" cy="250" r="${POOL + 18}" fill="none" stroke="#b07a52" stroke-width="1" opacity="0.5"/>
-<rect width="${W}" height="${H}" fill="url(#vig)"/></svg>`;
-}
-/** crosta escura em placas sobre a lava (gira devagar: só transform) */
-function crustB(pw: number, ph: number) {
-  const r = rng(55);
-  const R = POOL - 6;
-  const plates: string[] = [];
-  for (let ring = 0; ring < 3; ring++) {
-    const rr0 = ring === 0 ? 0 : ring === 1 ? 34 : 72;
-    const rr1 = ring === 0 ? 26 : ring === 1 ? 66 : R;
-    const n = ring === 0 ? 1 : ring === 1 ? 6 : 10;
-    for (let k = 0; k < n; k++) {
-      if (ring === 0) continue; // centro aberto: lava mais quente
-      const a0 = (k / n) * Math.PI * 2 + r() * 0.2;
-      const a1 = ((k + 1) / n) * Math.PI * 2 - 0.12 - r() * 0.12;
-      const gap = 4 + r() * 4;
-      const pts: Pt[] = [];
-      const steps = 4;
-      for (let s = 0; s <= steps; s++) {
-        const a = a0 + ((a1 - a0) * s) / steps;
-        pts.push([Math.cos(a) * (rr1 - r() * 6), Math.sin(a) * (rr1 - r() * 6)]);
-      }
-      for (let s = steps; s >= 0; s--) {
-        const a = a0 + ((a1 - a0) * s) / steps;
-        pts.push([Math.cos(a) * (rr0 + gap + r() * 5), Math.sin(a) * (rr0 + gap + r() * 5)]);
-      }
-      plates.push(`<path d="M${pts.map((p) => `${f1(p[0])} ${f1(p[1])}`).join(' L')} Z"/>`);
-    }
-  }
-  return `${svgOpen(pw, ph, `${-POOL} ${-POOL} ${2 * POOL} ${2 * POOL}`)}<defs>
-<filter id="crust" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.12" numOctaves="3" seed="4"/>
-<feColorMatrix values="0 0 0 0 0.16  0 0 0 0 0.08  0 0 0 0 0.05  0 0 0 0.9 0.1"/><feComposite in2="SourceGraphic" operator="in"/></filter>
-<filter id="edge" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>
-<g fill="none" stroke="#ff9a2a" stroke-width="3" filter="url(#edge)" opacity="0.9">${plates.join('')}</g>
-<g fill="#1c0c07" stroke="#3a1a0e" stroke-width="0.8">${plates.join('')}</g>
-<g filter="url(#crust)">${plates.join('')}</g></svg>`;
-}
-function glowB(pw: number, ph: number) {
-  return `${svgOpen(pw, ph, `${-POOL} ${-POOL} ${2 * POOL} ${2 * POOL}`)}<defs><radialGradient id="g"><stop offset="0" stop-color="#fff2b0" stop-opacity="0.9"/><stop offset="0.5" stop-color="#ffb030" stop-opacity="0.45"/><stop offset="1" stop-color="#ff5a00" stop-opacity="0"/></radialGradient></defs>
-<circle r="${POOL}" fill="url(#g)"/></svg>`;
-}
 
-function VulcaoB() {
-  const { ref, size } = useSize<HTMLDivElement>();
-  // o desenho (400×500, "slice") vira px assim; o lago fica no centro da mesa
-  const k = size ? Math.max(size.w / W, size.h / H) : 1;
-  const d = 2 * POOL * k;
-  const pool: React.CSSProperties = { width: d, height: d, marginLeft: -d / 2, marginTop: -d / 2 };
-  return (
-    <div ref={ref} className="tbfx v100 v100-b" aria-hidden>
-      <Bitmap id="v100b-base" className="v100-layer" svg={(_w, _h, pw, ph) => baseB(pw, ph)} />
-      {size && (
-        <>
-          <Bitmap id="v100b-glow" className="v100-pool v100-poolglow" style={pool} svg={(_w, _h, pw, ph) => glowB(pw, ph)} />
-          <Bitmap id="v100b-crust" className="v100-pool v100-crust" style={pool} svg={(_w, _h, pw, ph) => crustB(pw, ph)} />
-          <div className="v100-pool v100-bubbles" style={pool}>
-            {[[30, 38], [62, 30], [70, 64], [36, 68], [50, 50]].map(([x, y], i) => (
-              <i key={i} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `-${i * 1.1}s` }} />
-            ))}
-          </div>
-        </>
-      )}
-      <Embers n={12} from="center" />
-    </div>
-  );
-}
-
-export function Vulcao100({ v }: { v: string }) {
-  return v === 'B' ? <VulcaoB /> : <VulcaoA />;
+/** Pedido 105: mesa Vulcão = conceito A "Basalto rachado" (aprovado). */
+export function Vulcao100() {
+  return <VulcaoA />;
 }
