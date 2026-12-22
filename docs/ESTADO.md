@@ -7,7 +7,9 @@ Versão no ar: **v1.38.4** (main). Site: GitHub Pages do repositório.
    `openingMs` no MatchController; no online o dono decide e publica `opening`; ninguém age). Cartas sem lacre (v1.38.2).
    Identidade "tudo céu" RECUSADA (ramo descartado). No lugar: ajustes leves — verso sem borda branca (borda de ouro),
    2–3 estrelinhas douradas no verso/placar/faixas dos gritos, flâmula do truco em vermelho-lacre — PUBLICADO v1.38.4.
-   Próximo: pedido 104 (abertura da Primeira Dama "Rosa que floresce", folha de 4 quadros) e depois folha do Vulcão.
+   Pedido 104 (abertura da Primeira Dama "Rosa que floresce", `damaBloom.tsx`, mesmo esquema `openingMs`) no ramo
+   `pedido-104-dama` — folha de 4 quadros enviada, esperando aprovação.
+   Vulcão (pedido 100): ramo `pedido-100-vulcao` atualizado com a main; folha Atual × A Basalto × B Cratera enviada.
 0b. **Hotfix v1.38.1 (pedido 101):** estado padrão visível (selo completo; traço por stroke-dashoffset em <path>
    pathLength=1; sem contain:strict; transform-origin 0 0 em vez de fill-box); `tableLayout(W,H,n,edge)` desconta a
    madeira de 20px da Noite da Fundação; selo GRANDE e centralizado atrás de tudo, remonta a cada mão (`handKey`):
