@@ -1,5 +1,5 @@
 /**
- * Pedidos 95–97 — Mesa do Fundador "Céu do Clube":
+ * Pedidos 95–97 — Mesa do Fundador "Noite da Fundação":
  *  - centro 1A "Constelação do clube": céu de meia-noite com nebulosa; o selo (coroa sobre cartas cruzadas) se traça
  *    estrela por estrela; a estrela principal é de lacre; Presidente, Madrinha e Sócio nomeados em ouro itálico.
  *  - borda 2A "Madeira celestial": ébano com marchetaria de estrelas e fases da lua em ouro, luas de madrepérola nos

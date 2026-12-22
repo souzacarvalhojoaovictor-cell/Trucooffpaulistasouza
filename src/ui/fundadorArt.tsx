@@ -277,7 +277,7 @@ function WaxSealInner({ uid }: { uid: string }) {
   );
 }
 
-/** Mesa "Céu do Clube" (pedidos 95–97): constelação do selo no centro e moldura de madeira celestial. */
+/** Mesa "Noite da Fundação" (pedidos 95–97): constelação do selo no centro e moldura de madeira celestial. */
 export function FundadorTableFx() {
   return (
     <div className="tbfx fundador-table sky" aria-hidden>

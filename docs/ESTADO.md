@@ -1,13 +1,11 @@
 # Estado do projeto
 
-Versão no ar: **v1.36.0** (main). Site: GitHub Pages do repositório.
+Versão no ar: **v1.37.0** (main). Site: GitHub Pages do repositório.
 
 ## Prioridades (pedidos 89–95, nesta ordem)
-0. **Mesa do Fundador "Céu do Clube" (pedidos 95–97, ramo `pedido-95-mesa`, NÃO publicado, esperando aprovação):**
-   centro 1A (constelação do selo, estrela principal em lacre, Presidente/Madrinha/Sócio) + borda 2A (madeira celestial,
-   "Fundado em 2026" gravado); animação completa em ciclo de 16 s (`src/ui/fundadorSky.tsx`, CSS "pedido 97" em
-   fundador.css). Placar da Ata com cantos, brasão e rótulo em ouro claro com contorno. Item renomeado "Céu do Clube".
-   Ao aprovar: juntar em main, versão nova. Depois: moldura combinando (passo 3).
+0. **Fundador, passo 3 — moldura (pedido 98):** combinar com a mesa "Noite da Fundação" (PUBLICADA na v1.37.0:
+   `src/ui/fundadorSky.tsx`, CSS "pedido 97" em fundador.css; placar com cantos/brasão). 2 opções lado a lado num avatar
+   de verdade (estático + 1 quadro de animação), sem publicar.
 1. **Fundador — mesa em passos (pedido 95); resto pausado (pedido 94):** mesa, moldura, verso e nome ficam como na versão publicada. Recusados:
    3 conceitos (`fundador-mesa-conceitos`) e "quiet luxury/old money" (`fundador-mesa-oldmoney`). Próxima tentativa:
    - Direção "céu do clube": feltro de céu noturno azul-meia-noite; constelação no formato do selo do clube se

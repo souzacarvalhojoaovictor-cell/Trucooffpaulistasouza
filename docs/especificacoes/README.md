@@ -103,6 +103,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `95-mesa-fundador-passo1-indice-cartas.md` | Mesa do Fundador passo 1: 2 opções de centro (constelação × cofre), folha sem publicar; índice dos cantos das cartas de kit sem fresta. |
 | `96-mesa-fundador-passo2-borda-placar.md` | Centro 1A escolhido; passo 2: borda 2A madeira celestial × 2B mapa celeste; placar da Ata incrementado e rótulo legível. Sem publicar. |
 | `97-mesa-fundador-final-placar.md` | Borda 2A escolhida; nomes Presidente/Madrinha/Sócio, estrela em lacre, "Fundado em 2026" na madeira; rótulo do placar em ouro claro; animação completa; folha final sem publicar. |
+| `98-noite-da-fundacao-publicar-moldura.md` | Mesa aprovada e renomeada "Noite da Fundação"; Vale/rodadas no placar; publicar; passo 3: 2 opções de moldura sem publicar. |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

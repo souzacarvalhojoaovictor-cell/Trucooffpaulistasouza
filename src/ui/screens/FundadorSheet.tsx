@@ -95,7 +95,24 @@ function PlacarDemo() {
   }, []);
   return (
     <div className="screen game" style={{ padding: 16 }}>
-      <Scoreboard board="board:fundador" us={us} them={11} usName="Fundadores" themName="Eles" usCls="team-fundador" />
+      <Scoreboard
+        board="board:fundador"
+        us={us}
+        them={11}
+        usName="Fundadores"
+        themName="Eles"
+        usCls="team-fundador"
+        mid={
+          <>
+            <div className="hand-value v1">Vale 1</div>
+            <div className="round-dots" aria-label="Rodadas">
+              <i className="dot won" />
+              <i className="dot" />
+              <i className="dot" />
+            </div>
+          </>
+        }
+      />
     </div>
   );
 }

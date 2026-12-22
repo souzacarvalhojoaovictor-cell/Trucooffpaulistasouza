@@ -1504,9 +1504,9 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
   filter: drop-shadow(0 0.8px 0 rgba(58, 36, 6, 0.85)) drop-shadow(0 0 1.5px rgba(58, 36, 6, 0.45));
 }
 .bd-fundador .score small.team-fundador::after { background: #f6d468; }
-.bd-fundador .score-mid { padding-top: 7px; }
+.bd-fundador .score-mid { padding-top: 11px; }
 
-/* ------------------------------------------------- pedido 97: mesa "Céu do Clube" (constelação + madeira celestial) */
+/* ------------------------------------------------- pedido 97: mesa "Noite da Fundação" (constelação + madeira celestial) */
 .felt:has(.fundador-table.sky) { border-width: 0; border-radius: 34px; box-shadow: 0 0 0 1px #000, 0 10px 24px rgba(0, 0, 0, 0.6); }
 .fundador-table.sky .fsky { position: absolute; left: 18px; top: 18px; width: calc(100% - 36px); height: calc(100% - 36px); border-radius: 6px; pointer-events: none; }
 .fundador-table.sky .fsky-frame { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; overflow: visible; }
