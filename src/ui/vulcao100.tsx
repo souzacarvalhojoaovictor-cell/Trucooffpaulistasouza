@@ -66,8 +66,8 @@ function cracks(seed: number, cols: number, rows: number, x0: number, y0: number
 }
 
 const NET = cracks(100, 5, 6, -10, -10, W + 20, H + 20);
-// rio de lava: atravessa a mesa na diagonal, sinuoso
-const RIVER = 'M-20 120 C60 140 90 210 150 230 S230 250 260 320 S330 420 420 440';
+// rio de lava (pedido 105): contorna o canto de baixo, longe do centro onde caem as cartas jogadas
+const RIVER = 'M-20 300 C30 310 60 350 80 390 S120 450 170 470 S240 500 250 530';
 
 function rockDefs(seed: number) {
   return `<filter id="rock" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
@@ -90,24 +90,29 @@ function baseA(pw: number, ph: number) {
 <rect width="${W}" height="${H}" fill="url(#bg)"/>
 <rect width="${W}" height="${H}" fill="#fff" filter="url(#rock)" opacity="0.85"/>
 <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-<g stroke="#ff4a00" stroke-width="9" opacity="0.35" filter="url(#glow)">${net}</g>
+<g stroke="#ff4a00" stroke-width="8" opacity="0.16" filter="url(#glow)">${net}</g>
 <g stroke="#120806" stroke-width="5">${net}</g>
-<g stroke="#c22a00" stroke-width="2.6">${net}</g>
-<g stroke="#ffb347" stroke-width="0.9" opacity="0.85">${net}</g>
-<path d="${RIVER}" stroke="#ff5a00" stroke-width="34" opacity="0.4" filter="url(#glow)"/>
-<path d="${RIVER}" stroke="#140806" stroke-width="22"/>
-<path d="${RIVER}" stroke="#d63500" stroke-width="15"/>
-<path d="${RIVER}" stroke="#ff8a1e" stroke-width="8" filter="url(#glow2)"/>
-<path d="${RIVER}" stroke="#ffe08a" stroke-width="2.4" opacity="0.9"/>
+<g stroke="#8a2200" stroke-width="2.2">${net}</g>
+<g stroke="#ffb347" stroke-width="0.7" opacity="0.4">${net}</g>
+<path d="${RIVER}" stroke="#ff5a00" stroke-width="26" opacity="0.2" filter="url(#glow)"/>
+<path d="${RIVER}" stroke="#140806" stroke-width="18"/>
+<path d="${RIVER}" stroke="#a02800" stroke-width="12"/>
+<path d="${RIVER}" stroke="#e0661a" stroke-width="5" opacity="0.75" filter="url(#glow2)"/>
+<path d="${RIVER}" stroke="#ffd27a" stroke-width="1.6" opacity="0.6"/>
 </g>
+<radialGradient id="ctr" cx="50%" cy="48%" r="38%"><stop offset="0" stop-color="#000" stop-opacity="0.5"/><stop offset="0.7" stop-color="#000" stop-opacity="0.25"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<rect width="${W}" height="${H}" fill="url(#ctr)"/>
 <rect width="${W}" height="${H}" fill="url(#vig)"/></svg>`;
 }
 /** brilho quente pré-desfocado de metade das rachaduras (2 camadas que pulsam em ondas alternadas) */
 function hotA(pw: number, ph: number, part: number) {
   const net = NET.filter((c) => c.k % 2 === part).map((c) => `<path d="${c.d}"/>`).join('');
-  return `${svgOpen(pw, ph)}<defs><filter id="g" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.5"/></filter></defs>
-<g fill="none" stroke-linecap="round" filter="url(#g)"><g stroke="#ff7a10" stroke-width="7">${net}</g><g stroke="#ffd27a" stroke-width="2">${net}</g>
-${part === 0 ? `<path d="${RIVER}" stroke="#ffcf6a" stroke-width="10"/>` : `<path d="${RIVER}" stroke="#ff9a2a" stroke-width="18" opacity="0.7"/>`}</g></svg>`;
+  // pedido 105: brilho mais baixo e apagado no centro (onde caem as cartas jogadas)
+  return `${svgOpen(pw, ph)}<defs><filter id="g" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+<radialGradient id="mk" cx="50%" cy="48%" r="45%"><stop offset="0.35" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient>
+<mask id="m"><rect width="${W}" height="${H}" fill="url(#mk)"/></mask></defs>
+<g mask="url(#m)"><g fill="none" stroke-linecap="round" filter="url(#g)" opacity="0.6"><g stroke="#e8600a" stroke-width="5">${net}</g><g stroke="#ffc46a" stroke-width="1.4">${net}</g>
+${part === 0 ? `<path d="${RIVER}" stroke="#ffb04a" stroke-width="7"/>` : `<path d="${RIVER}" stroke="#ff8a2a" stroke-width="12" opacity="0.6"/>`}</g></g></svg>`;
 }
 
 function Embers({ n, from }: { n: number; from: 'all' | 'center' }) {

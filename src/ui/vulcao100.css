@@ -7,8 +7,8 @@
 .v100-hot { will-change: opacity; mix-blend-mode: screen; }
 .v100-hot.h0 { animation: v100-breathe 3.4s ease-in-out infinite; }
 .v100-hot.h1 { animation: v100-breathe 3.4s -1.7s ease-in-out infinite; }
-@keyframes v100-breathe { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
-.v100-heat { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 105%, rgba(255, 110, 20, 0.35), transparent 55%); animation: v100-heat 4s ease-in-out infinite; }
+@keyframes v100-breathe { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.75; } }
+.v100-heat { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 105%, rgba(255, 110, 20, 0.18), transparent 50%); animation: v100-heat 4s ease-in-out infinite; }
 @keyframes v100-heat { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
 /* B: crosta girando devagar sobre a lava, brilho pulsando, bolhas */
 .v100-pool { position: absolute; left: 50%; top: 50%; border-radius: 50%; }
