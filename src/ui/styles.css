@@ -2134,13 +2134,22 @@ input[type='range'] {
   width: 66px;
   aspect-ratio: 5 / 7;
 }
-.pv-stack > * {
+/* pedido 107: .pv-stack > .card (versos míticos têm position: relative e empilhavam em coluna) */
+.pv-stack > .card {
   position: absolute;
   inset: 0;
+}
+/* pedido 107: a vira fica deitada por baixo do monte, como na mesa do jogo */
+.pv-deck {
+  gap: 0;
+}
+.pv-stack {
+  z-index: 1;
 }
 .pv-vira-card {
   width: 66px;
   transform: rotate(90deg);
+  margin-left: -30px;
 }
 .modal-actions.wrap {
   flex-wrap: wrap;

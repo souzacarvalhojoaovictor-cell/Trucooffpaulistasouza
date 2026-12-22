@@ -1605,3 +1605,18 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
   animation: fund-star-tw 2.8s ease-in-out infinite;
 }
 @keyframes fund-star-tw { 0%, 100% { opacity: 0.35; transform: scale(0.6); } 50% { opacity: 1; transform: scale(1); } }
+
+/* ================================================================ pedido 107: correções */
+/* miniatura da Noite da Fundação: só o céu (sem pedaços da moldura por cima das cartas) */
+.table-thumb .fundador-table.sky .fsky-frame { display: none; }
+.table-thumb .fundador-table.sky .fsky { left: 0; top: 0; width: 100%; height: 100%; border-radius: 0; }
+/* prévia da mesa: a constelação pisca (como na abertura) */
+.preview-table .fsky-seal .fsky-lines { animation: fsky-pv-l 3.2s ease-in-out infinite; }
+.preview-table .fsky-seal .fsky-stars { animation: fsky-pv-s 3.2s ease-in-out infinite; }
+@keyframes fsky-pv-l { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.85; } }
+@keyframes fsky-pv-s { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+.reduced-fx .preview-table .fsky-seal :is(.fsky-lines, .fsky-stars) { animation: none; }
+/* manilha do Fundador: fitas, lacre e brilho centralizados; a fita horizontal cruza de borda a borda */
+.zap-scene.zs-fundador-m { --cx: 50% !important; --cy: 50% !important; }
+.zs-fundador-m .zf-ribbon.h { left: 0; width: 100%; margin-left: 0; }
+.zs-fundador-m .zf-ribbon.v { top: 0; height: 100%; margin-top: 0; }
