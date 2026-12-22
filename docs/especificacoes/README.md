@@ -109,6 +109,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `101-hotfix-iphone-mesa-layout-placar.md` | Hotfix iPhone: selo/animação visíveis por padrão (sem contain/transform em SVG), mesa respeita a madeira, cartas jogadas no centro, placar com brasão sobre o Vale, área do jogador compacta |
 | `102-kit-fundador-abertura-cartas-identidade.md` | Abertura única da constelação (mesa livre), cartas do kit sem lacre, identidade única céu + ata (folha antes×depois) |
 | `103-abertura-online-e-ajustes-leves-fundador.md` | Abertura da constelação antes da 1ª distribuição (online sincronizado pelo dono); item 3 recusado → ajustes leves (verso sem borda branca, estrelinhas, flâmula lacre) |
+| `104-abertura-primeira-dama-rosa.md` | Publicar ajustes 103; abertura da Primeira Dama "Rosa que floresce" (uma vez, antes da 1ª distribuição); folha do Vulcão |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

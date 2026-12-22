@@ -1,12 +1,13 @@
 # Estado do projeto
 
-Versão no ar: **v1.38.3** (main). Site: GitHub Pages do repositório.
+Versão no ar: **v1.38.4** (main). Site: GitHub Pages do repositório.
 
 ## Prioridades (pedidos 89–95, nesta ordem)
 0. **Kit Fundador (pedidos 102/103):** abertura única da constelação ANTES da 1ª distribuição (v1.38.3:
    `openingMs` no MatchController; no online o dono decide e publica `opening`; ninguém age). Cartas sem lacre (v1.38.2).
    Identidade "tudo céu" RECUSADA (ramo descartado). No lugar: ajustes leves — verso sem borda branca (borda de ouro),
-   2–3 estrelinhas douradas no verso/placar/faixas dos gritos, flâmula do truco em vermelho-lacre → folha antes×depois.
+   2–3 estrelinhas douradas no verso/placar/faixas dos gritos, flâmula do truco em vermelho-lacre — PUBLICADO v1.38.4.
+   Próximo: pedido 104 (abertura da Primeira Dama "Rosa que floresce", folha de 4 quadros) e depois folha do Vulcão.
 0b. **Hotfix v1.38.1 (pedido 101):** estado padrão visível (selo completo; traço por stroke-dashoffset em <path>
    pathLength=1; sem contain:strict; transform-origin 0 0 em vez de fill-box); `tableLayout(W,H,n,edge)` desconta a
    madeira de 20px da Noite da Fundação; selo GRANDE e centralizado atrás de tudo, remonta a cada mão (`handKey`):
