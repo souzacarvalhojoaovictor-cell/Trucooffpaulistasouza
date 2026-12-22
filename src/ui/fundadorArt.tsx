@@ -243,6 +243,15 @@ export function FundadorBack() {
       ].map(([x, y, d], i) => (
         <circle key={'du' + i} className="fdb-dust" cx={x} cy={y} r=".7" fill="#fff6d0" style={{ animationDelay: `${d}s` }} />
       ))}
+      {/* pedido 103: sem a borda branca da carta — o filete de ouro externo é a borda; 3 estrelinhas ligam a ata ao céu */}
+      <rect x=".7" y=".7" width="98.6" height="138.6" rx="6" fill="none" stroke={`url(#${u('g')})`} strokeWidth="1.4" />
+      {[
+        [15.5, 40, 1.5],
+        [84.5, 40, 1.2],
+        [16, 110, 1.2],
+      ].map(([x, y, r], i) => (
+        <path key={'st' + i} d={`M${x} ${y - r * 2} L${x + r * 0.45} ${y - r * 0.45} L${x + r * 2} ${y} L${x + r * 0.45} ${y + r * 0.45} L${x} ${y + r * 2} L${x - r * 0.45} ${y + r * 0.45} L${x - r * 2} ${y} L${x - r * 0.45} ${y - r * 0.45} Z`} fill={FUND.gold} stroke={FUND.goldLo} strokeWidth=".2" />
+      ))}
       {/* brilho percorrendo o ouro */}
       <g clipPath={`url(#${u('gold')})`}>
         <rect className="fdb-shine" x="-40" y="-10" width="22" height="160" fill={`url(#${u('s')})`} transform="rotate(18 50 70)" style={{ mixBlendMode: 'screen' }} />

@@ -1006,7 +1006,8 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
   width: 14cqmin;
   height: 9cqmin;
   margin-left: -7cqmin;
-  background: linear-gradient(90deg, #0b5d3b, #1f9a63 50%, #0b5d3b);
+  /* pedido 103: flâmula em vermelho-lacre (era verde) */
+  background: linear-gradient(90deg, #6a0614, #c3223e 50%, #6a0614);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
   transform-origin: 50% 0;
   transform: scaleY(0);
@@ -1576,3 +1577,31 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 @keyframes fo-wax { 50% { transform: scale(1.1); opacity: 0.92; } }
 .reduced-fx .fund-orbit :is(.fo-seg, .fo-node, .fo-halo, .fo-dust, .fo-wax) { animation: none; }
 .reduced-fx .fund-orbit .fo-seg { stroke-dashoffset: 0; opacity: 1; }
+
+/* ================================================= pedido 103: ajustes leves do kit Fundador
+   (o céu é o fundo, a ata é o objeto: pergaminho/creme mantido)
+   1. verso sem a borda branca da carta: a borda é o próprio desenho (filete de ouro) */
+.card-css-back:has(> .bk-fundador) { padding: 0; background: #0a1024; }
+.card-css-back > .card-css-inner.bk-fundador { border-radius: inherit; overflow: hidden; }
+/* 2. ligação discreta com o céu: 2–3 estrelinhas douradas nos cantos / no filete dos pergaminhos */
+.bd-fundador .score {
+  background:
+    radial-gradient(circle at 7px 6px, #fff6d0 0 1.1px, rgba(214, 178, 94, 0.95) 1.8px, transparent 3px),
+    radial-gradient(circle at calc(100% - 7px) 6px, #fff6d0 0 0.9px, rgba(214, 178, 94, 0.9) 1.5px, transparent 2.6px),
+    radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), #fff6d0 0 0.9px, rgba(214, 178, 94, 0.9) 1.5px, transparent 2.6px),
+    linear-gradient(180deg, #f6edd4, #e6d3a0);
+}
+.fs-paper, .fs-strip, .fs-banner { position: absolute; }
+:is(.fs-paper, .fs-strip)::before, .fs-banner::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(circle at 5% 18%, #fff6d0 0 0.25cqmin, #d1aa55 0.5cqmin, transparent 0.9cqmin),
+    radial-gradient(circle at 95% 18%, #fff6d0 0 0.2cqmin, #d1aa55 0.42cqmin, transparent 0.8cqmin),
+    radial-gradient(circle at 93% 82%, #fff6d0 0 0.2cqmin, #d1aa55 0.42cqmin, transparent 0.8cqmin);
+}
+:is(.fs-paper, .fs-strip, .fs-banner)::after {
+  content: ''; position: absolute; left: 5%; top: 18%; width: 2.4cqmin; height: 2.4cqmin; margin: -1.2cqmin 0 0 -1.2cqmin; pointer-events: none;
+  background: #f0d98c; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation: fund-star-tw 2.8s ease-in-out infinite;
+}
+@keyframes fund-star-tw { 0%, 100% { opacity: 0.35; transform: scale(0.6); } 50% { opacity: 1; transform: scale(1); } }
