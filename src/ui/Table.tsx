@@ -35,7 +35,15 @@ import { CardBack, CardView } from './CardView';
 import { DozeEdges, TrucoBanner } from './TrucoBanner';
 import { Scoreboard } from './Scoreboard';
 import { SignalChip, SignalIcon } from './SignalIcon';
-import { tableLayout } from './tableLayout';
+import { skyFit, tableLayout, type SkyFit, type TableLayout } from './tableLayout';
+
+// o cálculo da área livre só refaz quando muda o tamanho da mesa, o modo ou a cadeira
+let skyMemo: { k: string; v: SkyFit | null } | null = null;
+function skyFitMemo(lay: TableLayout, w: number, h: number, n: number, me: number) {
+  const k = `${w}x${h}:${n}:${me}`;
+  if (!skyMemo || skyMemo.k !== k) skyMemo = { k, v: skyFit(lay, w, h) };
+  return skyMemo.v;
+}
 import { styleText } from '../state/ghost';
 import { ChipIcon } from './design';
 import { Avatar, Modal, PlayerName, RankBadge, teamCls, TitleBadge } from './common';
@@ -303,6 +311,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const lay0 = tableLayout(feltSize.w, feltSize.h, n);
   const rot = <T,>(a: T[]) => a.map((_, s) => a[(s - me + n) % n]);
   const lay = me === 0 ? lay0 : { ...lay0, seats: rot(lay0.seats), side: rot(lay0.side), played: rot(lay0.played) };
+  // pedido 99: selo da Mesa do Fundador na área livre deste modo (nunca embaixo de lugar, carta ou monte)
+  const skyFitV = tableItem?.fx === 'tb-fundador' ? skyFitMemo(lay, feltSize.w, feltSize.h, n, me) : undefined;
   // centro de cada lugar em % do feltro (para as cartas voando na distribuição)
   const pos = lay.seats.map((b, s) =>
     s === me ? { x: 50, y: 104 } : { x: ((b.x + b.w / 2) / feltSize.w) * 100, y: ((b.y + lay.avatar / 2) / feltSize.h) * 100 },
@@ -583,7 +593,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       {/* mesa */}
       <div ref={feltRef} className={`felt ${feltShake ? `mfx-shake-${feltShake}` : ''} ${tableItem?.fx ?? ''} ${lay.compact ? 'compact' : ''}`}>
         <div className="felt-light" aria-hidden />
-        <TableFx fx={tableItem?.fx} />
+        <TableFx fx={tableItem?.fx} fit={skyFitV} />
         {matchFx === 'dama' && <DamaPetalRain />}
         {matchFx === 'fundador' && <FundadorEntrance />}
         {players.map((p) => {

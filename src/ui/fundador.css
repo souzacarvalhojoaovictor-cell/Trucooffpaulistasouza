@@ -1508,33 +1508,38 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 
 /* ------------------------------------------------- pedido 97: mesa "Noite da Fundação" (constelação + madeira celestial) */
 .felt:has(.fundador-table.sky) { border-width: 0; border-radius: 34px; box-shadow: 0 0 0 1px #000, 0 10px 24px rgba(0, 0, 0, 0.6); }
+.fundador-table.sky .fsky-root { position: absolute; inset: 0; }
 .fundador-table.sky .fsky { position: absolute; left: 18px; top: 18px; width: calc(100% - 36px); height: calc(100% - 36px); border-radius: 6px; pointer-events: none; }
-.fundador-table.sky .fsky-frame { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; overflow: visible; }
-/* ciclo de 16 s: traça (≈5,4 s), fica aceso, esmaece no fim e recomeça */
-.fsky .fsky-seg { stroke-dasharray: 1; stroke-dashoffset: 1; animation: fsky-draw 16s linear infinite both; }
-@keyframes fsky-draw { 0% { stroke-dashoffset: 1; opacity: 1; } 2.2% { stroke-dashoffset: 0; } 86% { stroke-dashoffset: 0; opacity: 0.9; } 96%, 100% { stroke-dashoffset: 0; opacity: 0.18; } }
-.fsky .fsky-node { transform-box: fill-box; transform-origin: center; opacity: 0.22; animation: fsky-node 16s ease-out infinite both; }
+/* pedido 99: camadas animadas isoladas (não repintam a mesa) */
+.fundador-table.sky :is(.fsky-live, .fsky-seal, .fsky-flares) { will-change: transform; contain: strict; }
+.fundador-table.sky .fsky-seal, .fundador-table.sky .fsky-halo { position: absolute; overflow: visible; pointer-events: none; }
+.fundador-table.sky .fsky-seal { contain: layout style; }
+.fundador-table.sky .fsky-halo { will-change: opacity; }
+.fundador-table.sky .fsky-frame { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.fundador-table.sky :is(.fsky-wood, .fsky-flares) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fsky-glint { position: absolute; width: 70px; height: 5px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(255, 248, 220, 0.95), rgba(255, 248, 220, 0) 70%); opacity: 0; will-change: transform, opacity; animation: fsky-gh 9s linear infinite; }
+.fsky-glint.v { width: 5px; height: 70px; animation-name: fsky-gv; }
+@keyframes fsky-gh { 0% { opacity: 0; transform: translateX(0); } 2% { opacity: 0.9; } 23% { opacity: 0.9; } 25%, 100% { opacity: 0; transform: translateX(var(--d)); } }
+@keyframes fsky-gv { 0% { opacity: 0; transform: translateY(0); } 2% { opacity: 0.9; } 23% { opacity: 0.9; } 25%, 100% { opacity: 0; transform: translateY(var(--d)); } }
+.fsky-seal .fsky-seg { transform-box: fill-box; transform-origin: left center; transform: scaleX(0); animation: fsky-draw 16s linear infinite both; }
+@keyframes fsky-draw { 0% { transform: scaleX(0); opacity: 1; } 2.2% { transform: scaleX(1); } 86% { transform: scaleX(1); opacity: 0.9; } 96%, 100% { transform: scaleX(1); opacity: 0.18; } }
+.fsky-seal .fsky-node { transform-box: fill-box; transform-origin: center; opacity: 0.22; animation: fsky-node 16s ease-out infinite both; }
 @keyframes fsky-node { 0% { opacity: 0.22; transform: scale(0.5); } 1.6% { opacity: 1; transform: scale(1.7); } 4% { transform: scale(1); } 86% { opacity: 1; transform: scale(1); } 96%, 100% { opacity: 0.22; transform: scale(0.6); } }
-.fsky .fsky-node.hero { animation-name: fsky-hero; }
+.fsky-seal .fsky-node.hero { animation-name: fsky-hero; }
 @keyframes fsky-hero { 0% { opacity: 0.25; transform: scale(0.5); } 1.6% { opacity: 1; transform: scale(1.9); } 4% { transform: scale(1); } 40% { transform: scale(1.12); } 45% { transform: scale(1); } 86% { opacity: 1; } 96%, 100% { opacity: 0.25; transform: scale(0.6); } }
-.fsky .fsky-name { opacity: 0; animation: fsky-name 16s ease-out infinite both; }
+.fsky-seal .fsky-name { opacity: 0; animation: fsky-name 16s ease-out infinite both; }
 @keyframes fsky-name { 0% { opacity: 0; } 5% { opacity: 0.9; } 86% { opacity: 0.9; } 94%, 100% { opacity: 0; } }
 /* quando o selo fecha, as linhas brilham e assentam num halo suave */
-.fsky .fsky-halo { opacity: 0; animation: fsky-halo 16s ease-out infinite both; }
+.fundador-table.sky .fsky-halo { opacity: 0; animation: fsky-halo 16s ease-out infinite both; }
 @keyframes fsky-halo { 0% { opacity: 0; } 2% { opacity: 0.55; } 10% { opacity: 0.16; } 50% { opacity: 0.16; } 62%, 100% { opacity: 0; } }
 .fsky .fsky-tw { animation: fsky-tw 4.5s ease-in-out infinite; }
 @keyframes fsky-tw { 50% { opacity: 0.2; } }
 .fsky .fsky-shoot { opacity: 0; transform-box: view-box; animation: fsky-shoot 11s ease-out infinite 3s; }
 @keyframes fsky-shoot { 0%, 88% { opacity: 0; transform: translate(40px, -18px); } 91% { opacity: 0.9; } 96% { opacity: 0; transform: translate(-50px, 22px); } 100% { opacity: 0; } }
 /* borda: estrelinhas piscando e a luz correndo no filete de ouro */
-.fsky-frame .fsky-btw { animation: fsky-btw 4s ease-in-out infinite; }
-@keyframes fsky-btw { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
-.fsky-frame .fsky-flare { opacity: 0; animation: fsky-flare 4s ease-in-out infinite; }
+.fsky-flares .fsky-flare { opacity: 0; animation: fsky-flare 4s ease-in-out infinite; }
 @keyframes fsky-flare { 0%, 70%, 100% { opacity: 0; } 82% { opacity: 1; } }
-.fsky-frame .fsky-sweep { animation: fsky-sweep 9s linear infinite; opacity: 0.85; }
-@keyframes fsky-sweep { from { stroke-dashoffset: 0; } to { stroke-dashoffset: calc(-1px * var(--per)); } }
-.reduced-fx .fsky :is(.fsky-seg, .fsky-node, .fsky-name, .fsky-halo, .fsky-tw, .fsky-shoot),
-.reduced-fx .fsky-frame :is(.fsky-btw, .fsky-flare, .fsky-sweep) { animation: none; }
-.reduced-fx .fsky .fsky-seg { stroke-dashoffset: 0; }
-.reduced-fx .fsky :is(.fsky-node, .fsky-name) { opacity: 1; }
-.reduced-fx .fsky-frame .fsky-sweep, .reduced-fx .fsky .fsky-shoot { display: none; }
+.reduced-fx .fundador-table.sky :is(.fsky-seg, .fsky-node, .fsky-name, .fsky-halo, .fsky-tw, .fsky-shoot, .fsky-flare, .fsky-glint) { animation: none; }
+.reduced-fx .fundador-table.sky .fsky-seg { transform: none; }
+.reduced-fx .fundador-table.sky :is(.fsky-node, .fsky-name) { opacity: 1; }
+.reduced-fx .fundador-table.sky :is(.fsky-glint, .fsky-shoot, .fsky-flare) { display: none; }

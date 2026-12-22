@@ -289,19 +289,19 @@
   width: 70%;
   aspect-ratio: 1;
   border-radius: 50%;
-  filter: blur(22px);
+  /* pedido 99: sem blur vivo sob animação (pesado no iPhone); o degradê já é macio */
   opacity: 0.55;
   animation: ld-drift 14s ease-in-out infinite alternate;
 }
 .tbfx.lendarios .ld-neb.a {
   left: -12%;
   top: -10%;
-  background: radial-gradient(circle, rgba(255, 59, 92, 0.7), transparent 65%);
+  background: radial-gradient(circle, rgba(255, 59, 92, 0.55), rgba(255, 59, 92, 0.2) 35%, transparent 70%);
 }
 .tbfx.lendarios .ld-neb.b {
   right: -14%;
   bottom: -16%;
-  background: radial-gradient(circle, rgba(255, 215, 106, 0.55), transparent 65%);
+  background: radial-gradient(circle, rgba(255, 215, 106, 0.42), rgba(255, 215, 106, 0.15) 35%, transparent 70%);
   animation-delay: -7s;
 }
 @keyframes ld-drift {

@@ -152,3 +152,49 @@ export function tableLayout(W: number, H: number, n: number): TableLayout {
 export function overlaps(a: Box, b: Box) {
   return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 }
+
+/** Pedido 99: caixa do selo da Mesa do Fundador (centro = estrela de baixo da coroa; unidades do desenho). */
+export const SKY_SEAL = { labels: { x0: -94, x1: 112, y0: -94, y1: 138 }, plain: { x0: -86, x1: 86, y0: -94, y1: 138 } };
+export interface SkyFit {
+  /** centro do selo em px do feltro */
+  x: number;
+  y: number;
+  scale: number;
+  labels: boolean;
+}
+
+/** Maior lugar livre para o selo da constelação: sem passar por baixo de avatar, nome, cartas na mão, cartas jogadas
+ *  nem do monte, e dentro da borda de madeira. Se não couber com os nomes (Presidente/Madrinha/Sócio) num tamanho
+ *  legível, vai sem eles; se nem assim couber, null (o selo não aparece naquele modo). */
+export function skyFit(lay: TableLayout, W: number, H: number, band = 20): SkyFit | null {
+  const M = 7;
+  const obs: Box[] = [];
+  for (const b of lay.seats) if (b.w > 0) obs.push(b);
+  for (const p of lay.played) obs.push({ x: p.x - lay.cardW / 2 - 4, y: p.y - lay.cardH / 2 - 4, w: lay.cardW + 8, h: lay.cardH + 8 });
+  obs.push(lay.deck);
+  const grow = obs.map((b) => ({ x: b.x - M, y: b.y - M, w: b.w + 2 * M, h: b.h + 2 * M }));
+  const x0 = band + 4;
+  const y0 = band + 4;
+  const x1 = W - band - 4;
+  const y1 = H - band - 4;
+  const fit = (bb: { x0: number; x1: number; y0: number; y1: number }, min: number) => {
+    for (let s = 1; s >= min; s -= 0.02) {
+      const w = (bb.x1 - bb.x0) * s;
+      const h = (bb.y1 - bb.y0) * s;
+      let best: { x: number; y: number; d: number } | null = null;
+      for (let y = y0; y + h <= y1; y += 4)
+        for (let x = x0; x + w <= x1; x += 4) {
+          const r = { x, y, w, h };
+          if (grow.some((o) => overlaps(r, o))) continue;
+          const d = (x + w / 2 - W / 2) ** 2 + (y + h / 2 - H / 2) ** 2;
+          if (!best || d < best.d) best = { x, y, d };
+        }
+      if (best) return { x: best.x - bb.x0 * s, y: best.y - bb.y0 * s, scale: s };
+    }
+    return null;
+  };
+  const L = fit(SKY_SEAL.labels, 0.7);
+  if (L) return { ...L, labels: true };
+  const P = fit(SKY_SEAL.plain, 0.3);
+  return P ? { ...P, labels: false } : null;
+}

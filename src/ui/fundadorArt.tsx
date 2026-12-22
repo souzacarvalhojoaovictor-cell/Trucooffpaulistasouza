@@ -6,6 +6,7 @@
  * Animações só com transform/opacity/stroke-dashoffset.
  */
 import { FundadorSky } from './fundadorSky';
+import type { SkyFit } from './tableLayout';
 import { useId } from 'react';
 
 export const FUND = { night: '#0a1024', night2: '#16204a', gold: '#d1aa55', goldHi: '#f0d98c', goldLo: '#7a5a1e', wax: '#a3122c', waxHi: '#e0314d', waxLo: '#5a0614' };
@@ -278,10 +279,10 @@ function WaxSealInner({ uid }: { uid: string }) {
 }
 
 /** Mesa "Noite da Fundação" (pedidos 95–97): constelação do selo no centro e moldura de madeira celestial. */
-export function FundadorTableFx() {
+export function FundadorTableFx({ fit }: { fit?: SkyFit | null }) {
   return (
     <div className="tbfx fundador-table sky" aria-hidden>
-      <FundadorSky />
+      <FundadorSky fit={fit} />
     </div>
   );
 }
