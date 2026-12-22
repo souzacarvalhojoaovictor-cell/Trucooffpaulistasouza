@@ -13,8 +13,8 @@
 @keyframes l106-core { 0%, 100% { opacity: 0.6; transform: translate(-50%, -50%) scale(0.94); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } }
 /* B: cortinas ondulando (deslizam, esticam e respiram), cada uma num ritmo */
 .l106-curtain { position: absolute; left: -15%; top: 0; width: 130%; height: 100%; display: block; mix-blend-mode: screen; transform-origin: 50% 85%; will-change: transform, opacity; }
-.l106-curtain.c1 { animation: l106-wave1 22s ease-in-out infinite alternate; opacity: 0.55; }
-.l106-curtain.c2 { animation: l106-wave2 28s ease-in-out infinite alternate; opacity: 0.4; }
-@keyframes l106-wave1 { 0% { transform: translateX(-3%) scaleY(0.96) skewX(-2deg); opacity: 0.4; } 100% { transform: translateX(3%) scaleY(1.04) skewX(2deg); opacity: 0.6; } }
-@keyframes l106-wave2 { 0% { transform: translateX(3%) scaleY(1.03) skewX(2deg); opacity: 0.45; } 100% { transform: translateX(-3%) scaleY(0.95) skewX(-2deg); opacity: 0.28; } }
+.l106-curtain.c1 { animation: l106-wave1 16s ease-in-out infinite alternate; opacity: 0.9; }
+.l106-curtain.c2 { animation: l106-wave2 20s ease-in-out infinite alternate; opacity: 0.7; }
+@keyframes l106-wave1 { 0% { transform: translateX(-3%) scaleY(0.95) skewX(-2deg); opacity: 0.72; } 100% { transform: translateX(3%) scaleY(1.05) skewX(2deg); opacity: 0.95; } }
+@keyframes l106-wave2 { 0% { transform: translateX(3%) scaleY(1.03) skewX(2deg); opacity: 0.75; } 100% { transform: translateX(-3%) scaleY(0.94) skewX(-3deg); opacity: 0.5; } }
 .reduced-fx .l106 :is(.l106-gal, .l106-core, .l106-curtain) { animation: none; }
