@@ -1573,3 +1573,48 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 @keyframes fo-wax { 50% { transform: scale(1.1); opacity: 0.92; } }
 .reduced-fx .fund-orbit :is(.fo-seg, .fo-node, .fo-halo, .fo-dust, .fo-wax) { animation: none; }
 .reduced-fx .fund-orbit .fo-seg { stroke-dashoffset: 0; opacity: 1; }
+
+/* ================================================= pedido 102: identidade única do kit Fundador
+   Base de TODOS os itens = céu noturno azul-meia-noite com estrelas (o mesmo da mesa e da moldura).
+   Por cima, sempre do mesmo jeito: tinta/filete de OURO, assinatura à pena em ouro e UM toque de LACRE vermelho. */
+:root {
+  --fund-stars:
+    radial-gradient(1.4px 1.4px at 12% 28%, #fff7d6 98%, transparent), radial-gradient(1px 1px at 27% 72%, #dfe6ff 98%, transparent),
+    radial-gradient(1.2px 1.2px at 44% 16%, #fff 98%, transparent), radial-gradient(1px 1px at 58% 66%, #dfe6ff 98%, transparent),
+    radial-gradient(1.6px 1.6px at 74% 32%, #fff3cf 98%, transparent), radial-gradient(1px 1px at 86% 80%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 93% 12%, #dfe6ff 98%, transparent), radial-gradient(1.2px 1.2px at 6% 86%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 36% 46%, #fff 98%, transparent), radial-gradient(1.3px 1.3px at 66% 90%, #fff3cf 98%, transparent);
+  --fund-sky: var(--fund-stars), radial-gradient(ellipse 60% 55% at 72% 22%, rgba(122, 24, 56, 0.35), transparent 70%),
+    radial-gradient(ellipse 70% 60% at 22% 82%, rgba(26, 74, 128, 0.35), transparent 70%), linear-gradient(180deg, #1d2a5c, #0a1024);
+}
+
+/* --- placar: caixas de céu com filete de ouro; números e nomes em tinta de ouro; lacre só na mão de 11 */
+.bd-fundador .score { background: var(--fund-sky); box-shadow: inset 0 0 0 1px rgba(214, 178, 94, 0.9), inset 0 0 0 2.5px #0a1024, inset 0 0 0 3.2px rgba(214, 178, 94, 0.45); }
+.bd-fundador .bd-deco { opacity: 0; }
+.bd-fundador .score b, .bd-fundador .score b.pop { -webkit-text-fill-color: #f6d77a !important; color: #f6d77a !important; text-shadow: 0 1px 0 #3a2406, 0 0 6px rgba(214, 178, 94, 0.45); }
+.bd-fundador .score small:not(.team-fundador) { color: #eadcb2 !important; }
+
+/* --- nome e time: tinta de ouro + estrela piscando (céu) + gota de lacre no fim, iguais nos dois */
+@keyframes fund-star-tw { 0%, 100% { opacity: 0; transform: scale(0.4) rotate(0); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
+.pname-text.nfx-fundador { position: relative; }
+.pname-text.nfx-fundador::before,
+.score small.team-fundador::before {
+  content: ''; position: absolute; right: -0.15em; top: -0.35em; width: 0.5em; height: 0.5em; pointer-events: none;
+  background: #fff6d0; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  -webkit-text-fill-color: initial; animation: fund-star-tw 2.6s ease-in-out infinite;
+}
+.score small.team-fundador::after {
+  position: static; display: inline-block; width: 0.34em; height: 0.34em; margin-left: 0.14em; vertical-align: 0.05em;
+  border-radius: 50% 50% 50% 0; transform: rotate(-45deg); clip-path: none; animation: none;
+  background: radial-gradient(circle at 35% 30%, #ff8a9a, #c3223e 45%, #6a0614); box-shadow: 0 0 0 0.04em #d1aa55;
+}
+
+/* --- gritos: o papel de ata vira céu (faixa, rolo e flâmula), palavra em ouro; fundo da cena = céu estrelado */
+.tbs-fund .fs-dim,
+.tbs-fund.fl3 .fs-dim,
+.tbs-fund.fl12 .fs-dim { background: var(--fund-stars), radial-gradient(ellipse at 50% 48%, rgba(29, 42, 92, 0.78), rgba(7, 11, 26, 0.9)); background-size: 220px 220px, 260px 260px, 180px 180px, 240px 240px, 300px 300px, 200px 200px, 280px 280px, 230px 230px, 210px 210px, 250px 250px, auto; }
+.fs-paper, .fs-strip, .fs-banner { background: var(--fund-sky); }
+.fs-paper { box-shadow: inset 0 0 0 0.8cqmin #0a1024, inset 0 0 0 1.2cqmin #d1aa55, 0 1.2cqmin 3cqmin rgba(0, 0, 0, 0.6); }
+.fs-banner { box-shadow: inset 0 0 0 0.5cqmin #d1aa55; }
+.fs-word, .tbs-fund.fl9 .fs-word { color: #f6d77a; text-shadow: 0 0.35cqmin 0 #6a4a0c, 0 0 2cqmin rgba(214, 178, 94, 0.55); }
+.fs-who { color: #eadcb2; }

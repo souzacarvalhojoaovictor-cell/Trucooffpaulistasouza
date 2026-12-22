@@ -4,7 +4,7 @@ Versão no ar: **v1.38.2** (main). Site: GitHub Pages do repositório.
 
 ## Prioridades (pedidos 89–95, nesta ordem)
 0. **Kit Fundador (pedido 102):** itens 1–2 PUBLICADOS na v1.38.2 (abertura única da constelação com a mesa livre —
-   `skyIntro` em Table.tsx, pausa os bots, `.felt.sky-intro`; cartas sem lacre). Item 3 (identidade única: céu
+   `skyIntro` em Table.tsx, pausa os bots, `.felt.sky-intro`; cartas sem lacre). Item 3 no ramo `pedido-102-identidade` (identidade única: céu
    noturno como base de verso, placar, nome, time e fundo dos gritos) — folha antes×depois, esperar aprovação.
 0b. **Hotfix v1.38.1 (pedido 101):** estado padrão visível (selo completo; traço por stroke-dashoffset em <path>
    pathLength=1; sem contain:strict; transform-origin 0 0 em vez de fill-box); `tableLayout(W,H,n,edge)` desconta a

@@ -114,9 +114,9 @@ export function FundadorBack() {
     <svg className="vk-back th-back fundador-back" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden>
       <defs>
         <radialGradient id={u('p')} cx="0.48" cy="0.42" r="0.85">
-          <stop offset="0" stopColor="#fbf2d6" />
-          <stop offset="0.6" stopColor="#ecd9a8" />
-          <stop offset="1" stopColor="#b8954e" />
+          <stop offset="0" stopColor="#26346e" />
+          <stop offset="0.6" stopColor="#141d45" />
+          <stop offset="1" stopColor="#080c20" />
         </radialGradient>
         <linearGradient id={u('g')} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor={FUND.goldHi} />
@@ -128,10 +128,9 @@ export function FundadorBack() {
           <stop offset="1" stopColor={FUND.night} />
         </linearGradient>
         <pattern id={u('t')} width="9" height="9" patternUnits="userSpaceOnUse">
-          <circle cx="1.5" cy="2" r=".35" fill="#7a5a28" opacity=".35" />
-          <circle cx="6" cy="5.5" r=".25" fill="#7a5a28" opacity=".3" />
-          <circle cx="3.5" cy="7.5" r=".3" fill="#fff" opacity=".4" />
-          <path d="M0 4.5 q2 -0.6 4 0" stroke="#8a6a38" strokeWidth=".15" opacity=".35" fill="none" />
+          <circle cx="1.5" cy="2" r=".3" fill="#fff7d6" opacity=".8" />
+          <circle cx="6" cy="5.5" r=".2" fill="#dfe6ff" opacity=".7" />
+          <circle cx="3.5" cy="7.5" r=".25" fill="#fff" opacity=".6" />
         </pattern>
         <linearGradient id={u('s')} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#fff" stopOpacity="0" />
@@ -159,10 +158,8 @@ export function FundadorBack() {
       <rect x="5.2" y="5.2" width="89.6" height="129.6" rx="4" fill="none" stroke={FUND.gold} strokeWidth=".4" strokeDasharray=".8 1.2" opacity=".8" />
       <rect x="8" y="8" width="84" height="124" rx="2" fill={`url(#${u('p')})`} />
       <rect x="8" y="8" width="84" height="124" rx="2" fill={`url(#${u('t')})`} />
-      {/* manchas do tempo */}
-      <ellipse cx="22" cy="118" rx="12" ry="7" fill="#a07a3a" opacity=".12" />
-      <ellipse cx="80" cy="30" rx="9" ry="12" fill="#a07a3a" opacity=".1" />
-      <rect x="8" y="8" width="84" height="124" rx="2" fill="none" stroke="#7a5a28" strokeWidth=".6" opacity=".6" />
+      {/* pedido 102: o papel da ata virou céu noturno com estrelas */}
+      <rect x="8" y="8" width="84" height="124" rx="2" fill="none" stroke={FUND.gold} strokeWidth=".6" opacity=".8" />
       {/* cantos de filigrana */}
       {[
         [10, 10, 1, 1],
@@ -187,16 +184,16 @@ export function FundadorBack() {
         <path d="M47.6 15.2 L50 12.6 L52.4 15.2 L50 17 Z" fill={FUND.wax} />
       </g>
       {/* cabeçalho */}
-      <text x="50" y="24" textAnchor="middle" fontSize="6.2" fontWeight="900" fill={FUND.night} fontFamily="Georgia, serif" letterSpacing="0.7">
+      <text x="50" y="24" textAnchor="middle" fontSize="6.2" fontWeight="900" fill={FUND.goldHi} fontFamily="Georgia, serif" letterSpacing="0.7">
         ATA DE FUNDAÇÃO
       </text>
-      <text x="50" y="31" textAnchor="middle" fontSize="3.6" fill="#5a4220" fontStyle="italic" fontFamily="Georgia, serif" letterSpacing="0.4">
+      <text x="50" y="31" textAnchor="middle" fontSize="3.6" fill="#d9c48a" fontStyle="italic" fontFamily="Georgia, serif" letterSpacing="0.4">
         Clube do Truco · Anno MMXXVI
       </text>
       <path d="M24 34 H44 M56 34 H76" stroke={`url(#${u('g')})`} strokeWidth=".8" />
       <path d="M50 31.8 L52.2 34 L50 36.2 L47.8 34 Z" fill={FUND.gold} />
       {/* linhas da ata manuscrita */}
-      <g stroke="#4a3a1e" strokeWidth=".45" opacity=".42" fill="none" strokeLinecap="round">
+      <g stroke={FUND.gold} strokeWidth=".4" opacity=".32" fill="none" strokeLinecap="round">
         {Array.from({ length: 8 }, (_, i) => (
           <path key={i} d={`M17 ${42 + i * 5} q3 -1.4 6 0 t6 0 t6 -0.4 t6 0.3 t6 0 t6 -0.2 t6 0 ${i % 3 === 2 ? '' : 't6 0 t6 0.2'}`} />
         ))}
@@ -209,7 +206,7 @@ export function FundadorBack() {
         <circle cx="50" cy="96" r="19.5" stroke={FUND.gold} strokeWidth=".6" />
       </g>
       {/* fitas e selo */}
-      <path d="M43 98 L36 125 L42 121 L46 127 L49 100 Z M57 98 L64 125 L58 121 L54 127 L51 100 Z" fill={FUND.night2} stroke={FUND.gold} strokeWidth=".6" />
+      <path d="M43 98 L36 125 L42 121 L46 127 L49 100 Z M57 98 L64 125 L58 121 L54 127 L51 100 Z" fill={FUND.wax} stroke={FUND.gold} strokeWidth=".6" />
       <g transform="translate(50 96) scale(0.3)">
         <WaxSealInner uid={uid} />
       </g>
@@ -217,18 +214,18 @@ export function FundadorBack() {
         <rect className="fdb-gloss" x="30" y="80" width="6" height="34" fill="#fff" opacity=".35" transform="rotate(25 50 96)" />
       </g>
       {/* assinaturas se desenhando */}
-      <g fill="none" stroke="#1d2a58" strokeWidth=".8" strokeLinecap="round" strokeLinejoin="round">
+      <g fill="none" stroke={FUND.goldHi} strokeWidth=".8" strokeLinecap="round" strokeLinejoin="round">
         <path className="fdb-sig a" pathLength={100} d="M14 86 c3 -6 5 -6 4 0 c-1 4 3 -6 6 -4 c2 1 -1 5 2 4 c3 -1 4 -5 6 -3 c1 2 0 3 3 1" />
         <path className="fdb-sig b" pathLength={100} d="M64 86 c2 -5 4 -7 5 -2 c0 4 -4 3 -2 0 c2 -3 5 -2 6 1 c1 2 3 -4 5 -2 c1 1 0 3 4 0" />
       </g>
-      <path d="M13 89 H37 M63 89 H87" stroke="#5a4220" strokeWidth=".35" opacity=".7" />
-      <text x="25" y="93" textAnchor="middle" fontSize="2.6" fill="#5a4220" fontFamily="Georgia, serif" fontStyle="italic">o Presidente</text>
-      <text x="75" y="93" textAnchor="middle" fontSize="2.6" fill="#5a4220" fontFamily="Georgia, serif" fontStyle="italic">o Secretário</text>
+      <path d="M13 89 H37 M63 89 H87" stroke={FUND.gold} strokeWidth=".35" opacity=".7" />
+      <text x="25" y="93" textAnchor="middle" fontSize="2.6" fill="#d9c48a" fontFamily="Georgia, serif" fontStyle="italic">o Presidente</text>
+      <text x="75" y="93" textAnchor="middle" fontSize="2.6" fill="#d9c48a" fontFamily="Georgia, serif" fontStyle="italic">o Secretário</text>
       {/* carimbo "edição beta" inteiro dentro do papel */}
       <g transform="translate(64 117) rotate(-10)" opacity=".75">
-        <rect x="-13" y="-4.2" width="26" height="8.4" rx="1.2" fill="none" stroke={FUND.wax} strokeWidth=".8" />
-        <rect x="-11.8" y="-3" width="23.6" height="6" rx=".8" fill="none" stroke={FUND.wax} strokeWidth=".3" />
-        <text x="0" y="1.3" textAnchor="middle" fontSize="3.4" fontWeight="900" fill={FUND.wax} fontFamily="Georgia, serif" textLength="20.5" lengthAdjust="spacingAndGlyphs">
+        <rect x="-13" y="-4.2" width="26" height="8.4" rx="1.2" fill="none" stroke={FUND.waxHi} strokeWidth=".8" />
+        <rect x="-11.8" y="-3" width="23.6" height="6" rx=".8" fill="none" stroke={FUND.waxHi} strokeWidth=".3" />
+        <text x="0" y="1.3" textAnchor="middle" fontSize="3.4" fontWeight="900" fill={FUND.waxHi} fontFamily="Georgia, serif" textLength="20.5" lengthAdjust="spacingAndGlyphs">
           EDIÇÃO BETA
         </text>
       </g>
