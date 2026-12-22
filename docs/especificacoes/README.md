@@ -105,6 +105,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `97-mesa-fundador-final-placar.md` | Borda 2A escolhida; nomes Presidente/Madrinha/Sócio, estrela em lacre, "Fundado em 2026" na madeira; rótulo do placar em ouro claro; animação completa; folha final sem publicar. |
 | `98-noite-da-fundacao-publicar-moldura.md` | Mesa aprovada e renomeada "Noite da Fundação"; Vale/rodadas no placar; publicar; passo 3: 2 opções de moldura sem publicar. |
 | `99-hotfix-desempenho-noite-da-fundacao.md` | Hotfix: mesa Noite da Fundação leve no iPhone (bitmap em cache, só transform/opacity) e selo na área livre de cada modo |
+| `100-moldura-aprovada-mesas-simples.md` | Moldura 3B aprovada e publicada; próximo: revisão das mesas simples (Vulcão primeiro), folha com 2 opções do centro |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.
