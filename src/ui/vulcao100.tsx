@@ -9,6 +9,7 @@
  */
 import type React from 'react';
 import { Bitmap, useSize } from './bitmap';
+import './vulcao100.css';
 
 const W = 400;
 const H = 500;
