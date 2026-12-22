@@ -1,0 +1,25 @@
+/* Pedido 100 — Vulcão: 2 conceitos do centro (só com localStorage truco-offline:vulc100 = A | B).
+   Camadas pesadas em bitmap (canvas); animação só com transform/opacity. */
+.v100 { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; z-index: 0; }
+.felt.tb-vulcao:has(.v100)::after { display: none; }
+.v100-layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* A: as rachaduras respiram em ondas alternadas */
+.v100-hot { will-change: opacity; mix-blend-mode: screen; }
+.v100-hot.h0 { animation: v100-breathe 3.4s ease-in-out infinite; }
+.v100-hot.h1 { animation: v100-breathe 3.4s -1.7s ease-in-out infinite; }
+@keyframes v100-breathe { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+.v100-heat { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 105%, rgba(255, 110, 20, 0.35), transparent 55%); animation: v100-heat 4s ease-in-out infinite; }
+@keyframes v100-heat { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+/* B: crosta girando devagar sobre a lava, brilho pulsando, bolhas */
+.v100-pool { position: absolute; left: 50%; top: 50%; border-radius: 50%; }
+.v100-poolglow { animation: v100-pool 3s ease-in-out infinite; will-change: opacity, transform; }
+@keyframes v100-pool { 0%, 100% { opacity: 0.75; transform: scale(0.97); } 50% { opacity: 1; transform: scale(1.03); } }
+.v100-crust { animation: v100-spin 90s linear infinite; will-change: transform; }
+@keyframes v100-spin { to { transform: rotate(360deg); } }
+.v100-bubbles i { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; border: 1.5px solid rgba(255, 230, 150, 0.9); background: radial-gradient(circle at 40% 35%, #fff4c0, #ff9a2a 60%, transparent 70%); opacity: 0; animation: v100-bubble 5.5s ease-out infinite; }
+@keyframes v100-bubble { 0%, 60% { opacity: 0; transform: scale(0.2); } 75% { opacity: 1; transform: scale(1); } 90% { opacity: 0.8; transform: scale(1.5); } 100% { opacity: 0; transform: scale(1.9); } }
+/* brasas subindo */
+.v100-ember { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #ffd27a; box-shadow: 0 0 4px #ff7a10; opacity: 0; animation: v100-ember 5s linear infinite; will-change: transform, opacity; }
+@keyframes v100-ember { 0% { opacity: 0; transform: translate(0, 0) scale(1); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), -140px) scale(0.3); } }
+.reduced-fx .v100 :is(.v100-hot, .v100-heat, .v100-poolglow, .v100-crust, .v100-bubbles i, .v100-ember) { animation: none; }
+.reduced-fx .v100 .v100-ember { display: none; }
