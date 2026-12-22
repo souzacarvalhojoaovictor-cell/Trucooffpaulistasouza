@@ -19,8 +19,8 @@ const rnd = (i: number, salt: number) => {
 /** pétalas que caem (posições em % da mesa; o grupo inteiro desce, gira em volta do centro e encolhe até ele) */
 const FALL = Array.from({ length: 27 }, (_, i) => ({
   g: i % 3,
-  x: 6 + rnd(i, 1) * 88,
-  y: 4 + rnd(i, 2) * 70,
+  x: 4 + rnd(i, 1) * 92,
+  y: 4 + rnd(i, 2) * 92,
   r: Math.round(rnd(i, 3) * 360),
   s: 0.8 + rnd(i, 4) * 0.7,
   spin: i % 2 ? 'a' : 'b',
@@ -74,38 +74,56 @@ export function DamaBloom({ lead }: { lead?: number }) {
       {/* 2–3. a rosa se forma e abre camada por camada; aberta, o nome */}
       {intro && (
         <div className="db-rose" style={d(5.0)}>
-          <i className="db-glow" style={d(1.9)} />
-          <svg viewBox="-72 -72 144 144">
-            <defs>
-              {/* sombreado pela distância do miolo (todas as camadas juntas dão a profundidade) */}
-              <radialGradient id={`dbp${uid}`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="66">
-                <stop offset="0" stopColor="#4a1222" />
-                <stop offset="0.3" stopColor="#8e3a4c" />
-                <stop offset="0.62" stopColor="#d88e8a" />
-                <stop offset="0.86" stopColor="#f6c6b0" />
-                <stop offset="1" stopColor="#ffe6d2" />
-              </radialGradient>
-              <linearGradient id={`dbe${uid}`} x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#ffe9c9" />
-                <stop offset="0.5" stopColor="#e0a77e" />
-                <stop offset="1" stopColor="#9a5a4a" />
-              </linearGradient>
-            </defs>
-            {RINGS.map((ring, k) => [ring, k] as const).reverse().map(([[r, n, rot], k]) => (
-              <g key={k} className={`db-ring r${k}`} style={d(1.5 + k * 0.32)}>
-                {Array.from({ length: n }, (_, i) => (
-                  <g key={i} transform={`rotate(${f1(rot + (i * 360) / n)})`}>
-                    <path d={petal(r)} fill={`url(#dbp${uid})`} stroke="#5a1a28" strokeOpacity=".55" strokeWidth=".7" />
-                    <path d={rim(r)} fill="none" stroke={`url(#dbe${uid})`} strokeWidth={k === 4 ? 1.6 : 1.2} strokeLinecap="round" />
-                  </g>
-                ))}
+          <div className="db-flower">
+            <i className="db-glow" style={d(1.9)} />
+            <svg viewBox="-72 -72 144 144">
+              <defs>
+                {/* ouro rosé metálico: sombra funda na base, corpo cobre-rosado, reflexo claro perto da borda */}
+                <linearGradient id={`dbp${uid}`} x1="0" y1="1" x2="0" y2="0">
+                  <stop offset="0" stopColor="#2a0610" />
+                  <stop offset="0.4" stopColor="#6a2232" />
+                  <stop offset="0.62" stopColor="#a5534a" />
+                  <stop offset="0.8" stopColor="#d4866c" />
+                  <stop offset="0.88" stopColor="#f6c4a8" />
+                  <stop offset="0.94" stopColor="#c27460" />
+                  <stop offset="1" stopColor="#843e30" />
+                </linearGradient>
+                {/* brilho lateral (metal): um lado escurece, o outro reflete */}
+                <linearGradient id={`dbs${uid}`} x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stopColor="#2a0610" stopOpacity="0.55" />
+                  <stop offset="0.45" stopColor="#2a0610" stopOpacity="0" />
+                  <stop offset="0.68" stopColor="#fff4e8" stopOpacity="0.25" />
+                  <stop offset="0.82" stopColor="#fff4e8" stopOpacity="0" />
+                </linearGradient>
+                <linearGradient id={`dbe${uid}`} x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stopColor="#fff1c8" />
+                  <stop offset="0.5" stopColor="#f0c27a" />
+                  <stop offset="1" stopColor="#b9803e" />
+                </linearGradient>
+                <radialGradient id={`dbc${uid}`} cx="0.45" cy="0.4" r="0.7">
+                  <stop offset="0" stopColor="#7a2434" />
+                  <stop offset="0.6" stopColor="#3a0814" />
+                  <stop offset="1" stopColor="#1c0208" />
+                </radialGradient>
+              </defs>
+              {RINGS.map((ring, k) => [ring, k] as const).reverse().map(([[r, n, rot], k]) => (
+                <g key={k} className={`db-ring r${k}`} style={d(1.5 + k * 0.32)}>
+                  {Array.from({ length: n }, (_, i) => (
+                    <g key={i} transform={`rotate(${f1(rot + (i * 360) / n)})`}>
+                      <path d={petal(r)} fill={`url(#dbp${uid})`} stroke="#d9a86a" strokeWidth=".8" />
+                      <path d={petal(r)} fill={`url(#dbs${uid})`} />
+                      <path d={rim(r)} fill="none" stroke={`url(#dbe${uid})`} strokeWidth={k === 4 ? 2.1 : 1.6} strokeLinecap="round" />
+                    </g>
+                  ))}
+                </g>
+              ))}
+              {/* miolo escuro e fundo, espiral de ouro */}
+              <g className="db-ring core" style={d(1.5)}>
+                <circle r="11" fill={`url(#dbc${uid})`} stroke="#d9a86a" strokeWidth=".8" />
+                <path d="M0 -6 C5 -6 7 -1 4.5 2.5 C2 6 -4.5 5.2 -5.4 1 C-6.2 -2.6 -2.8 -4.6 0 -2.8 C1.8 -1.8 1.8 0.8 0 0.8" fill="none" stroke="#f0c27a" strokeWidth="1.2" strokeLinecap="round" />
               </g>
-            ))}
-            {/* miolo em espiral */}
-            <g className="db-ring core" style={d(1.5)}>
-              <path d="M0 -7 C6 -7 8 -1 5 3 C2 7 -5 6 -6 1 C-7 -3 -3 -5 0 -3 C2 -2 2 1 0 1" fill="#9c4f5a" stroke="#ffe0c8" strokeWidth="1" strokeLinecap="round" />
-            </g>
-          </svg>
+            </svg>
+          </div>
           <b className="db-name" style={d(3.35)}>
             Primeira Dama
           </b>

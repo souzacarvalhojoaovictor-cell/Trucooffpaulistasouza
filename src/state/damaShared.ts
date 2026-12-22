@@ -20,6 +20,13 @@ export function matchTable(myTable: string, looks: Look[]): string {
   return myTable;
 }
 
+export const DAMA_BOARD = 'board:dama';
+
+/** Pedido 105: placar mostrado na partida — com a mesa da Primeira Dama, o placar é o dela (sobressai); senão, o meu. */
+export function matchBoard(myBoard: string, myTable: string, looks: Look[]): string {
+  return matchTable(myTable, looks) === DAMA_TABLE ? DAMA_BOARD : myBoard;
+}
+
 /** Alguém da partida (eu incluído) está com o título Primeira Dama: chuva de pétalas no início. */
 export const damaTitleInMatch = (myTitle: string, looks: Look[]) => myTitle === DAMA_TITLE || looks.some((l) => l?.title === DAMA_TITLE);
 

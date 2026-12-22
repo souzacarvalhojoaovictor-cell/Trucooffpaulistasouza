@@ -50,7 +50,7 @@ import { KitIcon } from './cardArt';
 import { ManilhaFx, manilhaFxFor, ZapScene, type ManilhaFxDef, type ManilhaSuit } from './manilhaFx';
 import { activeSetBonus } from '../state/themes';
 import { BOSSES, isSeries, levelById, matchRules, starText, withDrawn } from '../state/journey';
-import { matchTable, matchEntrance, FUNDADOR_TABLE, DAMA_TABLE } from '../state/damaShared';
+import { matchTable, matchEntrance, matchBoard, FUNDADOR_TABLE, DAMA_TABLE } from '../state/damaShared';
 import { DAMA_INTRO_MS } from './damaBloom';
 
 /** a constelação começa logo depois do carimbo do selo do Fundador */
@@ -597,7 +597,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
         </div>
       )}
       <Scoreboard
-        board={save.equipped.board}
+        board={matchBoard(save.equipped.board, save.equipped.table, (ui?.players ?? []).map((p) => p.look))}
         us={view.scores[view.team]}
         them={view.scores[1 - view.team]}
         usName={ourName}
