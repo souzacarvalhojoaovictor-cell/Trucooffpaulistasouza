@@ -8,7 +8,8 @@ Versão no ar: **v1.37.1** (main). Site: GitHub Pages do repositório.
    sem nomes quando não cabem legíveis, some se não houver espaço (3x3 em celular). Lendários sem blur vivo.
    Observação: velas da Dama têm drop-shadow pequeno sob a chama (leve, mantido).
 1. **Fundador, passo 3 — moldura (pedido 98):** 3B "Órbita da constelação" ESCOLHIDA; implementação final em
-   andamento no ramo `pedido-98-moldura` (rebasear sobre a v1.37.1). Antes: combinar com a mesa "Noite da Fundação" (PUBLICADA na v1.37.0:
+   FEITA no ramo `pedido-98-moldura` (sobre a v1.37.1; `src/ui/fundadorOrbit.tsx`, CSS "Órbita" em fundador.css; já
+   sem filtro sob animação). Folha final enviada; publicar só após aprovação. Antes: combinar com a mesa "Noite da Fundação" (PUBLICADA na v1.37.0:
    `src/ui/fundadorSky.tsx`, CSS "pedido 97" em fundador.css; placar com cantos/brasão). 2 opções lado a lado num avatar
    de verdade (estático + 1 quadro de animação), sem publicar.
 1. **Fundador — mesa em passos (pedido 95); resto pausado (pedido 94):** mesa, moldura, verso e nome ficam como na versão publicada. Recusados:

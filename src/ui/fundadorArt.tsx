@@ -6,6 +6,7 @@
  * Animações só com transform/opacity/stroke-dashoffset.
  */
 import { FundadorSky } from './fundadorSky';
+import { FundadorOrbit } from './fundadorOrbit';
 import type { SkyFit } from './tableLayout';
 import { useId } from 'react';
 
@@ -289,48 +290,11 @@ export function FundadorTableFx({ fit }: { fit?: SkyFit | null }) {
 
 /** Moldura "Selo de Fundação": aro de ouro ornamentado com filete gravado e contas, folhagem nos
  *  lados, o selo de cera embaixo e um brilho passando pelo ouro (sem texto girando). */
+/** Pedido 98: moldura "Órbita da constelação" (combina com a mesa Noite da Fundação) + selo de cera embaixo. */
 export function FundadorFrameFx() {
-  const uid = useId().replace(/:/g, '');
   return (
     <>
-      <svg className="fund-ornate" viewBox="-60 -60 120 120" aria-hidden>
-        <defs>
-          <linearGradient id={`fo-g${uid}`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor={FUND.goldHi} />
-            <stop offset="0.5" stopColor={FUND.gold} />
-            <stop offset="1" stopColor={FUND.goldLo} />
-          </linearGradient>
-        </defs>
-        <mask id={`fo-m${uid}`} maskUnits="userSpaceOnUse" x="-60" y="-60" width="120" height="120">
-          <circle r="54.5" fill="none" stroke="#fff" strokeWidth="5" />
-        </mask>
-        {/* aro: azul-meia-noite, ouro com contas gravadas e filetes */}
-        <circle r="54.5" fill="none" stroke={FUND.night} strokeWidth="7.5" />
-        <circle r="54.5" fill="none" stroke={`url(#fo-g${uid})`} strokeWidth="5" />
-        <circle r="54.5" fill="none" stroke={FUND.goldLo} strokeWidth="1.1" strokeDasharray="0.01 3.4" strokeLinecap="round" />
-        <circle r="50.6" fill="none" stroke={FUND.night} strokeWidth="1.6" />
-        <circle r="58.4" fill="none" stroke={FUND.goldLo} strokeWidth=".8" />
-        {/* brilho correndo pelo ouro (só dentro do aro, por baixo dos ornamentos) */}
-        <g mask={`url(#fo-m${uid})`}>
-          <circle className="fund-glint" r="54.5" fill="none" stroke="#fffbe8" strokeWidth="6" strokeDasharray="10 332.4" strokeLinecap="round" />
-          <circle className="fund-glint g2" r="54.5" fill="none" stroke="#fff2c0" strokeWidth="6" strokeDasharray="4 338.4" strokeLinecap="round" opacity=".7" />
-        </g>
-        {/* rebites de ouro */}
-        {[22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5].map((a) => (
-          <circle key={a} cx={Math.sin((a * Math.PI) / 180) * 54.5} cy={-Math.cos((a * Math.PI) / 180) * 54.5} r="1.5" fill={FUND.goldHi} stroke={FUND.goldLo} strokeWidth=".5" />
-        ))}
-        {/* ornamentos fixos: crista no alto e flores-de-lis de volutas nos lados */}
-        {[0, -90, 90].map((a) => (
-          <g key={a} transform={`rotate(${a}) translate(0 -55)`}>
-            <path d="M0 -1 C-4 -6 -10 -8 -15 -5 C-17 -3 -16 0 -13 0 C-11 0 -10 -2 -12 -3 C-9 -4 -5 -2 -3 2 Z" fill={`url(#fo-g${uid})`} stroke={FUND.goldLo} strokeWidth=".6" />
-            <path d="M0 -1 C4 -6 10 -8 15 -5 C17 -3 16 0 13 0 C11 0 10 -2 12 -3 C9 -4 5 -2 3 2 Z" fill={`url(#fo-g${uid})`} stroke={FUND.goldLo} strokeWidth=".6" />
-            <path d="M-6 3 C-9 6 -13 5 -14 3 C-11 4 -8 2 -6 0 Z M6 3 C9 6 13 5 14 3 C11 4 8 2 6 0 Z" fill={FUND.goldHi} stroke={FUND.goldLo} strokeWidth=".5" />
-            <path d="M0 -12 C-2.6 -9 -2.6 -6 0 -3 C2.6 -6 2.6 -9 0 -12 Z" fill={`url(#fo-g${uid})`} stroke={FUND.goldLo} strokeWidth=".6" />
-            <path d="M-3.4 -1.5 L0 -6.5 L3.4 -1.5 L0 3.4 Z" fill={FUND.wax} stroke={FUND.goldHi} strokeWidth=".7" />
-            <path d="M-1.2 -3 L0 -4.8 L1 -3.2" stroke="#ffd0d6" strokeWidth=".5" fill="none" opacity=".8" />
-          </g>
-        ))}
-      </svg>
+      <FundadorOrbit />
       <i className="fund-frame-seal" aria-hidden>
         <WaxSeal size={64} label={false} />
       </i>
