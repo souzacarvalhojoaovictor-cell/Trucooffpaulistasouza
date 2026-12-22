@@ -8,8 +8,10 @@ Versão no ar: **v1.38.4** (main). Site: GitHub Pages do repositório.
    Identidade "tudo céu" RECUSADA (ramo descartado). No lugar: ajustes leves — verso sem borda branca (borda de ouro),
    2–3 estrelinhas douradas no verso/placar/faixas dos gritos, flâmula do truco em vermelho-lacre — PUBLICADO v1.38.4.
    Pedido 104 (abertura da Primeira Dama "Rosa que floresce", `damaBloom.tsx`, mesmo esquema `openingMs`) no ramo
-   `pedido-104-dama` — folha de 4 quadros enviada, esperando aprovação.
-   Vulcão (pedido 100): ramo `pedido-100-vulcao` atualizado com a main; folha Atual × A Basalto × B Cratera enviada.
+   `pedido-104-dama` — pedido 105: virou ROSA DE LADO COM CAULE (caule se desenha, folhas brotam, pétalas se
+   encaixam com contorno ouro rosé); placar da PD sobressai com a mesa dela. Folha de 5 quadros enviada; esperando.
+   Vulcão: escolhida a A (Basalto rachado); lava mais baixa e rio fora do centro — folha enviada, esperando (ramo
+   `pedido-100-vulcao`, só com a chave de teste `truco-offline:vulc100`=A).
 0b. **Hotfix v1.38.1 (pedido 101):** estado padrão visível (selo completo; traço por stroke-dashoffset em <path>
    pathLength=1; sem contain:strict; transform-origin 0 0 em vez de fill-box); `tableLayout(W,H,n,edge)` desconta a
    madeira de 20px da Noite da Fundação; selo GRANDE e centralizado atrás de tudo, remonta a cada mão (`handKey`):
