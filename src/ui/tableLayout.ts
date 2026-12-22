@@ -48,9 +48,10 @@ export function seatSize(n: number, compact = false) {
   return { avatar, w, h };
 }
 
-export function tableLayout(W: number, H: number, n: number): TableLayout {
-  const compact = n === 6 && H < COMPACT_BELOW;
-  const PAD = compact ? 8 : 12;
+/** edge: faixa de borda desenhada DENTRO do feltro (ex.: madeira da Noite da Fundação, 20px) — nada passa por cima */
+export function tableLayout(W: number, H: number, n: number, edge = 0): TableLayout {
+  const compact = n === 6 && H - 2 * edge < COMPACT_BELOW;
+  const PAD = (compact ? 8 : 12) + edge;
   const GAP = compact ? 4 : 6;
   const { avatar, w: sw, h: sh } = seatSize(n, compact);
   const deckScale = n === 2 ? 1 : compact ? 0.65 : 0.8;
@@ -63,7 +64,8 @@ export function tableLayout(W: number, H: number, n: number): TableLayout {
   const at = (s: number, cx: number, y: number) => (seats[s] = { x: cx - sw / 2, y, w: sw, h: sh });
   const top = n / 2;
   // pedido 84: folga para a moldura (aro, aura e ornamentos saem ~10px da foto) não encostar na borda da mesa
-  const FRAME = compact ? 4 : H >= 420 && W >= 360 ? 10 : 3;
+  // pedido 101: folga mínima maior para o balão "…" de cima não ser cortado
+  const FRAME = compact ? 6 : H >= 420 && W >= 360 ? 10 : 8;
   at(top, W / 2, PAD + FRAME);
   const leftX = PAD + sw / 2;
   const rightX = W - PAD - sw / 2;
@@ -146,6 +148,16 @@ export function tableLayout(W: number, H: number, n: number): TableLayout {
     played[1] = { x: cx + d, y: cy + dy };
   }
   cardW = Math.max(30, Math.floor(cardW));
+  // pedido 101: o conjunto das cartas jogadas fica no centro da mesa (não baixo), sem sair da zona livre
+  {
+    const ch = cardW * 1.4;
+    const ys = played.map((p) => p.y);
+    const top = Math.min(...ys) - ch / 2;
+    const bot = Math.max(...ys) + ch / 2;
+    const want = H / 2 - (top + bot) / 2;
+    const dy = Math.max(zTop - top, Math.min(want, zBottom - bot));
+    if (dy) for (const p of played) p.y += dy;
+  }
   return { cardW, cardH: cardW * 1.4, avatar, seats, played, deck, deckScale, compact, side };
 }
 
@@ -153,48 +165,12 @@ export function overlaps(a: Box, b: Box) {
   return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 }
 
-/** Pedido 99: caixa do selo da Mesa do Fundador (centro = estrela de baixo da coroa; unidades do desenho). */
+/** Pedido 99/101: caixa do selo da Mesa do Fundador (centro = estrela de baixo da coroa; unidades do desenho). */
 export const SKY_SEAL = { labels: { x0: -94, x1: 112, y0: -94, y1: 138 }, plain: { x0: -86, x1: 86, y0: -94, y1: 138 } };
 export interface SkyFit {
-  /** centro do selo em px do feltro */
+  /** centro do selo em px */
   x: number;
   y: number;
   scale: number;
   labels: boolean;
-}
-
-/** Maior lugar livre para o selo da constelação: sem passar por baixo de avatar, nome, cartas na mão, cartas jogadas
- *  nem do monte, e dentro da borda de madeira. Se não couber com os nomes (Presidente/Madrinha/Sócio) num tamanho
- *  legível, vai sem eles; se nem assim couber, null (o selo não aparece naquele modo). */
-export function skyFit(lay: TableLayout, W: number, H: number, band = 20): SkyFit | null {
-  const M = 7;
-  const obs: Box[] = [];
-  for (const b of lay.seats) if (b.w > 0) obs.push(b);
-  for (const p of lay.played) obs.push({ x: p.x - lay.cardW / 2 - 4, y: p.y - lay.cardH / 2 - 4, w: lay.cardW + 8, h: lay.cardH + 8 });
-  obs.push(lay.deck);
-  const grow = obs.map((b) => ({ x: b.x - M, y: b.y - M, w: b.w + 2 * M, h: b.h + 2 * M }));
-  const x0 = band + 4;
-  const y0 = band + 4;
-  const x1 = W - band - 4;
-  const y1 = H - band - 4;
-  const fit = (bb: { x0: number; x1: number; y0: number; y1: number }, min: number) => {
-    for (let s = 1; s >= min; s -= 0.02) {
-      const w = (bb.x1 - bb.x0) * s;
-      const h = (bb.y1 - bb.y0) * s;
-      let best: { x: number; y: number; d: number } | null = null;
-      for (let y = y0; y + h <= y1; y += 4)
-        for (let x = x0; x + w <= x1; x += 4) {
-          const r = { x, y, w, h };
-          if (grow.some((o) => overlaps(r, o))) continue;
-          const d = (x + w / 2 - W / 2) ** 2 + (y + h / 2 - H / 2) ** 2;
-          if (!best || d < best.d) best = { x, y, d };
-        }
-      if (best) return { x: best.x - bb.x0 * s, y: best.y - bb.y0 * s, scale: s };
-    }
-    return null;
-  };
-  const L = fit(SKY_SEAL.labels, 0.7);
-  if (L) return { ...L, labels: true };
-  const P = fit(SKY_SEAL.plain, 0.3);
-  return P ? { ...P, labels: false } : null;
 }

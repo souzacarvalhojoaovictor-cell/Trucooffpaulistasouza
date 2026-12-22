@@ -1,9 +1,16 @@
 # Estado do projeto
 
-Versão no ar: **v1.38.0** (main). Site: GitHub Pages do repositório.
+Versão no ar: **v1.38.1** (main). Site: GitHub Pages do repositório.
 
 ## Prioridades (pedidos 89–95, nesta ordem)
-0. **Revisão das mesas simples (pedido 100), começando pelo Vulcão:** folha com 2 opções do centro antes de tudo.
+0. **Hotfix v1.38.1 (pedido 101):** estado padrão visível (selo completo; traço por stroke-dashoffset em <path>
+   pathLength=1; sem contain:strict; transform-origin 0 0 em vez de fill-box); `tableLayout(W,H,n,edge)` desconta a
+   madeira de 20px da Noite da Fundação; selo GRANDE e centralizado atrás de tudo, remonta a cada mão (`handKey`):
+   acende/desenha ~2 s com nomes e baixa para brilho suave (skyFit removido); cartas jogadas centradas na mesa; brasão do placar dentro do `.score-mid`;
+   "Pé" no avatar; mão sem faixa vazia. Teste WebKit: WebKitGTK (`apt webkit2gtk-driver` + webdriverio; o WebKit do
+   Playwright não baixa nesta rede). Aguardando retorno do dono no iPhone.
+1. **Revisão das mesas simples (pedido 100), começando pelo Vulcão:** folha com 2 opções do centro antes de tudo.
+   Conceitos A "Basalto rachado" e B "Cratera" no ramo `pedido-100-vulcao` (WIP, `src/ui/vulcao100.tsx`).
    (Hotfix v1.37.1: mesa do Fundador em camadas/bitmap + `skyFit`; aguardando teste de desempenho do dono no iPhone.
    Moldura "Órbita da constelação" PUBLICADA na v1.38.0, `src/ui/fundadorOrbit.tsx`.)
 1. **Fundador — mesa em passos (pedido 95); resto pausado (pedido 94):** mesa, moldura, verso e nome ficam como na versão publicada. Recusados:

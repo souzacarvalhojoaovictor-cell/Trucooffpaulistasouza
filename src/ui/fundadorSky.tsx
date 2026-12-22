@@ -6,7 +6,8 @@
  *    cantos, "Fundado em 2026" gravado junto da lua de baixo; estrelinhas piscando e luz correndo no filete de ouro.
  * Pedido 99 (desempenho no iPhone): tudo que é parado (céu, nebulosa, granulado, campo de estrelas, madeira, brilho
  * desfocado das linhas) é pintado UMA vez num canvas (bitmap em cache); por cima ficam só camadas leves e isoladas,
- * animadas com transform/opacity, sem filtro vivo. O selo vai para a área livre do modo de jogo (skyFit).
+ * animadas com transform/opacity, sem filtro vivo.
+ * Pedido 101: o selo é estampa grande e centralizada do feltro (atrás de tudo) e se acende a cada mão.
  * Animação em CSS (fundador.css, blocos "pedido 97"/"pedido 99"): ciclo de 16 s.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -16,7 +17,7 @@ import { SKY_SEAL, type SkyFit } from './tableLayout';
 const W = 400;
 const H = 500;
 export const SKY_BAND = 20;
-const SEG_STEP = 0.32; // s entre um traço e o próximo
+const SEG_STEP = 0.12; // s entre um traço e o próximo (o selo inteiro se desenha em ~2 s)
 
 function rng(seed: number) {
   let s = seed;
@@ -175,14 +176,16 @@ function haloSvg(bb: { x0: number; x1: number; y0: number; y1: number }, pw: num
 <g stroke="#f0d98c" stroke-width="6" stroke-linecap="round" filter="url(#g)">${lines}</g></svg>`;
 }
 
-export function FundadorSky({ fit }: { fit?: SkyFit | null }) {
+/** Pedido 101 (A2): o selo é estampa do feltro — grande, centralizado, atrás de tudo. A cada mão (handKey muda) ele
+ *  acende forte e se desenha (~2 s) com os nomes; depois baixa para um brilho suave de fundo e os nomes somem. */
+export function FundadorSky({ handKey = 0 }: { handKey?: number }) {
   const { ref, size } = useSize<HTMLDivElement>();
-  // fora da partida (loja, prévia): selo centrado no tamanho que couber
-  let f: SkyFit | null | undefined = fit;
-  if (f === undefined && size) {
+  let f: SkyFit | null = null;
+  if (size) {
     const bb = SKY_SEAL.labels;
-    const sc = Math.min(1, (size.w - 2 * (SKY_BAND + 18)) / (bb.x1 - bb.x0), (size.h - 2 * (SKY_BAND + 18)) / (bb.y1 - bb.y0));
-    f = sc > 0.3 ? { x: size.w / 2 - ((bb.x0 + bb.x1) / 2) * sc, y: size.h / 2 - ((bb.y0 + bb.y1) / 2) * sc, scale: sc, labels: sc >= 0.7 } : null;
+    const m = 2 * (SKY_BAND + 10);
+    const sc = Math.min(1.8, (size.w - m) / (bb.x1 - bb.x0), (size.h - m) / (bb.y1 - bb.y0));
+    if (sc > 0.2) f = { x: size.w / 2 - ((bb.x0 + bb.x1) / 2) * sc, y: size.h / 2 - ((bb.y0 + bb.y1) / 2) * sc, scale: sc, labels: true };
   }
   return (
     <div ref={ref} className="fsky-root">
@@ -196,7 +199,7 @@ export function FundadorSky({ fit }: { fit?: SkyFit | null }) {
           <circle cx="318" cy="74" r="1.8" fill="#fff" />
         </g>
       </svg>
-      {f && <Selo fit={f} />}
+      {f && <Selo key={handKey} fit={f} />}
       <Moldura />
     </div>
   );
@@ -230,14 +233,13 @@ function Selo({ fit }: { fit: SkyFit }) {
             <stop offset="1" stopColor="#a3122c" stopOpacity="0" />
           </radialGradient>
         </defs>
-        {/* linhas: cada uma cresce do ponto de partida (scaleX), sem redesenhar traço */}
-        <g stroke="#e6c877" strokeWidth="1.3" strokeLinecap="round">
+        {/* linhas: traço com pathLength=1; parado = completo (a animação só o redesenha por cima) */}
+        <g className="fsky-lines" stroke="#e6c877" strokeWidth="1.3" strokeLinecap="round" fill="none">
           {SEGS.map(([a, b], i) => (
-            <g key={i} transform={`translate(${f1(a[0])} ${f1(a[1])}) rotate(${f1((Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI)})`}>
-              <line className="fsky-seg" x1="0" y1="0" x2={f1(Math.hypot(b[0] - a[0], b[1] - a[1]))} y2="0" style={{ animationDelay: `${i * SEG_STEP}s` }} />
-            </g>
+            <path key={i} className="fsky-seg" pathLength={1} d={`M${f1(a[0])} ${f1(a[1])} L${f1(b[0])} ${f1(b[1])}`} style={{ animationDelay: `${i * SEG_STEP}s` }} />
           ))}
         </g>
+        <g className="fsky-stars">
         {NODES.map((n, i) => {
           const hero = HEROES.includes(n);
           const isMain = n === MAIN;
@@ -251,6 +253,7 @@ function Selo({ fit }: { fit: SkyFit }) {
             </g>
           );
         })}
+        </g>
         {fit.labels &&
           NAMED.map(({ n, label, anchor, dx, dy }) => (
             <text

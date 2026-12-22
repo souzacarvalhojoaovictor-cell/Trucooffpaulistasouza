@@ -993,3 +993,18 @@
 .kit-anim-fx { position: absolute; left: 50%; top: 50%; }
 .kit-anim-label { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); transform: translateX(-50%); padding: 6px 18px; border-radius: 999px; background: rgba(0, 0, 0, .55); color: #ffe08a; font-size: 1rem; letter-spacing: .08em; text-transform: uppercase; z-index: 70; }
 .kit-anim-close { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); right: 14px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 224, 138, .6); background: rgba(0, 0, 0, .5); color: #ffe08a; display: grid; place-items: center; z-index: 70; }
+
+/* ------------------------------------------------- pedido 101: área do jogador mais compacta, mesa maior */
+.me-area { padding: 2px 8px 4px; gap: 0; }
+.status-line { min-height: 38px; padding-top: 2px; }
+.status-line > .me-tag { padding: 1px 8px 1px 1px; gap: 5px; }
+.me-tag .team-plate { padding: 1px 7px; gap: 3px; }
+.me-avatar .dealer-chip { bottom: -3px; right: -8px; font-size: 0.6rem; padding: 0 4px; }
+.felt { margin-top: 6px; }
+/* nomes com efeito sempre legíveis em qualquer plaquinha (contorno escuro por fora do efeito) */
+.team-plate .pname { filter: drop-shadow(0 0 0.8px #000) drop-shadow(0 0 0.8px #000) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8)); }
+/* mão: a caixa tem a altura das cartas (+ folga da carta selecionada subir), sem faixa vazia em cima */
+@media (min-height: 641px) {
+  .game:not(.wide) .hand { height: calc(clamp(78px, 24vw, 112px) * 1.45 + 10px); }
+  .game:not(.wide) .hand.four { height: calc(clamp(64px, 20vw, 96px) * 1.45 + 10px); }
+}

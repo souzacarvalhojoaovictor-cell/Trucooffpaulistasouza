@@ -4,7 +4,6 @@
  */
 import { useId } from 'react';
 import { FundadorBack, FundadorTableFx } from './fundadorArt';
-import type { SkyFit } from './tableLayout';
 import { DamaBackRich } from './damaArt';
 import { GaleriaFx, PantheonBack, NaipesLendaBack, LendariosFx } from './mythicArt';
 import type React from 'react';
@@ -584,7 +583,7 @@ function DamaTableFx() {
 }
 
 /** Camada animada sobre o feltro das mesas lendárias das coleções. */
-export function TableFx({ fx, fit }: { fx?: string; fit?: SkyFit | null }) {
+export function TableFx({ fx, handKey }: { fx?: string; handKey?: number }) {
   // pedido 55: mesas míticas
   if (fx === 'tb-galeria') return <GaleriaFx />;
   if (fx === 'tb-estrelas') return <LendariosFx />;
@@ -600,7 +599,7 @@ export function TableFx({ fx, fit }: { fx?: string; fit?: SkyFit | null }) {
   // pedido 70: luz de velas e pétalas só na borda (centro limpo)
   if (fx === 'tb-dama') return <DamaTableFx />;
   // pedido 82: Salão do Clube (Fundador)
-  if (fx === 'tb-fundador') return <FundadorTableFx fit={fit} />;
+  if (fx === 'tb-fundador') return <FundadorTableFx handKey={handKey} />;
   if (fx === 'tb-natal')
     return (
       <div className="tbfx snowfx" aria-hidden>

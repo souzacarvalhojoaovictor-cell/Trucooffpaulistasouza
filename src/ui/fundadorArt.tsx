@@ -7,7 +7,6 @@
  */
 import { FundadorSky } from './fundadorSky';
 import { FundadorOrbit } from './fundadorOrbit';
-import type { SkyFit } from './tableLayout';
 import { useId } from 'react';
 
 export const FUND = { night: '#0a1024', night2: '#16204a', gold: '#d1aa55', goldHi: '#f0d98c', goldLo: '#7a5a1e', wax: '#a3122c', waxHi: '#e0314d', waxLo: '#5a0614' };
@@ -280,10 +279,10 @@ function WaxSealInner({ uid }: { uid: string }) {
 }
 
 /** Mesa "Noite da Fundação" (pedidos 95–97): constelação do selo no centro e moldura de madeira celestial. */
-export function FundadorTableFx({ fit }: { fit?: SkyFit | null }) {
+export function FundadorTableFx({ handKey }: { handKey?: number }) {
   return (
     <div className="tbfx fundador-table sky" aria-hidden>
-      <FundadorSky fit={fit} />
+      <FundadorSky handKey={handKey} />
     </div>
   );
 }
@@ -324,7 +323,15 @@ export function FundadorBoardFx() {
           <circle cx="2" cy="17.5" r="1.3" fill={`url(#fc${u}${c})`} />
         </svg>
       ))}
-      <svg className="fb-crest" viewBox="-30 -16 60 30" aria-hidden>
+    </>
+  );
+}
+
+/** Pedido 101: brasão do Placar da Ata — fica dentro do bloco do meio, exatamente sobre o "Vale" e as rodadas. */
+export function FundadorCrest() {
+  const u = useId().replace(/:/g, '');
+  return (
+    <svg className="fb-crest" viewBox="-30 -16 60 30" aria-hidden>
         <defs>
           <linearGradient id={`fg${u}`} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#fff2c0" />
@@ -360,6 +367,5 @@ export function FundadorBoardFx() {
         <path d="M-6.5 -7 L-7.5 -13 L-3.5 -10 L0 -15 L3.5 -10 L7.5 -13 L6.5 -7 Z" fill={`url(#fg${u})`} stroke="#5a3a0c" strokeWidth="0.5" />
         <circle cx="0" cy="-10.5" r="1" fill="#e0314d" />
       </svg>
-    </>
   );
 }

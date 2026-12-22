@@ -115,9 +115,7 @@ export function FundadorOrbit() {
       {/* linhas do selo, uma depois da outra, dando a volta */}
       <g fill="none" stroke="#f0d98c" strokeWidth="0.8" strokeLinecap="round">
         {pts.map((a, i) => (
-          <g key={a} transform={`translate(${P(i)[0]} ${P(i)[1]}) rotate(${(Math.atan2(P(i + 1)[1] - P(i)[1], P(i + 1)[0] - P(i)[0]) * 180) / Math.PI})`}>
-            <line className="fo-seg" x1="0" y1="0" x2={Math.hypot(P(i + 1)[0] - P(i)[0], P(i + 1)[1] - P(i)[1])} y2="0" style={{ animationDelay: `${i * STEP}s` }} />
-          </g>
+          <path key={a} className="fo-seg" pathLength={1} d={seg(i)} style={{ animationDelay: `${i * STEP}s` }} />
         ))}
       </g>
       {/* estrelas acendendo quando o traço chega */}
