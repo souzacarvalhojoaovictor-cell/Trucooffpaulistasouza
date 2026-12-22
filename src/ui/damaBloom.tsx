@@ -12,7 +12,7 @@
 import { useId, type CSSProperties } from 'react';
 
 /** duração da abertura (ms, depois do atraso inicial) */
-export const DAMA_INTRO_MS = 7400;
+export const DAMA_INTRO_MS = 8200;
 
 const f1 = (n: number) => Math.round(n * 100) / 100;
 const rnd = (i: number, salt: number) => {
@@ -38,34 +38,37 @@ const REST = Array.from({ length: 22 }, (_, i) => {
 });
 
 /* ------------------------------------------------------------ desenho (viewBox 0 0 200 300) */
-/** pétalas da flor, de trás para a frente: [contorno, centro (origem do voo)] */
-const PETALS: [string, number, number][] = [
-  // de trás: as duas pétalas altas que abrem para os lados
-  ['M64 72 C50 50 66 28 94 32 C104 34 108 42 104 50 C90 48 74 56 64 72 Z', 84, 48],
-  ['M136 72 C150 50 134 28 106 30 C96 32 94 40 98 48 C110 46 126 56 136 72 Z', 118, 46],
+/** pétalas da flor (pedido 106: mais finas, assimétricas), de trás para a frente:
+ *  [contorno, centro (origem do voo), sombra na dobra (mesmo tom, mais escuro) ou ''] */
+const PETALS: [string, number, number, string][] = [
+  // de trás: as duas pétalas altas que abrem para os lados (a esquerda mais alta)
+  ['M72 66 C63 46 73 25 96 23 C104 25 106 33 102 41 C90 41 80 51 72 66 Z', 86, 42, 'M74 62 C70 50 76 36 92 30 C84 40 80 50 74 62 Z'],
+  ['M130 60 C140 43 131 23 111 22 C101 24 100 31 104 39 C114 39 124 47 130 60 Z', 116, 40, 'M128 56 C130 46 126 34 116 28 C122 38 126 46 128 56 Z'],
   // miolo (taça de cima com a espiral)
-  ['M76 60 C78 42 122 42 124 60 C118 72 82 72 76 60 Z', 100, 56],
-  // taça de dentro
-  ['M80 62 C86 78 114 78 120 62 C126 76 118 94 100 96 C82 94 74 76 80 62 Z', 100, 80],
-  // laterais que abraçam a taça
-  ['M62 68 C48 92 60 122 94 130 C80 112 72 90 84 72 C76 64 68 62 62 68 Z', 72, 98],
-  ['M138 68 C152 92 140 122 106 130 C120 112 128 90 116 72 C124 64 132 62 138 68 Z', 128, 98],
-  // pétala da frente (a tigela) e a dobra virada por cima dela
-  ['M70 90 C72 116 88 134 100 136 C112 134 128 116 130 90 C118 104 82 104 70 90 Z', 100, 118],
-  ['M70 90 C84 102 104 104 120 96 C110 110 88 112 76 102 Z', 96, 102],
+  ['M84 48 C86 34 116 31 120 45 C116 56 88 58 84 48 Z', 102, 45, ''],
+  // taça de dentro (o botão)
+  ['M84 50 C88 66 114 66 120 47 C126 64 118 82 102 86 C86 84 78 66 84 50 Z', 102, 68, 'M86 54 C92 63 112 63 119 51 C114 62 92 66 86 54 Z'],
+  // pétalas finas que abraçam o botão (a da esquerda mais longa)
+  ['M70 60 C57 80 63 107 97 119 C82 105 77 84 86 64 C80 57 74 55 70 60 Z', 76, 90, 'M86 64 C77 84 81 104 97 119 C83 109 76 88 81 68 Z'],
+  ['M132 55 C144 75 137 101 109 116 C120 100 124 81 118 61 C124 55 129 52 132 55 Z', 126, 86, 'M118 61 C124 81 120 100 109 116 C117 101 119 82 114 63 Z'],
+  // pétala da frente (envolve a base, mais cheia à esquerda) e a dobra virada por cima dela
+  ['M74 84 C77 106 91 120 104 122 C117 118 128 102 128 80 C116 94 90 96 74 84 Z', 101, 106, 'M80 97 C92 107 111 105 125 91 C120 106 100 114 84 105 Z'],
+  ['M74 84 C88 94 106 96 122 88 C112 100 92 104 80 96 Z', 98, 92, ''],
 ];
-const SPIRAL = 'M100 52 C108 52 110 60 102 62 C94 64 91 56 97 54 C100 53 102 56 100 57';
-const STEM = 'M100 136 C97 170 104 205 99 240 C96 262 99 280 101 298';
+const SPIRAL = 'M102 42 C109 42 111 49 104 51 C97 53 94 46 100 44 C102 43 104 46 102 47';
+/** caule desenhado de BAIXO pra cima (o traço nasce no pé) */
+const STEM = 'M101 236 C99 222 96 206 99 190 C103 168 98 144 100 121';
 /** folhas: ponto onde nascem no caule, contorno e nervura (desenhados a partir do ponto, para brotar dele) */
 const LEAVES: { at: [number, number]; d: string; vein: string }[] = [
-  { at: [100, 176], d: 'M0 0 C14 -16 38 -20 54 -14 C44 4 20 10 0 0 Z', vein: 'M0 0 C18 -6 36 -10 54 -14' },
-  { at: [101, 214], d: 'M0 0 C-14 -16 -40 -18 -56 -10 C-44 8 -18 12 0 0 Z', vein: 'M0 0 C-18 -4 -38 -8 -56 -10' },
+  { at: [100, 166], d: 'M0 0 C10 -14 30 -21 48 -17 C41 -2 21 7 0 0 Z', vein: 'M0 0 C16 -6 32 -12 48 -17' },
+  { at: [99, 198], d: 'M0 0 C-10 -12 -32 -17 -48 -11 C-39 4 -17 8 0 0 Z', vein: 'M0 0 C-16 -4 -32 -8 -48 -11' },
 ];
 /** sépalas sob a flor */
-const SEPALS = ['M96 134 C86 140 74 142 64 138 C74 134 86 130 96 134 Z', 'M104 134 C114 140 126 142 136 138 C126 134 114 130 104 134 Z', 'M100 134 C98 142 99 148 101 152 C103 146 103 140 100 134 Z'];
+const SEPALS = ['M96 120 C87 126 76 128 66 124 C76 120 87 116 96 120 Z', 'M104 120 C113 126 124 128 134 124 C124 120 113 116 104 120 Z', 'M100 120 C98 128 99 134 101 138 C103 132 103 126 100 120 Z'];
 
 /** ritmo da abertura (s) */
-const T = { stem: 0.5, leaf: 1.45, sepal: 1.6, petal: 1.9, step: 0.27, shine: 4.25, name: 4.45, out: 6.1 };
+// pedido 106: o caule só começa depois da queda (quadro 1 = só pétalas caindo)
+const T = { stem: 1.5, leaf: 2.4, sepal: 2.55, petal: 2.8, step: 0.27, shine: 5.1, name: 5.3, out: 6.9 };
 
 export function DamaBloom({ lead }: { lead?: number }) {
   const uid = useId().replace(/:/g, '');
@@ -88,15 +91,22 @@ export function DamaBloom({ lead }: { lead?: number }) {
         ))}
       {intro && (
         <div className="db-rose" style={d(T.out)}>
-          <svg viewBox="0 6 200 290">
+          <svg viewBox="0 14 200 226">
             <defs>
               {/* ouro rosé metálico (contorno, caule) */}
               <linearGradient id={id('rg')} x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#fff0dc" />
-                <stop offset="0.3" stopColor="#f2bf9e" />
-                <stop offset="0.55" stopColor="#c47a62" />
-                <stop offset="0.75" stopColor="#f6cfb4" />
-                <stop offset="1" stopColor="#9a5644" />
+                <stop offset="0" stopColor="#fff6e6" />
+                <stop offset="0.22" stopColor="#f2b996" />
+                <stop offset="0.42" stopColor="#8e4a3c" />
+                <stop offset="0.6" stopColor="#f8d6bc" />
+                <stop offset="0.8" stopColor="#b46a54" />
+                <stop offset="1" stopColor="#ffe9d6" />
+              </linearGradient>
+              <linearGradient id={id('st')} gradientUnits="userSpaceOnUse" x1="95" y1="0" x2="105" y2="0">
+                <stop offset="0" stopColor="#7e3c30" />
+                <stop offset="0.4" stopColor="#ffe6d0" />
+                <stop offset="0.6" stopColor="#e9a888" />
+                <stop offset="1" stopColor="#6e3028" />
               </linearGradient>
               {/* pétalas: a cor das pétalas que caem */}
               <linearGradient id={id('pf')} x1="0" y1="0" x2="1" y2="1">
@@ -120,39 +130,40 @@ export function DamaBloom({ lead }: { lead?: number }) {
               </radialGradient>
             </defs>
             {/* 4. brilho da rosa completa (atrás) */}
-            <circle className="db-shine" cx="100" cy="76" r="100" fill={`url(#${id('sh')})`} style={d(T.shine)} />
+            <circle className="db-shine" cx="100" cy="66" r="92" fill={`url(#${id('sh')})`} style={d(T.shine)} />
             {/* 2. caule de baixo pra cima + folhas brotando */}
-            <path className="db-stem" pathLength={1} d={STEM} fill="none" stroke={`url(#${id('rg')})`} strokeWidth="4.2" strokeLinecap="round" style={d(T.stem)} />
+            <path className="db-stem" pathLength={1} d={STEM} fill="none" stroke={`url(#${id('st')})`} strokeWidth="5" strokeLinecap="round" style={d(T.stem)} />
             {LEAVES.map((l, i) => (
               <g key={'l' + i} transform={`translate(${l.at[0]} ${l.at[1]})`}>
                 <g className="db-leaf" style={d(T.leaf + i * 0.2)}>
-                  <path d={l.d} fill={`url(#${id('lf')})`} stroke={`url(#${id('rg')})`} strokeWidth="2.2" strokeLinejoin="round" />
+                  <path d={l.d} fill={`url(#${id('lf')})`} stroke={`url(#${id('rg')})`} strokeWidth="2.8" strokeLinejoin="round" />
                   <path d={l.vein} fill="none" stroke={`url(#${id('rg')})`} strokeWidth="1.2" strokeLinecap="round" />
                 </g>
               </g>
             ))}
-            <g transform="translate(100 136) scale(1.28) translate(-100 -136)">
+            <g transform="translate(100 120) rotate(-7) scale(1.3) translate(-100 -120)">
             {SEPALS.map((s, i) => (
-              <g key={'s' + i} transform="translate(100 134)">
+              <g key={'s' + i} transform="translate(100 120)">
                 <g className="db-leaf" style={d(T.sepal + i * 0.08)}>
-                  <path d={s} transform="translate(-100 -134)" fill={`url(#${id('lf')})`} stroke={`url(#${id('rg')})`} strokeWidth="1.8" strokeLinejoin="round" />
+                  <path d={s} transform="translate(-100 -120)" fill={`url(#${id('lf')})`} stroke={`url(#${id('rg')})`} strokeWidth="2.4" strokeLinejoin="round" />
                 </g>
               </g>
             ))}
             {/* 3. as pétalas voam até o topo do caule e se encaixam uma a uma; o contorno de ouro rosé vem ao encaixar */}
-            {PETALS.map(([p, cx, cy], i) => (
+            {PETALS.map(([p, cx, cy, sh], i) => (
               <g key={'p' + i} transform={`translate(${cx} ${cy})`}>
                 <g className={`db-pet k${i}`} style={d(T.petal + i * T.step)}>
                   <g transform={`translate(${-cx} ${-cy})`}>
                     <path d={p} fill={`url(#${id(i === 2 ? 'in' : 'pf')})`} />
-                    <path className="db-edge" pathLength={1} d={p} fill="none" stroke={`url(#${id('rg')})`} strokeWidth="2.2" strokeLinejoin="round" style={d(T.petal + i * T.step + 0.45)} />
-                    {i === 2 && <path className="db-edge" pathLength={1} d={SPIRAL} fill="none" stroke={`url(#${id('rg')})`} strokeWidth="2" strokeLinecap="round" style={d(T.petal + i * T.step + 0.5)} />}
+                    {sh && <path d={sh} fill="#9a4c5c" opacity=".45" />}
+                    <path className="db-edge" pathLength={1} d={p} fill="none" stroke={`url(#${id('rg')})`} strokeWidth="3" strokeLinejoin="round" style={d(T.petal + i * T.step + 0.45)} />
+                    {i === 2 && <path className="db-edge" pathLength={1} d={SPIRAL} fill="none" stroke={`url(#${id('rg')})`} strokeWidth="2.4" strokeLinecap="round" style={d(T.petal + i * T.step + 0.5)} />}
                   </g>
                 </g>
               </g>
             ))}
             {/* faísca no alto da rosa quando completa */}
-            <g transform="translate(124 40)">
+            <g transform="translate(122 30)">
               <path className="db-spark" d="M0 -9 L2 -2 L9 0 L2 2 L0 9 L-2 2 L-9 0 L-2 -2 Z" fill="#fff4e6" style={d(T.shine + 0.1)} />
             </g>
             </g>
