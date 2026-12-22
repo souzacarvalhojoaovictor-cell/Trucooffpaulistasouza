@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom';
 import { useId, type CSSProperties, type ReactNode } from 'react';
-import { FundadorFrameFx } from './fundadorArt';
+import { FundadorFrameFx, WaxSeal } from './fundadorArt';
 import { DamaFrameFx } from './damaArt';
 import { Crown } from '@phosphor-icons/react';
 import { hasDailyCrown } from '../state/cloud';
@@ -164,8 +164,34 @@ export function PlayerName({ name, fx }: { name: string; fx?: string }) {
   // a pílula (fundo) fica no span de fora; o efeito (gradiente recortado no texto) no de dentro,
   // senão o fundo da pílula apaga o gradiente e o texto transparente some
   return (
-    <span className="pname" title={name}>
+    <span className={`pname ${fx === 'name:fundador' ? 'nm-fund' : ''}`} title={name}>
       <span className={`pname-text ${key} ${mythic ? 'nfx-mythic' : ''}`}>{name}</span>
+      {/* pedido 108: Tinta de Ata — A assinatura à pena / B gravado em placa / C assinatura de estrelas + lacre novo ao lado */}
+      {fx === 'name:fundador' && (
+        <>
+          <svg className="nf-swash" viewBox="0 0 160 16" preserveAspectRatio="none" aria-hidden>
+            <path d="M3 9 C24 3 52 13 82 8 C104 4 128 2 156 7 C140 6 126 10 112 13 C126 12 140 11 150 12" fill="none" stroke="url(#nf-gold)" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            <defs>
+              <linearGradient id="nf-gold" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stopColor="#b8862e" />
+                <stop offset="0.5" stopColor="#fff2c0" />
+                <stop offset="1" stopColor="#d1aa55" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <i className="nf-star" aria-hidden />
+          <span className="nf-const" aria-hidden>
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+              <polyline points="3,22 24,4 47,30 71,8 95,26" fill="none" stroke="#f0d98c" strokeWidth="1" vectorEffect="non-scaling-stroke" opacity=".75" />
+            </svg>
+            {[[3, 22], [24, 4], [47, 30], [71, 8], [95, 26]].map(([x, y], k) => (
+              <b key={k} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${k * 0.45}s` }} />
+            ))}
+          </span>
+          <WaxSeal size={30} className="nf-seal s" />
+          <WaxSeal size={64} className="nf-seal l" />
+        </>
+      )}
       {fx === 'name:fogo' && (
         <i className="lenda-flames" aria-hidden>
           {Array.from({ length: 9 }, (_, k) => (

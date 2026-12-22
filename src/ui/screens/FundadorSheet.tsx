@@ -16,6 +16,7 @@ import { PreviewTable } from './ItemPreview';
 import { DamaGift } from './DamaGift';
 import { ShelfItem } from './Shop';
 import { Scoreboard } from '../Scoreboard';
+import { Avatar, PlayerName } from '../common';
 import { useEffect, useState } from 'react';
 
 export function FundadorSheet({ save }: { save: SaveData }) {
@@ -23,6 +24,23 @@ export function FundadorSheet({ save }: { save: SaveData }) {
   const p = q.get('p') ?? 'itens';
   const all = q.get('e') === 'dama' ? DAMA_ITEMS : [...FUNDADOR_ITEMS, DEV_TITLE];
   if (p === 'placar') return <PlacarDemo />;
+  // pedido 108: folha do nome do Fundador (A pena / B placa / C estrelas): plaquinha da mesa e cartão grande
+  if (p === 'nome108') {
+    const v = q.get('v') ?? 'A';
+    const it = all.find((x) => x.id === 'name:fundador')!;
+    return (
+      <div className={`screen game n108-${v}`} style={{ padding: 16, display: 'grid', gap: 16, justifyItems: 'center', background: 'radial-gradient(ellipse at 50% 30%, #1a2a5a, #070b1a)' }}>
+        <div className="me-area" style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span className="me-avatar"><Avatar id="fundador" size={40} frame="frame:fundador" team="us" /></span>
+          <span className="team-plate us"><span className="plate-name"><PlayerName name="Souza" fx="name:fundador" /></span></span>
+        </div>
+        <div className="shelf nm-big" style={{ display: 'block', width: 170 }}>
+          <ShelfItem it={it} save={save} onOpen={() => undefined} footer={<small>Tinta de Ata</small>} />
+        </div>
+        <div className="nm-big" style={{ fontSize: 34 }}><PlayerName name="Souza" fx="name:fundador" /></div>
+      </div>
+    );
+  }
   if (p === 'barra') {
     const list: PendingPresent[] = [
       { key: 'k', source: 'kit', title: 'Kit Fundador', sub: 'Kit completo + título Desenvolvedor' },
