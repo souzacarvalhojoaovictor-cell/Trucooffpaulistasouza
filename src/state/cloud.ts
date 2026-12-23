@@ -126,7 +126,10 @@ export function getSession(): Session | null {
     const raw = st?.getItem(SESSION_KEY);
     if (raw) {
       try {
-        return JSON.parse(raw) as Session;
+        const s = JSON.parse(raw) as Session;
+        // pedido 111.4: sessão antiga só da aba (sem "Manter conectado") passa a ficar salva até tocar em Sair
+        if (st !== storeFor(true)) setSession(s, true);
+        return s;
       } catch {
         /* ignore */
       }
@@ -134,15 +137,15 @@ export function getSession(): Session | null {
   }
   return null;
 }
-function setSession(s: Session, keep: boolean) {
+function setSession(s: Session, _keep: boolean) {
+  // pedido 111.4: o login fica salvo até tocar em "Sair" (o iOS apaga o sessionStorage ao fechar o PWA)
   storeFor(true)?.removeItem(SESSION_KEY);
   storeFor(false)?.removeItem(SESSION_KEY);
-  storeFor(keep)?.setItem(SESSION_KEY, JSON.stringify(s));
+  storeFor(true)?.setItem(SESSION_KEY, JSON.stringify(s));
 }
 function updateSession(patch: Partial<Session>) {
-  const keep = !!storeFor(true)?.getItem(SESSION_KEY);
   const cur = getSession();
-  if (cur) storeFor(keep)?.setItem(SESSION_KEY, JSON.stringify({ ...cur, ...patch }));
+  if (cur) storeFor(true)?.setItem(SESSION_KEY, JSON.stringify({ ...cur, ...patch }));
 }
 export function logout() {
   storeFor(true)?.removeItem(SESSION_KEY);
@@ -296,8 +299,10 @@ export async function sync(local: SaveData): Promise<SaveData> {
   const ses = getSession();
   if (!ses || !cloudConfigured()) return local;
   const db = await connectSocial().catch(() => null);
-  if (!db || (ses.uid && ses.uid !== db.uid)) {
-    // sessão da versão antiga (sem login no Firebase) ou de outra conta: entra de novo
+  // pedido 111.4: sem conexão / Firebase sem a conta neste momento NÃO tira o login (só "Sair" tira)
+  if (!db) throw new CloudError('Sem conexão com a conta agora. Tente sincronizar de novo depois.');
+  if (ses.uid && ses.uid !== db.uid) {
+    // aparelho entrou em outra conta no Firebase: a sessão do jogo não vale mais
     logout();
     throw new CloudError('Sessão expirada: entre de novo na conta.');
   }

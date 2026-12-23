@@ -425,7 +425,7 @@ export class MatchController {
         const look: BotLook = { avatar: r.avatar, frame: r.frame, nameFx: r.nameFx, kit: 'kit:classico', kitMap: null };
         return { seat, name: r.name, gender: r.gender, avatar: r.avatar, human: false, team: teamOf(seat), look, rival: r.id };
       }
-      const look = botCosmetics(cfg.stake, this.rng, used, names[seat - 1].gender);
+      const look = botCosmetics(cfg.stake, this.rng, used, names[seat - 1].gender, cfg.bossLevel && teamOf(seat) === 1 ? cfg.bossLevel : cfg.level);
       used.add(look.avatar);
       return { seat, name: names[seat - 1].name, gender: names[seat - 1].gender, avatar: look.avatar, human: false, team: teamOf(seat), look };
     });

@@ -25,7 +25,7 @@ describe('raridade mítica (pedido 55)', () => {
     for (const id of ['kit:cofre-magnata', 'frame:invicto', 'name:coroa-fogo', 'table:galeria-lendas', 'back:panteao-rivais', 'avatar:mitico-disciplinado']) expect(itemById(id)?.rarity).toBe('mitico');
   });
 
-  it('míticos nunca aparecem na loja, em baús, em pacotes, em presentes nem nos bots', () => {
+  it('míticos nunca aparecem na loja, em baús, em pacotes nem em presentes (pedido 111: bots de mesa alta podem usar)', () => {
     expect(mythic.every((i) => i.price === 0)).toBe(true);
     for (let d = 0; d < 60; d++) {
       const now = new Date(2026, 0, 1 + d * 3);
@@ -41,8 +41,9 @@ describe('raridade mítica (pedido 55)', () => {
     for (let i = 0; i < 50; i++) {
       expect(rollPidaoGift([], rand).some(isMythic)).toBe(false);
     }
+    // pedido 111: bots de mesa baixa nunca usam míticos (só mesas altas, Mestre/Lenda e eventos)
     for (let i = 0; i < 50; i++) {
-      const look = botCosmetics(1000, rand, new Set());
+      const look = botCosmetics(null, rand, new Set(), 'u', 'medio');
       for (const id of [look.frame, look.nameFx, look.kit, `avatar:${look.avatar}`]) expect(isMythic(itemById(id))).toBe(false);
     }
   });

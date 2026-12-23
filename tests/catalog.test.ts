@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { makeRng } from '../src/engine/rng';
 import { ALL_ITEMS, AVATARS, CATEGORIES, nextRotation, rotatingShop, itemById, KITS, RARITY } from '../src/state/catalog';
-import { botCosmetics, lobbyRarities } from '../src/state/cosmetics';
+import { botCosmetics, lobbyRarities, levelRarities } from '../src/state/cosmetics';
 
 describe('catálogo da loja', () => {
   it('10 categorias, todas com itens à venda', () => {
@@ -210,5 +210,28 @@ describe('prêmios exclusivos da Jornada (pedido 27)', () => {
     for (let i = 0; i < 30; i++) for (const it of rollCategoryGift([])) expect(ids.has(it.id)).toBe(false);
     const lenda = JOURNEY_PRIZES.filter((p) => p.set === 'lenda').map((p) => itemById(p.id)!.kind).sort();
     expect(lenda).toEqual(['avatar', 'back', 'frame', 'front', 'kit', 'name', 'phrases', 'suits', 'table', 'team']);
+  });
+});
+
+describe('pedido 111: itens dos bots', () => {
+  it('escalam com a dificuldade e nunca usam exclusivos (Fundador / Primeira Dama)', async () => {
+    const { itemById, isSecret } = await import('../src/state/catalog');
+    const { makeRng } = await import('../src/engine/rng');
+    expect(levelRarities('facil')).toEqual([['comum', 1]]);
+    expect(levelRarities('lenda').map((x) => x[0])).toContain('mitico');
+    const rar = (lvl: 'facil' | 'mestre' | 'lenda') => {
+      const out: string[] = [];
+      for (let i = 0; i < 200; i++) {
+        const l = botCosmetics(null, makeRng(i + 1), new Set(), 'u', lvl);
+        for (const id of [l.frame, l.nameFx, l.kit, l.back ?? '', l.shout ?? '']) {
+          const it = itemById(id);
+          if (it) { expect(isSecret(it)).toBe(false); out.push(it.rarity); }
+        }
+      }
+      return out;
+    };
+    expect(rar('facil').every((r) => r === 'comum')).toBe(true);
+    expect(rar('mestre').some((r) => r === 'lendario')).toBe(true);
+    expect(rar('lenda').some((r) => r === 'mitico')).toBe(true);
   });
 });

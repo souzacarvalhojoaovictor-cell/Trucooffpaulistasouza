@@ -527,5 +527,7 @@
 .reduced-fx .dama-orbit, .reduced-fx .fr-dama::before, .reduced-fx .dama-petals b, .reduced-fx .dama-back .dmb-shine,
 .reduced-fx .dama-candle::before, .reduced-fx .dama-flame-svg, .reduced-fx .dama-medallion, .reduced-fx .dama-bokeh, .reduced-fx .dama-drift, .reduced-fx .dama-edge-petal, .reduced-fx .shelf-item.r-dama::before { animation: none; }
 .reduced-fx .dama-burst { display: none; }
+/* pedido 111: sem trocar o background-image aqui — na plaquinha ele virava uma faixa só que o brilho (250%, sem repetir)
+   arrastava: o nome ficava vazio ~3 s e aparecia pela metade ("ni ne"). O degradê do nome é o de dama25.css. */
 .team-plate .pname-text.nfx-dama,
-.pname-text.nfx-dama { background-image: linear-gradient(100deg, #ff9ec4, #fff0f5 35%, #e79882 55%, #ff9ec4); filter: drop-shadow(0 0 1px #3a0618) drop-shadow(0 0 4px rgba(255, 90, 138, 0.95)) !important; }
+.pname-text.nfx-dama { filter: drop-shadow(0 0 1px #3a0618) drop-shadow(0 0 4px rgba(255, 90, 138, 0.95)) !important; }

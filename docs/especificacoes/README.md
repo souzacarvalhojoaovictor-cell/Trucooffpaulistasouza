@@ -116,6 +116,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `108-nome-fundador-flor-b-aurora.md` | Nome do Fundador em 3 opções (pena × placa × estrelas) com lacre novo; placar da mão de 11 e lapela sem selo; flor B da PD sem buraco no miolo; Aurora meio-termo |
 | `109-nome-a-e-aurora-meio-termo.md` | Escolhas: nome do Fundador A (assinatura à pena) e Mesa dos Lendários = Aurora meio-termo; publicar |
 | `110-exclusivos-de-outros-e-nome-escrita.md` | Bugs: itens exclusivos de outro jogador viravam padrão (partida online e perfil); nome da PD na plaquinha escrevendo pela metade e sumindo |
+| `111-kits-bots-nome-pd-escrita-fundador.md` | Sai a opção de esconder kits dos bots; bots com itens pela dificuldade (nunca exclusivos); nome da PD sumindo na plaquinha; escrita letra por letra do nome do Fundador |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

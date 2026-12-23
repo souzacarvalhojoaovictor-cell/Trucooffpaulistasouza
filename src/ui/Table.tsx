@@ -395,7 +395,6 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const backOf = (seat: Seat) => (seat === me ? back : players[seat]?.look?.back ?? 'back:classico');
   const kitFor = (seat: Seat) => {
     const p = players[seat];
-    if (!p.human && !save.settings.showBotKits) return undefined;
     return p.look.kit !== 'kit:classico' ? { kit: p.look.kit, map: p.look.kitMap } : undefined;
   };
   const myKit = kitFor(me);

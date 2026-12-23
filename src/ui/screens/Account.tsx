@@ -10,7 +10,7 @@ export function AccountPanel({ save, onSynced, syncNow, flash }: { save: SaveDat
   const [mode, setMode] = useState<'login' | 'create'>('login');
   const [user, setUser] = useState('');
   const [pass, setPass] = useState('');
-  const [keep, setKeep] = useState(true);
+  const keep = true; // pedido 111.4: o login fica salvo até tocar em Sair
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   if (session)
@@ -78,9 +78,6 @@ export function AccountPanel({ save, onSynced, syncNow, flash }: { save: SaveDat
       )}
       <input className="acc-input" disabled={off} placeholder="Usuário" value={user} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" onChange={(e) => setUser(e.target.value)} />
       <input className="acc-input" disabled={off} placeholder="Senha" type="password" value={pass} autoComplete={mode === 'create' ? 'new-password' : 'current-password'} onChange={(e) => setPass(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()} />
-      <label className="acc-keep">
-        <input type="checkbox" disabled={off} checked={keep} onChange={(e) => setKeep(e.target.checked)} /> Manter conectado
-      </label>
       {error && <p className="redeem-error">{error}</p>}
       <div className="modal-actions wrap">
         <button className="btn gold" disabled={off || busy || !user || !pass} onClick={submit}>

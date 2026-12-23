@@ -120,8 +120,17 @@ export async function socialKey(username: string, password: string): Promise<str
 async function fb() {
   const [{ initializeApp, getApps }, auth, d] = await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/database')]);
   const app = getApps().find((a) => a.name === 'social') ?? initializeApp(firebaseConfig, 'social');
-  return { auth, d, app, a: auth.getAuth(app) };
+  // pedido 111.4: login salvo no aparelho (IndexedDB, com localStorage de reserva), nunca só da sessão
+  if (!authInst) {
+    try {
+      authInst = auth.initializeAuth(app, { persistence: [auth.indexedDBLocalPersistence, auth.browserLocalPersistence] });
+    } catch {
+      authInst = auth.getAuth(app);
+    }
+  }
+  return { auth, d, app, a: authInst };
 }
+let authInst: import('firebase/auth').Auth | null = null;
 
 let current: Promise<SocialDb | null> | null = null;
 
@@ -163,13 +172,18 @@ export function connectSocial(): Promise<SocialDb | null> {
   if (current) return current;
   current = (async () => {
     const { auth, d, app, a } = await fb();
+    // pedido 111.4: espera o Firebase restaurar o login salvo antes de decidir (no iOS o app reabre do zero)
+    if (typeof a.authStateReady === 'function') await a.authStateReady();
     const user = a.currentUser ?? (await new Promise<import('firebase/auth').User | null>((ok) => {
       const un = auth.onAuthStateChanged(a, (u) => {
         un();
         ok(u);
       });
     }));
-    if (!user || user.isAnonymous) return null;
+    if (!user || user.isAnonymous) {
+      current = null; // não guarda o "sem conta": tenta de novo na próxima vez
+      return null;
+    }
     const db = d.getDatabase(app);
     const r = (p: string) => d.ref(db, p);
     return {

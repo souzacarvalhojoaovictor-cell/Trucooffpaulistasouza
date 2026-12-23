@@ -39,6 +39,7 @@ export interface Settings {
   reducedEffects: boolean;
   highlightManilhas: boolean;
   /** Manilhas jogadas por bots aparecem com o kit deles. */
+  /** Pedido 111: sem uso (a opção saiu; kits dos bots sempre aparecem). Mantido para não mexer nos saves. */
   showBotKits: boolean;
   hints: boolean;
   /** Ordena a mão da mais fraca para a mais forte ao receber as cartas. */
