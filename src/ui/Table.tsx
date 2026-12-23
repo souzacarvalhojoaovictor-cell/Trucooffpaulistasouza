@@ -26,7 +26,7 @@ import { isManilha, isZap, manilhaRank, manilhaRanks, strength, type Card } from
 import { sound } from '../audio/sound';
 import { DEFAULT_LADDER, nextValue, teamOf, valueName, type OpponentProfile, type Seat, type SignalType, type TrucoVote } from '../engine/types';
 import { isMythic, itemById, teamName } from '../state/catalog';
-import { BOSS_INTRO_MS, EPIC_INTRO_MS, MatchController, SIGNAL_LABEL, signalHandText, type MatchSummary, type OnlineCfg, type PlayerInfo, type UiState } from '../state/controller';
+import { BOSS_INTRO_MS, EPIC_INTRO_MS, MatchController, SIGNAL_LABEL, type MatchSummary, type OnlineCfg, type PlayerInfo, type UiState } from '../state/controller';
 import type { SaveData, Settings } from '../state/store';
 import { isComplete, missionDef } from '../state/missions';
 import type { GameSetup } from './App';
@@ -34,7 +34,7 @@ import { LEVEL_LABEL } from './App';
 import { CardBack, CardView } from './CardView';
 import { DozeEdges, TrucoBanner } from './TrucoBanner';
 import { Scoreboard } from './Scoreboard';
-import { SignalChip, SignalIcon } from './SignalIcon';
+import { SignalChip, SignalGlyph, SignalIcon } from './SignalIcon';
 import { tableLayout } from './tableLayout';
 import { SKY_INTRO_MS } from './fundadorSky';
 
@@ -42,7 +42,7 @@ import { styleText } from '../state/ghost';
 import { ChipIcon } from './design';
 import { Avatar, Modal, PlayerName, RankBadge, teamCls, TitleBadge } from './common';
 import { rankedState } from '../state/ranked';
-import { SettingsPanel } from './screens/Settings';
+import { QuickSettings } from './screens/Settings';
 import { tutorialDeck } from './screens/Tutorial';
 import { ModifierBadges } from './screens/Journey';
 import { TableFx } from './themeArt';
@@ -120,6 +120,21 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const [cover, setCover] = useState(false);
   const [panel, setPanel] = useState<null | 'signal' | 'chat' | 'pause' | 'fold' | 'quit' | 'log'>(null);
   const [peek, setPeek] = useState<Seat | null>(null);
+  const [pauseTab, setPauseTab] = useState<'goals' | 'quick'>('goals');
+  // pedido 114: histórico de sinais — cada sinal fica ~5 s (some do mais antigo para o mais novo);
+  // tocar no avatar mostra de novo os sinais da mão daquele jogador
+  const sigSeen = useRef(new Map<string, number>());
+  // atraso da animação fixado na 1ª vez que a bolinha aparece (mudar a cada render adiantaria o fade)
+  const sigDelay = useRef(new Map<string, number>());
+  const [sigReplay, setSigReplay] = useState<Partial<Record<Seat, number>>>({});
+  const [, setSigTick] = useState(0);
+  const sigActive = !!ui?.view.signals.some((x) => x.handNo === ui.view.handNo);
+  useEffect(() => {
+    // re-renderiza só enquanto a mão tem sinais, para tirar os que passaram de 5 s
+    if (!sigActive) return;
+    const t = window.setInterval(() => setSigTick((x) => x + 1), 500);
+    return () => window.clearInterval(t);
+  }, [sigActive]);
   const [coachSeen, setCoachSeen] = useState<Set<string>>(new Set());
   /** mão (handNo) que o jogador mandou ordenar */
   const [sortedHand, setSortedHand] = useState(-1);
@@ -347,6 +362,33 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     return hs.length ? (
       <span className="tv-sigs" aria-label={`Sinais: ${hs.length}`}>
         {hs.map((x, i) => <SignalIcon key={i} type={x.type} size={14} />)}
+      </span>
+    ) : null;
+  };
+  const SIG_MS = 5000;
+  const sigItems = (seat: Seat) => {
+    const now = Date.now();
+    const rp = sigReplay[seat] ?? 0;
+    const hs = view.signals.filter((s) => s.seat === seat && s.handNo === view.handNo).slice(-6);
+    return hs
+      .map((s, i) => {
+        const k = `${s.handNo}:${s.seat}:${s.t}`;
+        if (!sigSeen.current.has(k)) sigSeen.current.set(k, now);
+        const start = Math.max(sigSeen.current.get(k)!, rp ? rp + i * 350 : 0);
+        return { s, key: `${k}:${rp}`, start, age: now - start };
+      })
+      .filter((x) => x.age < SIG_MS);
+  };
+  const replaySigs = (seat: Seat) => setSigReplay((r) => ({ ...r, [seat]: Date.now() }));
+  const sigHistory = (seat: Seat, cls: string) => {
+    const items = sigItems(seat);
+    return items.length > 0 ? (
+      <span className={`sig-history ${cls}`} aria-label={`Sinais desta mão: ${items.length}`}>
+        {items.map((x) => (
+          <span key={x.key} className="sig-h-item" style={{ animationDelay: `${sigDelay.current.get(x.key) ?? (sigDelay.current.set(x.key, -x.age), -x.age)}ms` } as CSSProperties}>
+            <SignalGlyph type={x.s.type} />
+          </span>
+        ))}
       </span>
     ) : null;
   };
@@ -651,6 +693,14 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       {/* mesa */}
       <div ref={feltRef} className={`felt ${feltShake ? `mfx-shake-${feltShake}` : ''} ${tableItem?.fx ?? ''} ${lay.compact ? 'compact' : ''}`}>
         <div className="felt-light" aria-hidden />
+        {/* pedido 119: meus sinais dentro do feltro, logo acima da borda de baixo (não cobrem moldura nem plaquinha) */}
+        {sigHistory(me, 'sh-me')}
+        {/* pedido 119: legenda discreta da ordem das manilhas (Configurações) */}
+        {save.settings.showManilhaOrder && (
+          <div className="manilha-order" aria-label="Ordem das manilhas: ouros, espadas, copas, zap">
+            <span className="mo-s mo-d">♦</span><i>&lt;</i><span className="mo-s">♠</span><i>&lt;</i><span className="mo-s mo-h">♥</span><i>&lt;</i><span className="mo-s">♣</span>
+          </div>
+        )}
         <TableFx fx={tableItem?.fx} skyLead={skyIntro !== 'off' && !reduced ? skyLead : undefined} />
         {matchFx === 'dama' && tableItem?.fx !== 'tb-dama' && <DamaPetalRain />}
         {matchFx === 'fundador' && tableItem?.fx !== 'tb-dama' && <FundadorEntrance />}
@@ -667,7 +717,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               className={`seat ${partner ? 'partner' : 'opp'} ${actor === p.seat ? 'turn' : ''} side-${side}`}
               style={{ left: box.x + box.w / 2, top: box.y, width: box.w }}
             >
-              <button className={`seat-avatar ${enterCls(lookOf(p).frame)}`} onClick={() => setPeek(peek === p.seat ? null : p.seat)} aria-label={`${p.name}${partner ? ', parceiro' : ', adversário'}`}>
+              <button className={`seat-avatar ${enterCls(lookOf(p).frame)}`} onClick={() => { setPeek(peek === p.seat ? null : p.seat); replaySigs(p.seat); }} aria-label={`${p.name}${partner ? ', parceiro' : ', adversário'}`}>
                 <Avatar id={p.avatar} size={avatarSize} frame={lookOf(p).frame} team={partner ? 'us' : 'them'} className={lookGlowClass(lookOf(p), p.avatar)} />
                 {damaBurst(lookOf(p).frame)}
                 {ringFor(p.seat, avatarSize + 14)}
@@ -701,19 +751,10 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                     ))}
               </div>
               {voteChip(p.seat)}
-              {(() => {
-                // pedido 84: histórico curto dos sinais desta mão (fica ao lado do jogador até a mão acabar)
-                const hs = view.signals.filter((s) => s.seat === p.seat && s.handNo === view.handNo);
-                return hs.length > 0 ? (
-                  <span className="sig-history" aria-label={`Sinais desta mão: ${hs.length}`}>
-                    {hs.slice(-5).map((s, i) => (
-                      <SignalIcon key={i} type={s.type} size={14} />
-                    ))}
-                  </span>
-                ) : null;
-              })()}
+              {/* pedido 114: cresce para o lado livre (em cima: à direita; laterais: acima) */}
+              {sigHistory(p.seat, `sh-${side}`)}
               <div className="bubble-stack">
-                {bubblesFor(p.seat).map((b) => (
+                {bubblesFor(p.seat).filter((b) => !b.sig).map((b) => (
                   <div key={b.id} className={`bubble ${b.kind}`}>
                     {b.sig ? (
                       <>
@@ -760,10 +801,9 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                       {/* histórico agrupado: o mesmo sinal repetido aparece como quantidade (A ×2) */}
                       <span className="sig-row">
                         {[...new Set(view.signals.filter((s) => s.seat === p.seat).map((s) => s.type))].map((t) => (
-                          <SignalChip key={t} type={t} size={22} count={view.signals.filter((s) => s.seat === p.seat && s.type === t).length} />
+                          <SignalIcon key={t} type={t} size={22} />
                         ))}
                       </span>
-                      {view.signals.some((s) => s.seat === p.seat) && <span className="small sig-text">{signalHandText(view.signals.filter((s) => s.seat === p.seat).map((s) => s.type))}</span>}
                     </>
                   )}
                 </div>
@@ -918,7 +958,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       <div className="me-area">
         <div className="status-line">
           <div className={`me-tag ${actor === me ? 'turn' : ''}`}>
-            <span className={`me-avatar ${enterCls(save.equipped.frame)}`}>
+            <span className={`me-avatar ${enterCls(save.equipped.frame)}`} onClick={() => replaySigs(me)}>
               <Avatar id={players[me].avatar} size={40} frame={save.equipped.frame} team="us" className={`${setBonus ? `set-bonus set-${setBonus.id}` : ''} ${lookGlowClass(save.equipped, players[me].avatar)}`} />
               {damaBurst(save.equipped.frame)}
               {ringFor(me, 54)}
@@ -933,7 +973,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             </span>
             {voteChip(me)}
             <div className="bubble-stack mine">
-              {bubblesFor(me).map((b) => (
+              {bubblesFor(me).filter((b) => !b.sig).map((b) => (
                 <div key={b.id} className={`bubble ${b.kind}`}>
                   {b.sig ? <SignalChip type={b.sig} size={26} count={b.sigCount} /> : b.text}
                 </div>
@@ -1342,25 +1382,37 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
         </Modal>
       )}
       {panel === 'pause' && (
-        <Modal onClose={() => setPanel(null)} className="sheet">
+        <Modal onClose={() => setPanel(null)} className="sheet pause-sheet">
           <h3>Pausa</h3>
-          {setup.online && <p className="small muted">Partida online: a mesa continua andando enquanto este menu está aberto.</p>}
-          {jLevel && (
-            <div className="pause-goals">
-              <b>{jLevel.id === DAILY_ID ? 'Objetivos do desafio do dia' : isTrailLevel(jLevel.id) ? 'Biscoitos desta fase' : jLevel.boss === 'champanhe' ? 'Objetivos (cada um libera uma peça de Ano Novo)' : 'Estrelas desta fase'}</b>
-              <ul>
-                {jLevel.stars.map((g, k) => (
-                  <li key={k}>
-                    <span className="pg-n">{k + 1}</span> {starText(g)}
-                    {jLevel.id === DAILY_ID && k > 0 && <em className="muted"> +150 pts</em>}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          <PauseMissions save={save} />
-          <SettingsPanel settings={save.settings} onChange={onSettings} inGame />
-          <div className="modal-actions">
+          {setup.online && <p className="small muted">A mesa continua andando enquanto a pausa está aberta.</p>}
+          {/* pedido 124: duas abas; Sair/Voltar fixos no rodapé */}
+          <div className="pause-tabs" role="tablist">
+            <button role="tab" aria-selected={pauseTab === 'goals'} className={pauseTab === 'goals' ? 'on' : ''} onClick={() => setPauseTab('goals')}>Objetivos</button>
+            <button role="tab" aria-selected={pauseTab === 'quick'} className={pauseTab === 'quick' ? 'on' : ''} onClick={() => setPauseTab('quick')}>Ajustes rápidos</button>
+          </div>
+          <div className="pause-body">
+            {pauseTab === 'goals' ? (
+              <>
+              {jLevel && (
+                <div className="pause-goals">
+                  <b>{jLevel.id === DAILY_ID ? 'Objetivos do desafio do dia' : isTrailLevel(jLevel.id) ? 'Biscoitos desta fase' : jLevel.boss === 'champanhe' ? 'Objetivos (cada um libera uma peça de Ano Novo)' : 'Estrelas desta fase'}</b>
+                  <ul>
+                    {jLevel.stars.map((g, k) => (
+                      <li key={k}>
+                        <span className="pg-n">{k + 1}</span> {starText(g)}
+                        {jLevel.id === DAILY_ID && k > 0 && <em className="muted"> +150 pts</em>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <PauseMissions save={save} />
+              </>
+            ) : (
+              <QuickSettings settings={save.settings} onChange={onSettings} />
+            )}
+          </div>
+          <div className="modal-actions pause-foot">
             <button className="btn danger" onClick={() => setPanel('quit')}>
               Sair da partida
             </button>
