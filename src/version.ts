@@ -1,2 +1,2 @@
 /** Versão publicada (aparece em Configurações para conferir se o app atualizou). */
-export const APP_VERSION = '1.49.0';
+export const APP_VERSION = '1.49.1';

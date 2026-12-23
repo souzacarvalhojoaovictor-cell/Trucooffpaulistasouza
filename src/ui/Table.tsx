@@ -585,8 +585,11 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   /** Ranqueado: selo da divisão ao lado do nome (bots com pontuação parecida). */
   const rankPts = setup.ranked ? rankedState(save).points : null;
   const myVote = view.votes.find((v) => v.seat === me);
-  /** "Decide você": a decisão vai para a cabeça do bot (mesmas regras de bom senso). */
+  /** "Deixa com [parceiro]": a decisão vai para a cabeça do bot parceiro (mesmas regras de bom senso). */
   const teamDecide = showDecideForMe(n);
+  // pedido 150: o botão passa a decisão para o parceiro ("Deixa com Vanessa"); com 2 parceiros, "Deixa com o time"
+  const mates = players.filter((p) => p.seat !== me && teamOf(p.seat) === view.team);
+  const leaveTo = mates.length === 1 ? `Deixa com ${mates[0].name.split(' ')[0]}` : 'Deixa com o time';
   const decideForMe = () => {
     if (!teamDecide) return;
     const a = autoDecision(view);
@@ -1151,7 +1154,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             )}
             <button className="btn vote auto" onClick={decideForMe}>
               <MagicWand size={18} weight="duotone" />
-              Decide você
+              {leaveTo}
             </button>
           </div>
         </div>
@@ -1220,7 +1223,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           {/* pedido 54: no 1x1 não há votação nem "Decide você" */}
           {teamDecide && (
             <button className="btn decide-auto" onClick={decideForMe}>
-              <MagicWand size={18} weight="duotone" /> Decide você
+              <MagicWand size={18} weight="duotone" /> {leaveTo}
             </button>
           )}
         </Modal>
@@ -1272,7 +1275,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           {teamDecide && (
             <div className="modal-actions">
               <button className="btn decide-auto" onClick={decideForMe}>
-                <MagicWand size={18} weight="duotone" /> Decide você
+                <MagicWand size={18} weight="duotone" /> {leaveTo}
               </button>
             </div>
           )}

@@ -155,6 +155,8 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `146-fundadores-fonte-placar.md` | "Fundadores" na fonte de assinatura em qualquer placar |
 | `147-topo-home-duas-linhas.md` | Topo da home em 2 linhas, nome sem quebra no meio, barra logo abaixo da área segura |
 | `148-ordenar-mostrar-mao.md` | "Ordenar" e "Mostrar a mão" dividem o lugar à direita da plaquinha |
+| `149-topo-ajustes.md` | Topo em 2 linhas: foguinho de volta, ícones maiores distribuídos na largura |
+| `150-deixa-com-parceiro.md` | Janela de truco: "Deixa com [parceiro]" no lugar de "Decide você"; regra de quem decide |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 >>>>>>> origin/main
 
