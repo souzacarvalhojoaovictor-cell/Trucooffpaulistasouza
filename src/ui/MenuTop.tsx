@@ -14,7 +14,7 @@ export function MenuTop({ save, streakDay, onProfile, onStreak, onSettings, onCh
     <div className="menu-top">
       <button className="mt-me" onClick={onProfile} aria-label="Perfil">
         <span className="topbar-av">
-          <Avatar id={save.profile.avatar} size={34} frame={save.equipped.frame} className={glow} />
+          <Avatar id={save.profile.avatar} size={44} frame={save.equipped.frame} className={glow} />
           {hasDailyCrown(localDate()) && (
             <i className="daily-crown" title="1º lugar no desafio de hoje">
               <Crown size={14} weight="fill" />
@@ -31,13 +31,13 @@ export function MenuTop({ save, streakDay, onProfile, onStreak, onSettings, onCh
       )}
       {onChests && (
         <button className={`mt-chests ${save.chests.length ? '' : 'empty'}`} onClick={onChests} aria-label={save.chests.length ? `${save.chests.length} baús guardados` : 'Nenhum baú guardado'}>
-          <ChestArt tier={save.chests.length ? 'raro' : 'comum'} size={24} />
+          <ChestArt tier={save.chests.length ? 'raro' : 'comum'} size={31} />
           {save.chests.length > 0 && <b className="mt-chest-count">{save.chests.length}</b>}
         </button>
       )}
       {gifts > 0 && onGifts && (
         <button className="mt-gift" onClick={onGifts} aria-label={gifts > 1 ? `${gifts} presentes para resgatar` : 'Presente para resgatar'}>
-          <GiftIcon size={24} />
+          <GiftIcon size={31} />
           <b className="mt-chest-count">{gifts}</b>
         </button>
       )}
@@ -50,7 +50,7 @@ export function MenuTop({ save, streakDay, onProfile, onStreak, onSettings, onCh
         <Coins n={save.coins} pill />
       )}
       <button className="mt-gear" onClick={onSettings} aria-label="Configurações">
-        <GearSix size={24} weight="duotone" />
+        <GearSix size={31} weight="duotone" />
       </button>
     </div>
   );

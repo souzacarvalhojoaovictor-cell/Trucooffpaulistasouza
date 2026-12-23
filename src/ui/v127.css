@@ -1098,3 +1098,28 @@
 .mt-gift .mt-chest-count { min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; display: grid; place-items: center; font-size: 11px; font-weight: 900; color: #fff; background: #c0263c; border: 1.5px solid #fff3d6; }
 /* pedido 130: os dois quadros do placar sempre com a mesma altura (o fundo pautado cresce, o texto não muda) */
 .scorebar > .score { align-self: stretch; justify-content: center; }
+/* pedido 130: barra de cima da home ~28% maior, numa linha só, com toque confortável */
+.menu-top { gap: 6px; min-height: 54px; padding-left: 6px; padding-right: 6px; }
+.menu-top .mt-name { font-size: 19px; }
+.menu-top .mt-chests, .menu-top .mt-gift { width: 48px; height: 48px; }
+.menu-top .mt-gear { width: 48px; height: 48px; }
+.menu-top .coins-pill { font-size: 1.28em; padding: 5px 14px 5px 7px; }
+.menu-top .coins-pill svg { width: 26px; height: 26px; }
+.menu-top .mt-plus { font-size: 14px; top: -11px; right: -7px; padding: 1px 7px; }
+.menu-top .mt-chest-count { transform: scale(1.2); }
+.menu-top .mt-me { gap: 6px; padding-right: 2px; flex: 0 1 auto; }
+.menu-top .mt-chests, .menu-top .mt-gift { margin-right: 0; }
+@media (max-width: 370px) { .menu-top { gap: 3px; } .menu-top .mt-name { font-size: 17px; } .menu-top .coins-pill { padding-right: 10px; } }
+/* pedido 131: plaquinha inteira acima do fio; preguinho dourado na borda de baixo, no centro; o fio sobe até ele */
+.menu-panel > .logo-lights { top: 27px; height: 44px; }
+.menu-panel > .logo-lights .ll-wire { height: 40px; }
+.menu-panel > .logo-lights + .logo-wrap .logo-suits { position: relative; top: -27px; padding-bottom: 10px; }
+/* camadas: plaquinha (atrás) < fio < cabeça do prego (na frente) */
+.logo-lights .ll-nail { position: absolute; left: 50%; width: 9px; height: 9px; transform: translate(-50%, -50%); border-radius: 50%; z-index: 1;
+  background: radial-gradient(circle at 35% 30%, #fff6c8, #e8bd52 45%, #7d5a12); box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.7); animation: none; }
+.logo-lights .ll-nail::before { display: none; }
+/* pedido 131: espaço entre a moldura do avatar e o nome */
+.menu-top .mt-me { gap: 10px; }
+/* pedido 133: naipes desenhados, todos do mesmo tamanho */
+.logo-gold .logo-suits { align-items: center; }
+.logo-gold .logo-suits i { display: grid; place-items: center; font-size: 0.95em; }
