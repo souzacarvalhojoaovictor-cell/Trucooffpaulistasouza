@@ -14,6 +14,7 @@ import './ui/v127.css';
 import './ui/fonts130.css';
 import './ui/safearea132.css';
 import './ui/radius132.css';
+import './ui/decor135.css';
 import { installViewportFix } from './ui/viewportFix';
 
 installViewportFix();
