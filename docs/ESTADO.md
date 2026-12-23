@@ -106,6 +106,7 @@ Frentes do Fundador, frases, títulos Fundador/Desenvolvedor, animação do kit 
 céu da moldura, doze do Fundador, entradas do Fundador e da Dama na partida.
 
 ## Ramos em aberto
+- v1.53.0 (139/161): 4 níveis (Level sem 'lenda'; normalizeLevel p/ dados antigos; LookTier 'lenda' só visual do Mundo 5). levels.json: Mundo 5 mestre + aggressive; bosses sem-nome/rei com style. AGG exportado (ai.ts). Próximo: jogo em dupla do Mestre (2x2) no ramo pedido-136-bots; metas: vizinhos 55–75, Mestre > Difícil no 2x2, Iniciante x Mestre ≤10, Jogador x Sem-Nome/Rei 15–25.
 - v1.52.2 (160): .reveal-spread z-index 90 (jogadas 66..84 no mesmo feltro).
 - v1.52.1 (159): cabeçalho da Jornada numa linha; sem "de 300" e sem "N de 100 fases" (era fases existentes/planejadas).
 - v1.52.0 (158): Journey.tsx `.journey-miss` (jogadas = id < atual ou com estrela); toque percorre as fases com menos de 3 estrelas (troca de mundo e centraliza), classe miss-on esmaece as outras.
