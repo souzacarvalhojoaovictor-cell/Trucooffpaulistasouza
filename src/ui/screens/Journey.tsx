@@ -45,7 +45,6 @@ import {
   MODIFIERS,
   SERIES_TARGET,
   isSeries,
-  PLANNED_LEVELS,
   STAR_COINS,
   journeyStats,
   levelStars,
@@ -262,21 +261,18 @@ export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { sav
     <div className={`screen journey ${missOn ? 'miss-on' : ''}`}>
       <TopBar save={save} />
       <Header title="Jornada" onBack={onBack} />
+      {/* pedido 159: uma linha só — fase atual, estrelas sobre o máximo possível até aqui e as deixadas para trás */}
       <div className="journey-sum">
         <span>
           Fase <b>{current}</b>
         </span>
+        <span className="js-dot">·</span>
         <span>
-          <Star size={15} weight="fill" className="on" /> <b>{stars}</b> de {LEVELS.length * 3}
+          <Star size={15} weight="fill" className="on" /> <b>{playedStars}</b> de {played.length * 3}
         </span>
-        <span className="muted">{LEVELS.length} de {PLANNED_LEVELS} fases</span>
-      </div>
-      {played.length > 0 && (
-        <div className="journey-miss">
-          <span>
-            {playedStars} de {played.length * 3} possíveis até aqui
-          </span>
-          {missIds.length > 0 ? (
+        {missIds.length > 0 && (
+          <>
+            <span className="js-dot">·</span>
             <button
               className={`jm-left ${missOn ? 'on' : ''}`}
               onClick={() => {
@@ -287,18 +283,16 @@ export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { sav
                 setWid(worldOf(after)?.id ?? wid);
               }}
             >
-              · {playedStars < played.length * 3 ? played.length * 3 - playedStars : 0} deixadas para trás
+              {played.length * 3 - playedStars} para trás
             </button>
-          ) : (
-            <span className="muted"> · nenhuma deixada para trás</span>
-          )}
-          {missOn && (
-            <button className="jm-clear" onClick={() => (setMissOn(false), setMissGo(null))} aria-label="Mostrar todas as fases">
-              ✕
-            </button>
-          )}
-        </div>
-      )}
+          </>
+        )}
+        {missOn && (
+          <button className="jm-clear" onClick={() => (setMissOn(false), setMissGo(null))} aria-label="Mostrar todas as fases">
+            ✕
+          </button>
+        )}
+      </div>
       {openWorlds.length > 1 && (
         <div className="world-tabs" role="tablist">
           {openWorlds.map((w) => (

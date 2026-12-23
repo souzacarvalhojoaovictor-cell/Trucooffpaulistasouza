@@ -106,6 +106,7 @@ Frentes do Fundador, frases, títulos Fundador/Desenvolvedor, animação do kit 
 céu da moldura, doze do Fundador, entradas do Fundador e da Dama na partida.
 
 ## Ramos em aberto
+- v1.52.1 (159): cabeçalho da Jornada numa linha; sem "de 300" e sem "N de 100 fases" (era fases existentes/planejadas).
 - v1.52.0 (158): Journey.tsx `.journey-miss` (jogadas = id < atual ou com estrela); toque percorre as fases com menos de 3 estrelas (troca de mundo e centraliza), classe miss-on esmaece as outras.
 - v1.51.1 (156/157): verso do Fundador sem roseta; .fdb-mark (círculo + S); fitas dentro de .fdb-seal; Edição Beta vertical no alto à direita.
 - v1.51.0 (154/155): --app-h usa a altura da tela no modo tela de início (innerHeight vinha sem a área segura); .home-decor com altura max(100%,100lvh,--app-h). useInkWrite em ciclo (write→stamp→hold 8 s→fade), SVG fica o tempo todo (sem trocar para texto); PlayerName `still` na grade. Verso: .fdb-seal/.fdb-puf, ciclo 12 s na prévia, uma vez (3,4 s) em .game.
