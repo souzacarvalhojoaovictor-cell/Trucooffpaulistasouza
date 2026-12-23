@@ -111,7 +111,6 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
               <button key={c.id} role="tab" aria-selected={tab === c.id} className={`cat-cell ${tab === c.id ? 'on' : ''} ${c.done ? 'done' : ''} ${c.myth ? 'myth' : ''}`} onClick={() => setTab(c.id)}>
                 {CAT_ICON[c.id] ?? <SquaresFour size={20} weight="duotone" />}
                 <span className="cc-label">{c.label}</span>
-                <small className="tabnum">{c.count}</small>
               </button>
             ))}
           </div>
