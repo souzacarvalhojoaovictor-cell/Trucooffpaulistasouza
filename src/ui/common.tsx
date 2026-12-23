@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom';
+import { InkGlyphs, useInkWrite } from './inkWrite';
 import { useId, type CSSProperties, type ReactNode } from 'react';
 import { FundadorFrameFx, WaxSeal } from './fundadorArt';
 import { DamaFrameFx } from './damaArt';
@@ -159,18 +160,19 @@ export function Segmented<T extends string | number>({ label, value, options, on
 
 /** Nome do jogador com o efeito de nome equipado. */
 export function PlayerName({ name, fx }: { name: string; fx?: string }) {
+  const ink = useInkWrite(name, fx === 'name:fundador');
   const key = fx && fx !== 'name:padrao' ? fx.replace('name:', 'nfx-') : '';
   const mythic = !!fx && itemById(fx)?.rarity === 'mitico';
   // a pílula (fundo) fica no span de fora; o efeito (gradiente recortado no texto) no de dentro,
   // senão o fundo da pílula apaga o gradiente e o texto transparente some
   return (
     <span className={`pname ${fx === 'name:fundador' ? 'nm-fund' : ''}`} title={name}>
-      <span className={`pname-text ${key} ${mythic ? 'nfx-mythic' : ''}`}>{name}</span>
+      <span className={`pname-text ${key} ${mythic ? 'nfx-mythic' : ''} ${ink.glyphs ? 'nf-writing' : ''}`}>{ink.glyphs ? <InkGlyphs g={ink.glyphs} /> : name}</span>
       {/* pedidos 108–109: Tinta de Ata — assinatura à pena (sublinhado floreado) + lacre novo ao lado */}
       {fx === 'name:fundador' && (
         <>
-          <svg className="nf-swash" viewBox="0 0 160 16" preserveAspectRatio="none" aria-hidden>
-            <path d="M3 9 C24 3 52 13 82 8 C104 4 128 2 156 7 C140 6 126 10 112 13 C126 12 140 11 150 12" fill="none" stroke="url(#nf-gold)" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          <svg className={`nf-swash ${ink.glyphs ? 'drawing' : ''}`} style={{ ['--sw-delay' as string]: `${ink.swashDelay}s` } as CSSProperties} viewBox="0 0 160 16" preserveAspectRatio="none" aria-hidden>
+            <path pathLength={1} d="M3 9 C24 3 52 13 82 8 C104 4 128 2 156 7 C140 6 126 10 112 13 C126 12 140 11 150 12" fill="none" stroke="url(#nf-gold)" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
             <defs>
               <linearGradient id="nf-gold" x1="0" y1="0" x2="1" y2="0">
                 <stop offset="0" stopColor="#b8862e" />
