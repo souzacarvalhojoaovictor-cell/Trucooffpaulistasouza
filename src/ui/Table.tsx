@@ -112,6 +112,18 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const [cover, setCover] = useState(false);
   const [panel, setPanel] = useState<null | 'signal' | 'chat' | 'pause' | 'fold' | 'quit' | 'log'>(null);
   const [peek, setPeek] = useState<Seat | null>(null);
+  // pedido 114: histórico de sinais — cada sinal fica ~5 s (some do mais antigo para o mais novo);
+  // tocar no avatar mostra de novo os sinais da mão daquele jogador
+  const sigSeen = useRef(new Map<string, number>());
+  const [sigReplay, setSigReplay] = useState<Partial<Record<Seat, number>>>({});
+  const [, setSigTick] = useState(0);
+  const sigActive = !!ui?.view.signals.some((x) => x.handNo === ui.view.handNo);
+  useEffect(() => {
+    // re-renderiza só enquanto a mão tem sinais, para tirar os que passaram de 5 s
+    if (!sigActive) return;
+    const t = window.setInterval(() => setSigTick((x) => x + 1), 500);
+    return () => window.clearInterval(t);
+  }, [sigActive]);
   const [coachSeen, setCoachSeen] = useState<Set<string>>(new Set());
   /** mão (handNo) que o jogador mandou ordenar */
   const [sortedHand, setSortedHand] = useState(-1);
@@ -332,6 +344,33 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     );
   const ctrl = ctrlRef.current!;
   const { view, players } = ui;
+  const SIG_MS = 5000;
+  const sigItems = (seat: Seat) => {
+    const now = Date.now();
+    const rp = sigReplay[seat] ?? 0;
+    const hs = view.signals.filter((s) => s.seat === seat && s.handNo === view.handNo).slice(-6);
+    return hs
+      .map((s, i) => {
+        const k = `${s.handNo}:${s.seat}:${s.t}`;
+        if (!sigSeen.current.has(k)) sigSeen.current.set(k, now);
+        const start = Math.max(sigSeen.current.get(k)!, rp ? rp + i * 350 : 0);
+        return { s, key: `${k}:${rp}`, start, age: now - start };
+      })
+      .filter((x) => x.age < SIG_MS);
+  };
+  const replaySigs = (seat: Seat) => setSigReplay((r) => ({ ...r, [seat]: Date.now() }));
+  const sigHistory = (seat: Seat, cls: string) => {
+    const items = sigItems(seat);
+    return items.length > 0 ? (
+      <span className={`sig-history ${cls}`} aria-label={`Sinais desta mão: ${items.length}`}>
+        {items.map((x) => (
+          <span key={x.key} className="sig-h-item" style={{ animationDelay: `${-x.age}ms` } as CSSProperties}>
+            <SignalIcon type={x.s.type} size={14} />
+          </span>
+        ))}
+      </span>
+    ) : null;
+  };
   const LADDER = view.variant?.trucoLadder ?? DEFAULT_LADDER;
   const n = view.numPlayers;
   // online: cada aparelho se vê embaixo; as caixas da mesa giram para a cadeira de quem está vendo
@@ -637,7 +676,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               className={`seat ${partner ? 'partner' : 'opp'} ${actor === p.seat ? 'turn' : ''} side-${side}`}
               style={{ left: box.x + box.w / 2, top: box.y, width: box.w }}
             >
-              <button className={`seat-avatar ${enterCls(lookOf(p).frame)}`} onClick={() => setPeek(peek === p.seat ? null : p.seat)} aria-label={`${p.name}${partner ? ', parceiro' : ', adversário'}`}>
+              <button className={`seat-avatar ${enterCls(lookOf(p).frame)}`} onClick={() => { setPeek(peek === p.seat ? null : p.seat); replaySigs(p.seat); }} aria-label={`${p.name}${partner ? ', parceiro' : ', adversário'}`}>
                 <Avatar id={p.avatar} size={avatarSize} frame={lookOf(p).frame} team={partner ? 'us' : 'them'} className={lookGlowClass(lookOf(p), p.avatar)} />
                 {damaBurst(lookOf(p).frame)}
                 {ringFor(p.seat, avatarSize + 14)}
@@ -671,17 +710,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                     ))}
               </div>
               {voteChip(p.seat)}
-              {(() => {
-                // pedido 84: histórico curto dos sinais desta mão (fica ao lado do jogador até a mão acabar)
-                const hs = view.signals.filter((s) => s.seat === p.seat && s.handNo === view.handNo);
-                return hs.length > 0 ? (
-                  <span className="sig-history" aria-label={`Sinais desta mão: ${hs.length}`}>
-                    {hs.slice(-5).map((s, i) => (
-                      <SignalIcon key={i} type={s.type} size={14} />
-                    ))}
-                  </span>
-                ) : null;
-              })()}
+              {/* pedido 114: cresce para o lado livre (em cima: à direita; laterais: acima) */}
+              {sigHistory(p.seat, `sh-${side}`)}
               <div className="bubble-stack">
                 {bubblesFor(p.seat).map((b) => (
                   <div key={b.id} className={`bubble ${b.kind}`}>
@@ -888,7 +918,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       <div className="me-area">
         <div className="status-line">
           <div className={`me-tag ${actor === me ? 'turn' : ''}`}>
-            <span className={`me-avatar ${enterCls(save.equipped.frame)}`}>
+            <span className={`me-avatar ${enterCls(save.equipped.frame)}`} onClick={() => replaySigs(me)}>
               <Avatar id={players[me].avatar} size={40} frame={save.equipped.frame} team="us" className={`${setBonus ? `set-bonus set-${setBonus.id}` : ''} ${lookGlowClass(save.equipped, players[me].avatar)}`} />
               {damaBurst(save.equipped.frame)}
               {ringFor(me, 54)}
@@ -897,6 +927,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               {view.dealer === me && <span className="dealer-chip">Pé</span>}
             </span>
             <span className="team-plate us">
+              {sigHistory(me, 'sh-me')}
               <FitText min={7} className="plate-name"><PlayerName name={players[me].name} fx={save.equipped.nameFx} /></FitText>
               {rankPts !== null && <RankBadge points={rankPts} size={16} />}
               <TitleBadge id={save.equipped.title} small />

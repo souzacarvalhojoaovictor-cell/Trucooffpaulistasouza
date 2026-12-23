@@ -1685,3 +1685,15 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 /* pedido 111: floreio com a largura do nome (caixa própria, sem contar o lacre) */
 .nm-fund .nf-word { position: relative; display: inline-block; }
 .nm-fund .nf-word .nf-swash { left: -0.08em; right: auto; width: calc(100% + 0.12em); }
+
+/* Pedido 114: histórico de sinais por posição — cresce para o lado livre, sem tampar cartas, avatares, monte ou placar.
+   Cada sinal fica ~5 s e some com fade (o mais antigo primeiro, pela própria ordem de chegada). */
+.seat .sig-history, .team-plate .sig-history { position: absolute; margin: 0; align-self: auto; white-space: nowrap; z-index: 6; }
+.sig-history.sh-top { left: calc(100% + 6px); top: 66%; }
+.sig-history.sh-left, .sig-history.sh-right { bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); }
+.team-plate:has(.sh-me) { position: relative; }
+.sig-history.sh-me { bottom: calc(100% + 5px); left: 50%; transform: translateX(-50%); }
+.sig-h-item { display: block; animation: sig-h-life 5s linear both; }
+@keyframes sig-h-life { 0% { opacity: 0; transform: scale(0.6); } 5% { opacity: 1; transform: scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
+.reduced-fx .sig-h-item { animation-name: sig-h-life-r; }
+@keyframes sig-h-life-r { 0%, 90% { opacity: 1; } 100% { opacity: 0; } }
