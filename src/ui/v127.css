@@ -1212,3 +1212,5 @@
 .screen.journey.miss-on .jnode:not(.miss):not(.soon) { opacity: 0.35; filter: saturate(0.5); }
 .screen.journey.miss-on .jnode.miss { filter: drop-shadow(0 0 5px rgba(243, 217, 139, 0.95)) drop-shadow(0 0 10px rgba(243, 217, 139, 0.5)); }
 .screen.journey .journey-sum .js-dot { opacity: 0.5; margin: 0 -4px; }
+/* pedido 160: "Mostrar a mão" por cima de todas as cartas jogadas (jogadas vão de 66 a 72+12); placar fica fora do feltro e janelas (truco etc.) bem acima */
+.felt .reveal-spread, .reveal-spread { z-index: 90; }

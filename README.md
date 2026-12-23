@@ -230,6 +230,7 @@ Os mesmos créditos aparecem na tela **Créditos** do app.
 | v1.51.1 | Verso do Fundador: marca simples (círculo fino com "S") antes do carimbo; selo e fitas entram juntos no carimbo; "Edição Beta" na vertical, no alto à direita |
 | v1.52.0 | Jornada: "X de Y possíveis até aqui · N deixadas para trás"; tocar destaca as fases com menos de 3 estrelas e leva a cada uma |
 | v1.52.1 | Jornada: cabeçalho numa linha ("Fase 22 · ★ 51 de 63 · 12 para trás"), sem os totais da Jornada |
+| v1.52.2 | "Mostrar a mão": as cartas mostradas ficam por cima das cartas jogadas na mesa (1x1 e 2x2) |
 | v1.2 | Conferência das telas da Jornada e dos baús (portal, ficha do chefão, rolagem da vitória, aba "Baús"), prints atualizados (38 telas) e guia completo do jogo. Resumo em `RESUMO-v1.2.txt`. |
 | v1.1 | Verso de baralho individual (monte com verso fixo da casa), avatar inicial único, Jornada fases 11–20 com chefão Seu Valdir, prêmios exclusivos da Jornada (5 mundos cadastrados, conjunto Lenda do Truco), baús sorteados (Comum a Lendário) com "Meus baús" e abertura animada, Marcos de estrelas, conquistas e missões da Jornada. |
 | v1.0 | Parte 1 completa: Truco Paulista 1x1/2x2/3x3 com bots honestos em 4 níveis, Jornada (10 fases), Normal e Apostado (até 1000), loja diária/semanal, inventário com lista de desejos, 5 coleções temáticas, kits de manilha animados, missões e conquistas, resgatar código, conta com usuário e senha (saves no GitHub), chat em tempo real com os bots, avatar inicial único. Resumo em `RESUMO-v1.0.txt`. |
