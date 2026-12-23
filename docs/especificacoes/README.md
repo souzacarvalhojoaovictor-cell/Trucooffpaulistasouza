@@ -168,6 +168,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `159-jornada-cabecalho-uma-linha.md` | Jornada: "Fase N · ★ X de Y · Z para trás" numa linha; sem totais da Jornada |
 | `160-mostrar-mao-por-cima.md` | "Mostrar a mão": cartas mostradas acima das jogadas |
 | `161-bots-jogo-em-dupla.md` | Bots: publicar 4 níveis; jogo em dupla do Mestre; Sem-Nome nova mania; metas ajustadas |
+| `172-bots-dupla-continuacao.md` | Bots: dupla do Mestre (continuação), Rei 15–25%, mania nova do Sem-Nome |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 >>>>>>> origin/main
 
