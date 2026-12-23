@@ -60,7 +60,7 @@ export function LogoLights({ phase = 'natal' }: { phase?: 'natal' | 'reveillon' 
   // duas barrigas do fio (esquerda e direita), presas no centro atrás da plaquinha
   // pedido 131: a plaquinha fica inteira acima do fio; as duas metades saem das bordas, fazem a barriga
   // e sobem até o preguinho na borda de baixo da plaquinha (x=50, y=PIN, em px)
-  const PIN = 16;
+  const PIN = 11; // corpo do prego: 5 px acima da borda de baixo da plaquinha (y=16)
   const curve = (t: number) => {
     const u = 1 - t;
     return { x: 3 * u * u * t * 12 + 3 * u * t * t * 40 + t * t * t * 50, y: u * u * u * 2 + 3 * u * u * t * 40 + 3 * u * t * t * 40 + t * t * t * PIN };
@@ -80,6 +80,8 @@ export function LogoLights({ phase = 'natal' }: { phase?: 'natal' | 'reveillon' 
       <svg className="ll-wire" viewBox="0 0 100 40" preserveAspectRatio="none">
         <path d={`M0 2 C12 40 40 40 50 ${PIN} C60 40 88 40 100 2`} fill="none" stroke="rgba(10,16,12,.75)" strokeWidth="1.4" vectorEffect="non-scaling-stroke" />
       </svg>
+      {/* cabeça do prego na frente do fio */}
+      <b className="ll-nail" style={{ top: `${PIN}px` }} />
       {Array.from({ length: N }, (_, i) => {
         const x = 2 + (i * 96) / (N - 1);
         if (Math.abs(x - 50) < 17) return null; // a plaquinha fica no centro
