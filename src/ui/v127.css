@@ -1008,3 +1008,29 @@
   .game:not(.wide) .hand { height: calc(clamp(78px, 24vw, 112px) * 1.45 + 10px); }
   .game:not(.wide) .hand.four { height: calc(clamp(64px, 20vw, 96px) * 1.45 + 10px); }
 }
+
+/* pedido 123: letreiro de notícias (rodapé de jornal) */
+.news-ticker { position: relative; flex: none; display: block; width: 100%; height: 28px; padding: 0; overflow: hidden; border-radius: 8px; border: 1px solid; cursor: pointer; font: 600 12.5px/28px system-ui, sans-serif; letter-spacing: 0.02em; text-align: left; }
+.news-ticker .nt-track { position: absolute; inset: 0; display: flex; width: max-content; animation: nt-roll 22s linear infinite; }
+.news-ticker.still .nt-track { animation: none; position: static; width: 100%; justify-content: center; }
+.news-ticker.still .nt-run { padding: 0 8px; overflow: hidden; text-overflow: ellipsis; }
+.nt-run { display: inline-flex; white-space: nowrap; padding-right: 48px; }
+.nt-item { display: inline-flex; align-items: center; gap: 7px; margin-right: 36px; }
+.nt-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 6px currentColor; }
+@keyframes nt-roll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.news-ticker .dot-new { position: absolute; top: 3px; right: 4px; }
+/* Natal: vermelho e verde */
+.nt-theme-natal { background: linear-gradient(90deg, #6d0f1c, #8e1626 50%, #6d0f1c); border-color: #2f7a3e; color: #fff2e0; box-shadow: inset 0 2px 0 #2f7a3e, inset 0 -2px 0 #2f7a3e; }
+.nt-theme-natal .nt-natal .nt-dot { color: #7fe08f; }
+/* Ano Novo: branco e dourado */
+.nt-theme-reveillon { background: linear-gradient(90deg, #f7f2e4, #fffdf6 50%, #f7f2e4); border-color: #d6ae52; color: #5a4210; }
+.nt-item.nt-reveillon .nt-dot { color: #d6ae52; }
+.nt-theme-natal .nt-reveillon .nt-dot { color: #f3d27a; }
+/* pedido 126: faixa de ponta a ponta (rodapé de TV): largura total, cantos retos, filete em cima e embaixo;
+   o texto entra pela borda direita e sai pela esquerda */
+.news-ticker { width: 100vw; max-width: none; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); border-radius: 0; border-width: 1px 0; align-self: center; }
+.news-ticker .nt-track { left: 0; animation: nt-roll-tv 20s linear infinite; }
+@keyframes nt-roll-tv { from { transform: translateX(100vw); } to { transform: translateX(-100%); } }
+.news-ticker .nt-run { padding-right: 0; }
+.news-ticker .nt-item:last-child { margin-right: 0; }
+.nt-theme-natal { box-shadow: inset 0 2px 0 #2f7a3e, inset 0 -2px 0 #2f7a3e; }

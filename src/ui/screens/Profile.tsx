@@ -1,3 +1,4 @@
+import { GiftIcon } from './GiftBar';
 import { useState } from 'react';
 import { ownedAvatars } from '../../state/catalog';
 import type { SaveData } from '../../state/store';
@@ -9,7 +10,7 @@ import { summarize } from '../../state/friends';
 import { localDate } from '../../state/store';
 import { FeaturedPicker, ProfileShowcase } from '../ProfileShowcase';
 
-export function ProfileScreen({ save, update, onBack, syncNow, flash, onStats }: { onStats?: () => void; save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onBack: () => void; syncNow: () => Promise<void>; flash: (t: string) => void }) {
+export function ProfileScreen({ save, update, onBack, syncNow, flash, onStats, onGiftHistory }: { onGiftHistory?: () => void; onStats?: () => void; save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onBack: () => void; syncNow: () => Promise<void>; flash: (t: string) => void }) {
   const [name, setName] = useState(save.profile?.name ?? '');
   const [picking, setPicking] = useState(false);
   const avatars = ownedAvatars(save.owned);
@@ -33,6 +34,15 @@ export function ProfileScreen({ save, update, onBack, syncNow, flash, onStats }:
           onBlur={() => name.trim() && setProfile({ name: name.trim() })}
         />
       </label>
+      {/* pedido 123: histórico dos presentes especiais (Fundador, Primeira Dama...) */}
+      {onGiftHistory && (
+        <section className="gift-history">
+          <h3 className="section-title">Histórico de presentes</h3>
+          <button className="btn ghost wide" onClick={onGiftHistory}>
+            <GiftIcon size={18} /> Ver presentes recebidos
+          </button>
+        </section>
+      )}
       <p className="muted center small">Para trocar de avatar, vá à Coleção ({avatars.length} {avatars.length === 1 ? 'liberado' : 'liberados'}).</p>
       {picking && <FeaturedPicker save={save} onSave={(ids) => setProfile({ featured: ids })} onClose={() => setPicking(false)} />}
     </div>

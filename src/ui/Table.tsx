@@ -50,7 +50,7 @@ import { KitIcon } from './cardArt';
 import { ManilhaFx, manilhaFxFor, ZapScene, type ManilhaFxDef, type ManilhaSuit } from './manilhaFx';
 import { activeSetBonus } from '../state/themes';
 import { BOSSES, isSeries, levelById, matchRules, starText, withDrawn } from '../state/journey';
-import { matchTable, matchEntrance, matchBoard, FUNDADOR_TABLE, DAMA_TABLE } from '../state/damaShared';
+import { matchTable, matchEntrance, matchBoard, exclusivesOf, sideTeam, FUNDADOR_TABLE, DAMA_TABLE } from '../state/damaShared';
 import { DAMA_INTRO_MS } from './damaBloom';
 
 /** a constelação começa logo depois do carimbo do selo do Fundador */
@@ -195,7 +195,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       stake: setup.stake,
       playerName: save.profile?.name ?? 'Você',
       playerAvatar: save.profile?.avatar ?? 'av01',
-      playerLook: { frame: save.equipped.frame, nameFx: save.equipped.nameFx, title: save.equipped.title, shout: save.equipped.shout, table: save.equipped.table, back: save.equipped.back, front: save.equipped.front, suits: save.equipped.suits, kit, kitMap: save.kitMaps[kit] ?? null },
+      playerLook: { team: save.equipped.teamUs, exc: exclusivesOf(save.owned), frame: save.equipped.frame, nameFx: save.equipped.nameFx, title: save.equipped.title, shout: save.equipped.shout, table: save.equipped.table, back: save.equipped.back, front: save.equipped.front, suits: save.equipped.suits, kit, kitMap: save.kitMaps[kit] ?? null },
       settings: { ...save.settings, hints: save.settings.hints && setup.stake === null },
       humanProfile: save.humanProfile,
       seed: setup.seed,
@@ -432,8 +432,20 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const shake = banner && !reduced ? `shake-${banner.value >= 12 ? 4 : banner.value >= 9 ? 3 : banner.value >= 6 ? 2 : 1}` : '';
   const doze = view.truco.value === 12 || view.truco.pending?.value === 12;
   if (banner && banner.value >= 12) dozeShout.current = banner.shout;
-  const ourName = teamName(save.equipped.teamUs, 'NÓS');
-  const theirName = setup.ghost ? teamName(theirTeam, setup.ghost.name.toUpperCase().slice(0, 10)) : teamName(save.equipped.teamThem, 'ELES');
+  // pedido 125: nome por LADO da mesa, o mesmo para todos (Casal 20 > Primeira Dama > Fundadores > nome equipado do lado)
+  const sideLooks = (team: number) => players.filter((p) => teamOf(p.seat) === team).map((p) => (p.seat === me ? { team: save.equipped.teamUs, exc: exclusivesOf(save.owned) } : p.look));
+  const sideName = (team: number, fbId: string, fbText: string): { name: string; cls: string } => {
+    const st = sideTeam(sideLooks(team));
+    if (st.special === 'casal') return { name: 'Casal 20', cls: 'team-dama' };
+    if (st.special === 'dama') return { name: 'Primeira Dama', cls: 'team-dama' };
+    if (st.special === 'fund') return { name: 'Fundadores', cls: 'team-fundador' };
+    const id = (st.special === null ? st.team : null) ?? fbId;
+    return { name: teamName(id, fbText), cls: teamCls(id) };
+  };
+  const usSide = sideName(view.team, save.equipped.teamUs, 'NÓS');
+  const themSide = sideName(1 - view.team, setup.ghost ? theirTeam : save.equipped.teamThem, setup.ghost ? setup.ghost.name.toUpperCase().slice(0, 10) : 'ELES');
+  const ourName = usSide.name;
+  const theirName = themSide.name;
 
   // tempos da distribuição, fixos por mão (não mudam entre renders)
   const deal = ui.deal;
@@ -621,8 +633,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
         them={view.scores[1 - view.team]}
         usName={ourName}
         themName={theirName}
-        usCls={teamCls(save.equipped.teamUs)}
-        themCls={teamCls(theirTeam)}
+        usCls={usSide.cls}
+        themCls={themSide.cls}
         won={!!ui.summary?.won}
         mid={
           <>
@@ -1027,12 +1039,12 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
         <aside className="side-panel" aria-label="Placar e chat">
           <div className="sp-score">
             <div className="us">
-              <small className={teamCls(save.equipped.teamUs)}>{ourName}</small>
+              <small className={usSide.cls}>{ourName}</small>
               <b>{view.scores[view.team]}</b>
             </div>
             <span>x</span>
             <div className="them">
-              <small className={teamCls(theirTeam)}>{theirName}</small>
+              <small className={themSide.cls}>{theirName}</small>
               <b>{view.scores[1 - view.team]}</b>
             </div>
           </div>
@@ -1475,7 +1487,6 @@ function debugScores(): [number, number] | undefined {
 }
 
 export type { Card };
-void teamOf;
 
 /** Nome que cabe: inteiro, ou primeiro nome + inicial ("Breno B."), ou primeiro nome. */
 export function shortName(name: string, max: number): string {

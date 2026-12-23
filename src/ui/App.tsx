@@ -23,7 +23,6 @@ import {
   Backpack,
   Cards,
   UsersThree,
-  Gift,
   Globe,
   ShoppingBagOpen,
   Trophy,
@@ -44,7 +43,7 @@ import { requestPersistentStorage, saveRepository } from '../state/repository';
 import { fetchSummary, getSession, listGifts, mergeSaves, saveDuelResult, sync as cloudSync } from '../state/cloud';
 import { type Gift as Present } from '../state/presents';
 import { claimPresent, deleteInbox, founderItems, inboxPresents, pendingPresents, replayPresents, type PendingPresent, type ReplayPresent } from '../state/founders';
-import { GiftList, GiftReveal, GiftStrip, type Reveal } from './screens/GiftBar';
+import { GiftIcon, GiftList, GiftReveal, GiftStrip, type Reveal } from './screens/GiftBar';
 import { FundadorSheet } from './screens/FundadorSheet';
 import { DamaGift, damaNote, equipAll } from './screens/DamaGift';
 import { AccountPanel } from './screens/Account';
@@ -70,7 +69,8 @@ import { JourneyCredits, JourneyEnd, JourneyMap, ModifierBadges } from './screen
 import { ChestsScreen } from './screens/Chests';
 import { MissionsScreen } from './screens/Missions';
 import { EventScreen, EventSlide, LogoLights, Snow } from './screens/Event';
-import { applyEventMatch, applyTrail, claimableEvent, EVENT_BOSS_ID, eventEnds, eventPhase } from '../state/event';
+import { applyEventMatch, applyTrail, claimableEvent, EVENT_BOSS_ID, eventNews, eventPhase } from '../state/event';
+import { NewsTicker } from './NewsTicker';
 import { isEventLevel } from '../state/journey';
 import { applyDaily, dailyChallenge, DAILY_ID, type DailyResult } from '../state/daily';
 import { DailyEnd, DailySlide } from './screens/Daily';
@@ -793,8 +793,6 @@ export function App() {
           />
         );
       case 'menu': {
-        const evEnd = evPhase === 'natal' ? eventEnds().natal : eventEnds().fim;
-        const evDays = Math.max(1, Math.ceil((evEnd.getTime() - Date.now()) / 86400000));
         return (
           <div className={`screen menu menu-clean ${evPhase !== 'fora' ? `ev-${evPhase}` : ''}`}>
             <FloatingDecor />
@@ -816,7 +814,7 @@ export function App() {
                   flash('+100 moedas! Volte amanhã para mais.');
                 }}
               >
-                <Gift size={20} weight="duotone" /> Moedas diárias disponíveis! <b>Resgatar +100</b>
+                <GiftIcon size={20} /> Moedas diárias disponíveis! <b>Resgatar +100</b>
               </button>
             )}
             {resumeCode && (
@@ -860,12 +858,8 @@ export function App() {
                 onClose={() => setReveal(null)}
               />
             )}
-            {evPhase !== 'fora' && (
-              <button className="event-strip" onClick={() => setScreen({ id: 'event' })}>
-                <b>{evPhase === 'reveillon' ? 'Réveillon no Boteco' : 'Natal no Boteco'}</b> · {evDays}d
-                {claimableEvent(save) > 0 && <span className="dot-new" aria-label="Prêmio do evento para resgatar" />}
-              </button>
-            )}
+            {/* pedido 123: letreiro de notícias (evento atual/próximo); some sem eventos; tocar abre o evento */}
+            <NewsTicker items={eventNews()} badge={claimableEvent(save) > 0} reduced={save.settings.reducedEffects} onOpen={() => setScreen({ id: 'event' })} />
             <div className="menu-panel">
               <div className="logo-wrap">
                 {evPhase !== 'fora' && <LogoLights />}
@@ -1163,7 +1157,24 @@ export function App() {
           />
         );
       case 'profile':
-        return <ProfileScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} syncNow={syncNow} flash={flash} onStats={() => setScreen({ id: 'stats' })} />;
+        return (
+          <>
+            <ProfileScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} syncNow={syncNow} flash={flash} onStats={() => setScreen({ id: 'stats' })} onGiftHistory={replays.length + claimedInbox > 0 ? () => setGiftListOpen(true) : undefined} />
+            {giftListOpen && (
+              <GiftList
+                replays={replays}
+                onReplay={(r) => { setScreen({ id: 'menu' }); replay(r); }}
+                list={inbox}
+                onClaim={(ps) => {
+                  openPresents(ps);
+                  setGiftListOpen(false);
+                }}
+                onDelete={(ps) => update((s) => deleteInbox(s, ps))}
+                onClose={() => setGiftListOpen(false)}
+              />
+            )}
+          </>
+        );
       case 'settings':
         return <SettingsScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} flash={flash} onReset={() => setScreen({ id: 'onboarding' })} syncNow={syncNow} onCredits={() => setScreen({ id: 'credits' })} onTutorial={() => setScreen({ id: 'tutorial' })} />;
       case 'credits':

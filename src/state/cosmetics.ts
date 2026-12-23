@@ -22,6 +22,10 @@ export interface BotLook {
   /** Online (pedido 110): baralho e naipes do jogador — a manilha com kit dele aparece como ele vê. */
   front?: string;
   suits?: string;
+  /** Pedido 125: nome de time equipado (teamUs) e exclusivos que o jogador TEM (dev = Desenvolvedor, dama, fund),
+   *  para o placar mostrar o mesmo nome de cada lado para todos. Bots não têm. */
+  team?: string;
+  exc?: ('dev' | 'dama' | 'fund')[];
 }
 
 /** Raridades sorteadas para os bots em cada lobby (com peso). */

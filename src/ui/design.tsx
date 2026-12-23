@@ -65,7 +65,7 @@ export function Logo({ small }: { small?: boolean }) {
       <h1 className="gold-engrave" data-text="TRUCO">
         TRUCO
       </h1>
-      <p className="logo-sub">Paulista · Offline</p>
+      <p className="logo-sub">Paulista</p>
     </div>
   );
 }

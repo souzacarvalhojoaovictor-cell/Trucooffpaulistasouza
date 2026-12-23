@@ -128,6 +128,10 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `120-nomes-assinatura-falso-negrito.md` | Nomes do Fundador/PD mais encorpados (falso negrito na cor das letras) |
 | `121-ordem-aberturas-placar-pausa.md` | Aberturas em sequência com chefão; "Fundadores" cabendo no placar; Pausa com abas e Ajustes em seções |
 | `122-sinal-so-simbolo-e-backlog.md` | Bolinha do sinal só com o símbolo; backlog do colecionável "Sinais" |
+| `123-tela-inicial-letreiro-presentes.md` | Letreiro de eventos no lugar da barra; barra de presentes só com presente; histórico no perfil; "Paulista" |
+| `124-ajustes-e-pausa-clean.md` | Ajustes e Pausa no estilo clean (painéis, controles grandes, pouco texto) |
+| `125-nome-do-time-por-lado.md` | Nome do time por lado da mesa: Casal 20 > Primeira Dama > Fundadores > equipado |
+| `126-letreiro-ponta-a-ponta.md` | Letreiro como rodapé de TV, de ponta a ponta |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

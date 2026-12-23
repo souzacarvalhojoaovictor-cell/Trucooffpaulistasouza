@@ -57,6 +57,24 @@ export function eventPhase(now = new Date()): EventPhase {
   return 'fora';
 }
 
+/** Pedido 123: letreiro da tela inicial — evento atual e o próximo (vazio sem eventos). Natal 01/12–30/12; Réveillon 31/12–06/01;
+ *  o Natal aparece como "próximo" a partir de 20/11. */
+export interface EventNews { phase: 'natal' | 'reveillon'; text: string; current: boolean }
+export function eventNews(now = new Date()): EventNews[] {
+  const m = now.getMonth();
+  const d = now.getDate();
+  const natal = 'Evento de Natal no Boteco';
+  const rev = 'Evento de Ano Novo no Boteco';
+  if (m === 11 && d <= 30)
+    return [
+      { phase: 'natal', text: `${natal} até 30/12`, current: true },
+      { phase: 'reveillon', text: `${rev} de 31/12 a 06/01`, current: false },
+    ];
+  if ((m === 11 && d === 31) || (m === 0 && d <= 6)) return [{ phase: 'reveillon', text: `${rev} até 06/01`, current: true }];
+  if (m === 10 && d >= 20) return [{ phase: 'natal', text: `${natal} de 01/12 a 30/12`, current: false }];
+  return [];
+}
+
 /** Ano do evento em curso (dezembro): o de janeiro pertence ao do ano anterior. */
 export function eventYear(now = new Date()): number {
   return now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();

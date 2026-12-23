@@ -30,6 +30,28 @@ export function matchBoard(myBoard: string, myTable: string, looks: Look[]): str
 /** Alguém da partida (eu incluído) está com o título Primeira Dama: chuva de pétalas no início. */
 export const damaTitleInMatch = (myTitle: string, looks: Look[]) => myTitle === DAMA_TITLE || looks.some((l) => l?.title === DAMA_TITLE);
 
+/** Pedido 125: nome do time de UM LADO da mesa, igual para todos os jogadores (online sincronizado).
+ *  Casal 20 (Primeira Dama + Desenvolvedor no mesmo time) > Primeira Dama > Fundadores > nome equipado por quem está no lado. */
+export type SideLook = { team?: string; exc?: string[]; title?: string } | undefined;
+export type SideTeam = { special: 'casal' | 'dama' | 'fund' } | { special: null; team: string | null };
+export function sideTeam(looks: SideLook[]): SideTeam {
+  const has = (k: string) => looks.some((l) => l?.exc?.includes(k) || (k === 'dama' && l?.title === DAMA_TITLE) || (k === 'fund' && !!l?.title && FUNDADOR_TITLES.includes(l.title)));
+  const dama = has('dama');
+  if (dama && has('dev')) return { special: 'casal' };
+  if (dama) return { special: 'dama' };
+  if (has('fund') || has('dev')) return { special: 'fund' };
+  const t = looks.find((l) => l?.team && l.team !== 'team:nos' && l.team !== 'team:eles')?.team ?? null;
+  return { special: null, team: t };
+}
+/** Exclusivos que o jogador tem (vão no visual mandado para a mesa). */
+export function exclusivesOf(owned: string[]): ('dev' | 'dama' | 'fund')[] {
+  const out: ('dev' | 'dama' | 'fund')[] = [];
+  if (owned.includes('title:desenvolvedor')) out.push('dev');
+  if (owned.includes(DAMA_TITLE)) out.push('dama');
+  if (owned.includes('title:fundador')) out.push('fund');
+  return out;
+}
+
 /** Efeito de entrada da partida: pétalas (Primeira Dama) ganham do selo (Fundador); sem nenhum, nada. */
 export function matchEntrance(myTitle: string, looks: Look[]): 'dama' | 'fundador' | null {
   const titles = [myTitle, ...looks.map((l) => l?.title)];

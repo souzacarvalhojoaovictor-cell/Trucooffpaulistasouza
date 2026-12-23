@@ -10,42 +10,25 @@ import type { SaveData } from '../../state/store';
 import { ChestArt } from '../chestArt';
 import { ChipIcon } from '../design';
 import { WaxSeal } from '../fundadorArt';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { ItemThumb } from './ItemPreview';
 
 /** Presente desenhado no estilo do jogo (caixa vinho com fita e laço dourados) — pedido 83: nada de emoji. */
 export function GiftIcon({ size = 22 }: { size?: number }) {
-  const u = useId().replace(/:/g, '');
+  // pedido 123: ícone desenhado no estilo do jogo (traço dourado, sem cara de emoji)
   return (
-    <svg className="gift-icon" width={size} height={size} viewBox="0 0 40 40" aria-hidden>
-      <defs>
-        <linearGradient id={`gi-b${u}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#b3243c" />
-          <stop offset="1" stopColor="#6a0f20" />
-        </linearGradient>
-        <linearGradient id={`gi-g${u}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff2c4" />
-          <stop offset="0.5" stopColor="#d9b25a" />
-          <stop offset="1" stopColor="#8a6418" />
-        </linearGradient>
-      </defs>
-      <rect x="6" y="18" width="28" height="18" rx="2.5" fill={`url(#gi-b${u})`} stroke="#3a0612" strokeWidth="1.4" />
-      <rect x="4" y="13" width="32" height="7" rx="2" fill="#c42e48" stroke="#3a0612" strokeWidth="1.4" />
-      <rect x="17.5" y="13" width="5" height="23" fill={`url(#gi-g${u})`} stroke="#6a4a0c" strokeWidth=".8" />
-      <path d="M20 13 C14 4 6 8 10 12 C12 14 17 13 20 13 Z M20 13 C26 4 34 8 30 12 C28 14 23 13 20 13 Z" fill={`url(#gi-g${u})`} stroke="#6a4a0c" strokeWidth="1.1" strokeLinejoin="round" />
-      <circle cx="20" cy="13" r="2.4" fill="#f0d98c" stroke="#6a4a0c" strokeWidth=".9" />
-      <path d="M8 20 H32" stroke="#fff" strokeOpacity=".18" strokeWidth="1" />
+    <svg className="gift-icon" width={size} height={size} viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3.5" y="9" width="17" height="4" rx="1" />
+      <path d="M5 13v7.2a.8.8 0 0 0 .8.8h12.4a.8.8 0 0 0 .8-.8V13" />
+      <path d="M12 9v12" />
+      <path d="M12 9C10.6 6 7.4 4.8 6.6 6.6 5.9 8.2 8.6 9 12 9Zm0 0c1.4-3 4.6-4.2 5.4-2.4.7 1.6-2 2.4-5.4 2.4Z" />
     </svg>
   );
 }
 
 export function GiftStrip({ count, onClick, replays = 0 }: { count: number; onClick: () => void; replays?: number }) {
-  if (count <= 0 && replays > 0)
-    return (
-      <button className="gift-strip quiet" onClick={onClick} aria-label="Seus presentes especiais">
-        <GiftIcon size={18} /> Seus presentes · <b>Abrir caixa</b>
-      </button>
-    );
+  // pedido 123: só aparece com presente para resgatar (o histórico fica no perfil)
+  void replays;
   if (count <= 0) return null;
   return (
     <button className="gift-strip" onClick={onClick} aria-label={count > 1 ? `${count} presentes para resgatar` : 'Presente para resgatar'}>
