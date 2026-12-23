@@ -1,0 +1,7 @@
+/* Pedido 132 (proposta): cantos padronizados e menos arredondados.
+   --r-ctl: botões, abas, pílulas e seletores; --r-box: cartões e painéis. Bolinhas de contagem continuam redondas. */
+:root { --r-ctl: 7px; --r-box: 10px; }
+.btn, .btn.big, .btn.icon, .chip, .coins-pill, .coins.coins-pill, .s-onoff, .s-seg, .s-seg button, .pause-tabs, .pause-tabs button,
+.tabs, .tabs button, .filter-tabs button, .cat-pick, .cat-cell, .mt-plus, .menu-row4 .btn, .play-main, .acc-input, .mt-streak,
+.shelf-item .price, .rarity-tag, .tag, .pill, .badge-pill, .event-banner, .daily-banner, .chip.on { border-radius: var(--r-ctl) !important; }
+.s-panel, .shelf-item, .modal, .modal-box, .card-panel, .collection-total, .coll-bar, .cat-sheet-box, .item-card, .goal-card { border-radius: var(--r-box) !important; }

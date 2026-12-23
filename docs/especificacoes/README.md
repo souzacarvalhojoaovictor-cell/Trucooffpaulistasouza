@@ -139,7 +139,24 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `131-varal-tachinha.md` | Varal da home preso por prego na plaquinha; espaço entre avatar e nome |
 | `132-area-segura-colecao-cantos.md` | Fundo cobrindo a área segura do iPhone; folha de navegação da Coleção (grade x botão) e cantos menos arredondados |
 | `133-naipes-plaquinha.md` | Plaquinha dos naipes na ordem ♦ ♠ ♥ ♣ e com tamanhos iguais |
+<<<<<<< HEAD
 | `135-decoracao-home.md` | Decoração da home por evento (Natal: neve, boneco, montinhos, gorro; Ano Novo; Carnaval) |
+=======
+| `136-inteligencia-bots.md` | Regra fixa (bot nunca rouba; deixar os de cima mais inteligentes) e inteligência por nível |
+| `137-colecao-a-natal.md` | Coleção opção A com ajustes (Manilhas, ícones, cabeçalho da categoria) e Natal na home refeito |
+| `138-iniciante-realista.md` | Jogador de referência Iniciante realista; Fácil "manso" só se preciso |
+| `139-quatro-niveis.md` | Mapa dos níveis e redução para 4 (Lenda vira jeito dos chefões; Mundo 5 Mestre agressivo) |
+| `140-pendencias.md` | Listar e retomar tudo que ficou parado, ramo por ramo |
+| `141-colecao-grade-3x6.md` | Coleção: grade de categorias 3×6 sem contagem, ícone e nome legíveis |
+| `142-faixa-escura-iphone.md` | Faixa escura no pé da tela no app da tela de início (diagnóstico vermelho/azul e correção na origem) |
+| `143-pendencias-extras.md` | Placar, nome cortado na barra, plaquinha, fontes e backlog antigo |
+| `144-natal-ajustes.md` | Natal na home: espaço para a neve, avisos por cima, boneco maior |
+| `145-bugs-partida-jornada.md` | Placar com quadros iguais, sinais do parceiro, bolinhas sem emoji, carta por cima da mão, mesa sem pulo, "x" solto, ícone de presente |
+| `146-fundadores-fonte-placar.md` | "Fundadores" na fonte de assinatura em qualquer placar |
+| `147-topo-home-duas-linhas.md` | Topo da home em 2 linhas, nome sem quebra no meio, barra logo abaixo da área segura |
+| `148-ordenar-mostrar-mao.md` | "Ordenar" e "Mostrar a mão" dividem o lugar à direita da plaquinha |
+| `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
+>>>>>>> origin/main
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

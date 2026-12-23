@@ -1,3 +1,4 @@
+import { FitText } from './FitText';
 /**
  * Placar de cima com o item da categoria Placar (pedido 63): fundo, números e moldura do item,
  * animação ao pontuar (raro+), na mão de 11 (épico+), efeito contínuo e cena de vitória (lendário+).
@@ -48,7 +49,9 @@ export function Scoreboard({ board = 'board:madeira', us, them, usName, themName
   const cell = (side: 'us' | 'them', name: ReactNode, cls: string, v: number) => (
     <div className={`score ${side} ${pop?.side === side ? 'scored' : ''} ${v === 11 ? 'on11' : ''}`}>
       {lvl >= 2 && <i className="bd-deco" aria-hidden />}
-      <small className={cls}>{name}</small>
+      <small className={cls}>
+        <FitText min={7}>{name}</FitText>
+      </small>
       <b key={pop?.side === side ? `p${pop.n}` : 'v'} className={pop?.side === side ? 'pop' : ''}>
         {v}
       </b>
