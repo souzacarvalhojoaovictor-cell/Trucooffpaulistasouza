@@ -162,6 +162,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `153-conta-cai-ao-abrir.md` | Login da conta caía a cada abertura no iPhone: localStorage primeiro + reentrada automática |
 | `154-topo-sem-caixa-faixa-baixo.md` | Topo: linha 2 sem caixa; neve/fundo até a borda de baixo no app do iPhone |
 | `155-assinaturas-fundador.md` | Nome do Fundador em ciclo (contorno junto, lacre carimba depois); grade estática; verso escreve e carimba |
+| `156-verso-fundador-marca-carimbo.md` | Verso do Fundador: marca redonda do selo; "Edição Beta" vertical à direita |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 >>>>>>> origin/main
 
