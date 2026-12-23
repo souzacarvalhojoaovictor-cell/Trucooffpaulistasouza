@@ -201,19 +201,16 @@ export function FundadorBack() {
           <path key={i} d={`M17 ${42 + i * 5} q3 -1.4 6 0 t6 0 t6 -0.4 t6 0.3 t6 0 t6 -0.2 t6 0 ${i % 3 === 2 ? '' : 't6 0 t6 0.2'}`} />
         ))}
       </g>
-      {/* roseta de guilhoché girando atrás do selo */}
-      <g className="fdb-rose" fill="none" stroke={FUND.goldLo} strokeWidth=".3" opacity=".55">
-        {Array.from({ length: 18 }, (_, i) => (
-          <ellipse key={i} cx="50" cy="96" rx="19" ry="7" transform={`rotate(${i * 10} 50 96)`} />
-        ))}
-        <circle cx="50" cy="96" r="19.5" stroke={FUND.gold} strokeWidth=".6" />
-      </g>
       {/* fitas e selo */}
-      <path d="M43 98 L36 125 L42 121 L46 127 L49 100 Z M57 98 L64 125 L58 121 L54 127 L51 100 Z" fill={FUND.night2} stroke={FUND.gold} strokeWidth=".6" />
       {/* pedido 158: marca redonda de onde o selo vai bater (o lacre cobre por completo) */}
-      <circle className="fdb-mark" cx="50" cy="96" r="10.2" fill="none" stroke={FUND.gold} strokeWidth=".7" />
+      <g className="fdb-mark" fill="none" stroke={FUND.gold} strokeWidth=".6" strokeLinecap="round">
+        <circle cx="50" cy="96" r="10" />
+        <path d="M45 102 C46 97 54 99 55 90" />
+      </g>
       {/* pedido 157: o selo carimba ("puf") depois que as assinaturas terminam */}
       <g className="fdb-seal">
+        {/* pedido 159: as fitas entram junto com o selo, no mesmo carimbo */}
+        <path d="M43 98 L36 125 L42 121 L46 127 L49 100 Z M57 98 L64 125 L58 121 L54 127 L51 100 Z" fill={FUND.night2} stroke={FUND.gold} strokeWidth=".6" />
         <g transform="translate(50 96) scale(0.3)">
           <WaxSealInner uid={uid} />
         </g>
@@ -235,7 +232,7 @@ export function FundadorBack() {
       <text x="25" y="93" textAnchor="middle" fontSize="2.6" fill="#5a4220" fontFamily="Georgia, serif" fontStyle="italic">o Presidente</text>
       <text x="75" y="93" textAnchor="middle" fontSize="2.6" fill="#5a4220" fontFamily="Georgia, serif" fontStyle="italic">o Secretário</text>
       {/* carimbo "edição beta" inteiro dentro do papel */}
-      <g transform="translate(80.5 107.5) rotate(-90) scale(0.8)" opacity=".75">
+      <g transform="translate(80 59.5) rotate(-90) scale(0.8)" opacity=".75">
         <rect x="-13" y="-4.2" width="26" height="8.4" rx="1.2" fill="none" stroke={FUND.wax} strokeWidth=".8" />
         <rect x="-11.8" y="-3" width="23.6" height="6" rx=".8" fill="none" stroke={FUND.wax} strokeWidth=".3" />
         <text x="0" y="1.3" textAnchor="middle" fontSize="3.4" fontWeight="900" fill={FUND.wax} fontFamily="Georgia, serif" textLength="20.5" lengthAdjust="spacingAndGlyphs">
