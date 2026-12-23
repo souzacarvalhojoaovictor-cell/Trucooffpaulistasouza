@@ -124,6 +124,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `116-janela-truco-sinais-e-cartas.md` | Janela de truco com os sinais do(s) parceiro(s) junto do voto; minhas cartas nítidas acima do borrado |
 | `117-fontes-assinatura-e-fundadores.md` | 3 fontes de assinatura com floreios próprios (folha); "Fundadores" encorpado |
 | `118-estonia-waterfall-e-janela-truco.md` | Fundador na Estonia (nome e "Fundadores"); PD na Waterfall em ouro rosé; janela de truco sem a linha "Você" |
+| `119-nome-fundador-listas-e-sinais-bolinha.md` | Nome do Fundador do tamanho dos outros nas listas; sinais em bolinha empilhada (5 s); legenda da ordem das manilhas |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

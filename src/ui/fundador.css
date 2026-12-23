@@ -1728,3 +1728,7 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
   -webkit-text-stroke: 0.9px #f6b9a4; paint-order: stroke fill;
   filter: drop-shadow(0 1px 1px rgba(60, 0, 20, 0.75)) !important;
 }
+/* pedido 119: nas listas (amigos/ranking/global) o nome do Fundador com o mesmo tamanho visual dos outros nomes
+   (a Estonia tem letra baixa: compensa no tamanho), com folga até a borda do cartão */
+.fr-name .pname.nm-fund { font-size: 1em !important; padding: 0.18em 0 0.12em; }
+.fr-name .pname.nm-fund .pname-text.nfx-fundador { font-size: 1.85em !important; line-height: 1 !important; }
