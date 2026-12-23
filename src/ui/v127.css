@@ -1110,3 +1110,10 @@
 .menu-top .mt-me { gap: 6px; padding-right: 2px; flex: 0 1 auto; }
 .menu-top .mt-chests, .menu-top .mt-gift { margin-right: 0; }
 @media (max-width: 370px) { .menu-top { gap: 3px; } .menu-top .mt-name { font-size: 17px; } .menu-top .coins-pill { padding-right: 10px; } }
+/* pedido 131: plaquinha dos naipes sobe até a ponta do varal, presa por uma tachinha dourada */
+.menu-panel > .logo-lights + .logo-wrap .logo-suits { position: relative; top: -14px; }
+.menu-panel > .logo-lights + .logo-wrap .logo-suits { z-index: 3; overflow: visible; }
+.menu-panel > .logo-lights + .logo-wrap .logo-suits::after { content: ''; position: absolute; left: 50%; top: -4px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff6c8, #e8bd52 45%, #7d5a12); box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.7); }
+/* pedido 131: espaço entre a moldura do avatar e o nome */
+.menu-top .mt-me { gap: 10px; }

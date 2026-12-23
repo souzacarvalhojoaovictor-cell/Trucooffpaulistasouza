@@ -136,6 +136,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `128-aprovacoes-e-fontes.md` | Aprovação de sinais/negrito/Ajustes/Home com ajustes; limpeza de ramos; folha de 4 famílias de fonte |
 | `129-calibrar-bots.md` | Auditoria de informação oculta, simulação bot x bot e jogadores de referência; metas de vitória por nível |
 | `130-fontes-placar-barra.md` | Oswald + Barlow na interface; quadros do placar com a mesma altura; barra de cima da home maior |
+| `131-varal-tachinha.md` | Varal da home preso por tachinha no topo da plaquinha; espaço entre avatar e nome |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

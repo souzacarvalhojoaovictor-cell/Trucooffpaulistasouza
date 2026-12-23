@@ -58,11 +58,26 @@ export function Fireworks({ n = 7 }: { n?: number }) {
 export function LogoLights({ phase = 'natal' }: { phase?: 'natal' | 'reveillon' }) {
   const N = 24;
   // duas barrigas do fio (esquerda e direita), presas no centro atrás da plaquinha
-  const sag = (x: number) => 2 + 20 * Math.sin(Math.PI * ((x < 50 ? x : x - 50) / 50));
+  // pedido 131: as duas metades saem da tachinha (topo da plaquinha, x=50 y=11), correm rente ao topo da placa e caem até as bordas
+  const curve = (t: number) => {
+    const u = 1 - t;
+    return { x: 2 * u * t * 14 + t * t * 34, y: u * u * 2 + 2 * u * t * 40 + t * t * 11 };
+  };
+  const sag = (x: number) => {
+    const xx = x < 50 ? x : 100 - x;
+    if (xx >= 34) return 11;
+    let best = 2;
+    let d = 1e9;
+    for (let i = 0; i <= 200; i++) {
+      const c = curve(i / 200);
+      if (Math.abs(c.x - xx) < d) { d = Math.abs(c.x - xx); best = c.y; }
+    }
+    return best;
+  };
   return (
     <div className={`logo-lights ll-${phase}`} aria-hidden>
       <svg className="ll-wire" viewBox="0 0 100 24" preserveAspectRatio="none">
-        <path d="M0 2 Q25 42 50 2 Q75 42 100 2" fill="none" stroke="rgba(10,16,12,.75)" strokeWidth="1.4" vectorEffect="non-scaling-stroke" />
+        <path d="M0 2 Q14 40 34 11 L66 11 Q86 40 100 2" fill="none" stroke="rgba(10,16,12,.75)" strokeWidth="1.4" vectorEffect="non-scaling-stroke" />
       </svg>
       {Array.from({ length: N }, (_, i) => {
         const x = 2 + (i * 96) / (N - 1);
