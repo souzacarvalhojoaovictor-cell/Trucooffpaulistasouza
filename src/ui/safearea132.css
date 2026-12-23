@@ -1,0 +1,15 @@
+/* Pedido 132: o fundo de feltro cobre a tela inteira, inclusive a área segura de baixo (app na tela de início do iPhone).
+   O feltro fica também no html (o fundo do html pinta a tela toda) e as alturas usam 100dvh. */
+html {
+  min-height: 100%;
+  background:
+    var(--noise),
+    radial-gradient(ellipse 80% 55% at 50% 30%, rgba(255, 214, 140, 0.13), transparent 70%),
+    radial-gradient(ellipse at center, #14503a 0%, var(--feltro) 50%, #061a12 100%);
+  background-color: #0b2a1e;
+}
+body, #root { background: transparent; }
+@supports (height: 100dvh) {
+  html, body, #root { height: 100dvh; }
+}
+.app { min-height: 100%; }

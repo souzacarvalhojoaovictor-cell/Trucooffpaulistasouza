@@ -12,6 +12,7 @@ import './ui/dama25.css';
 import './ui/fundador.css';
 import './ui/v127.css';
 import './ui/fonts130.css';
+import './ui/safearea132.css';
 
 // pedido 110: a caligrafia do nome do Fundador já carrega no início (com "swap" o nome não fica invisível nem troca de largura no meio da partida)
 if (typeof document !== 'undefined' && document.fonts) void Promise.all(['400 16px "Fundador Script"', '400 16px "Dama Script"'].map((f) => document.fonts.load(f))).catch(() => undefined);
