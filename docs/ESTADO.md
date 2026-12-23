@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Versão no ar: **v1.42.0** (main). Site: GitHub Pages do repositório.
+Versão no ar: **v1.42.1** (main). Site: GitHub Pages do repositório.
 
 ## Prioridades (pedidos 89–95, nesta ordem)
 0. **Kit Fundador (pedidos 102/103):** abertura única da constelação ANTES da 1ª distribuição (v1.38.3:
@@ -11,6 +11,8 @@ Versão no ar: **v1.42.0** (main). Site: GitHub Pages do repositório.
    `pedido-104-dama` — pedido 105: virou ROSA DE LADO COM CAULE (caule se desenha, folhas brotam, pétalas se
    encaixam com contorno ouro rosé); placar da PD sobressai com a mesa dela. Folha de 5 quadros enviada; esperando.
    Vulcão A (Basalto rachado) PUBLICADO na v1.39.0 (`vulcao100.tsx`).
+   Pedido 112 (v1.42.1): `.pname` tinha overflow:hidden e cortava enfeites (fire-crown, lenda-flames, pétalas); agora
+   overflow visível + espaço em cima (fim de mythic.css). Fundador menor em `.fr-name`. Folha dev: /dev/fundador?p=nomes112.
    Pedido 111 (v1.41.2): sai `showBotKits` (campo fica no save, sem uso); bots com itens por `levelRarities` (nível) e
    `lobbyRarities` (aposta), até mítico, nunca isSecret; nome da PD na plaquinha corrigido (regra antiga em dama.css
    trocava o background-image). 111.4: login sempre no localStorage (sai o "Manter conectado"), Auth com IndexedDB +

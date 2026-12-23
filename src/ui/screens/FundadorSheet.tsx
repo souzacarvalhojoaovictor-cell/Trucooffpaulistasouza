@@ -26,6 +26,7 @@ export function FundadorSheet({ save }: { save: SaveData }) {
   if (p === 'placar') return <PlacarDemo />;
   // pedido 108: folha do nome do Fundador (plaquinha da mesa e cartão grande)
   if (p === 'nome111') return <Nome111 />;
+  if (p === 'nomes112') return <Nomes112 />;
   if (p === 'nome108') {
     const v = q.get('v') ?? 'A';
     const it = all.find((x) => x.id === 'name:fundador')!;
@@ -151,6 +152,29 @@ function Nome111() {
         <span className="team-plate us"><span className="plate-name"><PlayerName name="Souza" fx="name:fundador" /></span></span>
       </div>
       <div className="nm-big" style={{ fontSize: 40 }}><PlayerName name="Fundador" fx="name:fundador" /></div>
+    </div>
+  );
+}
+
+/** Pedido 112: nomes com enfeite nas linhas de lista e no perfil. */
+function Nomes112() {
+  const rows: [string, string][] = [['Souza', 'name:fundador'], ['camara', 'name:coroa-fogo'], ['Lenda', 'name:fogo'], ['nineiva', 'name:dama'], ['Joana', 'name:neon']];
+  return (
+    <div className="screen" style={{ padding: 12, display: 'grid', gap: 6, alignContent: 'start', background: '#0b1a12' }}>
+      <ol className="fr-list" style={{ margin: 0, padding: 0 }}>
+        {rows.map(([n, fx], i) => (
+          <li key={n} style={{ listStyle: 'none', marginBottom: 6 }}>
+            <button className="fr-row">
+              <span className={`fr-pos p${i + 1}`}>{i + 1}</span>
+              <Avatar id="av02" size={44} />
+              <span className="fr-name"><PlayerName name={n} fx={fx} /><small>@{n.toLowerCase()}</small></span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      {rows.slice(0, 3).map(([n, fx]) => (
+        <div key={n} className="pvs-id"><h3><PlayerName name={n} fx={fx} /></h3></div>
+      ))}
     </div>
   );
 }
