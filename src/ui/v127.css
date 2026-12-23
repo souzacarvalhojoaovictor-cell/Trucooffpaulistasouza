@@ -1331,3 +1331,18 @@
 @keyframes fm-show { 0% { opacity: 0; transform: translate(-50%, calc(-100% + 10px)); } 8%, 82% { opacity: 1; transform: translate(-50%, -100%); } 100% { opacity: 0; transform: translate(-50%, -100%); visibility: hidden; } }
 .reduced .ferro-mine { animation: fm-fade 5s linear forwards; }
 @keyframes fm-fade { 0%, 85% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+/* pedido 181: faixa da sua plaquinha com posição fixa — plaquinha sempre à esquerda; a etiqueta ocupa o espaço
+   reservado à direita e quebra em até 2 linhas; o nome tem prioridade (o título encolhe e some antes) */
+.game .status-line { width: 100%; max-width: 100%; align-self: stretch; margin-left: 0; margin-right: 0; justify-content: flex-start; flex-wrap: nowrap; height: 40px; min-height: 40px; align-items: center; }
+.game .status-line > .me-tag { flex: 0 1 auto; min-width: 0; max-width: 64%; margin: 0; }
+.game .status-line > .me-tag .team-plate { min-width: 0; overflow: hidden; }
+.game .status-line > .me-tag .team-plate .plate-name { flex: 0 0 auto; max-width: 100%; }
+.game .status-line > .me-tag .team-plate .title-badge { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: clip; }
+.game .status-line > .table-toast, .game .status-line > .ferro-tag {
+  flex: 1 1 0; min-width: 0; margin: 0 0 0 auto; white-space: normal; overflow: hidden;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.1; font-size: 0.72rem; padding: 3px 9px; border-radius: 12px; text-align: center; max-height: 36px;
+}
+.game .status-line > .table-toast .fit-text { white-space: normal !important; font-size: inherit !important; transform: none !important; }
+.game .status-line:has(> .table-toast, > .ferro-tag, > .reveal-btn) > .me-tag .team-plate .title-badge { display: none; }
+.game .status-line > .table-toast, .game .status-line > .ferro-tag { min-width: 92px; }
+.game .status-line:has(> .table-toast, > .ferro-tag) > .reveal-btn { font-size: 0.74rem; padding: 0 9px; gap: 4px; }

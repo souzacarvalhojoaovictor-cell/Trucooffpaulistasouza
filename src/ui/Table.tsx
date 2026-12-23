@@ -1084,7 +1084,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             <span className="your-turn">{selected !== null ? 'Toque de novo para jogar' : 'Sua vez: toque numa carta'}</span>
           ) : null}
         </div>
-        <div ref={handRef} className={`hand ${view.hand.length > 3 ? "four" : ""} ${myTurn ? 'active' : ''} ${cover ? 'covering' : ''}`}>
+        <div ref={handRef} className={`hand ${(view.variant?.handSize ?? 3) > 3 || view.hand.length > 3 ? "four" : ""} ${myTurn ? 'active' : ''} ${cover ? 'covering' : ''}`}>
           {handOrder.map((i) => {
             const c = view.hand[i];
             const arrive = showDealAnim ? dealDelay(arrivalOf(me, i) + 380) : 0;

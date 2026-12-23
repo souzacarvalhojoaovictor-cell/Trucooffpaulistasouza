@@ -187,6 +187,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `178-verso-fundador-mao-ferro.md` | Verso do Fundador animado (ciclo normal) nas cartas viradas da mão (Mão de Ferro) |
 | `179-duas-viras-ferro-mostrar.md` | Duas Viras: 2ª vira depois da 1ª; Mão de Ferro: ver as próprias cartas no fim e Mostrar a mão |
 | `180-ferro-sempre-truco.md` | Mão de Ferro Sempre com truco; com 11 vale a mão de 11 (vale 3, sem truco) |
+| `181-layout-mesa-faixa.md` | Mesa sem redimensionar (Mão de 4 → 3), plaquinha fixa à esquerda, etiqueta em 2 linhas, nome com prioridade |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 >>>>>>> origin/main
 
