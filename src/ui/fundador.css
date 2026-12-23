@@ -1856,3 +1856,10 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 .reduced-fx .fundador-back :is(.fdb-sig, .fdb-seal, .fdb-puf) { animation: none !important; }
 .reduced-fx .fundador-back .fdb-sig { stroke-dashoffset: 0; }
 .reduced-fx .fundador-back .fdb-puf { opacity: 0; }
+/* pedido 178: cartas viradas que ficam NA MÃO (Mão de Ferro e qualquer regra com carta às cegas) usam o ciclo
+   normal do verso (escreve, carimba, some e escreve de novo), igual fora da mesa — não o "uma vez só" da mesa */
+.game .hand .fundador-back :is(.fdb-sig, .fdb-seal, .fdb-puf) { animation-duration: 12s; animation-iteration-count: infinite; animation-fill-mode: none; }
+.game .hand .fundador-back .fdb-sig { animation-name: fdb-sig157; animation-timing-function: linear; }
+.game .hand .fundador-back .fdb-sig.b { animation-name: fdb-sig157b; }
+.game .hand .fundador-back .fdb-seal { animation-name: fdb-seal157; animation-timing-function: linear; }
+.game .hand .fundador-back .fdb-puf { animation-name: fdb-puf157; animation-timing-function: ease-out; }

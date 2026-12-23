@@ -106,6 +106,7 @@ Frentes do Fundador, frases, títulos Fundador/Desenvolvedor, animação do kit 
 céu da moldura, doze do Fundador, entradas do Fundador e da Dama na partida.
 
 ## Ramos em aberto
+- v1.57.1 (pedido 178): na mesa o verso do Fundador anima uma vez (escreve/carimba/fica); nas cartas viradas da MÃO (.game .hand) volta ao ciclo de 12 s. Outros versos não têm esse "uma vez só".
 - v1.57.0 (pedidos 161/172): bots — DUO {truco .2, accept .05, raise .08, press 0} no 2x2 (Mestre); style.duo dos chefões; Rei {-.03,1.3,-.02}; Sem-Nome Casca-grossa {0,1,-.03}. 1x1 de Fácil–Mestre idêntico ao anterior (mesmas sementes).
 - v1.56.3 (pedido 177): sensiblePlays — rodada decisiva com carta garantida (> mesa e > maior não vista) → só ela, todos os níveis; teste tests/mao4-decisiva.test.ts.
 - v1.56.2 publicado (pedidos 175/176): vigia da mesa com assinatura larga + 8 s quietos fora de animação; sinais = cartas na mão; faixas/lacre Fundador na camada da frente (z 70); bots sem manilha/👎 com vira escondida e re-sinal ao aparecer/mudar.
