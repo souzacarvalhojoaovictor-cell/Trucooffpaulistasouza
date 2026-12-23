@@ -106,6 +106,7 @@ Frentes do Fundador, frases, títulos Fundador/Desenvolvedor, animação do kit 
 céu da moldura, doze do Fundador, entradas do Fundador e da Dama na partida.
 
 ## Ramos em aberto
+- v1.56.3 (pedido 177): sensiblePlays — rodada decisiva com carta garantida (> mesa e > maior não vista) → só ela, todos os níveis; teste tests/mao4-decisiva.test.ts.
 - v1.56.2 publicado (pedidos 175/176): vigia da mesa com assinatura larga + 8 s quietos fora de animação; sinais = cartas na mão; faixas/lacre Fundador na camada da frente (z 70); bots sem manilha/👎 com vira escondida e re-sinal ao aparecer/mudar.
 - v1.56.1 (pedido 174): Regras da sala com botão inteiro clicável + "i" separado 44x44; letreiro com largura medida no DOM (sem estado), px inteiros, animação só após medir.
 - v1.56.0 publicado (pedido 173): regras da sala online e offline normal — state/roomRules.ts (ROOM_MODS, ROOM_CLASH, cleanMods, roomMatchRules), RoomRules.tsx (picker/selo), meta.mods + setMods + convite; Table aplica nas salas online.

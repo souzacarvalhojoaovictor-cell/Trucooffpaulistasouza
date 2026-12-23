@@ -654,9 +654,25 @@ export function sensiblePlays(view: PlayerView): number[] {
   const idxs = view.hand.map((_, i) => i);
   if (view.ferro || view.hand.some((c) => !c) || idxs.length <= 1) return idxs;
   const cur = view.rounds[view.rounds.length - 1];
-  if (cur.plays.length === 0) return idxs; // abre a rodada: decisão de leitura
   const ss = (view.hand as Card[]).map((c) => strength(c, view.vira));
   const asc = idxs.slice().sort((a, b) => ss[a] - ss[b]);
+  // pedido 177 (regra fixa, todos os níveis): na rodada que DECIDE a mão (ganhar esta = ganhar a mão; vale com
+  // 3 ou 4 cartas, a mão é sempre melhor de 3), se tenho carta que vence garantido — maior que tudo na mesa e que
+  // qualquer carta ainda não vista —, jogo a menor delas. Exceção: o parceiro já ganha garantido.
+  const prevR: RoundResult[] = [];
+  for (const r of view.rounds) if (r.result !== null) prevR.push(r.result);
+  const decisive = outcome(prevR.concat([view.team])) === view.team;
+  if (decisive && !view.viraHidden) {
+    const { T: T0, O: O0 } = tableBest(view);
+    const unseen0 = unseenMax(view);
+    const oppAfter0 = seatsAfter(view, view.seat).filter((x) => teamOf(x) !== view.team).length;
+    const partnerSure = T0 > O0 && (oppAfter0 === 0 || T0 > unseen0);
+    if (!partnerSure) {
+      const sure = asc.find((i) => ss[i] > O0 && (oppAfter0 === 0 || ss[i] > unseen0));
+      if (sure !== undefined) return [sure];
+    }
+  }
+  if (cur.plays.length === 0) return idxs; // abre a rodada: decisão de leitura
   const lowest = asc[0];
   const { T, O } = tableBest(view);
   const M = Math.max(T, O);
