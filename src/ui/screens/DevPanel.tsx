@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { getSession } from '../../state/cloud';
 import { DEV_USER, loadDevStats, type DevStats } from '../../social/devStats';
 import { Modal } from '../common';
+import { AdminReset } from './Recovery';
 
 /** Pedido 169: só a conta souza vê (e as regras do banco só deixam ela ler os totais). */
 export const isDev = () => getSession()?.username === DEV_USER;
@@ -47,6 +48,7 @@ export function DevPanel({ onClose }: { onClose: () => void }) {
           <p className="small muted">Acessos, anônimos e partidas contam a partir da v1.55.0.</p>
         </>
       )}
+      <AdminReset />
       <div className="modal-actions">
         <button className="btn secondary" onClick={load}>Atualizar</button>
         <button className="btn" onClick={onClose}>Fechar</button>

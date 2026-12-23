@@ -5,13 +5,13 @@ import { createSign } from 'node:crypto';
 const b64url = (b) => Buffer.from(b).toString('base64url');
 
 /** Token OAuth de curta duração a partir da chave de serviço (JWT RS256). */
-export async function accessToken(saJson) {
+export async function accessToken(saJson, extraScopes = '') {
   const sa = JSON.parse(saJson);
   const now = Math.floor(Date.now() / 1000);
   const head = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
   const claim = b64url(JSON.stringify({
     iss: sa.client_email,
-    scope: 'https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email',
+    scope: `https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email${extraScopes ? ` ${extraScopes}` : ''}`,
     aud: 'https://oauth2.googleapis.com/token',
     iat: now,
     exp: now + 3600,
@@ -44,5 +44,6 @@ export function client(base, token) {
     get: (p = '') => call('GET', p),
     put: (p, v) => call('PUT', p, v),
     patch: (p, v) => call('PATCH', p, v),
+    del: (p) => call('DELETE', p),
   };
 }

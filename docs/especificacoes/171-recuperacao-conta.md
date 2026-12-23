@@ -8,3 +8,9 @@ Recuperação de conta, decidido:
 5. Sem contato de suporte no jogo. Ferramenta manual só para mim (souza) redefinir a senha de uma conta, para casos que eu decidir ajudar.
 6. () Quem está logado na própria conta pode gerar um código novo nos Ajustes a qualquer momento (invalida o anterior), para o caso de o código ter vazado.
 Mesmas credenciais/Secrets do backup. Me passe o passo a passo manual que eu precisar fazer. Pode publicar.
+
+## Complemento (texto na íntegra)
+
+Pode seguir com a recuperação de conta (pedido 171), conforme combinado: código de recuperação, reset via GitHub Actions, e-mail opcional, ferramenta manual só para a conta souza, sem nenhum contato de suporte no jogo; código novo só depois de usar o anterior, que deixa de valer.
+- Se precisar de passo manual meu (Secrets etc.), junte com os do backup numa lista única, um por um.
+- Pode publicar.

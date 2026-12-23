@@ -47,6 +47,7 @@ import { GiftList, GiftReveal, type Reveal } from './screens/GiftBar';
 import { FundadorSheet } from './screens/FundadorSheet';
 import { DamaGift, damaNote, equipAll } from './screens/DamaGift';
 import { AccountPanel } from './screens/Account';
+import { RecoveryWatcher } from './screens/Recovery';
 import { Credits } from './screens/Credits';
 import { EndScreen } from './screens/EndScreen';
 import { Onboarding } from './screens/Onboarding';
@@ -1247,6 +1248,7 @@ export function App() {
           }}
         />
       )}
+      <RecoveryWatcher flash={flash} />
       {toast && <div className="app-toast">{toast}</div>}
     </div>
   );

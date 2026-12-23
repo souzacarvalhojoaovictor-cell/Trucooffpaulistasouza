@@ -1314,3 +1314,11 @@
 .felt .zap-scene:not(.back):is(.zs-fundador, .zs-fundador-m, .zs-dama, .zs-dama-m) { z-index: 70; }
 .felt .zap-scene:not(.back) .zf-ribbon { z-index: 1; }
 .felt .zap-scene:not(.back) .zf-lacre { z-index: 2; }
+/* pedido 171: recuperação de conta */
+.rec-modal h3 { display: flex; align-items: center; gap: 8px; }
+.rec-code { font: 700 1.45rem/1.2 'Oswald', monospace; letter-spacing: 0.08em; text-align: center; padding: 14px 10px; margin: 10px 0; border-radius: 12px; border: 2px dashed rgba(243, 217, 139, 0.75); background: rgba(0, 0, 0, 0.35); color: #f3d98b; user-select: all; word-break: break-all; }
+.rec-warn { font-size: 0.92rem; line-height: 1.35; padding: 10px 12px; border-radius: 10px; background: rgba(196, 42, 42, 0.22); border: 1px solid rgba(255, 138, 138, 0.5); color: #ffe3e3; font-weight: 600; }
+.rec-ok { color: #9be39b; text-align: center; margin: 6px 0 0; }
+.rec-settings { display: grid; gap: 8px; margin-top: 8px; }
+.rec-mail { display: grid; gap: 6px; }
+.rec-mail .acc-input { padding: 8px 10px; font-size: 0.95rem; }

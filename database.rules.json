@@ -250,6 +250,49 @@
           ".validate": "newData.isNumber() && newData.val() <= now + 60000 && $id.length <= 40"
         }
       }
+    },
+    "config": {
+      "recovery": {
+        ".read": true
+      }
+    },
+    "recovery": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && (!data.exists() || data.child('used').exists())",
+        ".validate": "newData.hasChildren(['h', 'at']) && newData.child('h').isString() && newData.child('h').val().length === 64 && newData.child('at').isNumber()"
+      }
+    },
+    "resetRequests": {
+      "$id": {
+        ".read": "auth != null && data.child('by').val() === auth.uid",
+        ".write": "auth != null && !data.exists() && newData.child('by').val() === auth.uid",
+        ".validate": "newData.hasChildren(['by', 't', 'user', 'at']) && newData.child('t').isString() && newData.child('t').val().matches(/^(code|email|link|admin)$/) && newData.child('user').isString() && newData.child('user').val().length <= 20 && newData.child('at').isNumber() && (!newData.child('enc').exists() || (newData.child('enc').isString() && newData.child('enc').val().length <= 700))"
+      }
+    },
+    "emailReq": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['email', 'at']) && newData.child('email').isString() && newData.child('email').val().length <= 120"
+      }
+    },
+    "recoveryEmail": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !newData.exists()"
+      }
+    },
+    "emailConfirm": {
+      "$id": {
+        ".write": "auth != null && !data.exists()",
+        ".validate": "newData.hasChildren(['v']) && newData.child('v').isString() && newData.child('v').val().length <= 120"
+      }
+    },
+    "emailPending": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
     }
   }
 }

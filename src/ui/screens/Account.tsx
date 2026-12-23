@@ -3,6 +3,7 @@ import { socialSignOut } from '../../social/socialDb';
 import { useState } from 'react';
 import { cloudConfigured, createAccount, getSession, login, logout, type Session } from '../../state/cloud';
 import type { SaveData } from '../../state/store';
+import { ForgotPanel, RecoverySettings, SESSION_EVENT } from './Recovery';
 
 /** Entrar / criar conta (usuário e senha) e status da sincronização. */
 /** Pedido 124: "há X min" sem data nem segundos. */
@@ -18,7 +19,7 @@ export function syncAgo(ts: number | string, now = Date.now()): string {
 
 export function AccountPanel({ save, onSynced, syncNow, flash, compact }: { compact?: boolean; save: SaveData; onSynced: (s: SaveData) => void; syncNow: () => Promise<void>; flash: (t: string) => void }) {
   const [session, setSession] = useState<Session | null>(() => getSession());
-  const [mode, setMode] = useState<'login' | 'create'>('login');
+  const [mode, setMode] = useState<'login' | 'create' | 'forgot'>('login');
   const [user, setUser] = useState('');
   const [pass, setPass] = useState('');
   const keep = true; // pedido 111.4: o login fica salvo até tocar em Sair
@@ -50,6 +51,7 @@ export function AccountPanel({ save, onSynced, syncNow, flash, compact }: { comp
             <CloudArrowUp size={16} weight="duotone" /> Sincronizar
           </button>
         </div>
+        <RecoverySettings flash={flash} />
         <button className="acc-out" onClick={doLogout}>Sair da conta</button>
       </div>
     );
@@ -99,6 +101,7 @@ export function AccountPanel({ save, onSynced, syncNow, flash, compact }: { comp
       const s = mode === 'create' ? await createAccount(user, pass, save, keep) : await login(user, pass, save, keep);
       onSynced(s);
       setSession(getSession());
+      window.dispatchEvent(new Event(SESSION_EVENT)); // pedido 171: código de recuperação
       // pedido 80: a conta já é do Firebase (amigos e ranking global entram juntos)
       flash(mode === 'create' ? 'Conta criada com o seu progresso: um baú de presente está em Meus baús!' : 'Conectado e sincronizado');
     } catch (e) {
@@ -106,6 +109,7 @@ export function AccountPanel({ save, onSynced, syncNow, flash, compact }: { comp
     }
     setBusy(false);
   };
+  if (mode === 'forgot') return <ForgotPanel onBack={() => setMode('login')} />;
   return (
     <div className="account-panel">
       <h3>
@@ -122,6 +126,9 @@ export function AccountPanel({ save, onSynced, syncNow, flash, compact }: { comp
           {mode === 'create' ? 'Já tenho conta' : 'Criar conta'}
         </button>
       </div>
+      {mode === 'login' && !off && (
+        <button className="btn link small" onClick={() => setMode('forgot')}>Esqueci minha senha</button>
+      )}
     </div>
   );
 }
