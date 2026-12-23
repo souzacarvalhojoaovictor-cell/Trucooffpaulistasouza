@@ -1252,3 +1252,11 @@
 .news-ticker:not(.still) .nt-run { padding-right: 64px; flex: none; }
 @keyframes nt-loop { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
 .mini-hand .open-out.oflip { animation: pop-in 0.2s ease-out var(--arr, 0ms) both; }
+/* pedido 168: no lugar de "Comprado", o valor pago com um check discreto (ou a origem, se veio de graça) */
+.paid-tag { display: inline-flex; align-items: center; gap: 3px; opacity: 0.85; }
+.paid-tag .paid-check { color: #d6b25e; flex: none; }
+.paid-tag .paid-src { font-size: 11px; font-weight: 700; color: #f3d98b; letter-spacing: 0.02em; }
+.paid-detail { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(214, 178, 94, 0.45); background: rgba(0, 0, 0, 0.25); }
+.purchase-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.purchase-list li { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 6px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.22); font-size: 13px; }
+.purchase-list .pl-date { color: rgba(255, 244, 214, 0.6); font-size: 12px; }

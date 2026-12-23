@@ -3,6 +3,7 @@
  * Para criar fases novas basta editar o arquivo de fases: os modificadores
  * viram configuração do motor (Variant) e da partida (pontos, placar, tempo).
  */
+import { noteAcq } from './acq';
 import type { Level } from '../bots/ai';
 import type { Rank } from '../engine/cards';
 import type { Variant } from '../engine/types';
@@ -478,7 +479,7 @@ export function claimMilestone(save: SaveData, m: MilestoneDef): SaveData {
   if (milestoneState(save, m) !== 'ready') return save;
   const item = m.item && !save.owned.includes(m.item) ? [m.item] : [];
   const s = grantChest(save, m.chest, `Marco de ${m.stars} estrelas`);
-  return record({ ...s, owned: [...s.owned, ...item], journeyChests: [...s.journeyChests, m.stars] }, rid.milestone(m.stars));
+  return record({ ...noteAcq(s, item, 'jornada'), owned: [...s.owned, ...item], journeyChests: [...s.journeyChests, m.stars] }, rid.milestone(m.stars));
 }
 
 export { CHEST_LABEL };

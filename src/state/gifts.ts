@@ -4,6 +4,7 @@
  * Cada código vale uma vez por conta (o hash entra em save.redeemed).
  * Códigos "global" (pedido 57) valem UMA vez no jogo inteiro: a primeira conta trava o código na nuvem.
  */
+import { noteAcq } from './acq';
 import { claimed, record, rid } from './rewards';
 import { ALL_ITEMS, CATEGORIES, DAMA_ITEMS, isDama, itemsOf, type ShopItem } from './catalog';
 import { MYTHICS } from './mythic';
@@ -165,5 +166,5 @@ export function applyGift(save: SaveData, r: { items: ShopItem[]; hash: string; 
   const coins = r.coins ?? 0;
   // presente com todos os míticos: sem as 8 cenas de desbloqueio em sequência (o presente já é a cena)
   const mythicSeen = r.mythicAll ? Array.from(new Set([...(save.mythicSeen ?? []), ...MYTHICS.map((m) => m.id)])) : save.mythicSeen;
-  return record({ ...save, coins: save.coins + coins, owned: Array.from(new Set([...save.owned, ...r.items.map((i) => i.id)])), redeemed: [...save.redeemed, r.hash], mythicSeen }, rid.code(r.hash), coins);
+  return record({ ...noteAcq(save, r.items.map((i) => i.id).filter((id) => !save.owned.includes(id)), 'codigo'), coins: save.coins + coins, owned: Array.from(new Set([...save.owned, ...r.items.map((i) => i.id)])), redeemed: [...save.redeemed, r.hash], mythicSeen }, rid.code(r.hash), coins);
 }

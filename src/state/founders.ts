@@ -10,6 +10,7 @@
  * Fila de presentes: tudo que a conta tem para resgatar (sistema, amigos, kit) numa lista só,
  * mostrada pela barra "🎁 Presente para resgatar" no menu.
  */
+import { noteAcq } from './acq';
 import { DEV_TITLE, FUNDADOR_ITEMS, type ShopItem } from './catalog';
 import { claimGifts, type Gift } from './presents';
 import { claimed, record } from './rewards';
@@ -37,7 +38,7 @@ export function claimFounderKit(s: SaveData, user: string): { save: SaveData; it
   if (!founderKitPending(s, user)) return { save: s, items: [] };
   const items = founderItems(user);
   const owned = [...s.owned, ...items.map((i) => i.id).filter((id) => !s.owned.includes(id))];
-  return { save: record({ ...s, owned }, FOUNDER_REWARD, 0), items };
+  return { save: record(noteAcq({ ...s, owned }, items.map((i) => i.id).filter((id) => !s.owned.includes(id)), 'presente'), FOUNDER_REWARD, 0), items };
 }
 
 // ---------------------------------------------------------------- fila única de presentes

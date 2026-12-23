@@ -104,6 +104,8 @@ export interface SaveData {
   duelStats?: import('./duel').DuelStats;
   /** Presentes enviados hoje/nesta semana (pedido 32.9). */
   giftLog?: import('./presents').GiftLog;
+  /** Pedido 168: origem de cada item ("fonte|preço|data"), gravada na compra/ganho. */
+  acq?: Record<string, string>;
   /** Contadores das conquistas míticas (pedido 55; contam a partir da v1.18). */
   mythic?: import('./mythic').MythicSave;
   /** Conquistas míticas já mostradas na cena de desbloqueio. */

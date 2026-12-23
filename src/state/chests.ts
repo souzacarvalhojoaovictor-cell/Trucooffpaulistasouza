@@ -3,6 +3,7 @@
  * com raridade pela tabela do baú, mais moedas. Repetido (pedido 34): sem novo sorteio,
  * vira direto 50% do preço do item em moedas.
  */
+import { noteAcq } from './acq';
 import { ALL_ITEMS, isOwned, RARITY_ORDER, type Rarity, type ShopItem } from './catalog';
 import type { SaveData } from './store';
 import { claimed, record, rid } from './rewards';
@@ -85,8 +86,9 @@ export function grantChest(save: SaveData, tier: ChestTier, from: string): SaveD
 /** Aplica um resultado já sorteado (a animação sorteia antes e grava depois). */
 export function applyChestResult(save: SaveData, chestId: string, result: ChestResult): SaveData {
   if (!save.chests.some((x) => x.id === chestId) || claimed(save, rid.chest(chestId))) return save;
+  const s0 = result.item && !save.owned.includes(result.item) ? noteAcq(save, [result.item], 'bau') : save;
   return record({
-    ...save,
+    ...s0,
     chests: save.chests.filter((x) => x.id !== chestId),
     coins: save.coins + result.coins + result.repeatedCoins,
     owned: result.item && !save.owned.includes(result.item) ? [...save.owned, result.item] : save.owned,

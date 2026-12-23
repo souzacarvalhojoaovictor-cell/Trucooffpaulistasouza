@@ -1,5 +1,6 @@
 import { FitText } from '../FitText';
-import { Backpack, CalendarBlank, Clock, Sparkle, Star, CheckCircle } from '@phosphor-icons/react';
+import { Backpack, CalendarBlank, Check, Clock, Sparkle, Star, CheckCircle } from '@phosphor-icons/react';
+import { ACQ_LABEL, acqOf, noteAcq } from '../../state/acq';
 import { useEffect, useState } from 'react';
 import { sound } from '../../audio/sound';
 import { isOwned, nextRotation, packPrice, RARITY, rotatingShop, weeklyThemeOffer, type ShopItem, type ShopRotation } from '../../state/catalog';
@@ -75,6 +76,19 @@ export function ShelfItem({
   );
 }
 
+/** Pedido 168: item já seu — o valor pago (moedas) com um check discreto, ou a origem quando veio de graça.
+ *  Sem registro (compras antigas): preço de catálogo. */
+export function PaidTag({ save, it }: { save: SaveData; it: ShopItem }) {
+  const a = acqOf(save, it.id);
+  const paid = a ? (a.src === 'loja' || a.src === 'pacote' ? a.price : null) : it.price > 0 ? it.price : null;
+  return (
+    <span className="paid-tag" title={a?.at ? `Desde ${new Date(a.at).toLocaleDateString('pt-BR')}` : undefined}>
+      <Check size={11} weight="bold" className="paid-check" aria-hidden />
+      {paid !== null ? <Coins n={paid} animate={false} /> : <span className="paid-src">{a ? ACQ_LABEL[a.src] : 'Seu'}</span>}
+    </span>
+  );
+}
+
 /** "5h 12min" / "2d 5h" até a próxima troca. */
 export function countdown(to: Date, now = new Date()): string {
   const min = Math.max(1, Math.ceil((to.getTime() - now.getTime()) / 60000));
@@ -109,7 +123,7 @@ export function Shop({ save, update, onBack, onInventory, focus, flash }: Props)
       flash('Moedas insuficientes');
       return;
     }
-    update((s) => ({ ...s, coins: s.coins - it.price, owned: [...s.owned, it.id] }));
+    update((s) => noteAcq({ ...s, coins: s.coins - it.price, owned: [...s.owned, it.id] }, [it.id], 'loja', it.price));
     sound.play('coins');
     flash(`Comprado: ${it.name}`);
     if (it.kind === 'kit') setBuilder(it.id);
@@ -123,7 +137,7 @@ export function Shop({ save, update, onBack, onInventory, focus, flash }: Props)
       flash('Moedas insuficientes');
       return;
     }
-    update((s) => ({ ...s, coins: s.coins - pack.price, owned: [...s.owned, ...pack.missing.map((i) => i.id)] }));
+    update((s) => noteAcq({ ...s, coins: s.coins - pack.price, owned: [...s.owned, ...pack.missing.map((i) => i.id)] }, pack.missing.map((i) => i.id), 'pacote', pack.price / Math.max(1, pack.missing.length)));
     sound.play('coins');
     flash(`Pacote ${offer.theme.name} comprado: ${pack.missing.length} peças`);
   };
@@ -170,7 +184,7 @@ export function Shop({ save, update, onBack, onInventory, focus, flash }: Props)
     </section>
   );
   // pedido 73: com o carimbo COMPRADO, sem o "Já é seu" (redundante)
-  const priceTag = (it: ShopItem) => (has(it) ? null : <Coins n={it.price} />);
+  const priceTag = (it: ShopItem) => (has(it) ? <PaidTag save={save} it={it} /> : <Coins n={it.price} />);
   const section = (kind: ShopRotation) => (
     <section className={`rot rot-${kind}`} key={kind}>
       <div className="rot-head">
@@ -228,9 +242,7 @@ export function Shop({ save, update, onBack, onInventory, focus, flash }: Props)
                 <button className="btn" onClick={onInventory}>
                   Ver na Coleção
                 </button>
-                <button className="btn gold" disabled>
-                  Comprado
-                </button>
+                <span className="paid-detail"><PaidTag save={save} it={open} /></span>
               </>
             ) : fromPack ? (
               <span className="small muted pack-only">Esta peça faz parte do pacote: compre o pacote inteiro.</span>

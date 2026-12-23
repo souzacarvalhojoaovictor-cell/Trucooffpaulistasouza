@@ -6,6 +6,7 @@
  * Depois do evento, quem ganhou fica com as peças; as que faltaram aparecem no inventário
  * como "Evento passado".
  */
+import { noteAcq } from './acq';
 import { evaluateStars, type JourneyLevel } from './journey';
 import type { MatchSummary } from './controller';
 import type { ChestTier } from './chests';
@@ -317,7 +318,7 @@ export function claimTrailPrize(s: SaveData, n: number, now = new Date()): { sav
   let next: SaveData = { ...s, event: { ...st, claimed: [...st.claimed, prizeKey(n)] } };
   if (p.item) {
     if (next.owned.includes(p.item)) coins += 200;
-    else next = { ...next, owned: [...next.owned, p.item] };
+    else next = noteAcq({ ...next, owned: [...next.owned, p.item] }, [p.item], 'evento');
   }
   if (p.chest) next = grantChest(next, p.chest, `Trilha de Natal: ${n} biscoitos`);
   next = record({ ...next, coins: next.coins + coins }, rid.event(st.year, prizeKey(n)), coins);

@@ -3,6 +3,7 @@
  * Só saem pela Jornada (fase 100 e 300 estrelas) e por 6 conquistas míticas; nunca na loja,
  * em baús, em pacotes ou em códigos de presente. Contam partidas offline e online juntas.
  */
+import { noteAcq } from './acq';
 import type { Level } from '../bots/ai';
 import { collectionProgress, isOwned, itemById, TITLES, themeItems } from './catalog';
 import { totalStars } from './journey';
@@ -191,7 +192,7 @@ export function syncMythic(s: SaveData, now = new Date()): { save: SaveData; unl
     if (t.rarity !== 'mitico' && t.from && s.achievements[t.from] && !s.owned.includes(t.id)) add.add(t.id);
   }
   if (!add.size && !changed) return { save: s, unlocked };
-  return { save: { ...s, owned: [...s.owned, ...add], achievements }, unlocked };
+  return { save: { ...noteAcq(s, [...add], 'conquista'), owned: [...s.owned, ...add], achievements }, unlocked };
 }
 
 /** Conquistas míticas ainda não mostradas na cena de desbloqueio. */
