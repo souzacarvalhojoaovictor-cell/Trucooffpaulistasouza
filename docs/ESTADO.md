@@ -106,6 +106,7 @@ Frentes do Fundador, frases, títulos Fundador/Desenvolvedor, animação do kit 
 céu da moldura, doze do Fundador, entradas do Fundador e da Dama na partida.
 
 ## Ramos em aberto
+- v1.49.0: decoração da home por evento (pedidos 135/137/144, `src/ui/HomeDecor.tsx`). Em aberto: `pedido-147-topo` (topo em 2 linhas, print enviado), `pedido-136-bots`.
 - v1.48.1: faixa do iPhone (altura = window.innerHeight em --app-h; fundo numa camada fixa além da área segura; diagnóstico: 5 toques na versão em Ajustes), nome inteiro na barra, plaquinha (pedido 134).
 - v1.48.0: Coleção opção A publicada (pedidos 132/137/141). `pedido-135-decoracao` (Natal refeito, print enviado), `pedido-134-plaquinha` e `pedido-136-bots` (4 níveis + calibração) aguardam.
 - `pedido-84-tela-larga`: CSS de tela larga (`src/ui/wide.css`), não publicado.
