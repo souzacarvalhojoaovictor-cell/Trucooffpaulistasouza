@@ -1,5 +1,6 @@
 import { eventPhase } from '../../state/event';
-import { CheckCircle, Clock, Funnel, LockSimple, Sparkle, Star, Storefront } from '@phosphor-icons/react';
+import { CaretDown, Cards, CardsThree, ChatCircleText, CheckCircle, Club, Clock, Crown, FrameCorners, Funnel, LockSimple, Medal, Megaphone, ShieldStar, Sparkle, SquaresFour, Stack, Star, Storefront, Table, TextAa, UserCircle, UsersThree } from '@phosphor-icons/react';
+import type { ReactNode } from 'react';
 import { activeFilters, applyFilter, DEFAULT_FILTER, filterRarities, GROUPS, SORTS, type InvFilter } from '../../state/invFilter';
 import { useEffect, useRef, useState } from 'react';
 import { shopAvailability, collectionProgress, isMythic, ownedSecret, hasFundador, isOwned, itemById, itemsOf, RARITY, THEMES, TITLES, type ItemKind, type Rarity, type ShopItem } from '../../state/catalog';
@@ -24,6 +25,9 @@ interface Props {
 
 export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Props) {
   const [tab, setTab] = useState<ItemKind | 'colecoes' | 'miticos'>('avatar');
+  const [catOpen, setCatOpen] = useState(false);
+  // folha de comparação do pedido 132: ?colnav=b mostra a opção B
+  const navMode: 'a' | 'b' = typeof location !== 'undefined' && location.search.includes('colnav=b') ? 'b' : 'a';
   const [open, setOpen] = useState<ShopItem | null>(null);
   const [builder, setBuilder] = useState<string | null>(null);
   const eq = save.equipped;
@@ -96,22 +100,43 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
           <i style={{ width: pct(prog.have, prog.total) }} />
         </div>
       </div>
-      <div className="cat-chips" role="tablist">
-        <button role="tab" aria-selected={tab === 'miticos'} className={`chip myth-chip ${tab === 'miticos' ? 'on' : ''}`} onClick={() => setTab('miticos')}>
-          Míticos <small className="tabnum">{MYTHICS.filter((m) => mythicUnlocked(save, m)).length}/{MYTHICS.length}</small>
-        </button>
-        <button role="tab" aria-selected={tab === 'colecoes'} className={`chip theme-chip ${tab === 'colecoes' ? 'on' : ''}`} onClick={() => setTab('colecoes')}>
-          Coleções <small className="tabnum">{THEMES.length}</small>
-        </button>
-        {prog.byKind.map((c) => (
-          <button key={c.kind} role="tab" aria-selected={tab === c.kind} className={`chip ${tab === c.kind ? 'on' : ''} ${c.have === c.total ? 'done' : ''}`} onClick={() => setTab(c.kind)}>
-            {c.label} <small className="tabnum">{c.have}/{c.total}</small>
-          </button>
-        ))}
-        <button role="tab" aria-selected={tab === 'title'} className={`chip ${tab === 'title' ? 'on' : ''}`} onClick={() => setTab('title')}>
-          Títulos <small className="tabnum">{TITLES.filter((t) => has(t)).length}/{TITLES.length}</small>
-        </button>
-      </div>
+      {/* pedido 132: grade de categorias (A: sempre visível; B: botão "Categoria" que abre a grade por cima) */}
+      {(() => {
+        const cats: { id: typeof tab; label: string; count: string; done?: boolean; myth?: boolean }[] = [
+          { id: 'miticos', label: 'Míticos', count: `${MYTHICS.filter((m) => mythicUnlocked(save, m)).length}/${MYTHICS.length}`, myth: true },
+          { id: 'colecoes', label: 'Coleções', count: `${THEMES.length}` },
+          ...prog.byKind.map((c) => ({ id: c.kind as typeof tab, label: CAT_SHORT[c.kind] ?? c.label, count: `${c.have}/${c.total}`, done: c.have === c.total })),
+          { id: 'title', label: 'Títulos', count: `${TITLES.filter((t) => has(t)).length}/${TITLES.length}` },
+        ];
+        const grid = (onPick?: () => void) => (
+          <div className="cat-grid" role="tablist">
+            {cats.map((c) => (
+              <button key={c.id} role="tab" aria-selected={tab === c.id} className={`cat-cell ${tab === c.id ? 'on' : ''} ${c.done ? 'done' : ''} ${c.myth ? 'myth' : ''}`} onClick={() => { setTab(c.id); onPick?.(); }}>
+                {CAT_ICON[c.id] ?? <SquaresFour size={20} weight="duotone" />}
+                <span className="cc-label">{c.label}</span>
+                <small className="tabnum">{c.count}</small>
+              </button>
+            ))}
+          </div>
+        );
+        if (navMode === 'a') return grid();
+        const cur = cats.find((c) => c.id === tab)!;
+        return (
+          <>
+            <button className="cat-pick" onClick={() => setCatOpen(true)}>
+              {CAT_ICON[cur.id]} <span>Categoria: <b>{cur.label}</b></span> <small className="tabnum">{cur.count}</small> <CaretDown size={18} weight="bold" />
+            </button>
+            {catOpen && (
+              <div className="cat-sheet" onClick={() => setCatOpen(false)}>
+                <div className="cat-sheet-box" onClick={(e) => e.stopPropagation()}>
+                  <h3>Categorias</h3>
+                  {grid(() => setCatOpen(false))}
+                </div>
+              </div>
+            )}
+          </>
+        );
+      })()}
       {tab === 'miticos' && <MythicTab save={save} onOpen={setOpen} />}
       {tab === 'title' && (
         <div className="title-list">
@@ -299,6 +324,27 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
     </div>
   );
 }
+
+/** Pedido 132: nome curto e ícone de cada categoria na grade da Coleção. */
+const CAT_SHORT: Partial<Record<string, string>> = { kit: 'Kits', shout: 'Gritos', board: 'Placar' };
+const ic = (el: ReactNode) => el;
+const CAT_ICON: Record<string, ReactNode> = {
+  miticos: ic(<Crown size={20} weight="duotone" />),
+  colecoes: ic(<Stack size={20} weight="duotone" />),
+  avatar: ic(<UserCircle size={20} weight="duotone" />),
+  frame: ic(<FrameCorners size={20} weight="duotone" />),
+  name: ic(<TextAa size={20} weight="duotone" />),
+  back: ic(<Cards size={20} weight="duotone" />),
+  front: ic(<CardsThree size={20} weight="duotone" />),
+  suits: ic(<Club size={20} weight="duotone" />),
+  table: ic(<Table size={20} weight="duotone" />),
+  team: ic(<UsersThree size={20} weight="duotone" />),
+  phrases: ic(<ChatCircleText size={20} weight="duotone" />),
+  kit: ic(<ShieldStar size={20} weight="duotone" />),
+  shout: ic(<Megaphone size={20} weight="duotone" />),
+  board: ic(<SquaresFour size={20} weight="duotone" />),
+  title: ic(<Medal size={20} weight="duotone" />),
+};
 
 /** Aba Míticos (pedido 55): todas as recompensas míticas, com requisito e barra de progresso. */
 function MythicTab({ save, onOpen }: { save: SaveData; onOpen: (it: ShopItem) => void }) {
