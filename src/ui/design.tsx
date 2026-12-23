@@ -62,6 +62,8 @@ export function Logo({ small }: { small?: boolean }) {
         {(['o', 'e', 'c', 'p'] as const).map((su) => (
           <i key={su} className={su === 'o' || su === 'c' ? 's-red' : 's-black'}>
             <svg viewBox="-50 -50 100 100" width="1em" height="1em" style={{ display: 'block' }}>
+              {/* ♣: preenche o miolo entre as três bolas */}
+              {su === 'p' && <circle cx="0" cy="2" r="16" fill="currentColor" />}
               <SuitShape suit={su} />
             </svg>
           </i>
