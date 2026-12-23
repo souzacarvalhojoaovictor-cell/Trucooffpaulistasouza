@@ -1194,3 +1194,5 @@
 /* pedido 145: sinais do parceiro de cima à direita dele, na altura do avatar (por cima de enfeites, são temporários) */
 .felt .seat .sig-history.sh-top { left: calc(50% + 34px); top: 8px; transform: none; }
 .felt .seat:has(.sig-history .sig-h-item) { z-index: 64; }
+/* pedido 148: "Ordenar" e "Mostrar a mão" no mesmo lugar, logo à direita da plaquinha, com o mesmo tamanho */
+.status-line > .sort-btn, .status-line > .reveal-btn { margin-left: 0; flex: none; height: 30px; padding-top: 0; padding-bottom: 0; white-space: nowrap; }

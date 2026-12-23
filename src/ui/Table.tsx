@@ -980,6 +980,20 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               ))}
             </div>
           </div>
+          {/* pedido 148: "Ordenar" e "Mostrar a mão" dividem o mesmo lugar, à direita da plaquinha (nunca os dois juntos) */}
+          {ui.revealWindow ? (
+            !bannerOn && (
+              <button className="btn reveal-btn" onClick={() => ctrl.revealHand()}>
+                <Eye size={16} weight="bold" /> Mostrar a mão
+              </button>
+            )
+          ) : (
+            canSort && !save.settings.autoSortHand && (
+              <button className="btn sort-btn" disabled={sorted} onClick={sortHand} aria-label="Ordenar">
+                <SortAscending size={16} weight="bold" /> Ordenar
+              </button>
+            )
+          )}
           {/* avisos ficam nesta faixa, fora da mesa, para não cobrir as cartas jogadas */}
           {ui.notice ? (
             <span key={ui.notice} className="table-toast online-notice">
@@ -992,11 +1006,6 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           ) : view.ferro && !dealing ? (
             <span className="ferro-tag">MÃO DE FERRO</span>
           ) : null}
-          {ui.revealWindow && !bannerOn && (
-            <button className="btn reveal-btn" onClick={() => ctrl.revealHand()}>
-              <Eye size={16} weight="bold" /> Mostrar a mão
-            </button>
-          )}
           {setup.stake !== null && !ui.toast && !ui.revealWindow && (
             <span className="stake-chip" title={`Aposta de ${setup.stake} moedas, nível ${LEVEL_LABEL[setup.level]}`}>
               <ChipIcon size={14} /> {setup.stake} · {LEVEL_LABEL[setup.level]}
@@ -1009,11 +1018,6 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           ) : teach && myTurn ? (
             <span className="your-turn">{selected !== null ? 'Toque de novo para jogar' : 'Sua vez: toque numa carta'}</span>
           ) : null}
-          {canSort && !save.settings.autoSortHand && !ui.toast && !ui.revealWindow && (
-            <button className="btn sort-btn" disabled={sorted} onClick={sortHand} aria-label="Ordenar">
-              <SortAscending size={16} weight="bold" /> Ordenar
-            </button>
-          )}
         </div>
         <div ref={handRef} className={`hand ${view.hand.length > 3 ? "four" : ""} ${myTurn ? 'active' : ''} ${cover ? 'covering' : ''}`}>
           {handOrder.map((i) => {

@@ -151,6 +151,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `145-bugs-partida-jornada.md` | Placar com quadros iguais, sinais do parceiro, bolinhas sem emoji, carta por cima da mão, mesa sem pulo, "x" solto, ícone de presente |
 | `146-fundadores-fonte-placar.md` | "Fundadores" na fonte de assinatura em qualquer placar |
 | `147-topo-home-duas-linhas.md` | Topo da home em 2 linhas, nome sem quebra no meio, barra logo abaixo da área segura |
+| `148-ordenar-mostrar-mao.md` | "Ordenar" e "Mostrar a mão" dividem o lugar à direita da plaquinha |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
