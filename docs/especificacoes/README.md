@@ -160,6 +160,8 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `151-home-bloco-central.md` | Home: bloco central entre a faixa do evento e o boneco; nada cobre o boneco |
 | `152-amigos-sumiram.md` | Amigos/duelos sumiram: login anônimo das salas trocava o login da conta; aviso e reconexão |
 | `153-conta-cai-ao-abrir.md` | Login da conta caía a cada abertura no iPhone: localStorage primeiro + reentrada automática |
+| `154-topo-sem-caixa-faixa-baixo.md` | Topo: linha 2 sem caixa; neve/fundo até a borda de baixo no app do iPhone |
+| `155-assinaturas-fundador.md` | Nome do Fundador em ciclo (contorno junto, lacre carimba depois); grade estática; verso escreve e carimba |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 >>>>>>> origin/main
 

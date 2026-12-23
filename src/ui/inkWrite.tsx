@@ -52,35 +52,55 @@ function layout(font: import('opentype.js').Font, text: string): Glyphs {
   return out;
 }
 
-/** Um nome escrito há pouco não se escreve de novo (a plaquinha remonta entre mãos). */
+/** Pedido 156: a assinatura do Fundador escreve, carimba o lacre, fica parada ~8 s, some e escreve de novo.
+ *  Um nome que já se escreveu há pouco (a plaquinha remonta entre mãos) volta já pronto, no meio da pausa. */
 const written = new Map<string, number>();
 const REPEAT_MS = 60_000;
 export const STEP = 0.2; // s entre letras
 export const DRAW = 0.55; // s do traço de cada letra
+export const STAMP = 0.5; // s do carimbo do lacre
+export const HOLD = 8; // s parado
+export const FADE = 0.6; // s do sumiço
+export type InkPhase = 'write' | 'stamp' | 'hold' | 'fade' | 'still';
 
-export function useInkWrite(text: string, enabled: boolean): { glyphs: Glyphs | null; swashDelay: number } {
-  // decide UMA vez, ao montar: só escreve se a fonte já estiver pronta (senão o nome aparece inteiro, nunca vazio)
-  const [glyphs, setGlyphs] = useState<Glyphs | null>(() => {
-    const recent = (written.get(text) ?? 0) > Date.now() - REPEAT_MS;
-    const reduced = typeof document !== 'undefined' && !!document.querySelector('.reduced-fx');
-    if (!enabled || recent || reduced || !ready) {
-      if (!ready) void preloadInkFont();
-      return null;
-    }
-    written.set(text, Date.now());
-    return layout(ready, text);
+export function useInkWrite(text: string, enabled: boolean): { glyphs: Glyphs | null; swashDelay: number; phase: InkPhase; cycle: number } {
+  const reduced = () => typeof document !== 'undefined' && !!document.querySelector('.reduced-fx');
+  const [font, setFont] = useState(ready);
+  const [phase, setPhase] = useState<InkPhase>(() => {
+    if (!enabled || reduced()) return 'still';
+    if ((written.get(text) ?? 0) > Date.now() - REPEAT_MS) return 'hold';
+    return 'write';
   });
+  const [cycle, setCycle] = useState(0);
+  // fonte ainda carregando: mostra o nome pronto e começa a escrever quando ela chegar
+  useEffect(() => {
+    if (!enabled || font) return;
+    let alive = true;
+    void preloadInkFont().then(() => alive && setFont(ready));
+    return () => {
+      alive = false;
+    };
+  }, [enabled, font]);
+  const glyphs = enabled && phase !== 'still' && font ? layout(font, text) : null;
   useEffect(() => {
     if (!glyphs) return;
-    const total = (glyphs.d.length - 1) * STEP + DRAW + 0.45 + 0.6;
-    const t = window.setTimeout(() => setGlyphs(null), total * 1000);
+    if (phase === 'write') written.set(text, Date.now());
+    const writeT = (glyphs.d.length - 1) * STEP + 0.85 + 0.2;
+    const next: Record<Exclude<InkPhase, 'still'>, [InkPhase, number]> = { write: ['stamp', writeT], stamp: ['hold', STAMP], hold: ['fade', HOLD], fade: ['write', FADE] };
+    const [to, sec] = next[phase as Exclude<InkPhase, 'still'>];
+    const t = window.setTimeout(() => {
+      if (reduced()) return setPhase('still');
+      if (to === 'write') setCycle((c) => c + 1);
+      setPhase(to);
+    }, sec * 1000);
     return () => window.clearTimeout(t);
-  }, [glyphs]);
-  return { glyphs, swashDelay: Math.max(0, (glyphs?.d.length ?? 1) - 1) * STEP + DRAW };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, !!glyphs, text]);
+  return { glyphs, swashDelay: Math.max(0, (glyphs?.d.length ?? 1) - 1) * STEP + DRAW, phase: glyphs ? phase : 'still', cycle };
 }
 
 /** O nome em SVG, no lugar do texto, enquanto se escreve (mesma linha de base e largura do texto). */
-export function InkGlyphs({ g }: { g: Glyphs }) {
+export function InkGlyphs({ g, done = false }: { g: Glyphs; done?: boolean }) {
   const ref = useRef<SVGSVGElement>(null);
   useLayoutEffect(() => {
     ref.current?.querySelectorAll<SVGPathElement>('path.nfw-g').forEach((p) => {
@@ -96,7 +116,7 @@ export function InkGlyphs({ g }: { g: Glyphs }) {
     <span className="nfw-box" style={{ width: `${g.w / SIZE}em` }}>
     <svg
       ref={ref}
-      className="nfw"
+      className={`nfw ${done ? 'nfw-done' : ''}`}
       viewBox={`0 ${-g.asc} ${g.w} ${h}`}
       style={{ width: `${g.w / SIZE}em`, height: `${h / SIZE}em`, bottom: `${g.desc / SIZE}em` }}
       aria-hidden

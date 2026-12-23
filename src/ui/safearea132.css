@@ -36,3 +36,5 @@ html.diag-bg body { background: #0050ff !important; }
 html.diag-bg #root { background: transparent !important; }
 .diag-box { position: fixed; z-index: 99999; left: 6px; right: 6px; top: calc(env(safe-area-inset-top, 0px) + 60px); margin: 0; padding: 8px; font: 12px/1.35 ui-monospace, monospace;
   color: #fff; background: rgba(0, 0, 0, 0.78); border-radius: 8px; white-space: pre-wrap; pointer-events: none; }
+/* pedido 155: no app da tela de início a camada do feltro tem no mínimo a altura da tela grande (100lvh) */
+@media (display-mode: standalone) { html::before { bottom: auto; height: calc(max(100lvh, var(--app-h, 100vh)) + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) + 40px); } }

@@ -210,11 +210,19 @@ export function FundadorBack() {
       </g>
       {/* fitas e selo */}
       <path d="M43 98 L36 125 L42 121 L46 127 L49 100 Z M57 98 L64 125 L58 121 L54 127 L51 100 Z" fill={FUND.night2} stroke={FUND.gold} strokeWidth=".6" />
-      <g transform="translate(50 96) scale(0.3)">
-        <WaxSealInner uid={uid} />
-      </g>
-      <g clipPath={`url(#${u('sealc')})`}>
-        <rect className="fdb-gloss" x="30" y="80" width="6" height="34" fill="#fff" opacity=".35" transform="rotate(25 50 96)" />
+      {/* pedido 157: o selo carimba ("puf") depois que as assinaturas terminam */}
+      <g className="fdb-seal">
+        <g transform="translate(50 96) scale(0.3)">
+          <WaxSealInner uid={uid} />
+        </g>
+        <g clipPath={`url(#${u('sealc')})`}>
+          <rect className="fdb-gloss" x="30" y="80" width="6" height="34" fill="#fff" opacity=".35" transform="rotate(25 50 96)" />
+        </g>
+        <g className="fdb-puf" fill="none" stroke="#f3d98b" strokeWidth=".5" strokeLinecap="round">
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+            <path key={a} d="M50 84 L50 81" transform={`rotate(${a} 50 96)`} />
+          ))}
+        </g>
       </g>
       {/* assinaturas se desenhando */}
       <g fill="none" stroke="#1d2a58" strokeWidth=".8" strokeLinecap="round" strokeLinejoin="round">

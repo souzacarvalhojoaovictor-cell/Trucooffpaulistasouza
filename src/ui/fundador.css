@@ -1793,3 +1793,66 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
   -webkit-text-stroke: 0.8px #d6ad55; paint-order: stroke fill;
 }
 .score small.team-fundador .fit-text, .score small.team-dama .fit-text { overflow: visible; padding: 0 0.12em; }
+
+/* ================================================================ pedido 156: assinatura do Fundador em ciclo
+   contorno na cor das letras desenhado JUNTO com cada letra (mesma espessura do nome pronto: 0.04em, por baixo do
+   preenchimento), o nome fica em SVG o tempo todo (sem trocar para texto no fim → sem "piscar" mais grosso);
+   o lacre só entra depois da escrita, carimbando; parado ~8 s, some e escreve de novo. */
+.nfw .nfw-g {
+  stroke: #e3b85a; stroke-width: 4; paint-order: stroke fill; stroke-opacity: 1;
+  animation: nfw-draw var(--dur, 0.55s) cubic-bezier(.45, .05, .4, 1) calc(var(--i) * var(--step)) forwards,
+             nfw-fill156 0.4s ease-out calc(var(--i) * var(--step) + var(--dur, 0.55s) * 0.55) forwards;
+}
+@keyframes nfw-fill156 { to { fill-opacity: 1; } }
+.nfw.nfw-done .nfw-g { animation: none; stroke-dashoffset: 0; fill-opacity: 1; }
+.nm-fund.nf-ph-write .nf-seal { opacity: 0; transform: scale(0); }
+.nm-fund.nf-ph-stamp .nf-seal { animation: nf-stamp 0.5s cubic-bezier(0.3, 0, 0.6, 1) both; }
+@keyframes nf-stamp {
+  0% { opacity: 0; transform: translateY(-45%) scale(1.9) rotate(-14deg); }
+  55% { opacity: 1; transform: translateY(0) scale(0.9, 0.82) rotate(-3deg); }
+  68% { transform: scale(1.06) rotate(3deg); }
+  80% { transform: translateX(-1.5px) scale(1) rotate(-2deg); }
+  90% { transform: translateX(1.5px) rotate(1deg); }
+  100% { opacity: 1; transform: none; }
+}
+.nm-fund.nf-ph-fade .nf-word, .nm-fund.nf-ph-fade .nf-seal { transition: opacity 0.6s ease; opacity: 0; }
+.reduced-fx .nm-fund .nf-seal { animation: none !important; opacity: 1 !important; transform: none !important; }
+
+/* ================================================================ pedido 157: verso do Fundador — assinaturas se escrevem, depois
+   o selo carimba ("puf"). Prévia/coleção: em ciclo de 12 s. Mesa: uma vez, quando a carta aparece. */
+.fundador-back .fdb-sig { stroke-dasharray: 100; stroke-dashoffset: 100; animation: fdb-sig157 12s linear infinite; animation-delay: 0s; }
+.fundador-back .fdb-sig.b { animation-name: fdb-sig157b; animation-delay: 0s; }
+@keyframes fdb-sig157 { 0% { stroke-dashoffset: 100; opacity: 1; } 10%, 92% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes fdb-sig157b { 0%, 10% { stroke-dashoffset: 100; opacity: 1; } 20%, 92% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+.fundador-back .fdb-seal { transform-box: view-box; transform-origin: 50px 96px; animation: fdb-seal157 12s linear infinite; }
+@keyframes fdb-seal157 {
+  0%, 20% { opacity: 0; transform: translateY(-8px) scale(1.9) rotate(-12deg); }
+  23.5% { opacity: 1; transform: translateY(0) scale(0.9, 0.82) rotate(-3deg); }
+  25% { transform: scale(1.06) rotate(3deg); }
+  26.2% { transform: translateX(-0.6px) rotate(-2deg); }
+  27.2% { transform: translateX(0.6px) rotate(1deg); }
+  28%, 92% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}
+.fundador-back .fdb-puf { transform-box: view-box; transform-origin: 50px 96px; opacity: 0; animation: fdb-puf157 12s ease-out infinite; }
+@keyframes fdb-puf157 { 0%, 23% { opacity: 0; transform: scale(0.7); } 24% { opacity: 1; transform: scale(0.9); } 30%, 100% { opacity: 0; transform: scale(1.5); } }
+/* na mesa: escreve (≈2,4 s), carimba e fica (uma vez só) */
+.game .fundador-back :is(.fdb-sig, .fdb-seal, .fdb-puf) { animation-duration: 3.4s; animation-iteration-count: 1; animation-fill-mode: forwards; }
+.game .fundador-back .fdb-sig { animation-name: fdb-sig-t; }
+.game .fundador-back .fdb-sig.b { animation-name: fdb-sig-tb; }
+@keyframes fdb-sig-t { 0% { stroke-dashoffset: 100; } 35%, 100% { stroke-dashoffset: 0; } }
+@keyframes fdb-sig-tb { 0%, 35% { stroke-dashoffset: 100; } 70%, 100% { stroke-dashoffset: 0; } }
+.game .fundador-back .fdb-seal { animation-name: fdb-seal-t; }
+@keyframes fdb-seal-t {
+  0%, 70% { opacity: 0; transform: translateY(-8px) scale(1.9) rotate(-12deg); }
+  82% { opacity: 1; transform: translateY(0) scale(0.9, 0.82) rotate(-3deg); }
+  87% { transform: scale(1.06) rotate(3deg); }
+  92% { transform: translateX(-0.6px) rotate(-2deg); }
+  96% { transform: translateX(0.6px) rotate(1deg); }
+  100% { opacity: 1; transform: none; }
+}
+.game .fundador-back .fdb-puf { animation-name: fdb-puf-t; }
+@keyframes fdb-puf-t { 0%, 80% { opacity: 0; transform: scale(0.7); } 84% { opacity: 1; transform: scale(0.9); } 100% { opacity: 0; transform: scale(1.5); } }
+.reduced-fx .fundador-back :is(.fdb-sig, .fdb-seal, .fdb-puf) { animation: none !important; }
+.reduced-fx .fundador-back .fdb-sig { stroke-dashoffset: 0; }
+.reduced-fx .fundador-back .fdb-puf { opacity: 0; }

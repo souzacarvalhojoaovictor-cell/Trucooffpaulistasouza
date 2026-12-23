@@ -106,6 +106,7 @@ Frentes do Fundador, frases, títulos Fundador/Desenvolvedor, animação do kit 
 céu da moldura, doze do Fundador, entradas do Fundador e da Dama na partida.
 
 ## Ramos em aberto
+- v1.51.0 (154/155): --app-h usa a altura da tela no modo tela de início (innerHeight vinha sem a área segura); .home-decor com altura max(100%,100lvh,--app-h). useInkWrite em ciclo (write→stamp→hold 8 s→fade), SVG fica o tempo todo (sem trocar para texto); PlayerName `still` na grade. Verso: .fdb-seal/.fdb-puf, ciclo 12 s na prévia, uma vez (3,4 s) em .game.
 - v1.50.2 (153): socialDb persiste o login em localStorage antes do IndexedDB e guarda `truco:social-key` (chave PBKDF2, não a senha) para reentrar sozinho; Sair/socialSignOut apaga.
 - v1.50.1 (152): online/db.ts usa só o app [DEFAULT] do Firebase (antes getApps()[0] podia ser o app 'social' e o login anônimo das salas substituía o da conta → amigos/duelos vazios em silêncio). Amigos avisa e recarrega após reconectar. Bots 4 níveis em andamento no ramo pedido-136-bots.
 - v1.50.0: topo da home em 2 linhas (pedidos 147/149), área segura sem somar duas vezes (`.screen` = safe-t + 8px), home centralizada entre faixa e boneco (151). v1.49.1: "Deixa com [parceiro]" (150; quem decide o truco é o próximo a jogar do time: se for o parceiro, eu só voto).
