@@ -1204,3 +1204,10 @@
 .menu-top.two-rows .coins-pill svg { width: 30px; height: 30px; }
 .menu-top.two-rows .mt-plus { font-size: 15px; top: -12px; }
 @media (max-width: 370px) { .menu-top.two-rows .coins-pill { font-size: 1.38em; padding-right: 12px; } }
+/* pedido 158: estrelas possíveis até aqui e as deixadas para trás (discreto, no estilo da Jornada) */
+.journey-miss { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 10px 4px; font-size: 12px; color: rgba(255, 244, 214, 0.72); }
+.journey-miss .jm-left { background: none; border: 0; padding: 2px 2px; font: inherit; color: #f3d98b; text-decoration: underline dotted rgba(243, 217, 139, 0.6); text-underline-offset: 3px; cursor: pointer; }
+.journey-miss .jm-left.on { color: #ffe9a8; text-decoration-style: solid; }
+.journey-miss .jm-clear { background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(243, 217, 139, 0.3); color: #f3d98b; border-radius: 999px; width: 20px; height: 20px; padding: 0; font-size: 11px; line-height: 1; cursor: pointer; }
+.screen.journey.miss-on .jnode:not(.miss):not(.soon) { opacity: 0.35; filter: saturate(0.5); }
+.screen.journey.miss-on .jnode.miss { filter: drop-shadow(0 0 5px rgba(243, 217, 139, 0.95)) drop-shadow(0 0 10px rgba(243, 217, 139, 0.5)); }

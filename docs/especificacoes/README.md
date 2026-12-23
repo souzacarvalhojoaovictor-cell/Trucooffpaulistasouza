@@ -164,6 +164,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `155-assinaturas-fundador.md` | Nome do Fundador em ciclo (contorno junto, lacre carimba depois); grade estática; verso escreve e carimba |
 | `156-verso-fundador-marca-carimbo.md` | Verso do Fundador: marca redonda do selo; "Edição Beta" vertical à direita |
 | `157-verso-fundador-marca-simples.md` | Verso: marca = círculo fino com "S"; fitas entram com o selo; "Edição Beta" em cima à direita |
+| `158-jornada-deixadas-para-tras.md` | Jornada: possíveis até aqui e deixadas para trás (toque destaca e leva às fases com menos de 3) |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 >>>>>>> origin/main
 

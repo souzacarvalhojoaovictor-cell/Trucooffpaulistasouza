@@ -202,6 +202,12 @@ export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { sav
   const scrollRef = useRef<HTMLDivElement>(null);
   const current = unlockedUpTo(save);
   const stars = totalStars(save);
+  // pedido 158: estrelas possíveis nas fases já jogadas e as deixadas para trás (fases com menos de 3)
+  const played = LEVELS.filter((l) => l.id < current || levelStars(save, l.id).some(Boolean));
+  const playedStars = played.reduce((a, l) => a + levelStars(save, l.id).filter(Boolean).length, 0);
+  const missIds = played.filter((l) => levelStars(save, l.id).filter(Boolean).length < 3).map((l) => l.id);
+  const [missOn, setMissOn] = useState(false);
+  const [missGo, setMissGo] = useState<number | null>(null);
   const [wid, setWid] = useState(() => (focus !== undefined ? worldOf(focus)?.id : undefined) ?? worldOf(current)?.id ?? 1);
   const world = WORLDS.find((w) => w.id === wid) ?? worldOf(1)!;
   const openWorlds = WORLDS.filter((w) => w.from <= current && LEVELS.some((l) => l.id === w.from));
@@ -225,6 +231,16 @@ export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { sav
     if (el && scrollRef.current) scrollRef.current.scrollTop = el.offsetTop - scrollRef.current.clientHeight / 2;
   }, []);
 
+  // pedido 158: leva a fase deixada para trás até o meio da tela
+  useEffect(() => {
+    if (missGo === null) return;
+    const t = window.setTimeout(() => {
+      const el = scrollRef.current?.querySelector(`.jnode[data-id="${missGo}"]`) as HTMLElement | null;
+      if (el && scrollRef.current) scrollRef.current.scrollTo({ top: el.offsetTop - scrollRef.current.clientHeight / 2, behavior: 'smooth' });
+    }, 80);
+    return () => window.clearTimeout(t);
+  }, [missGo, wid]);
+
   // aba do mundo escolhido sempre visível na faixa rolável
   useEffect(() => {
     const t = document.querySelector('.world-tabs .wt.on') as HTMLElement | null;
@@ -243,7 +259,7 @@ export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { sav
   }, [wid]);
 
   return (
-    <div className="screen journey">
+    <div className={`screen journey ${missOn ? 'miss-on' : ''}`}>
       <TopBar save={save} />
       <Header title="Jornada" onBack={onBack} />
       <div className="journey-sum">
@@ -255,6 +271,34 @@ export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { sav
         </span>
         <span className="muted">{LEVELS.length} de {PLANNED_LEVELS} fases</span>
       </div>
+      {played.length > 0 && (
+        <div className="journey-miss">
+          <span>
+            {playedStars} de {played.length * 3} possíveis até aqui
+          </span>
+          {missIds.length > 0 ? (
+            <button
+              className={`jm-left ${missOn ? 'on' : ''}`}
+              onClick={() => {
+                // cada toque leva à próxima fase com menos de 3 estrelas (e destaca todas elas)
+                const after = missIds.find((id) => missGo !== null && id > missGo) ?? missIds[0];
+                setMissOn(true);
+                setMissGo(after);
+                setWid(worldOf(after)?.id ?? wid);
+              }}
+            >
+              · {playedStars < played.length * 3 ? played.length * 3 - playedStars : 0} deixadas para trás
+            </button>
+          ) : (
+            <span className="muted"> · nenhuma deixada para trás</span>
+          )}
+          {missOn && (
+            <button className="jm-clear" onClick={() => (setMissOn(false), setMissGo(null))} aria-label="Mostrar todas as fases">
+              ✕
+            </button>
+          )}
+        </div>
+      )}
       {openWorlds.length > 1 && (
         <div className="world-tabs" role="tablist">
           {openWorlds.map((w) => (
@@ -293,7 +337,7 @@ export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { sav
             const st = levelStars(save, id);
             const locked = !l || id > current;
             const boss = id % 10 === 0;
-            const cls = ['jnode', boss ? 'boss' : '', locked ? 'locked' : '', id === current ? 'current' : '', st[0] ? 'done' : '', !l ? 'soon' : ''].join(' ');
+            const cls = ['jnode', boss ? 'boss' : '', locked ? 'locked' : '', id === current ? 'current' : '', st[0] ? 'done' : '', !l ? 'soon' : '', missOn && missIds.includes(id) ? 'miss' : ''].join(' ');
             return (
               <button
                 key={id}
