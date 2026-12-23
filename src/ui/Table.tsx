@@ -186,7 +186,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       stake: setup.stake,
       playerName: save.profile?.name ?? 'Você',
       playerAvatar: save.profile?.avatar ?? 'av01',
-      playerLook: { frame: save.equipped.frame, nameFx: save.equipped.nameFx, title: save.equipped.title, shout: save.equipped.shout, kit, kitMap: save.kitMaps[kit] ?? null },
+      playerLook: { frame: save.equipped.frame, nameFx: save.equipped.nameFx, title: save.equipped.title, shout: save.equipped.shout, table: save.equipped.table, back: save.equipped.back, front: save.equipped.front, suits: save.equipped.suits, kit, kitMap: save.kitMaps[kit] ?? null },
       settings: { ...save.settings, hints: save.settings.hints && setup.stake === null },
       humanProfile: save.humanProfile,
       seed: setup.seed,
@@ -399,6 +399,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     return p.look.kit !== 'kit:classico' ? { kit: p.look.kit, map: p.look.kitMap } : undefined;
   };
   const myKit = kitFor(me);
+  // pedido 110: a manilha com kit de outro jogador aparece como ele vê (o baralho e os naipes dele dão o fundo do kit)
+  const kitLook = (seat: Seat) => (seat === me ? { front, suits } : { front: players[seat]?.look?.front ?? front, suits: players[seat]?.look?.suits ?? suits });
   // duelo: o time adversário usa a plaquinha do amigo (pedido 53)
   const theirTeam = setup.ghost && setup.ghost.team !== 'team:nos' ? setup.ghost.team : save.equipped.teamThem;
   /** Selo fixo do time junto ao avatar (não depende da moldura). */
@@ -815,7 +817,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             !pl.covered && view.vira && pl.card && isManilha(pl.card, view.vira)
               ? manilhaFxFor(kitFor(pl.seat)?.kit, isZap(pl.card, view.vira), (pl.card.suit === 'p' ? 'o' : pl.card.suit) as ManilhaSuit)
               : null;
-          const cardNode = pl.covered || pl.hidden || !pl.card ? <CardBack back={backOf(pl.seat)} /> : <CardView card={pl.card} vira={view.vira} highlight={highlight} front={front} suits={suits} kit={kitFor(pl.seat)} />;
+          const cardNode = pl.covered || pl.hidden || !pl.card ? <CardBack back={backOf(pl.seat)} /> : <CardView card={pl.card} vira={view.vira} highlight={highlight} {...(kitFor(pl.seat) && view.vira && isManilha(pl.card, view.vira) ? kitLook(pl.seat) : { front, suits })} kit={kitFor(pl.seat)} />;
           if (mfx && !fxSeen.current.has(fxKey)) {
             fxSeen.current.add(fxKey);
             queueMicrotask(() => {

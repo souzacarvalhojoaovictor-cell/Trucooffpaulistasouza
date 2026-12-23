@@ -4,7 +4,7 @@ import { ALL_ITEMS, collectionProgress, FUNDADOR_ITEMS, itemsOf, ownedSecret, RA
 import { mergeSaves } from '../src/state/cloud';
 import { DAMA_TABLE, DAMA_TITLE, FUNDADOR_TABLE, matchEntrance, matchTable } from '../src/state/damaShared';
 import { claimFounderKit, claimPresent, founderKitPending, pendingPresents, presentBarLabel } from '../src/state/founders';
-import { collectionByRarity, stripDama, type PublicSummary } from '../src/state/friends';
+import { collectionByRarity } from '../src/state/friends';
 import { filterRarities } from '../src/state/invFilter';
 import type { Gift } from '../src/state/presents';
 import { defaultSave } from '../src/state/store';
@@ -94,12 +94,6 @@ describe('Fundador invisível para quem não tem', () => {
     expect(filterRarities(false, false)).not.toContain('fundador');
     expect(filterRarities(false, true)).toContain('fundador');
     expect(ownedSecret([])).toEqual([]);
-  });
-
-  it('quem vê de fora (Amigos, ranking) não vê nada Fundador', () => {
-    const p = { username: 'souza', avatar: 'fundador', frame: 'frame:fundador', nameFx: 'name:fundador', title: 'title:desenvolvedor', kit: 'kit:fundador', back: 'back:fundador', team: 'team:fundadores' } as unknown as PublicSummary;
-    const out = stripDama(p);
-    expect(JSON.stringify(out)).not.toMatch(/fundador|desenvolvedor/);
   });
 
   it('na coleção do dono: Primeira Dama antes do Fundador', () => {

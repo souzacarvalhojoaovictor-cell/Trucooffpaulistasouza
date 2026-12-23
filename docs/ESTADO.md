@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Versão no ar: **v1.41.0** (main). Site: GitHub Pages do repositório.
+Versão no ar: **v1.41.1** (main). Site: GitHub Pages do repositório.
 
 ## Prioridades (pedidos 89–95, nesta ordem)
 0. **Kit Fundador (pedidos 102/103):** abertura única da constelação ANTES da 1ª distribuição (v1.38.3:
@@ -11,6 +11,9 @@ Versão no ar: **v1.41.0** (main). Site: GitHub Pages do repositório.
    `pedido-104-dama` — pedido 105: virou ROSA DE LADO COM CAULE (caule se desenha, folhas brotam, pétalas se
    encaixam com contorno ouro rosé); placar da PD sobressai com a mesa dela. Folha de 5 quadros enviada; esperando.
    Vulcão A (Basalto rachado) PUBLICADO na v1.39.0 (`vulcao100.tsx`).
+   Pedido 110 (v1.41.1): exclusivos de OUTROS jogadores aparecem como equipados (saiu `stripDama`; o online manda
+   back/front/suits/table no look; manilha com kit de outro usa o baralho dele). Ocultar exclusivos vale só para
+   coleção, contadores e filtros de quem não tem. Nome do Fundador sem efeito de escrita; fonte carregada no início.
    Pedidos 108–109: v1.40.0 publicou a abertura da PD (rosa de cartoon, ~6 s), placar do Fundador na mão de 11 e avatar
    sem selo na lapela; v1.41.0 publicou o nome do Fundador (assinatura à pena, fonte Great Vibes embutida, lacre novo
    ao lado; moldura sem selo) e a Mesa dos Lendários = Aurora meio-termo (`lendarios106.tsx`). Ramos 104/106/107/108 já

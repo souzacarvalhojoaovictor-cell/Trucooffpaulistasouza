@@ -5,7 +5,7 @@
  */
 import { ACHIEVEMENTS } from './achievements';
 import { ghostStyle, type GhostStyle } from './ghost';
-import { collectionProgress, itemById, isSecret, ALL_ITEMS, isOwned, isMythic } from './catalog';
+import { collectionProgress, isSecret, ALL_ITEMS, isOwned, isMythic } from './catalog';
 import { isLegend, totalStars } from './journey';
 import { rankedState, rankLabel, divisionOf } from './ranked';
 import type { SaveData } from './store';
@@ -81,53 +81,6 @@ export function collectionByRarity(owned: string[]): Record<string, { have: numb
     const r = (out[it.rarity] ??= { have: 0, total: 0 });
     r.total++;
     if (isOwned(owned, it.id)) r.have++;
-  }
-  return out;
-}
-
-const DAMA_FALLBACK: Record<string, string> = {
-  frame: 'frame:nenhuma',
-  nameFx: 'name:padrao',
-  title: 'title:nenhum',
-  back: 'back:classico',
-  front: 'front:classica',
-  suits: 'suits:classicos',
-  table: 'table:verde',
-  kit: 'kit:classico',
-  shout: 'shout:classico',
-  board: 'board:madeira',
-  team: 'team:nos',
-};
-
-/**
- * Pedido 73 (regra rígida da Primeira Dama; pedido 82: vale igual para o Fundador): para quem vê de fora (Amigos, ranking, duelo),
- * nada da Primeira Dama aparece; cada peça vira o padrão gratuito. Só some quando a dona
- * não está presente (na mesa/sala online os cosméticos dela chegam pela própria partida).
- */
-export function stripDama(p: PublicSummary): PublicSummary {
-  const d = (id: string | undefined, slot: string) => (id && isSecret(itemById(id)) ? DAMA_FALLBACK[slot] : id);
-  const out: PublicSummary = {
-    ...p,
-    avatar: p.avatar === 'primeira-dama' || p.avatar === 'fundador' ? 'av01' : p.avatar,
-    frame: d(p.frame, 'frame')!,
-    nameFx: d(p.nameFx, 'nameFx')!,
-    title: d(p.title, 'title'),
-    kit: d(p.kit, 'kit'),
-    back: d(p.back, 'back'),
-    team: d(p.team, 'team'),
-  };
-  if (p.showcase) {
-    const sc = p.showcase;
-    out.showcase = {
-      ...sc,
-      table: d(sc.table, 'table')!,
-      back: d(sc.back, 'back')!,
-      shout: d(sc.shout, 'shout')!,
-      board: d(sc.board, 'board')!,
-      suits: d(sc.suits, 'suits')!,
-      team: d(sc.team, 'team')!,
-      front: d(sc.front, 'front')!,
-    };
   }
   return out;
 }

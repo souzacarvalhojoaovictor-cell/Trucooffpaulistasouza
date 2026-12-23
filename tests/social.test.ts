@@ -111,14 +111,14 @@ describe('ranking global (pedido 74)', () => {
     expect((await publishRanking(c.a, look, { points: 40, wins: 2 }, now))?.pts).toBe(40);
   });
 
-  it('Primeira Dama não aparece no ranking nem no perfil público', async () => {
+  it('pedido 110: ranking e perfil público mostram o visual equipado (exclusivos inclusive)', async () => {
     const { c } = await setup('nicole');
     await publishRanking(c.nicole, { name: 'nicole', avatar: 'primeira-dama', frame: 'frame:dama', title: 'title:primeira-dama' }, { points: 50, wins: 2 }, now);
     const top = await topRanking(c.nicole, 10, now);
     const txt = JSON.stringify(top);
-    expect(txt).not.toContain('dama');
+    expect(txt).toContain('frame:dama');
     const s: SaveData = { ...defaultSave(), profile: { name: 'Nicole', avatar: 'primeira-dama', createdAt: '' }, owned: [...defaultSave().owned, ...DAMA_ITEMS.map((i) => i.id)], equipped: { ...defaultSave().equipped, frame: 'frame:dama' } };
     await publishProfile(c.nicole, summarize('nicole', s, '2026-12-20'));
-    expect(JSON.stringify(await profileOf(c.nicole, 'uid-nicole'))).not.toContain('dama');
+    expect(JSON.stringify(await profileOf(c.nicole, 'uid-nicole'))).toContain('primeira-dama');
   });
 });

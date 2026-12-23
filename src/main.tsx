@@ -12,6 +12,9 @@ import './ui/dama25.css';
 import './ui/fundador.css';
 import './ui/v127.css';
 
+// pedido 110: a caligrafia do nome do Fundador já carrega no início (com "swap" o nome não fica invisível nem troca de largura no meio da partida)
+if (typeof document !== 'undefined' && document.fonts) void document.fonts.load('400 16px "Great Vibes"').catch(() => undefined);
+
 createRoot(document.getElementById('root')!).render(<App />);
 
 // tela de carregamento (index.html): some depois que o app monta, com um mínimo para não piscar

@@ -18,6 +18,9 @@ export interface BotLook {
   shout?: string;
   /** Mesa equipada (pedido 79: a mesa Primeira Dama aparece para todos da partida). */
   table?: string;
+  /** Online (pedido 110): baralho e naipes do jogador — a manilha com kit dele aparece como ele vê. */
+  front?: string;
+  suits?: string;
 }
 
 /** Raridades sorteadas para os bots em cada lobby (com peso). */
