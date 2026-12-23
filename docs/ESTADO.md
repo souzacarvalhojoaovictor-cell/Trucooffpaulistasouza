@@ -13,7 +13,9 @@ Versão no ar: **v1.44.0** (main). Site: GitHub Pages do repositório.
    Vulcão A (Basalto rachado) PUBLICADO na v1.39.0 (`vulcao100.tsx`).
    v1.44.0 (123, 125, 126): NewsTicker (eventNews em event.ts) de ponta a ponta; GiftStrip só com presente; "Histórico de
    presentes" no Perfil; GiftIcon em traço; nome do time por lado (sideTeam/exclusivesOf em damaShared; look.team/exc).
-   Ramo `pedido-120-negrito` (falso negrito) aguarda aprovação do print. 124 (Ajustes/Pausa clean) a fazer, print antes.
+   Ramos aguardando aprovação: `pedido-114-sinais` (sinais119.png), `pedido-120-negrito` (negrito120.png),
+   `pedido-124-ajustes` (Ajustes em painéis + Pausa com abas; inclui os sinais; ajustes-pausa124.png),
+   `pedido-127-home` (home sem painel + varal de ponta a ponta; home127.png). Letreiro fica em cima; avisos na faixa: a confirmar.
    v1.43.2 (121.1–2): aberturas em sequência (openingPlan com bossMs; entrada do Fundador espera o chefão); nomes de
    time Fundador/PD sem maiúsculas (teamName) e menores no placar.
    Ramo `pedido-114-sinais` (aguarda print/aprovação): sinais = bolinha só com o símbolo (SignalGlyph), histórico

@@ -132,6 +132,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `124-ajustes-e-pausa-clean.md` | Ajustes e Pausa no estilo clean (painéis, controles grandes, pouco texto) |
 | `125-nome-do-time-por-lado.md` | Nome do time por lado da mesa: Casal 20 > Primeira Dama > Fundadores > equipado |
 | `126-letreiro-ponta-a-ponta.md` | Letreiro como rodapé de TV, de ponta a ponta |
+| `127-home-sem-painel-varal.md` | Home sem painel, bloco centralizado, varal de luzes de ponta a ponta |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.
