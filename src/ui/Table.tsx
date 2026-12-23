@@ -359,6 +359,15 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       .filter((x) => x.age < SIG_MS);
   };
   const replaySigs = (seat: Seat) => setSigReplay((r) => ({ ...r, [seat]: Date.now() }));
+  /** Pedido 116: todos os sinais da mão de um jogador do meu time (para a janela de truco). */
+  const teamSigs = (seat: Seat) => {
+    const hs = view.signals.filter((x) => x.seat === seat && x.handNo === view.handNo);
+    return hs.length ? (
+      <span className="tv-sigs" aria-label={`Sinais: ${hs.length}`}>
+        {hs.map((x, i) => <SignalIcon key={i} type={x.type} size={14} />)}
+      </span>
+    ) : null;
+  };
   const sigHistory = (seat: Seat, cls: string) => {
     const items = sigItems(seat);
     return items.length > 0 ? (
@@ -1128,9 +1137,14 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               </p>
             )}
             {ui.turn && <TimeBar start={ui.turn.start} duration={ui.turn.duration} key={ui.turn.key} />}
+            {/* pedido 116: sinais do meu time nesta mão, junto com o voto do parceiro */}
+            {n === 2 && view.signals.some((x) => x.seat === me && x.handNo === view.handNo) && (
+              <div className="team-votes"><span className="team-vote-row">Seus sinais {teamSigs(me)}</span></div>
+            )}
             {n > 2 && (
               <div className="team-votes">
                 <b className="small">Votos do seu time</b>
+                {view.signals.some((x) => x.seat === me && x.handNo === view.handNo) && <span className="team-vote-row">Você {teamSigs(me)}</span>}
                 {players
                   .filter((p) => p.team === view.team && p.seat !== me)
                   .map((p) => {
@@ -1138,7 +1152,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                     return (
                       <span key={p.seat} className="team-vote-row">
                         <Avatar id={p.avatar} size={24} />
-                        {shortName(p.name, 14)}:{' '}
+                        {shortName(p.name, 14)}
+                        {teamSigs(p.seat)}:{' '}
                         {v ? (
                           <span className={`vote-chip inline ${v.vote}`}>
                             <VoteIcon v={v.vote} size={13} /> {v.vote === 'raise' ? valueName(nextValue(pending.value, LADDER) ?? 12, LADDER) : VOTE_LABEL[v.vote]}

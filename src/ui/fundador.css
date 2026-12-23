@@ -1697,3 +1697,10 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 @keyframes sig-h-life { 0% { opacity: 0; transform: scale(0.6); } 5% { opacity: 1; transform: scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
 .reduced-fx .sig-h-item { animation-name: sig-h-life-r; }
 @keyframes sig-h-life-r { 0%, 90% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Pedido 116: janela de truco — sinais do time ao lado do voto; minhas cartas ACIMA do borrado (visíveis, não tocáveis) */
+.tv-sigs { display: inline-flex; gap: 1px; margin-left: 5px; padding: 1px 3px; border-radius: 6px; background: rgba(0, 0, 0, 0.45); vertical-align: middle; }
+.tv-sigs svg { display: block; }
+.game:has(.truco-modal) .hand { position: relative; z-index: 201; pointer-events: none; }
+/* a animação de entrada da mão (Noite da Fundação) não pode prender as cartas embaixo do borrado */
+.game:has(.truco-modal) .me-area { animation: none; }

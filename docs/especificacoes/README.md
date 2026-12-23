@@ -121,6 +121,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `113-constelacao-e-coracao-placar.md` | Constelação da Noite da Fundação centrada no feltro; coração do placar da PD (e coroa da Lenda) sobre o Vale |
 | `114-historico-de-sinais-posicoes.md` | Histórico de sinais por posição na mesa (lado livre), ~5 s com fade, tocar no avatar repete |
 | `115-floreio-por-letra-e-fundadores-caligrafia.md` | Floreio do nome do Fundador nascendo da inicial (A–Z); "FUNDADORES" do placar em caligrafia |
+| `116-janela-truco-sinais-e-cartas.md` | Janela de truco com os sinais do time junto do voto; minhas cartas nítidas acima do borrado |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.
