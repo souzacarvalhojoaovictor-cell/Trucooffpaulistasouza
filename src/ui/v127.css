@@ -1075,3 +1075,14 @@
 .pause-body { flex: 1; min-height: 0; overflow: auto; }
 .pause-foot { flex: none; margin-top: 10px; }
 .s-panel .account-panel { margin: 4px 0; border: 0; background: none; box-shadow: none; padding: 4px 0; }
+/* ================================================================ pedido 127: home sem painel, bloco centralizado, varal de ponta a ponta */
+.screen.menu { display: flex; flex-direction: column; }
+.screen.menu > .menu-panel { margin: auto 0; padding: 18px 6px 10px; background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.menu-clean .menu-panel { margin-top: auto; padding-top: 18px; }
+.logo-lights { left: calc(50% - 50vw); right: auto; width: 100vw; top: -6px; height: 34px; background: none; }
+.logo-lights i { margin-top: 1px; }
+.logo-lights .ll-wire { position: absolute; inset: 0; width: 100%; height: 26px; overflow: visible; }
+.logo-lights i { margin-left: -4px; }
+.logo-lights.ll-reveillon .ll-0, .logo-lights.ll-reveillon .ll-2 { background: #fff8e6; color: #fff3cf; }
+.logo-lights.ll-reveillon .ll-1, .logo-lights.ll-reveillon .ll-3 { background: #f3c64e; color: #f3c64e; }
+.menu-panel > .logo-lights { top: 12px; }

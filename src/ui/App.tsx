@@ -861,8 +861,9 @@ export function App() {
             {/* pedido 123: letreiro de notícias (evento atual/próximo); some sem eventos; tocar abre o evento */}
             <NewsTicker items={eventNews()} badge={claimableEvent(save) > 0} reduced={save.settings.reducedEffects} onOpen={() => setScreen({ id: 'event' })} />
             <div className="menu-panel">
+              {/* pedido 127: varal de ponta a ponta (fora do logo, que é escalado) */}
+              {evPhase !== 'fora' && <LogoLights phase={evPhase} />}
               <div className="logo-wrap">
-                {evPhase !== 'fora' && <LogoLights />}
                 <Logo />
               </div>
               <div className="menu-buttons">

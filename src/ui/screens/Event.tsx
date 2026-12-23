@@ -53,12 +53,22 @@ export function Fireworks({ n = 7 }: { n?: number }) {
 }
 
 /** Luzinhas de Natal sobre o logo. */
-export function LogoLights() {
+/** Pedido 127: varal de luzes de ponta a ponta da tela, passando acima do título (a plaquinha dos naipes fica no centro).
+ *  Cores pelo evento: Natal colorido; Ano Novo branco e dourado. */
+export function LogoLights({ phase = 'natal' }: { phase?: 'natal' | 'reveillon' }) {
+  const N = 24;
+  // duas barrigas do fio (esquerda e direita), presas no centro atrás da plaquinha
+  const sag = (x: number) => 2 + 20 * Math.sin(Math.PI * ((x < 50 ? x : x - 50) / 50));
   return (
-    <div className="logo-lights" aria-hidden>
-      {Array.from({ length: 14 }, (_, i) => (
-        <i key={i} style={{ left: `${3 + i * 7}%`, top: `${Math.abs(Math.sin(i * 0.8)) * 10}px`, animationDelay: `${(i % 4) * 0.35}s` }} className={`ll-${i % 4}`} />
-      ))}
+    <div className={`logo-lights ll-${phase}`} aria-hidden>
+      <svg className="ll-wire" viewBox="0 0 100 24" preserveAspectRatio="none">
+        <path d="M0 2 Q25 42 50 2 Q75 42 100 2" fill="none" stroke="rgba(10,16,12,.75)" strokeWidth="1.4" vectorEffect="non-scaling-stroke" />
+      </svg>
+      {Array.from({ length: N }, (_, i) => {
+        const x = 2 + (i * 96) / (N - 1);
+        if (Math.abs(x - 50) < 17) return null; // a plaquinha fica no centro
+        return <i key={i} style={{ left: `${x}%`, top: `${sag(x)}px`, animationDelay: `${(i % 4) * 0.35}s` }} className={`ll-${i % 4}`} />;
+      })}
     </div>
   );
 }
