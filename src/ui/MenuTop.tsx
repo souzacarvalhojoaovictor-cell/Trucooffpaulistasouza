@@ -6,8 +6,36 @@ import { hasDailyCrown } from '../state/cloud';
 import { localDate, type SaveData } from '../state/store';
 import { Avatar, Coins } from './common';
 import { mythicGlowClass } from './mythicShowcase';
+import { useLayoutEffect, useRef } from 'react';
+
+/** Pedido 143: o nome sempre inteiro — diminui a letra até caber; se ainda não couber, quebra em 2 linhas. */
+function useFitName(dep: unknown[]) {
+  const ref = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      el.classList.remove('wrap');
+      let fs = 19;
+      el.style.fontSize = fs + 'px';
+      while (fs > 13 && el.scrollWidth > el.clientWidth + 0.5) el.style.fontSize = --fs + 'px';
+      if (el.scrollWidth > el.clientWidth + 0.5) {
+        el.classList.add('wrap');
+        fs = 16;
+        el.style.fontSize = fs + 'px';
+        while (fs > 11 && el.scrollHeight > el.clientHeight + 0.5) el.style.fontSize = --fs + 'px';
+      }
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, dep);
+  return ref;
+}
 
 export function MenuTop({ save, streakDay, onProfile, onStreak, onSettings, onChests, dailyReady, onDaily, gifts = 0, onGifts }: { dailyReady?: boolean; onDaily?: () => void; gifts?: number; onGifts?: () => void; save: SaveData; streakDay: number | null; onProfile: () => void; onStreak: () => void; onSettings: () => void; onChests?: () => void }) {
+  const nameRef = useFitName([save.profile?.name, gifts, dailyReady, streakDay]);
   if (!save.profile) return null;
   const glow = mythicGlowClass(Object.values(save.equipped).filter((v): v is string => typeof v === 'string').concat(`avatar:${save.profile.avatar}`));
   return (
@@ -21,7 +49,7 @@ export function MenuTop({ save, streakDay, onProfile, onStreak, onSettings, onCh
             </i>
           )}
         </span>
-        <b className="mt-name">{save.profile.name}</b>
+        <b className="mt-name" ref={nameRef}>{save.profile.name}</b>
       </button>
       <span className="spacer" />
       {streakDay !== null && (
