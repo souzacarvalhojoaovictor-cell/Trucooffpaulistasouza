@@ -89,9 +89,13 @@ export function computeStats(
   };
 }
 
-export async function loadDevStats(db?: SocialDb | null): Promise<DevStats> {
+/** Lê o que der: contas (users/) sempre; acessos, anônimos e partidas só com as regras novas publicadas. */
+export async function loadDevStats(db?: SocialDb | null): Promise<DevStats & { pending: boolean }> {
   const d = db ?? (await connectSocial());
   if (!d) throw new Error('Sem conexão com a conta.');
-  const [users, seen, anon, matches] = await Promise.all(['users', 'stats/seen', 'stats/anon', 'stats/matches'].map((p) => d.get(p)));
-  return computeStats(users as never, seen as never, anon as never, matches as never);
+  const [users, seen, anon, matches] = await Promise.allSettled(['users', 'stats/seen', 'stats/anon', 'stats/matches'].map((p) => d.get(p)));
+  if (users.status === 'rejected') throw users.reason;
+  const val = (r: PromiseSettledResult<unknown>) => (r.status === 'fulfilled' ? r.value : null);
+  const pending = [seen, anon, matches].some((r) => r.status === 'rejected');
+  return { ...computeStats(val(users) as never, val(seen) as never, val(anon) as never, val(matches) as never), pending };
 }

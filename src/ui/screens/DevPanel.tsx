@@ -7,12 +7,12 @@ import { Modal } from '../common';
 export const isDev = () => getSession()?.username === DEV_USER;
 
 export function DevPanel({ onClose }: { onClose: () => void }) {
-  const [st, setSt] = useState<DevStats | null>(null);
+  const [st, setSt] = useState<(DevStats & { pending: boolean }) | null>(null);
   const [err, setErr] = useState('');
   const load = () => {
     setErr('');
     setSt(null);
-    loadDevStats().then(setSt, (e) => setErr(/permission|denied/i.test(String(e)) ? 'Sem permissão: atualize as regras do banco (database.rules.json).' : 'Não deu para ler agora. Tente de novo.'));
+    loadDevStats().then(setSt, () => setErr('Não deu para ler agora (sem conexão com a conta). Tente de novo.'));
   };
   useEffect(load, []);
   const row = (label: string, v: number | string) => (
@@ -30,13 +30,14 @@ export function DevPanel({ onClose }: { onClose: () => void }) {
           {row('Novas (7 dias)', st.new7)}
           {row('Novas (30 dias)', st.new30)}
           <h4 className="dev-h">Jogadores</h4>
-          {row('Anônimos (online sem conta)', st.anon)}
-          {row('Ativos hoje (24h)', st.active1)}
-          {row('Ativos (7 dias)', st.active7)}
-          {row('Ativos (30 dias)', st.active30)}
+          {row('Anônimos (online sem conta)', st.pending ? '—' : st.anon)}
+          {row('Ativos hoje (24h)', st.pending ? '—' : st.active1)}
+          {row('Ativos (7 dias)', st.pending ? '—' : st.active7)}
+          {row('Ativos (30 dias)', st.pending ? '—' : st.active30)}
           <h4 className="dev-h">Partidas online</h4>
-          {row('Total', st.matches)}
-          {row('Últimos 7 dias', st.matches7)}
+          {row('Total', st.pending ? '—' : st.matches)}
+          {row('Últimos 7 dias', st.pending ? '—' : st.matches7)}
+          {st.pending && <p className="small dev-err">Acessos, anônimos e partidas aparecem depois de publicar as regras novas do banco (Firebase → Realtime Database → Regras).</p>}
           {st.recent.length > 0 && (
             <>
               <h4 className="dev-h">Contas mais novas</h4>
