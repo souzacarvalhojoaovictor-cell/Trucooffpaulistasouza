@@ -42,7 +42,7 @@ import { styleText } from '../state/ghost';
 import { ChipIcon } from './design';
 import { Avatar, Modal, PlayerName, RankBadge, teamCls, TitleBadge } from './common';
 import { rankedState } from '../state/ranked';
-import { SettingsPanel } from './screens/Settings';
+import { QuickSettings } from './screens/Settings';
 import { tutorialDeck } from './screens/Tutorial';
 import { ModifierBadges } from './screens/Journey';
 import { TableFx } from './themeArt';
@@ -120,6 +120,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const [cover, setCover] = useState(false);
   const [panel, setPanel] = useState<null | 'signal' | 'chat' | 'pause' | 'fold' | 'quit' | 'log'>(null);
   const [peek, setPeek] = useState<Seat | null>(null);
+  const [pauseTab, setPauseTab] = useState<'goals' | 'quick'>('goals');
   // pedido 114: histórico de sinais — cada sinal fica ~5 s (some do mais antigo para o mais novo);
   // tocar no avatar mostra de novo os sinais da mão daquele jogador
   const sigSeen = useRef(new Map<string, number>());
@@ -1381,25 +1382,37 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
         </Modal>
       )}
       {panel === 'pause' && (
-        <Modal onClose={() => setPanel(null)} className="sheet">
+        <Modal onClose={() => setPanel(null)} className="sheet pause-sheet">
           <h3>Pausa</h3>
-          {setup.online && <p className="small muted">Partida online: a mesa continua andando enquanto este menu está aberto.</p>}
-          {jLevel && (
-            <div className="pause-goals">
-              <b>{jLevel.id === DAILY_ID ? 'Objetivos do desafio do dia' : isTrailLevel(jLevel.id) ? 'Biscoitos desta fase' : jLevel.boss === 'champanhe' ? 'Objetivos (cada um libera uma peça de Ano Novo)' : 'Estrelas desta fase'}</b>
-              <ul>
-                {jLevel.stars.map((g, k) => (
-                  <li key={k}>
-                    <span className="pg-n">{k + 1}</span> {starText(g)}
-                    {jLevel.id === DAILY_ID && k > 0 && <em className="muted"> +150 pts</em>}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          <PauseMissions save={save} />
-          <SettingsPanel settings={save.settings} onChange={onSettings} inGame />
-          <div className="modal-actions">
+          {setup.online && <p className="small muted">A mesa continua andando enquanto a pausa está aberta.</p>}
+          {/* pedido 124: duas abas; Sair/Voltar fixos no rodapé */}
+          <div className="pause-tabs" role="tablist">
+            <button role="tab" aria-selected={pauseTab === 'goals'} className={pauseTab === 'goals' ? 'on' : ''} onClick={() => setPauseTab('goals')}>Objetivos</button>
+            <button role="tab" aria-selected={pauseTab === 'quick'} className={pauseTab === 'quick' ? 'on' : ''} onClick={() => setPauseTab('quick')}>Ajustes rápidos</button>
+          </div>
+          <div className="pause-body">
+            {pauseTab === 'goals' ? (
+              <>
+              {jLevel && (
+                <div className="pause-goals">
+                  <b>{jLevel.id === DAILY_ID ? 'Objetivos do desafio do dia' : isTrailLevel(jLevel.id) ? 'Biscoitos desta fase' : jLevel.boss === 'champanhe' ? 'Objetivos (cada um libera uma peça de Ano Novo)' : 'Estrelas desta fase'}</b>
+                  <ul>
+                    {jLevel.stars.map((g, k) => (
+                      <li key={k}>
+                        <span className="pg-n">{k + 1}</span> {starText(g)}
+                        {jLevel.id === DAILY_ID && k > 0 && <em className="muted"> +150 pts</em>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <PauseMissions save={save} />
+              </>
+            ) : (
+              <QuickSettings settings={save.settings} onChange={onSettings} />
+            )}
+          </div>
+          <div className="modal-actions pause-foot">
             <button className="btn danger" onClick={() => setPanel('quit')}>
               Sair da partida
             </button>

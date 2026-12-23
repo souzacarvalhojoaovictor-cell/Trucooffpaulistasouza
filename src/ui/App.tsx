@@ -1176,7 +1176,24 @@ export function App() {
           </>
         );
       case 'settings':
-        return <SettingsScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} flash={flash} onReset={() => setScreen({ id: 'onboarding' })} syncNow={syncNow} onCredits={() => setScreen({ id: 'credits' })} onTutorial={() => setScreen({ id: 'tutorial' })} />;
+        return (
+          <>
+            <SettingsScreen onGiftHistory={replays.length + claimedInbox > 0 ? () => setGiftListOpen(true) : undefined} save={save} update={update} onBack={() => setScreen({ id: 'menu' })} flash={flash} onReset={() => setScreen({ id: 'onboarding' })} syncNow={syncNow} onCredits={() => setScreen({ id: 'credits' })} onTutorial={() => setScreen({ id: 'tutorial' })} />
+            {giftListOpen && (
+              <GiftList
+                replays={replays}
+                onReplay={(r) => { setScreen({ id: 'menu' }); replay(r); }}
+                list={inbox}
+                onClaim={(ps) => {
+                  openPresents(ps);
+                  setGiftListOpen(false);
+                }}
+                onDelete={(ps) => update((s) => deleteInbox(s, ps))}
+                onClose={() => setGiftListOpen(false)}
+              />
+            )}
+          </>
+        );
       case 'credits':
         return <Credits onBack={() => setScreen({ id: 'menu' })} />;
     }

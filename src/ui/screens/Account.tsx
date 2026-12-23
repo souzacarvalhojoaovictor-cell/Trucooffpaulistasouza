@@ -5,7 +5,18 @@ import { cloudConfigured, createAccount, getSession, login, logout, type Session
 import type { SaveData } from '../../state/store';
 
 /** Entrar / criar conta (usuário e senha) e status da sincronização. */
-export function AccountPanel({ save, onSynced, syncNow, flash }: { save: SaveData; onSynced: (s: SaveData) => void; syncNow: () => Promise<void>; flash: (t: string) => void }) {
+/** Pedido 124: "há X min" sem data nem segundos. */
+export function syncAgo(ts: number | string, now = Date.now()): string {
+  const m = Math.max(0, Math.floor((now - new Date(ts).getTime()) / 60000));
+  if (m < 1) return 'agora';
+  if (m < 60) return `há ${m} min`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `há ${h} h`;
+  const d = Math.floor(h / 24);
+  return `há ${d} ${d === 1 ? 'dia' : 'dias'}`;
+}
+
+export function AccountPanel({ save, onSynced, syncNow, flash, compact }: { compact?: boolean; save: SaveData; onSynced: (s: SaveData) => void; syncNow: () => Promise<void>; flash: (t: string) => void }) {
   const [session, setSession] = useState<Session | null>(() => getSession());
   const [mode, setMode] = useState<'login' | 'create'>('login');
   const [user, setUser] = useState('');
@@ -13,6 +24,35 @@ export function AccountPanel({ save, onSynced, syncNow, flash }: { save: SaveDat
   const keep = true; // pedido 111.4: o login fica salvo até tocar em Sair
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const doSync = async () => {
+    setBusy(true);
+    await syncNow();
+    setSession(getSession());
+    setBusy(false);
+  };
+  const doLogout = () => {
+    logout();
+    void socialSignOut();
+    setSession(null);
+    flash('Você saiu da conta (o progresso fica neste aparelho)');
+  };
+  // pedido 124: versão enxuta para os Ajustes — uma linha com status, Sincronizar e Sair discreto
+  if (session && compact)
+    return (
+      <div className="acc-compact">
+        <div className="acc-line">
+          <UserCircle size={22} weight="duotone" />
+          <span className="acc-who">
+            <b>{session.username}</b>
+            <small>{session.lastSync ? `Sincronizado ${syncAgo(session.lastSync)}` : 'Ainda não sincronizado'}</small>
+          </span>
+          <button className="btn small secondary" disabled={busy} onClick={() => void doSync()}>
+            <CloudArrowUp size={16} weight="duotone" /> Sincronizar
+          </button>
+        </div>
+        <button className="acc-out" onClick={doLogout}>Sair da conta</button>
+      </div>
+    );
   if (session)
     return (
       <div className="account-panel">
