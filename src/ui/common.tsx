@@ -159,7 +159,15 @@ export function Segmented<T extends string | number>({ label, value, options, on
 }
 
 /** Nome do jogador com o efeito de nome equipado. */
-export function PlayerName({ name, fx }: { name: string; fx?: string }) {
+/** Pedido 118: inicial de cada palavra na variante com floreio da fonte (o resto do nome na forma normal). */
+function swashCaps(text: string): ReactNode {
+  return text.split(/( )/).map((w, i) => (w && w !== ' ' ? <span key={i}><span className="sw-cap">{w[0]}</span>{w.slice(1)}</span> : w));
+}
+
+export function PlayerName({ name: rawName, fx }: { name: string; fx?: string }) {
+  const script = fx === 'name:fundador' || fx === 'name:dama';
+  // pedido 118: nas assinaturas (Fundador, Primeira Dama) o nome sempre começa com maiúscula
+  const name = script && rawName ? rawName[0].toLocaleUpperCase('pt-BR') + rawName.slice(1) : rawName;
   const ink = useInkWrite(name, fx === 'name:fundador');
   const key = fx && fx !== 'name:padrao' ? fx.replace('name:', 'nfx-') : '';
   const mythic = !!fx && itemById(fx)?.rarity === 'mitico';
@@ -170,7 +178,7 @@ export function PlayerName({ name, fx }: { name: string; fx?: string }) {
       {fx === 'name:fundador' ? (
         // pedido 111: o floreio fica dentro da caixa do nome, com a largura de cada nome
         <span className="nf-word">
-          <span className={`pname-text ${key} ${mythic ? 'nfx-mythic' : ''} ${ink.glyphs ? 'nf-writing' : ''}`}>{ink.glyphs ? <InkGlyphs g={ink.glyphs} /> : name}</span>
+          <span className={`pname-text ${key} ${mythic ? 'nfx-mythic' : ''} ${ink.glyphs ? 'nf-writing' : ''}`}>{ink.glyphs ? <InkGlyphs g={ink.glyphs} /> : swashCaps(name)}</span>
             <svg className={`nf-swash ${ink.glyphs ? 'drawing' : ''}`} style={{ ['--sw-delay' as string]: `${ink.swashDelay}s` } as CSSProperties} viewBox="0 0 160 16" preserveAspectRatio="none" aria-hidden>
               <path pathLength={1} d="M3 9 C24 3 52 13 82 8 C104 4 128 2 156 7 C140 6 126 10 112 13 C126 12 140 11 150 12" fill="none" stroke="url(#nf-gold)" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
               <defs>
@@ -183,7 +191,7 @@ export function PlayerName({ name, fx }: { name: string; fx?: string }) {
             </svg>
         </span>
       ) : (
-        <span className={`pname-text ${key} ${mythic ? 'nfx-mythic' : ''} ${ink.glyphs ? 'nf-writing' : ''}`}>{ink.glyphs ? <InkGlyphs g={ink.glyphs} /> : name}</span>
+        <span className={`pname-text ${key} ${mythic ? 'nfx-mythic' : ''} ${ink.glyphs ? 'nf-writing' : ''}`}>{ink.glyphs ? <InkGlyphs g={ink.glyphs} /> : fx === 'name:dama' ? swashCaps(name) : name}</span>
       )}
       {/* pedidos 108–109: Tinta de Ata — assinatura à pena (sublinhado floreado) + lacre novo ao lado */}
       {fx === 'name:fundador' && (

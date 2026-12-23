@@ -1692,3 +1692,39 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 .game:has(.truco-modal) .hand { position: relative; z-index: 201; pointer-events: none; }
 /* a animação de entrada da mão (Noite da Fundação) não pode prender as cartas embaixo do borrado */
 .game:has(.truco-modal) .me-area { animation: none; }
+
+/* ================================================================ pedido 118: fontes de assinatura (OFL, Google Fonts)
+   Fundador = Estonia (maiúsculas com laços, ss01); Primeira Dama = Waterfall (maiúsculas de pincel, ss03), ouro rosé. */
+@font-face { font-family: 'Fundador Script'; src: url('../assets/fonts/Estonia-Regular.woff') format('woff'); font-display: swap; }
+@font-face { font-family: 'Dama Script'; src: url('../assets/fonts/Waterfall-Regular.woff') format('woff'); font-display: swap; }
+.pname.nm-fund .pname-text.nfx-fundador { font-family: 'Fundador Script', 'Great Vibes', cursive; font-size: 1.6em; letter-spacing: 0; }
+.pname-text.nfx-fundador .sw-cap { font-feature-settings: 'ss01' 1; }
+/* o floreio agora vem da própria fonte: sai o sublinhado genérico */
+.nm-fund .nf-swash { display: none !important; }
+.bd-fundador .score small.team-fundador {
+  font-family: 'Fundador Script', cursive; font-feature-settings: 'ss01' 1; font-weight: 400; text-transform: none; letter-spacing: 0.01em;
+  font-size: 1.9em; line-height: 1; padding: 0 0.1em;
+  background: linear-gradient(180deg, #d9a632 0%, #b47f14 45%, #8c5c06 75%, #c08a20 100%) !important;
+  -webkit-background-clip: text !important; background-clip: text !important;
+  -webkit-text-stroke: 1px #9a6a10; paint-order: stroke fill;
+  filter: drop-shadow(0 1px 0 rgba(255, 240, 200, 0.7)) !important;
+}
+.bd-fundador .score small.team-fundador::after { display: none; }
+.pname-text.nfx-dama, .team-plate .pname-text.nfx-dama {
+  font-family: 'Dama Script', cursive; font-style: normal; font-weight: 400; font-size: 1.55em; line-height: 1.1; letter-spacing: 0.02em;
+  background:
+    linear-gradient(100deg, transparent 0 42%, rgba(255, 255, 255, 0.9) 50%, transparent 58%) 0 0 / 250% 100% no-repeat,
+    linear-gradient(180deg, #fbe3d8 0%, #f2b8a2 38%, #d98a73 62%, #b76e5a 80%, #f0c4b2 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-stroke: 0.8px #f0b39f; paint-order: stroke fill;
+  filter: drop-shadow(0 1px 1px rgba(60, 0, 20, 0.7)) drop-shadow(0 0 4px rgba(255, 150, 170, 0.45)) !important;
+}
+.pname-text.nfx-dama .sw-cap { font-feature-settings: 'ss03' 1; }
+.score small.team-dama, .sp-score small.team-dama, .pv-score .team-dama {
+  font-family: 'Dama Script', cursive; font-style: normal; font-weight: 400; text-transform: none; letter-spacing: 0.01em;
+  font-feature-settings: 'ss03' 1, 'lnum' 1; font-size: 1.6em; line-height: 1; white-space: nowrap;
+  background: linear-gradient(180deg, #fff0e8 0%, #ffd0bd 38%, #f0a48c 62%, #d98a73 80%, #ffe0d2 100%) !important;
+  -webkit-background-clip: text !important; background-clip: text !important;
+  -webkit-text-stroke: 0.9px #f6b9a4; paint-order: stroke fill;
+  filter: drop-shadow(0 1px 1px rgba(60, 0, 20, 0.75)) !important;
+}

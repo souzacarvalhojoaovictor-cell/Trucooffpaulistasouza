@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Versão no ar: **v1.42.2** (main). Site: GitHub Pages do repositório.
+Versão no ar: **v1.43.0** (main). Site: GitHub Pages do repositório.
 
 ## Prioridades (pedidos 89–95, nesta ordem)
 0. **Kit Fundador (pedidos 102/103):** abertura única da constelação ANTES da 1ª distribuição (v1.38.3:
@@ -11,6 +11,11 @@ Versão no ar: **v1.42.2** (main). Site: GitHub Pages do repositório.
    `pedido-104-dama` — pedido 105: virou ROSA DE LADO COM CAULE (caule se desenha, folhas brotam, pétalas se
    encaixam com contorno ouro rosé); placar da PD sobressai com a mesa dela. Folha de 5 quadros enviada; esperando.
    Vulcão A (Basalto rachado) PUBLICADO na v1.39.0 (`vulcao100.tsx`).
+   Pedidos 116–118 (v1.43.0): janela de truco com sinais do(s) parceiro(s) e cartas acima do borrado; Fundador na Estonia
+   (ss01 nas iniciais, `.sw-cap`; escrita em inkWrite com a mesma fonte), sem o sublinhado genérico; PD na Waterfall (ss03),
+   ouro rosé. Fontes em src/assets/fonts (subconjunto pyftsubset). LICENÇAS: Estonia e Waterfall são OFL (Google Fonts),
+   livres — nenhuma fonte só de uso pessoal no jogo. Ramo aguardando: `pedido-114-sinais` (histórico de sinais).
+   115 (floreio desenhado por letra) descartado; ramos 115/116/117 podem ser apagados.
    Pedido 113 (v1.42.2): FundadorSky centra o desenho (0,26), não a caixa com rótulos; `DamaCrest` dentro de .score-mid;
    .bd-lenda .score-mid relativo. Folha: /dev/fundador?p=placar&b=board:dama.
    Pedido 112 (v1.42.1): `.pname` tinha overflow:hidden e cortava enfeites (fire-crown, lenda-flames, pétalas); agora

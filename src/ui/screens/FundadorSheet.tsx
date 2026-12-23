@@ -119,9 +119,9 @@ function PlacarDemo() {
         board={new URLSearchParams(location.search).get('b') ?? 'board:fundador'}
         us={us}
         them={11}
-        usName="Fundadores"
+        usName={location.search.includes("dama") ? "Casal Real" : "Fundadores"}
         themName="Eles"
-        usCls="team-fundador"
+        usCls={location.search.includes("dama") ? "team-dama" : "team-fundador"}
         mid={
           <>
             <div className="hand-value v1">Vale 1</div>

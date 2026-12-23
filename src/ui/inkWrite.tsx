@@ -1,5 +1,5 @@
+import fontUrl from '../assets/fonts/Estonia-Regular.woff?url';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import fontUrl from '@fontsource/great-vibes/files/great-vibes-latin-400-normal.woff?url';
 
 /**
  * Pedido 111.3 — "Tinta de Ata": o nome se escreve letra por letra, da esquerda para a direita, seguindo o contorno
@@ -8,7 +8,9 @@ import fontUrl from '@fontsource/great-vibes/files/great-vibes-latin-400-normal.
  */
 type Glyphs = { d: string[]; w: number; asc: number; desc: number };
 const SIZE = 100;
-const LS = 0.01; // mesmo letter-spacing (em) do CSS
+const LS = 0; // pedido 118: Estonia sem espaçamento extra
+// pedido 118: nome do Fundador na Estonia (OFL) com as maiúsculas de floreio do próprio autor (ss01) no começo de cada palavra
+const CAP_TAG = 'ss01';
 let fontP: Promise<import('opentype.js').Font | null> | null = null;
 let ready: import('opentype.js').Font | null = null;
 /** Carrega no início do jogo (main.tsx): quando o nome aparece, a fonte já está pronta. */
@@ -18,13 +20,27 @@ export function preloadInkFont() {
     .catch(() => null));
 }
 const cache = new Map<string, Glyphs>();
+/** Variantes de um recurso OpenType (ss01 etc.): glifo normal -> glifo com floreio. */
+function capAlternates(font: import('opentype.js').Font, tag: string): Map<number, number> {
+  const m = new Map<number, number>();
+  const sub = font.substitution as unknown as { getSingle(t: string, s: string, l: string): { sub: number; by: number }[] | undefined; getAlternates(t: string, s: string, l: string): { sub: number; by: number[] }[] | undefined };
+  for (const sc of ['latn', 'DFLT']) {
+    try { for (const x of sub.getSingle(tag, sc, 'dflt') ?? []) if (!m.has(x.sub)) m.set(x.sub, x.by); } catch { /* sem a tabela */ }
+    try { for (const x of sub.getAlternates(tag, sc, 'dflt') ?? []) if (!m.has(x.sub)) m.set(x.sub, x.by[0]); } catch { /* sem a tabela */ }
+  }
+  return m;
+}
 function layout(font: import('opentype.js').Font, text: string): Glyphs {
   const hit = cache.get(text);
   if (hit) return hit;
   const s = SIZE / font.unitsPerEm;
   const d: string[] = [];
   let x = 0;
-  const gl = font.stringToGlyphs(text);
+  const m = capAlternates(font, CAP_TAG);
+  const gl = font.stringToGlyphs(text).map((g, i) => {
+    const first = i === 0 || text[i - 1] === ' ';
+    return first && /\p{Lu}/u.test(text[i] ?? '') && m.has(g.index) ? font.glyphs.get(m.get(g.index)!) : g;
+  });
   gl.forEach((g, i) => {
     const pd = g.getPath(x, 0, SIZE).toPathData(1);
     if (pd) d.push(pd);
