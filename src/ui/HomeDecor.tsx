@@ -51,46 +51,79 @@ function SnowLayers() {
 /** Boneco de neve no estilo do jogo (contorno escuro), de gorro e segurando 3 cartas em leque. */
 function Snowman() {
   const ink = '#1a1410';
+  // pedido 137: maior, afundado num monte de neve com sombra; traço grosso como os avatares; leque de 3 cartas claro
+  const cards: [string, string, string][] = [['A', '♣', ink], ['7', '♥', '#c8202f'], ['3', '♠', ink]];
   return (
-    <svg className="hd-snowman" viewBox="0 0 90 110" aria-hidden>
-      {/* braço esquerdo (galho) */}
-      <path d="M22 62 L6 52 M12 56 L8 48" stroke="#5a3a1e" strokeWidth="3" strokeLinecap="round" fill="none" />
+    <svg className="hd-snowman" viewBox="0 0 120 130" aria-hidden>
+      <defs>
+        <radialGradient id="hdBody" cx="38%" cy="32%" r="75%">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="0.7" stopColor="#eef4fc" />
+          <stop offset="1" stopColor="#c9d8ec" />
+        </radialGradient>
+        <linearGradient id="hdMound" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="1" stopColor="#d7e3f3" />
+        </linearGradient>
+      </defs>
+      {/* sombra no chão */}
+      <ellipse cx="64" cy="124" rx="50" ry="5.5" fill="rgba(20,40,80,.32)" />
+      {/* braço esquerdo (galho) segurando o leque */}
+      <path d="M50 80 L30 70 M36 73 L33 64" stroke="#5a3a1e" strokeWidth="3.4" strokeLinecap="round" fill="none" />
       {/* corpo */}
-      <circle cx="40" cy="80" r="24" fill="#f4f8ff" stroke={ink} strokeWidth="3" />
-      <circle cx="40" cy="44" r="17" fill="#f4f8ff" stroke={ink} strokeWidth="3" />
-      <circle cx="40" cy="72" r="2.4" fill={ink} />
-      <circle cx="40" cy="83" r="2.4" fill={ink} />
+      <circle cx="66" cy="94" r="27" fill="url(#hdBody)" stroke={ink} strokeWidth="3.2" />
+      <circle cx="66" cy="54" r="19" fill="url(#hdBody)" stroke={ink} strokeWidth="3.2" />
+      <circle cx="66" cy="84" r="2.6" fill={ink} />
+      <circle cx="66" cy="96" r="2.6" fill={ink} />
       {/* rosto */}
-      <circle cx="34" cy="42" r="2.2" fill={ink} />
-      <circle cx="46" cy="42" r="2.2" fill={ink} />
-      <path d="M40 46 L52 49 L40 50 Z" fill="#f08a24" stroke={ink} strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M33 53 Q40 57 47 53" stroke={ink} strokeWidth="2" fill="none" strokeLinecap="round" />
+      <ellipse cx="59.5" cy="52" rx="2.3" ry="2.8" fill={ink} />
+      <ellipse cx="72.5" cy="52" rx="2.3" ry="2.8" fill={ink} />
+      <path d="M66 56.5 L80 59.5 L66 61 Z" fill="#f08a24" stroke={ink} strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M58 64 Q66 69 74 64" stroke={ink} strokeWidth="2.2" fill="none" strokeLinecap="round" />
+      <circle cx="56" cy="59" r="3" fill="#ff9aa8" opacity="0.55" />
+      <circle cx="76" cy="59" r="3" fill="#ff9aa8" opacity="0.55" />
       {/* cachecol */}
-      <path d="M25 58 Q40 64 55 58 L55 63 Q40 69 25 63 Z" fill="#c8202f" stroke={ink} strokeWidth="2" strokeLinejoin="round" />
+      <path d="M48 70 Q66 77 84 70 L84 76 Q66 83 48 76 Z" fill="#c8202f" stroke={ink} strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M76 77 L80 92 L73 92 L71 78 Z" fill="#c8202f" stroke={ink} strokeWidth="2" strokeLinejoin="round" />
       {/* gorro de Papai Noel */}
-      <path d="M24 32 Q30 10 54 14 Q62 18 64 30 Q50 26 24 32 Z" fill="#d3222f" stroke={ink} strokeWidth="2.5" strokeLinejoin="round" />
-      <path d="M22 32 Q40 25 58 30 L58 36 Q40 31 22 38 Z" fill="#fff" stroke={ink} strokeWidth="2.2" strokeLinejoin="round" />
-      <circle cx="66" cy="31" r="5" fill="#fff" stroke={ink} strokeWidth="2.2" />
-      {/* braço direito + mão de truco (3 cartas em leque) */}
-      <path d="M58 62 L70 54" stroke="#5a3a1e" strokeWidth="3" strokeLinecap="round" fill="none" />
-      <g transform="translate(72 48)">
-        {[-22, 0, 22].map((r, i) => (
-          <g key={i} transform={`rotate(${r}) translate(-6 -18)`}>
-            <rect width="12" height="17" rx="2" fill="#fbf6ea" stroke={ink} strokeWidth="1.6" />
-            <text x="6" y="12" textAnchor="middle" fontSize="8" fontWeight="700" fill={i === 1 ? '#c8202f' : ink}>{['♣', '♥', '♠'][i]}</text>
+      <path d="M48 41 Q52 16 76 19 Q88 23 94 38 Q76 33 48 41 Z" fill="#d3222f" stroke={ink} strokeWidth="2.6" strokeLinejoin="round" />
+      <path d="M46 41 Q66 33 86 38 L86 45 Q66 39 46 47 Z" fill="#fff" stroke={ink} strokeWidth="2.3" strokeLinejoin="round" />
+      <circle cx="95" cy="39" r="5.5" fill="#fff" stroke={ink} strokeWidth="2.3" />
+      {/* braço direito */}
+      <path d="M90 82 L106 72 M101 75 L104 66" stroke="#5a3a1e" strokeWidth="3.4" strokeLinecap="round" fill="none" />
+      {/* leque de 3 cartas na mão esquerda */}
+      <g transform="translate(28 66)">
+        {cards.map(([r, su, col], i) => (
+          <g key={i} transform={`rotate(${(i - 1) * 20}) translate(-10 -34)`}>
+            <rect width="20" height="28" rx="2.6" fill="#fffaf0" stroke={ink} strokeWidth="1.8" />
+            <text x="3.2" y="8.6" fontSize="7.5" fontWeight="800" fill={col} fontFamily="system-ui, sans-serif">{r}</text>
+            <text x="10" y="21" textAnchor="middle" fontSize="12" fill={col}>{su}</text>
           </g>
         ))}
       </g>
+      {/* monte de neve onde ele está afundado */}
+      <path d="M8 124 Q10 112 24 110 Q30 101 44 104 Q52 99 62 103 Q74 98 84 104 Q98 100 104 108 Q116 110 118 124 Z" fill="url(#hdMound)" stroke="#9fb6d4" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="M24 111 Q32 104 43 106 M62 104 Q73 100 83 105" stroke="#fff" strokeWidth="2" strokeLinecap="round" fill="none" opacity="0.9" />
     </svg>
   );
 }
 
-/** Neve acumulada no pé da tela, de ponta a ponta. */
+/** Neve acumulada no pé da tela: montes com volume em 3 camadas, contorno irregular e brilho. */
 function SnowGround() {
   return (
-    <svg className="hd-ground" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden>
-      <path d="M0 9 Q8 4 16 8 T32 7 T50 9 T68 6 T84 8 T100 6 L100 20 L0 20 Z" fill="#eef5ff" />
-      <path d="M0 9 Q8 4 16 8 T32 7 T50 9 T68 6 T84 8 T100 6" fill="none" stroke="rgba(150,180,210,.55)" strokeWidth="0.6" vectorEffect="non-scaling-stroke" />
+    <svg className="hd-ground" viewBox="0 0 390 56" preserveAspectRatio="none" aria-hidden>
+      <defs>
+        <linearGradient id="hdG1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#d9e5f4" /><stop offset="1" stopColor="#b9cbe3" /></linearGradient>
+        <linearGradient id="hdG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f1f6fd" /><stop offset="1" stopColor="#d3e0f1" /></linearGradient>
+        <linearGradient id="hdG3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#e6eef9" /></linearGradient>
+      </defs>
+      <path d="M0 22 Q18 10 40 16 Q62 4 92 14 Q118 8 140 17 Q170 6 204 15 Q232 9 258 18 Q290 5 322 14 Q352 8 372 16 Q384 12 390 14 L390 56 L0 56 Z" fill="url(#hdG1)" />
+      <path d="M0 32 Q24 20 52 28 Q78 18 108 27 Q136 22 160 30 Q190 16 226 27 Q252 21 280 29 Q312 18 344 27 Q370 22 390 26 L390 56 L0 56 Z" fill="url(#hdG2)" stroke="rgba(150,175,210,.6)" strokeWidth="1" />
+      <path d="M0 42 Q16 34 36 39 Q58 31 84 40 Q110 35 132 41 Q160 30 194 40 Q218 35 244 42 Q270 33 300 40 Q330 34 356 41 Q376 37 390 39 L390 56 L0 56 Z" fill="url(#hdG3)" stroke="rgba(160,185,220,.55)" strokeWidth="1" />
+      <path d="M58 32 Q70 30 80 33 M162 31 Q176 27 188 30 M282 30 Q296 27 306 30 M40 40 Q50 37 58 39 M200 39 Q212 36 222 39 M308 39 Q320 36 332 38" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" fill="none" opacity="0.95" />
+      {[[30, 47], [96, 50], [150, 46], [214, 51], [262, 47], [338, 50], [120, 37], [246, 36]].map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r="1.1" fill="#fff" opacity="0.9" />
+      ))}
     </svg>
   );
 }
@@ -133,7 +166,6 @@ export function HomeDecor({ kind, lite = false }: { kind: DecorKind; lite?: bool
         <SnowLayers />
         {!lite && <SnowGround />}
         <div className="hd-snowman-wrap">
-          {lite && <i className="hd-mound" />}
           <Snowman />
         </div>
       </div>
