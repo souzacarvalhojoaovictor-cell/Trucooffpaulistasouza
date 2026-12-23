@@ -4,7 +4,7 @@
  * viram configuração do motor (Variant) e da partida (pontos, placar, tempo).
  */
 import { noteAcq } from './acq';
-import type { Level } from '../bots/ai';
+import type { BotStyle, Level } from '../bots/ai';
 import type { Rank } from '../engine/cards';
 import type { Variant } from '../engine/types';
 import data from '../data/journey/levels.json';
@@ -98,7 +98,7 @@ export interface BossDef {
   /** Entrada épica (chefão final). */
   epic?: boolean;
   /** Pedido 139: mania do chefão (ajuste de truco/blefe/aceite) e a descrição dela. */
-  style?: { truco: number; bluff: number; accept: number };
+  style?: BotStyle;
   mania?: string;
 }
 

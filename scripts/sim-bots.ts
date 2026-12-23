@@ -6,7 +6,7 @@
  */
 import { fork } from 'node:child_process';
 import { cpus } from 'node:os';
-import { AGG, decide, handScore, LEVEL_CFG, openingSignals, type Level } from '../src/bots/ai';
+import { AGG, DUO, canMakeRound, decide, type BotStyle, handScore, LEVEL_CFG, openingSignals, type Level } from '../src/bots/ai';
 import { strength, type Card } from '../src/engine/cards';
 import { EMPTY_PROFILE, type Action, type OpponentProfile, type PlayerView } from '../src/engine/types';
 import { isManilha } from '../src/engine/cards';
@@ -19,9 +19,9 @@ type Ref = 'iniciante' | 'jogador';
 /** Pedido 139: Mundo 5 = Mestre agressivo; chefões = Mestre agressivo + mania (estilo) do chefão. */
 type Special = 'mundo5' | 'semnome' | 'rei';
 type Who = Level | Ref | Special;
-const BOSS_STYLE: Record<'semnome' | 'rei', { truco: number; bluff: number; accept: number }> = {
-  semnome: { truco: 0.04, bluff: 0.35, accept: 0.03 },
-  rei: { truco: -0.08, bluff: 1.6, accept: -0.05 },
+const BOSS_STYLE: Record<'semnome' | 'rei', BotStyle> = {
+  semnome: { truco: 0, bluff: 1, accept: -0.03, duo: { truco: 0, bluff: 0.55, accept: 0 } },
+  rei: { truco: -0.03, bluff: 1.3, accept: -0.02, duo: { truco: 0, bluff: 0.8, accept: 0 } },
 };
 if (process.env.SIM_STYLE) Object.assign(BOSS_STYLE, JSON.parse(process.env.SIM_STYLE));
 const paramsOf = (w: Level | Special) =>
@@ -44,6 +44,7 @@ const PAIRS: [Who, Who][] = [
 // experimentos: SIM_CFG='{"lenda":{"bluff":0.2}}' sobrescreve parâmetros dos níveis (só nesta simulação)
 if (process.env.SIM_CFG) for (const [lv, o] of Object.entries(JSON.parse(process.env.SIM_CFG))) Object.assign(LEVEL_CFG[lv as Level], o);
 if (process.env.SIM_AGG) Object.assign(AGG, JSON.parse(process.env.SIM_AGG));
+if (process.env.SIM_DUO) Object.assign(DUO, JSON.parse(process.env.SIM_DUO));
 const isRef = (w: Who): w is Ref => w === 'iniciante' || w === 'jogador';
 
 function refDecide(who: Ref, v: PlayerView, _rng: () => number): Action {
@@ -124,7 +125,18 @@ export function playMatch(n: 2 | 4, levels: [Who, Who], seed: number, firstDeale
     const a = e.actor()!;
     const w = levels[teamOf(a)];
     const v = e.getViewFor(a);
-    e.act(a, isRef(w) ? refDecide(w, v, rng) : decide({ view: v, params: paramsOf(w), seed: Math.floor(rng() * 1e9), profile: humanSeat === undefined ? undefined : { ...profile }, humanSeat }).action);
+    if (isRef(w)) { e.act(a, refDecide(w, v, rng)); continue; }
+    const d = decide({ view: v, params: paramsOf(w), seed: Math.floor(rng() * 1e9), profile: humanSeat === undefined ? undefined : { ...profile }, humanSeat });
+    // como no jogo (controller): a fala do bot vai para a mesa antes da jogada; "Faz essa" recebe a resposta do parceiro bot
+    if (n > 2 && process.env.SIM_CHAT !== '0') for (const c of d.chat ?? []) {
+      e.chat(a, c);
+      if (c === 'faz') {
+        const played = new Set(v.rounds[v.rounds.length - 1]?.plays.map((p) => p.seat) ?? []);
+        const p2 = Array.from({ length: n }, (_, s) => s).find((s) => s !== a && teamOf(s) === teamOf(a) && !played.has(s));
+        if (p2 !== undefined) e.chat(p2, canMakeRound(e.getViewFor(p2)) ? 'eufaco' : 'naoDa');
+      }
+    }
+    e.act(a, d.action);
   }
   return e.scores[0] >= e.scores[1] ? 0 : 1;
 }
@@ -149,7 +161,7 @@ if (process.env.SIM_CHILD) {
   const only = process.argv[3]?.split(',');
   const pairIdx = PAIRS.map((_, i) => i).filter((i) => !only || only.includes(PAIRS[i].join('-')));
   const jobs: Job[] = [];
-  for (const pair of pairIdx) for (const n of [2, 4] as const) for (let i = 0; i < games; i++) jobs.push({ pair, n, i });
+  for (const pair of pairIdx) for (const n of (process.env.SIM_N ? [Number(process.env.SIM_N)] : [2, 4]) as (2 | 4)[]) for (let i = 0; i < games; i++) jobs.push({ pair, n, i });
   const k = Math.max(1, cpus().length);
   const chunks: Job[][] = Array.from({ length: k }, () => []);
   jobs.forEach((j, i) => chunks[i % k].push(j));

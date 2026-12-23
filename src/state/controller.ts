@@ -5,7 +5,7 @@
  * Bots e UI só recebem PlayerView (engine.getViewFor).
  */
 import { personaOf, revealChance, RevealMemory } from '../bots/reveal';
-import { basicPlay, blindView, canMakeRound, isTop, bestSignals, botVote, openingSignals, quickStrength, readPlays, resignals, type BotDecision, type Level } from '../bots/ai';
+import { basicPlay, blindView, canMakeRound, isTop, bestSignals, botVote, openingSignals, quickStrength, readPlays, resignals, type BotDecision, type BotStyle, type Level } from '../bots/ai';
 import { botClient } from '../bots/client';
 import { PHRASE_BY_ID, phraseText } from '../bots/phrases';
 import { sound } from '../audio/sound';
@@ -233,7 +233,7 @@ export interface MatchConfig {
   targetScore?: number;
   variant?: Variant;
   turnSeconds?: number;
-  boss?: { name: string; avatar: string; frame: string; nameFx: string; gender: Gender; taunt?: string; epic?: boolean; style?: { truco: number; bluff: number; accept: number } };
+  boss?: { name: string; avatar: string; frame: string; nameFx: string; gender: Gender; taunt?: string; epic?: boolean; style?: BotStyle };
   /** Rival fixo na cadeira 1 (pedido 32.5). */
   rival?: Rival;
   /** Nível do time adversário quando há chefão (um degrau acima do mundo). */

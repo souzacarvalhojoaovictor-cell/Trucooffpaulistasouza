@@ -178,6 +178,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `169-painel-dev-convite-conta.md` | Painel do Desenvolvedor (estatísticas, só souza) + convite para criar conta com baú |
 | `170-backup-diario.md` | Backup diário criptografado para repositório privado + restauração |
 | `171-recuperacao-conta.md` | Recuperação de conta: código, Esqueci minha senha via Actions, e-mail opcional |
+| `172-bots-dupla-continuacao.md` | Bots: dupla do Mestre (continuação), Rei 15–25%, mania nova do Sem-Nome |
 | `173-regras-sala-online.md` | Sala online: regras opcionais (modificadores da Jornada) |
 | `174-bugs-regras-letreiro.md` | Bugs: toque nos botões de Regras da sala; letreiro tremendo |
 | `175-mesa-travada-sinais-mao4.md` | Aviso de mesa travada falso; limite de sinais na Mão de 4 |
