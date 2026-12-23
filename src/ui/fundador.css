@@ -1736,3 +1736,11 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 .score small.team-fundador, .score small.team-dama { text-transform: none !important; letter-spacing: 0 !important; white-space: nowrap; max-width: 100%; overflow: visible; }
 .bd-fundador .score small.team-fundador { font-size: 1.55em; }
 .score small.team-dama { font-size: 1.4em; }
+
+/* ================================================================ pedido 120: falso negrito nos nomes de assinatura
+   contorno fino NA COR DAS LETRAS (nada de preto), proporcional ao tamanho para não embolar os laços */
+.pname.nm-fund .pname-text.nfx-fundador { -webkit-text-stroke: 0.04em #e3b85a; paint-order: stroke fill; }
+@keyframes nfw-fill { to { fill-opacity: 1; stroke: #e3b85a; stroke-opacity: 1; stroke-width: 1.9; } }
+.pname-text.nfx-dama, .team-plate .pname-text.nfx-dama { -webkit-text-stroke: 0.045em #eaa58f; paint-order: stroke fill; }
+.score small.team-dama, .sp-score small.team-dama, .pv-score .team-dama { -webkit-text-stroke: 0.035em #eaa58f; }
+.bd-fundador .score small.team-fundador { -webkit-text-stroke: 0.035em #a87414; }
