@@ -2,6 +2,7 @@ import { GiftIcon } from './GiftBar';
 import { useState } from 'react';
 import { itemById, ownedAvatars } from '../../state/catalog';
 import { purchaseHistory } from '../../state/acq';
+import { DevPanel, isDev } from './DevPanel';
 import type { SaveData } from '../../state/store';
 import { Header } from '../App';
 import { FloatingDecor } from '../design';
@@ -14,6 +15,8 @@ import { FeaturedPicker, ProfileShowcase } from '../ProfileShowcase';
 export function ProfileScreen({ save, update, onBack, syncNow, flash, onStats, onGiftHistory }: { onGiftHistory?: () => void; onStats?: () => void; save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onBack: () => void; syncNow: () => Promise<void>; flash: (t: string) => void }) {
   const [name, setName] = useState(save.profile?.name ?? '');
   const [showBuys, setShowBuys] = useState(false);
+  const [devTaps, setDevTaps] = useState(0);
+  const [dev, setDev] = useState(false);
   const buys = purchaseHistory(save);
   const [picking, setPicking] = useState(false);
   const avatars = ownedAvatars(save.owned);
@@ -27,6 +30,11 @@ export function ProfileScreen({ save, update, onBack, syncNow, flash, onStats, o
       <Header title="Perfil" onBack={onBack} />
       {onStats && <ProfileTabs on="perfil" onProfile={() => {}} onStats={onStats} />}
       <ProfileShowcase p={me} onPickFeatured={() => setPicking(true)} />
+      {/* pedido 169: 5 toques em "Desenvolvedor" abrem o painel (só para a conta souza) */}
+      {isDev() && (
+        <p className="dev-title" onClick={() => { const n = devTaps + 1; setDevTaps(n >= 5 ? 0 : n); if (n >= 5) setDev(true); }}>Desenvolvedor</p>
+      )}
+      {dev && <DevPanel onClose={() => setDev(false)} />}
       <AccountPanel save={save} onSynced={(s) => update(() => s)} syncNow={syncNow} flash={flash} />
       <label className="field">
         <span>Nome</span>

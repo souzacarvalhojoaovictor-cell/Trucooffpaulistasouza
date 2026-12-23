@@ -106,6 +106,7 @@ Frentes do Fundador, frases, títulos Fundador/Desenvolvedor, animação do kit 
 céu da moldura, doze do Fundador, entradas do Fundador e da Dama na partida.
 
 ## Ramos em aberto
+- v1.55.0 (169): social/devStats.ts (stats/seen|anon|matches; leitura só souza nas regras — PRECISA colar database.rules.json no console), DevPanel (5 toques em "Desenvolvedor" no Perfil ou Ajustes), accountInvite.ts (baú 'conta:bau-criacao' em createAccount; convite na home a cada 3 dias).
 - v1.54.0 (168): save.acq ("fonte|preço|data", opcional) via state/acq.ts noteAcq nas fontes (loja, pacote, baú, código, evento, jornada, conquista, ranque, presente Fundador); PaidTag na loja; histórico no Perfil.
 - v1.53.4 (167): Table.tsx openFlip/seenDeal (refs por mão), .open-out.oflip com rc-inner/rv-flip em --open-at = fim da distribuição; etiqueta .open-tag real (keyed).
 - v1.53.3 (165): NewsTicker memo pelo conteúdo, 2 cópias, nt-loop translate3d(-50%), duração = largura/55px/s. (166) bots já estavam na v1.53.0; dupla do Mestre segue no ramo pedido-161-dupla.

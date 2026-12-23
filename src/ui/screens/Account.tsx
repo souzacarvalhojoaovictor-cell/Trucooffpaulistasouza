@@ -100,7 +100,7 @@ export function AccountPanel({ save, onSynced, syncNow, flash, compact }: { comp
       onSynced(s);
       setSession(getSession());
       // pedido 80: a conta já é do Firebase (amigos e ranking global entram juntos)
-      flash(mode === 'create' ? 'Conta criada com o seu progresso' : 'Conectado e sincronizado');
+      flash(mode === 'create' ? 'Conta criada com o seu progresso: um baú de presente está em Meus baús!' : 'Conectado e sincronizado');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Sem conexão. Tente de novo.');
     }

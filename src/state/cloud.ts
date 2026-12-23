@@ -11,6 +11,7 @@
  *   números (moedas, estatísticas) somam o que mudou de cada lado desde a última sincronização;
  *   listas de itens (inventário, conquistas…) viram a união; o resto fica com o lado que mudou.
  */
+import { claimAccountChest } from './accountInvite';
 import { localDate, migrate, type SaveData } from './store';
 import { summarize, type PublicSummary } from './friends';
 import type { Duel, DuelResult } from './duel';
@@ -260,6 +261,8 @@ export async function createAccount(username: string, password: string, local: S
     throw new CloudError('Esse usuário já existe.');
   }
   await register(db, user);
+  // pedido 169: o progresso deste aparelho vai inteiro para a conta nova, com o baú de boas-vindas (uma vez só)
+  local = claimAccountChest(local);
   await db.update({ [`saves/${db.uid}`]: { u: user, data: JSON.stringify(local), at: SERVER_TS } });
   const now = new Date().toISOString();
   setSession({ username: user, uid: db.uid, lastSync: now }, keep);

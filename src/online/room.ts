@@ -520,6 +520,8 @@ export class RoomSession {
     this.timers = [];
     if (this.isHost) {
       await this.db.update(`${base}/meta`, { status: aborted ? 'aborted' : 'ended', updatedAt: Date.now() }).catch(() => undefined);
+      // pedido 169: conta a partida online terminada (Painel do Desenvolvedor)
+      if (!aborted) void import('../social/devStats').then(({ markMatch }) => markMatch(this.db, this.code));
       // dá tempo de os convidados receberem o fim; depois a sala some
       setTimeout(() => {
         void this.db.remove(base).catch(() => undefined);

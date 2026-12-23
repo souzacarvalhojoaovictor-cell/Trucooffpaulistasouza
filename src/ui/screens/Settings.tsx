@@ -10,6 +10,7 @@ import { OnOff, Seg, SPanel, SRow, SVol } from '../settingsUi';
 import { GiftIcon } from './GiftBar';
 import { RedeemModal } from './Redeem';
 import { AccountPanel } from './Account';
+import { DevPanel, isDev } from './DevPanel';
 
 const TIMER_OPTS: { v: 9 | 12 | 18; l: string }[] = [
   { v: 9, l: '9s' },
@@ -98,6 +99,7 @@ export function SettingsPanel({ settings, onChange }: { settings: Settings; onCh
 export function SettingsScreen({ save, update, onBack, flash, onReset, syncNow, onCredits, onTutorial, onGiftHistory }: { onGiftHistory?: () => void; onTutorial?: () => void; onCredits: () => void; syncNow: () => Promise<void>; save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onBack: () => void; flash: (t: string) => void; onReset: () => void }) {
   const [confirm, setConfirm] = useState(0);
   const [redeem, setRedeem] = useState(false);
+  const [dev, setDev] = useState(false);
   const link = (icon: ReactNode, text: string, on: () => void) => (
     <button className="s-link" onClick={on}>
       <span className="s-ico" aria-hidden>{icon}</span>
@@ -117,7 +119,9 @@ export function SettingsScreen({ save, update, onBack, flash, onReset, syncNow, 
         {onGiftHistory && link(<GiftIcon size={20} />, 'Histórico de presentes', onGiftHistory)}
         {link(<Ticket size={20} weight="duotone" />, 'Resgatar código', () => setRedeem(true))}
         {link(<Info size={20} weight="duotone" />, 'Créditos', onCredits)}
+        {isDev() && link(<ListNumbers size={20} weight="duotone" />, 'Painel do Desenvolvedor', () => setDev(true))}
       </SPanel>
+      {dev && <DevPanel onClose={() => setDev(false)} />}
       {redeem && <RedeemModal save={save} update={update} onClose={() => setRedeem(false)} />}
       <button className="s-reset" onClick={() => setConfirm(1)}>
         Resetar progresso

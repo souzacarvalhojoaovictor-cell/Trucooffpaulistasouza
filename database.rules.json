@@ -229,6 +229,27 @@
           ".write": "auth != null && !data.exists() && 'souza' + '@jogadores.truco-paulista.app' === auth.token.email"
         }
       }
+    },
+    "stats": {
+      ".read": "auth != null && root.child('names/souza').val() === auth.uid",
+      "seen": {
+        "$uid": {
+          ".write": "auth != null && $uid === auth.uid && auth.token.email != null",
+          ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+        }
+      },
+      "anon": {
+        "$uid": {
+          ".write": "auth != null && $uid === auth.uid && auth.provider === 'anonymous'",
+          ".validate": "newData.child('f').isNumber() && newData.child('l').isNumber() && newData.child('l').val() <= now + 60000"
+        }
+      },
+      "matches": {
+        "$id": {
+          ".write": "auth != null && !data.exists()",
+          ".validate": "newData.isNumber() && newData.val() <= now + 60000 && $id.length <= 40"
+        }
+      }
     }
   }
 }

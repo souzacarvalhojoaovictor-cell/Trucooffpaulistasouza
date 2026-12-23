@@ -72,6 +72,7 @@ import { EventScreen, EventSlide, LogoLights } from './screens/Event';
 import { decorFor, HomeDecor } from './HomeDecor';
 import { applyEventMatch, applyTrail, claimableEvent, EVENT_BOSS_ID, eventNews, eventPhase } from '../state/event';
 import { NewsTicker } from './NewsTicker';
+import { dismissInvite, shouldInvite } from '../state/accountInvite';
 import { isEventLevel } from '../state/journey';
 import { applyDaily, dailyChallenge, DAILY_ID, type DailyResult } from '../state/daily';
 import { DailyEnd, DailySlide } from './screens/Daily';
@@ -165,12 +166,19 @@ export function App() {
   const syncing = useRef(false);
   const saveRef = useRef(save);
   saveRef.current = save;
+  // pedido 169: convite para criar conta — aparece nesta abertura e só volta depois de 3 dias
+  const [invite, setInvite] = useState(() => {
+    const on = shouldInvite(save, !!getSession());
+    if (on) dismissInvite();
+    return on;
+  });
   const syncNow = useCallback(async () => {
     if (syncing.current || !getSession() || !navigator.onLine) return;
     syncing.current = true;
     const snapshot = saveRef.current;
     try {
       const merged = await cloudSync(snapshot);
+      void import('../social/devStats').then(({ markSeen }) => markSeen(getSession()?.username));
       setSave((cur) => {
         // o que mudou aqui durante a sincronização não se perde
         const next = cur === snapshot ? merged : mergeSaves(snapshot, cur, merged);
@@ -862,6 +870,16 @@ export function App() {
             )}
             {/* pedido 123: letreiro de notícias (evento atual/próximo); some sem eventos; tocar abre o evento */}
             <NewsTicker items={eventNews()} badge={claimableEvent(save) > 0} reduced={save.settings.reducedEffects} onOpen={() => setScreen({ id: 'event' })} />
+            {/* pedido 169: convite discreto para criar conta (sem conta, no máx. a cada 3 dias) */}
+            {invite && (
+              <div className="acct-invite">
+                <button className="ai-main" onClick={() => { dismissInvite(); setInvite(false); setScreen({ id: 'profile' }); }}>
+                  <b>Crie sua conta e ganhe um baú</b>
+                  <small>Seu progresso fica salvo e dá para jogar em outros aparelhos.</small>
+                </button>
+                <button className="ai-x" aria-label="Agora não" onClick={() => { dismissInvite(); setInvite(false); }}>✕</button>
+              </div>
+            )}
             <div className="menu-panel">
               {/* pedido 127: varal de ponta a ponta (fora do logo, que é escalado) */}
               {evPhase !== 'fora' && <LogoLights phase={evPhase} />}

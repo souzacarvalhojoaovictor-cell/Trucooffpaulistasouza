@@ -175,6 +175,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `166-publicar-bots.md` | Publicar bots prontos; dupla do Mestre em ramo separado |
 | `167-carta-aberta-virada.md` | Cartas abertas viram juntas (rv-flip) no fim da distribuição |
 | `168-loja-valor-pago.md` | Loja: valor pago/origem no lugar de "Comprado"; histórico de compras |
+| `169-painel-dev-convite-conta.md` | Painel do Desenvolvedor (estatísticas, só souza) + convite para criar conta com baú |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 >>>>>>> origin/main
 
