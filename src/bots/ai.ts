@@ -244,6 +244,8 @@ function buildKnowledge(input: BotInput, rng: Rng): Knowledge {
         constraints.push({ c: { seat: Number(seatS), kind: 'weakCount', count }, prob: 1 });
         continue;
       }
+      // pedido 176: vira giratória — naipe de manilha só vale se foi sinalizado com a vira desta rodada
+      if (view.variant?.rotatingVira && SUIT_SIGNALS.has(type) && !view.signals.some((s) => `${s.seat}:${s.type}` === key && s.handNo === view.handNo && s.round === view.currentRound)) continue;
       const c = signalConstraint(Number(seatS), type as SignalType, view.vira);
       constraints.push({ c: c.kind === 'rank' ? { ...c, count } : c, prob: 1 });
     }
@@ -1198,11 +1200,25 @@ function decideInner(input: BotInput): BotDecision {
 
 // ------------------------------------------------------------------ sinais (social)
 
+const SUIT_SIGNALS = new Set<string>(['zap', 'copas', 'espadas', 'ouros']);
+
 /** Sinais que um bot manda ao parceiro sobre a própria mão (honestos). */
 export function bestSignals(view: PlayerView): SignalType[] {
   if (view.numPlayers === 2 || view.ferro) return [];
   const hand = view.hand.filter((c): c is Card => !!c);
   const out: SignalType[] = [];
+  const max = view.variant?.handSize ?? 3; // pedido 175: Mão de 4 → até 4 sinais
+  // pedido 176: vira ainda escondida → manilha desconhecida: só o que é certo (3, 2 e A são fortes com qualquer vira);
+  // nada de naipe de manilha nem 👎 (uma carta "fraca" pode virar manilha). Sem nada certo: espera a vira.
+  if (view.viraHidden) {
+    const sure: SignalType[] = [];
+    for (const r of ['3', '2', 'A'] as const) {
+      const n = hand.filter((c) => c.rank === r).length;
+      if (n > 1 || (n === 1 && !sure.length)) for (let i = 0; i < n && sure.length < max; i++) sure.push(r);
+      if (sure.length) break;
+    }
+    return sure;
+  }
   const names: Record<string, SignalType> = { o: 'ouros', e: 'espadas', c: 'copas', p: 'zap' };
   for (const suit of SUITS) {
     if (hand.some((c) => isManilha(c, view.vira) && c.suit === suit)) out.push(names[suit]);
@@ -1213,13 +1229,28 @@ export function bestSignals(view: PlayerView): SignalType[] {
   const best = ranks.map((r) => ({ r, n: hand.filter((c) => c.rank === r).length })).filter((x) => x.n > 0);
   if (best.length) {
     const pickR = out.length ? best.find((x) => x.n > 1) ?? null : best.find((x) => x.n > 1) ?? best[0];
-    if (pickR) for (let i = 0; i < pickR.n && out.length < 3; i++) out.push(pickR.r);
+    if (pickR) for (let i = 0; i < pickR.n && out.length < max; i++) out.push(pickR.r);
   }
   if (!out.length) return ['nada'];
   // o resto da mão fraco: um 👎 por carta fraca (máx. 3 sinais no total)
   const weak = hand.filter((c) => !isManilha(c, view.vira) && !['3', '2', 'A'].includes(c.rank)).length;
-  for (let i = 0; i < weak && out.length < 3; i++) out.push('nada');
-  return out.slice(0, 3);
+  for (let i = 0; i < weak && out.length < max; i++) out.push('nada');
+  return out.slice(0, max);
+}
+
+/**
+ * Pedido 176: sinais de novo quando a vira aparece (Vira Escondida) ou muda (Vira Giratória): só o que for novo
+ * (o que ainda não foi dito nesta mão), dentro do limite. Sempre verdadeiros.
+ */
+export function resignals(view: PlayerView): SignalType[] {
+  const said = view.signals.filter((s) => s.seat === view.seat && s.handNo === view.handNo).map((s) => s.type as string);
+  const fresh: SignalType[] = [];
+  for (const sg of bestSignals(view)) {
+    const k = said.indexOf(sg);
+    if (k >= 0) said.splice(k, 1);
+    else fresh.push(sg);
+  }
+  return fresh;
 }
 
 /** Sinais do início da mão conforme o nível. */

@@ -5,7 +5,7 @@
  * Bots e UI só recebem PlayerView (engine.getViewFor).
  */
 import { personaOf, revealChance, RevealMemory } from '../bots/reveal';
-import { basicPlay, blindView, canMakeRound, isTop, bestSignals, botVote, openingSignals, quickStrength, readPlays, type BotDecision, type Level } from '../bots/ai';
+import { basicPlay, blindView, canMakeRound, isTop, bestSignals, botVote, openingSignals, quickStrength, readPlays, resignals, type BotDecision, type Level } from '../bots/ai';
 import { botClient } from '../bots/client';
 import { PHRASE_BY_ID, phraseText } from '../bots/phrases';
 import { sound } from '../audio/sound';
@@ -306,6 +306,9 @@ const HAND_END_MS = ROUND_END_MS + 1600;
 const REVEAL_EXTRA_MS = 2300;
 const revealMemory = new RevealMemory();
 
+/** Pedido 175: o aviso de mesa parada só aparece depois de 8 s sem nenhuma mudança de estado. */
+const STUCK_QUIET_MS = 8000;
+
 export class MatchController {
   readonly engine: EngineLike;
   /** Cadeira de quem está neste aparelho (0 offline e no dono da sala). */
@@ -549,6 +552,32 @@ export class MatchController {
     }
   }
 
+  private pulseSig = '';
+  private pulseAt = 0;
+  /** Assinatura larga do estado: tudo que mostra que a mesa está andando (inclui votos, falas e sinais). */
+  private pulseKey(now: number): string {
+    try {
+      const v = this.engine.getViewFor(this.me);
+      const last = v.log.length ? v.log[v.log.length - 1].seq : 0;
+      const signals = v.signals.length;
+      return `${last}|${v.log.length}|${v.chat.length}|${signals}|${this.thinking}|${this.turn?.key ?? ''}|${this.banner ? 1 : 0}|${this.deal && now < this.deal.end ? 1 : 0}`;
+    } catch {
+      return 'erro';
+    }
+  }
+  /** Animação ou espera legítima em curso (distribuição, grito/abertura, fim de mão, voto do humano pendente). */
+  private animating(now: number): boolean {
+    if (this.deal && now < this.deal.end) return true;
+    if (this.holdUntil > now || this.openingUntil > now) return true;
+    try {
+      const v = this.engine.getViewFor(this.me);
+      if (v.legal.canVote) return true; // o bot que decide espera o voto do humano com o próprio limite
+    } catch {
+      /* segue */
+    }
+    return false;
+  }
+
   /** Quanto tempo a mesa pode ficar parada sem ser travamento (vez do humano com tempo correndo). */
   private allowedIdle(now: number): number {
     const actor = this.engine.actor();
@@ -567,6 +596,21 @@ export class MatchController {
     if (this.paused) {
       this.progressAt = now;
       return;
+    }
+    // pedido 175: qualquer mudança de estado (votos, falas, sinais, quem pensa, vez) e animações em curso
+    // contam como mesa viva; o aviso só aparece com a mesa de fato parada
+    const pulse = this.pulseKey(now);
+    if (pulse !== this.pulseSig) {
+      this.pulseSig = pulse;
+      this.pulseAt = now;
+      if (this.stuck) {
+        this.stuck = false;
+        this.emit();
+      }
+    }
+    if (this.animating(now)) {
+      this.pulseAt = now;
+      this.progressAt = Math.max(this.progressAt, now - 1000);
     }
     const sig = this.progressKey();
     if (sig !== this.progressSig) {
@@ -600,7 +644,8 @@ export class MatchController {
       this.resumeTurn();
       return;
     }
-    if (idle >= this.allowedIdle(now) + 5000 && !this.stuck) {
+    // aviso só com ≥ 8 s sem NENHUMA mudança (nem fala, voto, sinal ou animação) depois de já ter tentado retomar
+    if (idle >= this.allowedIdle(now) + 5000 && now - this.pulseAt >= STUCK_QUIET_MS && !this.stuck) {
       this.stuck = true;
       this.logError('a mesa continuou parada: botão Destravar partida');
       this.emit();
@@ -1474,8 +1519,31 @@ export class MatchController {
 
   // ------------------------------------------------------------- eventos
 
+  /** Pedido 176: a vira apareceu ou mudou → bots parceiros podem sinalizar de novo com a informação nova. */
+  private viraSig = '';
+  private checkViraChange(v: PlayerView) {
+    if (this.numPlayers === 2 || v.ferro || this.role === 'client' || v.variant?.noSignals) return;
+    if (!v.variant?.hiddenVira && !v.variant?.rotatingVira) return;
+    const sig = `${v.handNo}|${v.viraHidden ? 'x' : `${v.vira.rank}${v.vira.suit}`}`;
+    const prev = this.viraSig;
+    this.viraSig = sig;
+    if (!prev || prev === sig || !prev.startsWith(`${v.handNo}|`) || v.viraHidden || v.phase === 'handEnd') return;
+    const hand = v.handNo;
+    for (const p of this.players) {
+      if (!this.isBot(p.seat)) continue;
+      if (this.cfg.level === 'facil' && this.rng() < 0.5) continue;
+      this.later(700 + this.rng() * 900, () => {
+        if (this.engine.handNo !== hand || this.engine.phase === 'handEnd' || !this.isBot(p.seat)) return;
+        for (const sg of resignals(this.engine.getViewFor(p.seat))) if (this.engine.signalsLeft(p.seat) > 0) this.engine.signal(p.seat, sg);
+        this.processSocial();
+        this.emit();
+      });
+    }
+  }
+
   private processLog() {
     const v = this.engine.getViewFor(this.me);
+    this.checkViraChange(v);
     const fresh = v.log.filter((l) => l.seq > this.lastSeq);
     for (const le of fresh) {
       this.lastSeq = le.seq;

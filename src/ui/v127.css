@@ -1310,3 +1310,7 @@
   touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .room-rules .rr-i > * { pointer-events: none; }
 .room-rules .rr-i.open { background: rgba(243, 217, 139, 0.14); }
+/* pedido 176: cena exclusiva (Fundador/Dama) acima das cartas jogadas (62), dos lugares com sinais (64) e das cartas abertas */
+.felt .zap-scene:not(.back):is(.zs-fundador, .zs-fundador-m, .zs-dama, .zs-dama-m) { z-index: 70; }
+.felt .zap-scene:not(.back) .zf-ribbon { z-index: 1; }
+.felt .zap-scene:not(.back) .zf-lacre { z-index: 2; }

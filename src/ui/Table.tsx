@@ -426,6 +426,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const dealing = ui.dealing;
   const myTurn = view.legal.canPlay && !dealing && !ui.paused;
   const mySignals = view.signals.filter((s) => s.seat === me && s.handNo === view.handNo).map((s) => s.type);
+  const sigMax = view.variant?.handSize ?? 3; // pedido 175: Mão de 4 → 4 sinais
   // frases recomendadas para o momento (topo do chat)
   const suggested = (() => {
     const ids: string[] = [];
@@ -1335,7 +1336,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
         <Modal onClose={() => setPanel(null)} className="sheet">
           <h3>Sinal para o parceiro</h3>
           <p className="small muted sig-left">
-            Repita o sinal para dizer quantas tem (2× A = dois Ases). Restam <b>{3 - mySignals.length}</b> de 3 nesta mão.
+            Repita o sinal para dizer quantas tem (2× A = dois Ases). Restam <b>{sigMax - mySignals.length}</b> de {sigMax} nesta mão.
           </p>
           {teach && <p className="small muted">Só o seu time vê. Os adversários não sabem nem que você sinalizou.</p>}
           <div className="signal-grid">
@@ -1343,11 +1344,11 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               <button
                 key={s}
                 className={`signal-btn ${s === 'zap' ? 'zap' : ''}`}
-                disabled={mySignals.length >= 3}
+                disabled={mySignals.length >= sigMax}
                 onClick={() => {
                   // o painel fica aberto para repetir o sinal (quantidade); fecha sozinho no 3º
                   ctrl.sendSignal(s);
-                  if (mySignals.length + 1 >= 3) setPanel(null);
+                  if (mySignals.length + 1 >= sigMax) setPanel(null);
                 }}
               >
                 <SignalIcon type={s} size={52} />

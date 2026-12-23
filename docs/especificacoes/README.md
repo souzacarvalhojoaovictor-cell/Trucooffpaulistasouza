@@ -180,6 +180,8 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `171-recuperacao-conta.md` | Recuperação de conta: código, Esqueci minha senha via Actions, e-mail opcional |
 | `173-regras-sala-online.md` | Sala online: regras opcionais (modificadores da Jornada) |
 | `174-bugs-regras-letreiro.md` | Bugs: toque nos botões de Regras da sala; letreiro tremendo |
+| `175-mesa-travada-sinais-mao4.md` | Aviso de mesa travada falso; limite de sinais na Mão de 4 |
+| `176-carimbo-fundador-sinais-vira.md` | Carimbo/faixas da manilha Fundador por cima; sinais com vira escondida/giratória |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 >>>>>>> origin/main
 

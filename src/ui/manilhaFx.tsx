@@ -473,12 +473,13 @@ export function ZapScene({ fx, x, y, reduced, card }: { fx: ManilhaFxDef; x: num
         <>
           <i className="zs-spot fundador" />
           <i className="zs-rays fund m" />
-          <i className={`zf-ribbon h s-${fx.suit ?? 'o'}`} />
-          <i className={`zf-ribbon v s-${fx.suit ?? 'o'}`} />
         </>
       );
+      // pedido 176: faixas e lacre sempre POR CIMA da carta (qualquer regra e número de cartas)
       front = (
         <>
+          <i className={`zf-ribbon h s-${fx.suit ?? 'o'}`} />
+          <i className={`zf-ribbon v s-${fx.suit ?? 'o'}`} />
           <i className="zf-lacre">
             <WaxSeal size={90} />
           </i>

@@ -85,6 +85,8 @@ export class IllegalActionError extends Error {}
  */
 /** Máximo de sinais por mão (são 3 cartas). */
 export const MAX_SIGNALS = 3;
+/** Pedido 175: o limite de sinais acompanha as cartas na mão (4 na Mão de 4). */
+export const signalLimit = (v?: { handSize?: number }) => v?.handSize ?? MAX_SIGNALS;
 
 export class GameEngine {
   readonly config: Required<Pick<GameConfig, 'numPlayers' | 'rules' | 'targetScore'>> & GameConfig;
@@ -533,14 +535,14 @@ export class GameEngine {
     if (this.numPlayers === 2) throw new IllegalActionError('Sem sinais no 1x1');
     if (this.config.variant?.noSignals) throw new IllegalActionError('Parceiro mudo: sem sinais nesta fase');
     // repetir o sinal indica quantidade; são 3 cartas, então no máximo 3 sinais por mão
-    if (this.signalsLeft(seat) <= 0) throw new IllegalActionError('Já mandou 3 sinais nesta mão');
+    if (this.signalsLeft(seat) <= 0) throw new IllegalActionError(`Já mandou ${signalLimit(this.config.variant)} sinais nesta mão`);
     this.s.signals.push({ seat, type, handNo: this.s.handNo, round: this.s.rounds.length - 1, t: ++this.clock });
   }
 
   /** Quantos sinais a cadeira ainda pode mandar nesta mão (máx. 3). */
   signalsLeft(seat: Seat): number {
     if (this.config.variant?.noSignals) return 0;
-    return MAX_SIGNALS - this.s.signals.filter((x) => x.seat === seat && x.handNo === this.s.handNo).length;
+    return signalLimit(this.config.variant) - this.s.signals.filter((x) => x.seat === seat && x.handNo === this.s.handNo).length;
   }
 
   chat(seat: Seat, phrase: string): void {
