@@ -49,6 +49,7 @@ function useFitName(dep: unknown[]) {
 export function MenuTop({ save, streakDay, onProfile, onStreak, onSettings, onChests, dailyReady, onDaily, gifts = 0, onGifts }: { dailyReady?: boolean; onDaily?: () => void; gifts?: number; onGifts?: () => void; save: SaveData; streakDay: number | null; onProfile: () => void; onStreak: () => void; onSettings: () => void; onChests?: () => void }) {
   const nameRef = useFitName([save.profile?.name]);
   if (!save.profile) return null;
+  const streak = streakDay ?? save.loginStreak?.day ?? 0;
   const glow = mythicGlowClass(Object.values(save.equipped).filter((v): v is string => typeof v === 'string').concat(`avatar:${save.profile.avatar}`));
   return (
     <div className="menu-top two-rows">
@@ -70,20 +71,19 @@ export function MenuTop({ save, streakDay, onProfile, onStreak, onSettings, onCh
         </button>
       </div>
       <div className="mt-row2">
-        {streakDay !== null && (
-          <button className="mt-streak" onClick={onStreak} aria-label={`Sequência de ${streakDay} dias`}>
-            <Fire size={20} weight="fill" /> {streakDay}
-          </button>
-        )}
+        {/* pedido 149: o foguinho sempre aparece (com a sequência atual, mesmo antes de resgatar o dia) */}
+        <button className="mt-streak" onClick={onStreak} aria-label={`Sequência de ${streak} dias`}>
+          <Fire size={30} weight="fill" /> {streak}
+        </button>
         {onChests && (
           <button className={`mt-chests ${save.chests.length ? '' : 'empty'}`} onClick={onChests} aria-label={save.chests.length ? `${save.chests.length} baús guardados` : 'Nenhum baú guardado'}>
-            <ChestArt tier={save.chests.length ? 'raro' : 'comum'} size={32} />
+            <ChestArt tier={save.chests.length ? 'raro' : 'comum'} size={40} />
             {save.chests.length > 0 && <b className="mt-chest-count">{save.chests.length}</b>}
           </button>
         )}
         {gifts > 0 && onGifts && (
           <button className="mt-gift" onClick={onGifts} aria-label={gifts > 1 ? `${gifts} presentes para resgatar` : 'Presente para resgatar'}>
-            <GiftArt size={34} />
+            <GiftArt size={40} />
             <b className="mt-chest-count">{gifts}</b>
           </button>
         )}

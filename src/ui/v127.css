@@ -1193,9 +1193,14 @@
 .menu-top.two-rows .mt-name.wrap { white-space: normal; overflow-wrap: normal; word-break: normal; hyphens: none; }
 .menu-top.two-rows .mt-name.ellip { text-overflow: ellipsis; }
 .menu-top.two-rows .mt-gear { flex: none; width: 48px; height: 48px; }
-.menu-top.two-rows .mt-row2 { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 6px; border-radius: 12px;
+.menu-top.two-rows .mt-row2 { display: flex; align-items: center; justify-content: space-evenly; gap: 6px; padding: 4px 6px; border-radius: 12px;
   background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(243, 217, 139, 0.18); }
 .menu-top.two-rows .mt-row2 > * { flex: none; }
-.menu-top.two-rows .mt-chests, .menu-top.two-rows .mt-gift { width: 48px; height: 46px; margin: 0; }
-.menu-top.two-rows .mt-streak { height: 40px; font-size: 18px; }
-.menu-top.two-rows .coins-pill { font-size: 1.3em; }
+.menu-top.two-rows .mt-chests, .menu-top.two-rows .mt-gift { width: 54px; height: 52px; margin: 0; }
+.menu-top.two-rows .mt-chests .mt-chest-count, .menu-top.two-rows .mt-gift .mt-chest-count { top: -2px; right: -2px; }
+.menu-top.two-rows .mt-streak { height: 48px; padding: 0 8px; gap: 3px; font-size: 22px; font-weight: 800; display: inline-flex; align-items: center; color: #ffd58a; background: none; border: 0; }
+.menu-top.two-rows .mt-streak svg { color: #ff8a2a; filter: drop-shadow(0 0 4px rgba(255, 140, 40, 0.55)); }
+.menu-top.two-rows .coins-pill { font-size: 1.5em; padding: 6px 16px 6px 8px; }
+.menu-top.two-rows .coins-pill svg { width: 30px; height: 30px; }
+.menu-top.two-rows .mt-plus { font-size: 15px; top: -12px; }
+@media (max-width: 370px) { .menu-top.two-rows .coins-pill { font-size: 1.38em; padding-right: 12px; } }
