@@ -106,6 +106,7 @@ Frentes do Fundador, frases, títulos Fundador/Desenvolvedor, animação do kit 
 céu da moldura, doze do Fundador, entradas do Fundador e da Dama na partida.
 
 ## Ramos em aberto
+- v1.48.0: Coleção opção A publicada (pedidos 132/137/141). `pedido-135-decoracao` (Natal refeito, print enviado), `pedido-134-plaquinha` e `pedido-136-bots` (4 níveis + calibração) aguardam.
 - `pedido-84-tela-larga`: CSS de tela larga (`src/ui/wide.css`), não publicado.
 - `pedido-81`: avatares modulares (WIP da Fase 3).
 - `pedido-82`, `pedido-84`, `hotfix-presente`: já em main.

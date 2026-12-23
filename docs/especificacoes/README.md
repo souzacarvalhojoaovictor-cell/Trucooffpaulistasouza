@@ -144,6 +144,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `138-iniciante-realista.md` | Jogador de referência Iniciante realista; Fácil "manso" só se preciso |
 | `139-quatro-niveis.md` | Mapa dos níveis e redução para 4 (Lenda vira jeito dos chefões; Mundo 5 Mestre agressivo) |
 | `140-pendencias.md` | Listar e retomar tudo que ficou parado, ramo por ramo |
+| `141-colecao-grade-3x6.md` | Coleção: grade de categorias 3×6 sem contagem, ícone e nome legíveis |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.
