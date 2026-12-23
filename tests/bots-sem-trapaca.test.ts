@@ -74,7 +74,7 @@ describe('bots não sabem as cartas do jogador', () => {
   });
   it('Mestre e Lenda na Jornada: idem', () => {
     let total = 0;
-    for (const [id, lv] of [[10, 'mestre'], [85, 'lenda'], [100, 'lenda']] as const) for (let seed = 1; seed <= 3; seed++) total += check(id, lv, seed);
+    for (const [id, lv] of [[10, 'mestre'], [85, 'mestre'], [100, 'mestre']] as const) for (let seed = 1; seed <= 3; seed++) total += check(id, lv, seed);
     expect(total).toBeGreaterThan(20);
   });
 });

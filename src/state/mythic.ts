@@ -207,7 +207,7 @@ export function countMythic(s: SaveData, ctx: { level: Level; stake: number | nu
   const next: MythicSave = { ...m };
   if (win && ctx.stake === 1000) next.bets1000 += 1;
   if (ctx.doze12 && !ctx.aborted) next.doze12 = (m.doze12 ?? 0) + ctx.doze12;
-  if (ctx.level === 'mestre' || ctx.level === 'lenda') {
+  if (ctx.level === 'mestre') {
     next.mestreStreak = win ? m.mestreStreak + 1 : 0;
     next.mestreBest = Math.max(m.mestreBest, next.mestreStreak);
   }

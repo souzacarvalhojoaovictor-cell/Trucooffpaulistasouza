@@ -144,7 +144,7 @@ type Screen =
 /** Moedas do modo Normal nesta partida e quanto ainda dá para ganhar hoje. */
 export type NormalInfo = { gained: number; remaining: number; capped: boolean };
 
-export const LEVEL_LABEL: Record<Level, string> = { facil: 'Fácil', medio: 'Médio', dificil: 'Difícil', mestre: 'Mestre', lenda: 'LENDA' };
+export const LEVEL_LABEL: Record<Level, string> = { facil: 'Fácil', medio: 'Médio', dificil: 'Difícil', mestre: 'Mestre' };
 
 export function App() {
   const [save, setSave] = useState<SaveData>(() => saveRepository.load());
@@ -606,7 +606,7 @@ export function App() {
         st.wins += 1;
         st.streak += 1;
         st.bestStreak = Math.max(st.bestStreak, st.streak);
-        if (setup.level === 'mestre' || setup.level === 'lenda') st.mestreWins += 1;
+        if (setup.level === 'mestre') st.mestreWins += 1;
         if (setup.stake !== null) st.apostadoWins += 1;
       } else st.streak = 0;
       for (const k of ['trucosAsked', 'trucosAskedWon', 'trucosAccepted', 'trucosRan', 'zapWins', 'mao11Played', 'mao11Won'] as const) {

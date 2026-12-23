@@ -233,11 +233,13 @@ export interface MatchConfig {
   targetScore?: number;
   variant?: Variant;
   turnSeconds?: number;
-  boss?: { name: string; avatar: string; frame: string; nameFx: string; gender: Gender; taunt?: string; epic?: boolean };
+  boss?: { name: string; avatar: string; frame: string; nameFx: string; gender: Gender; taunt?: string; epic?: boolean; style?: { truco: number; bluff: number; accept: number } };
   /** Rival fixo na cadeira 1 (pedido 32.5). */
   rival?: Rival;
   /** Nível do time adversário quando há chefão (um degrau acima do mundo). */
   bossLevel?: Level;
+  /** Visual dos bots (Mundo 5: 'lenda'), independente da força. */
+  lookTier?: LookTier;
   /** Duelo da mesma mão (pedido 53): o adversário principal (cadeira 1) imita este amigo. */
   ghost?: Ghost;
   /** Modo online: dono da sala (roda o motor) ou convidado (espelho). */
@@ -425,7 +427,8 @@ export class MatchController {
         const look: BotLook = { avatar: r.avatar, frame: r.frame, nameFx: r.nameFx, kit: 'kit:classico', kitMap: null };
         return { seat, name: r.name, gender: r.gender, avatar: r.avatar, human: false, team: teamOf(seat), look, rival: r.id };
       }
-      const look = botCosmetics(cfg.stake, this.rng, used, names[seat - 1].gender, cfg.bossLevel && teamOf(seat) === 1 ? cfg.bossLevel : cfg.level);
+      // Mundo 5 (fases 81–100): bots com o visual "lendário" (a força é Mestre agressivo)
+      const look = botCosmetics(cfg.stake, this.rng, used, names[seat - 1].gender, cfg.lookTier ?? (cfg.bossLevel && teamOf(seat) === 1 ? cfg.bossLevel : cfg.level));
       used.add(look.avatar);
       return { seat, name: names[seat - 1].name, gender: names[seat - 1].gender, avatar: look.avatar, human: false, team: teamOf(seat), look };
     });
@@ -471,6 +474,8 @@ export class MatchController {
 
   /** Estilo próprio da cadeira (rival fixo ou fantasma do duelo). */
   private styleOf(seat: Seat) {
+    // pedido 139: chefões com mania própria (Sem-Nome, Rei) jogam com o estilo deles
+    if (seat === 1 && this.cfg.boss?.style) return this.cfg.boss.style;
     if (seat !== 1 || this.cfg.boss) return undefined;
     if (this.cfg.ghost) {
       const st = this.cfg.ghost.style;

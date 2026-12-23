@@ -21,7 +21,7 @@ import { dailyChallenge, DAILY_ID } from '../state/daily';
 import { isTrailLevel } from '../state/event';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { PHRASES } from '../bots/phrases';
-import { autoDecision } from '../bots/ai';
+import { autoDecision, normalizeLevel } from '../bots/ai';
 import { isManilha, isZap, manilhaRank, manilhaRanks, strength, type Card } from '../engine/cards';
 import { sound } from '../audio/sound';
 import { DEFAULT_LADDER, nextValue, teamOf, valueName, type OpponentProfile, type Seat, type SignalType, type TrucoVote } from '../engine/types';
@@ -205,8 +205,10 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     const boss = jLevel?.boss ? BOSSES[jLevel.boss] : undefined;
     const make = (online?: OnlineCfg) => new MatchController({
       mode: setup.mode,
-      level: setup.level,
-      aggressive: setup.aggressive,
+      level: normalizeLevel(setup.level),
+      // pedido 139: Mundo 5 = Mestre no modo agressivo (o mesmo das mesas de 500/1000)
+      aggressive: setup.aggressive || !!jLevel?.aggressive,
+      lookTier: jLevel && jLevel.id >= 81 && jLevel.id <= 100 ? 'lenda' : undefined,
       stake: setup.stake,
       playerName: save.profile?.name ?? 'Você',
       playerAvatar: save.profile?.avatar ?? 'av01',

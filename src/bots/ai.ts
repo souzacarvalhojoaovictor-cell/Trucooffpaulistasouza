@@ -14,9 +14,14 @@ import {
 import { makeRng, type Rng } from '../engine/rng';
 import type { Action, OpponentProfile, PlayerView, RoundResult, Seat, SignalType, TeamId } from '../engine/types';
 
-export type Level = 'facil' | 'medio' | 'dificil' | 'mestre' | 'lenda';
+/** Pedido 139: 4 níveis. O antigo Lenda virou o jeito dos chefões (Mestre + personalidade) e o Mundo 5 (Mestre agressivo). */
+export type Level = 'facil' | 'medio' | 'dificil' | 'mestre';
+/** Nível vindo de save/sala antigos: 'lenda' (ou desconhecido) vira Mestre. */
+export function normalizeLevel(l: string | undefined): Level {
+  return l === 'facil' || l === 'medio' || l === 'dificil' || l === 'mestre' ? l : 'mestre';
+}
 /** Mestre ou LENDA (o LENDA é o Mestre sem erro proposital e com a leitura de jogo no máximo). */
-export const isTop = (l: Level | undefined): boolean => l === 'mestre' || l === 'lenda';
+export const isTop = (l: Level | undefined): boolean => l === 'mestre';
 
 export interface BotParams {
   level: Level;
@@ -70,7 +75,6 @@ export const LEVEL_CFG: Record<Level, LevelCfg> = {
   dificil: { sims: 300, forget: 0, err: 0.03, bluff: 0.1, credibility: 0.3, infer: 0.7, useSignals: 1, trucoThr: 0.66, acceptMargin: 0.04, raiseThr: 0.78 },
   mestre: { sims: 1000, forget: 0, err: 0.005, bluff: 0.13, credibility: 0.3, infer: 0.85, useSignals: 1, trucoThr: 0.63, acceptMargin: 0.02, raiseThr: 0.75 },
   // LENDA (Mundo 5): nenhum erro proposital, leitura de jogo no máximo, mais simulações
-  lenda: { sims: 1600, forget: 0, err: 0, bluff: 0.13, credibility: 0.25, infer: 1, useSignals: 1, trucoThr: 0.62, acceptMargin: 0.015, raiseThr: 0.74 },
 };
 
 const teamOf = (s: Seat) => (s % 2) as TeamId;
@@ -541,7 +545,7 @@ export function handScore(cards: Card[], vira: Card): number {
 // ------------------------------------------------------------------ leitura pelo descarte
 
 /** Peso da dedução pelo descarte por nível (Fácil não deduz). */
-const DEDUCE_WEIGHT: Record<Level, number> = { facil: 0, medio: 0.6, dificil: 0.85, mestre: 0.9, lenda: 1 };
+const DEDUCE_WEIGHT: Record<Level, number> = { facil: 0, medio: 0.6, dificil: 0.85, mestre: 0.9 };
 
 /** Com que frequência o humano "queima alto para blefar" (histórico público). */
 export function burnBluffRate(profile?: OpponentProfile): number {

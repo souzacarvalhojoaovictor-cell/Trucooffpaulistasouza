@@ -79,6 +79,8 @@ export interface JourneyLevel {
   boss?: string;
   /** Nível do time do chefão (um degrau acima do mundo). */
   bossLevel?: Level;
+  /** Pedido 139: bots no modo agressivo (Mundo 5). */
+  aggressive?: boolean;
   intro?: string;
 }
 
@@ -94,6 +96,9 @@ export interface BossDef {
   taunt?: string;
   /** Entrada épica (chefão final). */
   epic?: boolean;
+  /** Pedido 139: mania do chefão (ajuste de truco/blefe/aceite) e a descrição dela. */
+  style?: { truco: number; bluff: number; accept: number };
+  mania?: string;
 }
 
 /** Marco de estrelas no mapa: ao somar as estrelas pedidas, entrega um baú (e às vezes um item exclusivo). */

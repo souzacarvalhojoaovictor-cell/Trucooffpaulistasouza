@@ -11,7 +11,7 @@ import { defaultSave, type SaveData } from '../src/state/store';
 import type { MatchSummary } from '../src/state/controller';
 
 const summary = (won: boolean, aborted = false) => ({ won, aborted, scores: [12, 5], highlights: [], stats: {}, events: { handsWon: 3, trucadaWon: 0, bestHandWon: 1, signals: 0 } }) as unknown as MatchSummary;
-const play = (s: SaveData, level: 'medio' | 'mestre' | 'lenda', stake: number | null, won: boolean, aborted = false) =>
+const play = (s: SaveData, level: 'medio' | 'mestre', stake: number | null, won: boolean, aborted = false) =>
   applyMatch(s, { mode: '1x1', level, stake, summary: summary(won, aborted) });
 
 describe('raridade mítica (pedido 55)', () => {
@@ -63,7 +63,7 @@ describe('raridade mítica (pedido 55)', () => {
     // derrota fora do Mestre não quebra a sequência; no Mestre quebra; abandono conta como derrota
     s = play(s, 'medio', null, false);
     expect(s.mythic?.mestreStreak).toBe(3);
-    s = play(s, 'lenda', null, true);
+    s = play(s, 'mestre', null, true);
     expect(s.mythic?.mestreStreak).toBe(4);
     s = play(s, 'mestre', 1000, true, true);
     expect(s.mythic).toMatchObject({ bets1000: 2, mestreStreak: 0, mestreBest: 4 });
@@ -88,7 +88,7 @@ describe('raridade mítica (pedido 55)', () => {
 
   it('Invicto pede 25 seguidas no Mestre ou acima', () => {
     let s = defaultSave();
-    for (let i = 0; i < 24; i++) s = play(s, i % 2 ? 'lenda' : 'mestre', null, true);
+    for (let i = 0; i < 24; i++) s = play(s, 'mestre', null, true);
     expect(syncMythic(s).unlocked).toEqual([]);
     s = play(s, 'mestre', null, true);
     expect(syncMythic(s).unlocked).toContain('mitico-invicto');

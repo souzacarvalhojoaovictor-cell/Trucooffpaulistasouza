@@ -344,7 +344,7 @@ export function settleBet(s: SaveData, stake: number, won: boolean): SaveData {
 }
 
 /** Vitória no modo Normal: moedas por dificuldade, com limite diário. */
-export const NORMAL_REWARD: Record<Level, number> = { facil: 5, medio: 10, dificil: 15, mestre: 25, lenda: 40 };
+export const NORMAL_REWARD: Record<Level, number> = { facil: 5, medio: 10, dificil: 15, mestre: 25 };
 export const NORMAL_DAILY_CAP = 100;
 
 export function normalEarnedToday(s: SaveData, today = localDate()): number {

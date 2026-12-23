@@ -40,7 +40,9 @@ export function lobbyRarities(stake: number | null): [Rarity, number][] {
 }
 
 /** Pedido 111: raridades dos bots pela dificuldade (Jornada e partidas normais seguem o nível dos bots). */
-export function levelRarities(level: Level | undefined): [Rarity, number][] {
+/** 'lenda' aqui é só o visual dos bots do Mundo 5 (não é mais um nível de força). */
+export type LookTier = Level | 'lenda';
+export function levelRarities(level: LookTier | undefined): [Rarity, number][] {
   switch (level) {
     case 'facil': return [['comum', 1]];
     case 'dificil': return [['incomum', 0.4], ['raro', 0.45], ['epico', 0.15]];
@@ -51,7 +53,7 @@ export function levelRarities(level: Level | undefined): [Rarity, number][] {
 }
 const topRank = (t: [Rarity, number][]) => Math.max(...t.map(([r]) => ALL_RARITIES.indexOf(r)));
 
-function drawRarity(stake: number | null, rng: Rng, level?: Level): Rarity {
+function drawRarity(stake: number | null, rng: Rng, level?: LookTier): Rarity {
   // vale a tabela mais alta entre a do lobby (aposta) e a da dificuldade (Mestre/Lenda, Jornada)
   const a = lobbyRarities(stake);
   const b = levelRarities(level);
@@ -89,7 +91,7 @@ function shuffled4(rng: Rng): [number, number, number, number] {
  * Cosméticos dos bots conforme o lobby: lobbies mais caros têm bots mais raros
  * (nomes e molduras animados a partir do Apostado 50).
  */
-export function botCosmetics(stake: number | null, rng: Rng, used: Set<string>, gender: Gender = 'u', level?: Level): BotLook {
+export function botCosmetics(stake: number | null, rng: Rng, used: Set<string>, gender: Gender = 'u', level?: LookTier): BotLook {
   const fits = (a: string) => avatarFits(gender, AVATAR_GENDER[a] ?? 'u');
   const free = AVATARS.filter((a) => !used.has(a) && fits(a));
   const avItem = pickOf('avatar', drawRarity(stake, rng, level), rng, used, (it) => fits(it.avatar!));
