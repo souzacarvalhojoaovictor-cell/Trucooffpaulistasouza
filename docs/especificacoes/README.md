@@ -170,6 +170,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `161-bots-jogo-em-dupla.md` | Bots: publicar 4 níveis; jogo em dupla do Mestre; Sem-Nome nova mania; metas ajustadas |
 | `162-carta-aberta-visual.md` | Carta aberta: separada, inteira, borda dourada + olho; sem retângulo azul |
 | `163-carta-aberta-distribuicao.md` | Carta aberta chega fechada e vira no fim da distribuição |
+| `164-topo-volta-caixa.md` | Topo: volta a caixa da linha 2; moedas sem pílula própria |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 >>>>>>> origin/main
 
