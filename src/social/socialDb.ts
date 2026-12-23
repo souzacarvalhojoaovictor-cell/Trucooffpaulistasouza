@@ -123,7 +123,8 @@ async function fb() {
   // pedido 111.4: login salvo no aparelho (IndexedDB, com localStorage de reserva), nunca só da sessão
   if (!authInst) {
     try {
-      authInst = auth.initializeAuth(app, { persistence: [auth.indexedDBLocalPersistence, auth.browserLocalPersistence] });
+      // pedido 153: localStorage primeiro (no app da tela de início do iPhone o IndexedDB às vezes não abre a tempo e o login "sumia")
+      authInst = auth.initializeAuth(app, { persistence: [auth.browserLocalPersistence, auth.indexedDBLocalPersistence] });
     } catch {
       authInst = auth.getAuth(app);
     }
@@ -133,6 +134,31 @@ async function fb() {
 let authInst: import('firebase/auth').Auth | null = null;
 
 let current: Promise<SocialDb | null> | null = null;
+
+/** Pedido 153: chave derivada (nunca a senha) guardada só neste aparelho para reentrar sozinho se o Firebase perder o login. Sair apaga. */
+const KEY_LS = 'truco:social-key';
+function saveKey(username: string, key: string) {
+  try {
+    localStorage.setItem(KEY_LS, JSON.stringify({ u: username.trim().toLowerCase(), k: key }));
+  } catch {
+    /* ignore */
+  }
+}
+function clearKey() {
+  try {
+    localStorage.removeItem(KEY_LS);
+  } catch {
+    /* ignore */
+  }
+}
+function storedKey(): { u: string; k: string } | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY_LS) ?? 'null') as { u?: string; k?: string } | null;
+    return v?.u && v.k ? { u: v.u, k: v.k } : null;
+  } catch {
+    return null;
+  }
+}
 
 /** Entra (ou cria) a conta social. `create` só depois de conferir a senha na conta do jogo. */
 export async function socialSignIn(username: string, password: string, create: boolean): Promise<SocialDb> {
@@ -146,6 +172,7 @@ export async function socialSignIn(username: string, password: string, create: b
     if (!create || !/user-not-found|invalid-credential|invalid-login/.test(code)) throw e;
     await auth.createUserWithEmailAndPassword(a, email, pass);
   }
+  saveKey(username, pass);
   current = null;
   const db = await connectSocial();
   if (!db) throw new Error('sem conexão');
@@ -156,12 +183,14 @@ export async function socialSignIn(username: string, password: string, create: b
 export async function socialDeleteMe() {
   const { a } = await fb();
   await a.currentUser?.delete();
+  clearKey();
   current = null;
 }
 
 export async function socialSignOut() {
   if (!socialConfigured()) return;
   const { auth, a } = await fb();
+  clearKey();
   await auth.signOut(a);
   current = null;
 }
@@ -174,12 +203,21 @@ export function connectSocial(): Promise<SocialDb | null> {
     const { auth, d, app, a } = await fb();
     // pedido 111.4: espera o Firebase restaurar o login salvo antes de decidir (no iOS o app reabre do zero)
     if (typeof a.authStateReady === 'function') await a.authStateReady();
-    const user = a.currentUser ?? (await new Promise<import('firebase/auth').User | null>((ok) => {
+    let user = a.currentUser ?? (await new Promise<import('firebase/auth').User | null>((ok) => {
       const un = auth.onAuthStateChanged(a, (u) => {
         un();
         ok(u);
       });
     }));
+    // pedido 153: login perdido neste aparelho → reentra com a chave guardada (sem pedir a senha de novo)
+    const sk = !user || user.isAnonymous ? storedKey() : null;
+    if (sk) {
+      try {
+        user = (await auth.signInWithEmailAndPassword(a, socialEmail(sk.u), sk.k)).user;
+      } catch (e) {
+        if (/invalid-credential|wrong-password|user-not-found|user-disabled/.test((e as { code?: string }).code ?? '')) clearKey();
+      }
+    }
     if (!user || user.isAnonymous) {
       current = null; // não guarda o "sem conta": tenta de novo na próxima vez
       return null;

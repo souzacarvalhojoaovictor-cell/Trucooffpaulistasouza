@@ -159,6 +159,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `150-deixa-com-parceiro.md` | Janela de truco: "Deixa com [parceiro]" no lugar de "Decide você"; regra de quem decide |
 | `151-home-bloco-central.md` | Home: bloco central entre a faixa do evento e o boneco; nada cobre o boneco |
 | `152-amigos-sumiram.md` | Amigos/duelos sumiram: login anônimo das salas trocava o login da conta; aviso e reconexão |
+| `153-conta-cai-ao-abrir.md` | Login da conta caía a cada abertura no iPhone: localStorage primeiro + reentrada automática |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 >>>>>>> origin/main
 
