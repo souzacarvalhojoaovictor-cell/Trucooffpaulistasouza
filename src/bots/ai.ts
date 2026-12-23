@@ -58,6 +58,8 @@ interface LevelCfg {
   infer: number;
   useSignals: number;
   trucoThr: number;
+  /** Pedido 136: decide truco/aceite/mão de 11 pela chance de ganhar a PARTIDA (placar), não só a mão. 0 = desligado; 1 = total. */
+  equity?: number;
   acceptMargin: number;
   raiseThr: number;
 }
@@ -913,6 +915,41 @@ function followsRule(level: Level, rng: Rng): boolean {
   return level === 'dificil' || isTop(level) ? true : rng() < (level === 'medio' ? 0.9 : 0.65);
 }
 
+/**
+ * Pedido 136 (placar com juízo): chance de ganhar a partida a partir do placar (a, b), com a próxima mão 50/50.
+ * Distribuição típica do valor de uma mão (1, 3, 6, 12). Tabela calculada uma vez.
+ */
+const MATCH_EQ: number[][] = (() => {
+  const T = 12;
+  const vals: [number, number][] = [[1, 0.62], [3, 0.27], [6, 0.08], [12, 0.03]];
+  const W: number[][] = Array.from({ length: T + 13 }, () => Array(T + 13).fill(0));
+  for (let a = T + 12; a >= 0; a--)
+    for (let b = T + 12; b >= 0; b--) {
+      if (a >= T) { W[a][b] = 1; continue; }
+      if (b >= T) { W[a][b] = 0; continue; }
+      let w = 0;
+      for (const [v, pr] of vals) {
+        const va = a === T - 1 ? 3 : v; // mão de 11 vale 3
+        const vb = b === T - 1 ? 3 : v;
+        w += pr * 0.5 * (W[Math.min(T + 12, a + va)]?.[b] ?? 1) + pr * 0.5 * (W[a]?.[Math.min(T + 12, b + vb)] ?? 0);
+      }
+      W[a][b] = w;
+    }
+  return W;
+})();
+export function matchEq(my: number, opp: number, target = 12): number {
+  const k = 12 - target; // alvo diferente: desloca
+  const a = Math.max(0, my + k), b = Math.max(0, opp + k);
+  if (a >= 12) return 1;
+  if (b >= 12) return 0;
+  return MATCH_EQ[a][b];
+}
+/** Ponto de equilíbrio de p para "valer cur ou nv": jogar por nv vale mais que entregar/garantir cur. */
+function eqAccept(p: number, my: number, opp: number, cur: number, nv: number, target: number): boolean {
+  const accept = p * matchEq(my + nv, opp, target) + (1 - p) * matchEq(my, opp + nv, target);
+  return accept >= matchEq(my, opp + cur, target);
+}
+
 function wantsTruco(input: BotInput, p: number, rng: Rng): { yes: boolean; bluff: boolean; reason: string } {
   const { view, params } = input;
   const cfg = LEVEL_CFG[params.level];
@@ -936,6 +973,14 @@ function wantsTruco(input: BotInput, p: number, rng: Rng): { yes: boolean; bluff
   if (opp + view.truco.value >= view.targetScore - 1) thr += 0.03;
   if (partnerSaid(view, ['naoPede', 'pedeTruco']) === 'pedeTruco' && p > 0.3)
     return { yes: true, bluff: false, reason: 'Parceiro pediu truco' };
+  if (cfg.equity) {
+    // ganho em partida se aceitarem (ganha nv em vez de cur, ou perde nv em vez de cur); quanto menos a mão "vale" no placar, mais cautela
+    const cur = view.truco.value;
+    const gain = matchEq(my + nv, opp, view.targetScore) - matchEq(my + cur, opp, view.targetScore);
+    const loss = matchEq(my, opp + cur, view.targetScore) - matchEq(my, opp + nv, view.targetScore);
+    const be = gain + loss > 0 ? loss / (gain + loss) : 1; // p mínimo para o aumento valer a pena
+    thr = thr * (1 - cfg.equity) + Math.max(0.5, be + 0.06) * cfg.equity;
+  }
   if (p >= thr) return { yes: true, bluff: false, reason: `Chance de ganhar ~${Math.round(p * 100)}%: peça ${nv === 3 ? 'truco' : 'aumento'}` };
   let bluff = cfg.bluff * (params.aggressive ? 1.6 : 1) * (params.style?.bluff ?? 1);
   if (isTop(params.level) && input.profile && input.profile.trucoFaced > 3) {
@@ -1010,6 +1055,12 @@ function respondTruco(input: BotInput, p: number, rng: Rng): { action: Action; r
     rng() < (params.aggressive ? 0.12 : 0.06)
   )
     return { action: { type: 'raise' }, reason: 'Pressão (blefe calculado)' };
+  if (cfg.equity && !runLosesGame) {
+    const my = view.scores[view.team];
+    const okEq = eqAccept(pp - cfg.acceptMargin, my, opp, cur, nv, view.targetScore);
+    if (okEq) return { action: { type: 'accept' }, reason: `Chance ~${Math.round(p * 100)}% no placar ${my}x${opp}: vale aceitar` };
+    return { action: { type: 'run' }, reason: `Chance ~${Math.round(p * 100)}% no placar ${my}x${opp}: melhor correr` };
+  }
   if (pp >= thr || runLosesGame) return { action: { type: 'accept' }, reason: `Chance ~${Math.round(p * 100)}%: vale aceitar` };
   return { action: { type: 'run' }, reason: `Chance ~${Math.round(p * 100)}%: melhor correr` };
 }
@@ -1089,7 +1140,15 @@ function decideInner(input: BotInput): BotDecision {
   if (L.mao11Decision) {
     const p = winProb(input, k, rng);
     const thr = input.params.level === 'facil' ? 0.45 : 0.36;
-    const play = p >= thr;
+    const cfgE = LEVEL_CFG[input.params.level];
+    let play = p >= thr;
+    if (cfgE.equity) {
+      // mão de 11: jogar vale 3 (ganhando fecha a partida); correr dá 1 ao adversário
+      const v = input.view;
+      const my = v.scores[v.team], opp = v.scores[1 - v.team];
+      const playEq = p * 1 + (1 - p) * matchEq(my, opp + 3, v.targetScore);
+      play = playEq >= matchEq(my, opp + 1, v.targetScore);
+    }
     return { action: { type: 'mao11', play }, reason: play ? `Mão de 11: joga (~${Math.round(p * 100)}%)` : 'Mão de 11: corre', p, think: Math.abs(p - thr) < 0.12 ? 'hard' : 'normal' };
   }
 
