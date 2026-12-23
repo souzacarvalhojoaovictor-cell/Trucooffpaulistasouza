@@ -743,17 +743,36 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               <div className={`mini-hand ${ph ? '' : 'fanned'}`} aria-label={`${view.handSizes[p.seat]} cartas`}>
                 {ph
                   ? ph.cards.map((c, i) => <CardView key={i} card={c} vira={view.vira} highlight={highlight} front={front} suits={suits} className="mini face" />)
-                  : Array.from({ length: view.handSizes[p.seat] }, (_, i) => i === 0 && view.openCards?.[p.seat] ? (
-                      <CardView key={`open-${view.handNo}`} card={view.openCards[p.seat]!} vira={view.vira} highlight={highlight} front={front} suits={suits} className="mini face open-card" label="Carta aberta" />
-                    ) : (
-                      <CardBack
-                        key={`${view.handNo}-${i}`}
-                        back={backOf(p.seat)}
-                        light
-                        className={`mini fan ${showDealAnim ? 'deal-arrive' : ''}`}
-                        style={{ ['--fan' as string]: `${(i - (view.handSizes[p.seat] - 1) / 2) * 14}deg`, ...(showDealAnim ? { animationDelay: `${dealDelay(arrivalOf(p.seat, i) + 380)}ms` } : {}) } as CSSProperties}
-                      />
-                    ))}
+                  : (() => {
+                      // pedido 162: a carta aberta fica separada e inteira, na frente das fechadas (lado do centro da mesa)
+                      const open = view.openCards?.[p.seat] ?? null;
+                      const closed = view.handSizes[p.seat] - (open ? 1 : 0);
+                      return (
+                        <>
+                          {Array.from({ length: Math.max(0, closed) }, (_, i) => (
+                            <CardBack
+                              key={`${view.handNo}-${i}`}
+                              back={backOf(p.seat)}
+                              light
+                              className={`mini fan ${showDealAnim ? 'deal-arrive' : ''}`}
+                              style={{ ['--fan' as string]: `${(i - (closed - 1) / 2) * 14}deg`, ...(showDealAnim ? { animationDelay: `${dealDelay(arrivalOf(p.seat, i) + 380)}ms` } : {}) } as CSSProperties}
+                            />
+                          ))}
+                          {open && (
+                            // pedido 163: chega fechada como as outras e só vira quando a distribuição daquele jogador termina
+                            <span
+                              className={`open-out ${showDealAnim ? 'od' : ''}`}
+                              key={`open-${view.handNo}`}
+                              style={showDealAnim ? ({ ['--arr' as string]: `${dealDelay(arrivalOf(p.seat, view.handSizes[p.seat] - 1) + 380)}ms`, ['--open-at' as string]: `${dealDelay(arrivalOf(p.seat, view.handSizes[p.seat] - 1) + 380) + 260}ms` } as CSSProperties) : undefined}
+                            >
+                              {showDealAnim && <CardBack back={backOf(p.seat)} light className="mini open-back" />}
+                              <CardView card={open} vira={view.vira} highlight={highlight} front={front} suits={suits} className="mini face open-card" label="Carta aberta" />
+                              <i className="open-eye" aria-hidden><Eye size={9} weight="bold" /></i>
+                            </span>
+                          )}
+                        </>
+                      );
+                    })()}
               </div>
               {voteChip(p.seat)}
               {/* pedido 114: cresce para o lado livre (em cima: à direita; laterais: acima) */}
@@ -1033,7 +1052,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                 key={`${view.handNo}-${c ? c.rank + c.suit : 'x' + i}`}
                 data-key={`${view.handNo}-${c ? c.rank + c.suit : 'x' + i}`}
                 className={`hand-slot ${selected === i ? 'is-selected' : ''} ${showDealAnim ? 'deal-flip' : ''} ${c && view.openCards?.[me] && c.rank === view.openCards[me]!.rank && c.suit === view.openCards[me]!.suit ? 'open-card' : ''}`}
-                style={{ ['--i' as string]: handOrder.indexOf(i), ['--n' as string]: view.hand.length, ['--arrive' as string]: `${arrive}ms` } as CSSProperties}
+                style={{ ['--i' as string]: handOrder.indexOf(i), ['--n' as string]: view.hand.length, ['--arrive' as string]: `${arrive}ms`, ['--open-at' as string]: `${showDealAnim ? dealDelay(arrivalOf(me, view.hand.length - 1) + 380) + 450 : 0}ms` } as CSSProperties}
               >
                 {ui.hint?.index === i && myTurn && <HandPointing className="hint-arrow" size={22} weight="fill" />}
                 <CardView

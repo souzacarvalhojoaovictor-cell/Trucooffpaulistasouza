@@ -1214,3 +1214,30 @@
 .screen.journey .journey-sum .js-dot { opacity: 0.5; margin: 0 -4px; }
 /* pedido 160: "Mostrar a mão" por cima de todas as cartas jogadas (jogadas vão de 66 a 72+12); placar fica fora do feltro e janelas (truco etc.) bem acima */
 .felt .reveal-spread, .reveal-spread { z-index: 90; }
+/* pedido 162: CARTA_ABERTA — a carta aberta separada e inteira, na frente das fechadas, um pouco maior, deslocada para o centro;
+   destaque discreto: borda dourada fina + olhinho no canto (sem o retângulo azul) */
+.mini-hand .open-out { position: relative; z-index: 3; flex: none; display: block; margin: 0 0 0 5px; align-self: flex-end; }
+.mini-hand .open-out .card-wrap.face, .mini-hand .open-out .card-wrap { width: 34px; margin: 0; }
+.mini-hand .open-card { box-shadow: 0 0 0 1.5px #d6b25e, 0 2px 6px rgba(0, 0, 0, 0.55) !important; border-radius: 4px; }
+.mini-hand .open-eye { position: absolute; top: -5px; right: -5px; width: 14px; height: 14px; border-radius: 50%; display: grid; place-items: center;
+  background: #14241b; color: #f3d98b; border: 1px solid #d6b25e; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.seat.side-top .mini-hand .open-out { transform: translateY(8px); }
+.seat.side-left .mini-hand .open-out { transform: translate(6px, 4px); }
+.seat.side-right .mini-hand .open-out { order: -1; margin: 0 5px 0 0; transform: translate(-6px, 4px); }
+.hand-slot.open-card::after {
+  content: 'ABERTA'; top: -15px; padding: 1px 6px 1px 17px; border-radius: 999px; font-size: 9px; letter-spacing: 0.08em;
+  color: #f3d98b; background: #14241b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z' fill='none' stroke='%23f3d98b' stroke-width='2.4'/%3E%3Ccircle cx='12' cy='12' r='3.2' fill='%23f3d98b'/%3E%3C/svg%3E") 5px 50% / 10px no-repeat;
+  border: 1px solid #d6b25e;
+}
+.mini-hand .open-out .card, .mini-hand .open-out .card-wrap .card { width: 100% !important; margin: 0 !important; }
+.mini-hand .open-out .card-wrap { height: auto; }
+/* pedido 163: a carta aberta chega fechada na distribuição e vira quando o jogador recebe a última carta */
+.mini-hand .open-out.od .open-back { position: absolute; inset: 0; width: 100% !important; margin: 0; z-index: 2;
+  animation: pop-in 0.2s ease-out var(--arr) both, ob-out 0.13s linear var(--open-at) forwards; }
+@keyframes ob-out { to { opacity: 0; transform: rotateY(90deg); } }
+.mini-hand .open-out.od > .card-wrap, .mini-hand .open-out.od > .card { animation: of-in 0.2s ease-out calc(var(--open-at) + 120ms) both; }
+.mini-hand .open-out.od .open-eye { animation: of-tag 0.2s ease-out calc(var(--open-at) + 200ms) both; }
+@keyframes of-in { from { opacity: 0; transform: rotateY(90deg); } }
+@keyframes of-tag { from { opacity: 0; } }
+.hand-slot.deal-flip.open-card::after { animation: of-tag 0.25s ease-out var(--open-at) both; }
+.reduced-fx .mini-hand .open-out.od *, .reduced-fx .hand-slot.open-card::after { animation-duration: 0.01s !important; }

@@ -168,6 +168,8 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `159-jornada-cabecalho-uma-linha.md` | Jornada: "Fase N · ★ X de Y · Z para trás" numa linha; sem totais da Jornada |
 | `160-mostrar-mao-por-cima.md` | "Mostrar a mão": cartas mostradas acima das jogadas |
 | `161-bots-jogo-em-dupla.md` | Bots: publicar 4 níveis; jogo em dupla do Mestre; Sem-Nome nova mania; metas ajustadas |
+| `162-carta-aberta-visual.md` | Carta aberta: separada, inteira, borda dourada + olho; sem retângulo azul |
+| `163-carta-aberta-distribuicao.md` | Carta aberta chega fechada e vira no fim da distribuição |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 >>>>>>> origin/main
 
