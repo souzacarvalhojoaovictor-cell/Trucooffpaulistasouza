@@ -166,7 +166,7 @@ export function PlayerName({ name, fx }: { name: string; fx?: string }) {
   return (
     <span className={`pname ${fx === 'name:fundador' ? 'nm-fund' : ''}`} title={name}>
       <span className={`pname-text ${key} ${mythic ? 'nfx-mythic' : ''}`}>{name}</span>
-      {/* pedido 108: Tinta de Ata — A assinatura à pena / B gravado em placa / C assinatura de estrelas + lacre novo ao lado */}
+      {/* pedidos 108–109: Tinta de Ata — assinatura à pena (sublinhado floreado) + lacre novo ao lado */}
       {fx === 'name:fundador' && (
         <>
           <svg className="nf-swash" viewBox="0 0 160 16" preserveAspectRatio="none" aria-hidden>
@@ -179,15 +179,6 @@ export function PlayerName({ name, fx }: { name: string; fx?: string }) {
               </linearGradient>
             </defs>
           </svg>
-          <i className="nf-star" aria-hidden />
-          <span className="nf-const" aria-hidden>
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-              <polyline points="3,22 24,4 47,30 71,8 95,26" fill="none" stroke="#f0d98c" strokeWidth="1" vectorEffect="non-scaling-stroke" opacity=".75" />
-            </svg>
-            {[[3, 22], [24, 4], [47, 30], [71, 8], [95, 26]].map(([x, y], k) => (
-              <b key={k} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${k * 0.45}s` }} />
-            ))}
-          </span>
           <WaxSeal size={30} className="nf-seal s" />
           <WaxSeal size={64} className="nf-seal l" />
         </>

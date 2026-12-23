@@ -1642,9 +1642,8 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 @keyframes fund-11-frame { 0%, 100% { opacity: 0.15; } 50% { opacity: 1; } }
 
 
-/* ================================================================ pedido 108 (aguardando escolha): nome do Fundador
-   3 opções (classe no ancestral: .n108-A pena / .n108-B placa / .n108-C estrelas; sem classe = A).
-   Em todas: lacre novo pequeno ao lado do nome (sai a gota) e nenhum selo sobre o avatar. */
+/* ================================================================ pedidos 108–109: nome do Fundador = assinatura à pena
+   (caligrafia com laçadas, sublinhado floreado, brilho de tinta) + lacre novo pequeno ao lado; nenhum selo sobre o avatar. */
 .fund-frame-seal { display: none; }
 .pname.nm-fund { position: relative; display: inline-flex; align-items: center; gap: 0.18em; overflow: visible; }
 .pname.nm-fund .pname-text.nfx-fundador::after { content: none; }
@@ -1660,37 +1659,6 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 .nm-fund .nf-seal.l { display: none; }
 :is(.nm-big, .pv-name, .cr-big) .nm-fund .nf-seal.s { display: none; }
 :is(.nm-big, .pv-name, .cr-big) .nm-fund .nf-seal.l { display: block; width: 1.25em; height: 1.25em; }
-.nm-fund :is(.nf-swash, .nf-star, .nf-const) { display: none; position: absolute; pointer-events: none; }
-/* A — assinatura à pena: caligrafia com laçadas + sublinhado floreado; brilho de tinta correndo */
+.nm-fund .nf-swash { position: absolute; pointer-events: none; }
 .pname.nm-fund .pname-text.nfx-fundador { font-family: 'Great Vibes', cursive; font-weight: 400; font-size: 1.45em; letter-spacing: 0.01em; }
 .nm-fund .nf-swash { display: block; left: -0.1em; right: 1.1em; bottom: -0.18em; height: 0.42em; overflow: visible; }
-/* B — gravado em placa: serifa clássica em caixa alta, ouro em relevo, estrelinha brilhando em cima */
-.n108-B .pname.nm-fund .pname-text.nfx-fundador {
-  font-family: 'Cinzel', 'Playfair Display', serif; font-weight: 700; font-size: 0.98em; text-transform: uppercase; letter-spacing: 0.08em;
-  filter: drop-shadow(0 1px 0 #4a3008) drop-shadow(0 -0.6px 0 rgba(255, 250, 225, 0.85)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
-}
-.n108-B .nm-fund .nf-swash { display: none; }
-.n108-B .nm-fund .nf-star {
-  display: block; left: calc(50% - 0.6em); top: -0.42em; width: 0.5em; height: 0.5em;
-  background: radial-gradient(circle, #fff 0 12%, #ffe58a 26%, transparent 60%);
-  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
-  animation: nf-star 2.2s ease-in-out infinite;
-}
-@keyframes nf-star { 0%, 100% { opacity: 0.45; transform: scale(0.75) rotate(0); } 50% { opacity: 1; transform: scale(1.15) rotate(45deg); } }
-/* C — assinatura de estrelas: cursiva com pontas virando estrelinhas ligadas por linhas finas */
-.n108-C .pname.nm-fund .pname-text.nfx-fundador {
-  background:
-    linear-gradient(100deg, transparent 0 40%, rgba(255, 255, 255, 0.95) 47%, transparent 54%) 0 0 / 300% 100% no-repeat,
-    linear-gradient(180deg, #ffffff 0%, #f3ecd6 45%, #e3c47a 100%);
-  -webkit-background-clip: text; background-clip: text;
-}
-.n108-C .nm-fund .nf-swash { display: none; }
-.n108-C .nm-fund .nf-const { display: block; left: 0; right: 1.2em; top: -0.32em; height: 1.1em; }
-.nm-fund .nf-const svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.nm-fund .nf-const b {
-  position: absolute; width: 0.34em; height: 0.34em; margin: -0.17em 0 0 -0.17em;
-  background: radial-gradient(circle, #fff 0 14%, #ffe9a6 30%, transparent 62%);
-  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
-  animation: nf-star 2.4s ease-in-out infinite;
-}
-.reduced-fx .nm-fund :is(.nf-star, .nf-const b) { animation: none; }

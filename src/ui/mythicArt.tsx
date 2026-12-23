@@ -326,30 +326,4 @@ export function NaipesLendaBack() {
   );
 }
 
-// coroa desenhada por estrelas (constelação), em coordenadas 0–100
-const CROWN_STARS: [number, number][] = [
-  [20, 70], [24, 38], [37, 55], [50, 28], [63, 55], [76, 38], [80, 70],
-];
-const CROWN_LINE = 'M20 70 L24 38 L37 55 L50 28 L63 55 L76 38 L80 70 Z';
 
-/** Mesa mítica "Mesa dos Lendários": nebulosa carmim e ouro, estrelas cadentes e a coroa-constelação se desenhando. */
-export function LendariosFx() {
-  return (
-    <div className="tbfx lendarios" aria-hidden>
-      <i className="ld-neb a" />
-      <i className="ld-neb b" />
-      <MythicDust n={14} />
-      {[0, 1, 2].map((i) => (
-        <i key={i} className="ld-shoot" style={{ top: `${12 + i * 26}%`, left: `${8 + i * 28}%`, animationDelay: `${i * 2.3}s` }} />
-      ))}
-      <div className="ld-crown">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
-          <path d={CROWN_LINE} className="ld-line" />
-        </svg>
-        {CROWN_STARS.map(([x, y], i) => (
-          <i key={i} className={`ld-star ${i === 3 ? 'big' : ''}`} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 0.3}s` }} />
-        ))}
-      </div>
-    </div>
-  );
-}

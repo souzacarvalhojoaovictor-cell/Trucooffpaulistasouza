@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Versão no ar: **v1.40.0** (main). Site: GitHub Pages do repositório.
+Versão no ar: **v1.41.0** (main). Site: GitHub Pages do repositório.
 
 ## Prioridades (pedidos 89–95, nesta ordem)
 0. **Kit Fundador (pedidos 102/103):** abertura única da constelação ANTES da 1ª distribuição (v1.38.3:
@@ -11,10 +11,10 @@ Versão no ar: **v1.40.0** (main). Site: GitHub Pages do repositório.
    `pedido-104-dama` — pedido 105: virou ROSA DE LADO COM CAULE (caule se desenha, folhas brotam, pétalas se
    encaixam com contorno ouro rosé); placar da PD sobressai com a mesa dela. Folha de 5 quadros enviada; esperando.
    Vulcão A (Basalto rachado) PUBLICADO na v1.39.0 (`vulcao100.tsx`).
-   Pedido 108: v1.40.0 publicou a abertura da PD (rosa de cartoon, ~6 s), o placar do Fundador na mão de 11 pulsando
-   e o avatar do Fundador sem selo na lapela. Aguardando: nome do Fundador A pena × B placa × C estrelas (ramo
-   `pedido-108-nome`, fontes Great Vibes/Cinzel embutidas, lacre novo ao lado; classes .n108-A/B/C só na folha);
-   Aurora meio-termo (ramo `pedido-106-lendarios`, chave `lend106`=B). Ramo `pedido-107-fundador` ficou obsoleto.
+   Pedidos 108–109: v1.40.0 publicou a abertura da PD (rosa de cartoon, ~6 s), placar do Fundador na mão de 11 e avatar
+   sem selo na lapela; v1.41.0 publicou o nome do Fundador (assinatura à pena, fonte Great Vibes embutida, lacre novo
+   ao lado; moldura sem selo) e a Mesa dos Lendários = Aurora meio-termo (`lendarios106.tsx`). Ramos 104/106/107/108 já
+   entraram ou ficaram obsoletos (podem ser apagados).
 0b. **Hotfix v1.38.1 (pedido 101):** estado padrão visível (selo completo; traço por stroke-dashoffset em <path>
    pathLength=1; sem contain:strict; transform-origin 0 0 em vez de fill-box); `tableLayout(W,H,n,edge)` desconta a
    madeira de 20px da Noite da Fundação; selo GRANDE e centralizado atrás de tudo, remonta a cada mão (`handKey`):

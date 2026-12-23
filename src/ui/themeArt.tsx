@@ -6,8 +6,9 @@ import { useId } from 'react';
 import { FundadorBack, FundadorTableFx } from './fundadorArt';
 import { Vulcao100 } from './vulcao100';
 import { DamaBloom } from './damaBloom';
+import { Lendarios106 } from './lendarios106';
 import { DamaBackRich } from './damaArt';
-import { GaleriaFx, PantheonBack, NaipesLendaBack, LendariosFx } from './mythicArt';
+import { GaleriaFx, PantheonBack, NaipesLendaBack } from './mythicArt';
 import type React from 'react';
 import iconData from '../generated/icons.json';
 
@@ -589,7 +590,7 @@ function DamaTableFx({ lead }: { lead?: number }) {
 export function TableFx({ fx, skyLead }: { fx?: string; skyLead?: number }) {
   // pedido 55: mesas míticas
   if (fx === 'tb-galeria') return <GaleriaFx />;
-  if (fx === 'tb-estrelas') return <LendariosFx />;
+  if (fx === 'tb-estrelas') return <Lendarios106 />;
   if (fx === 'tb-viking') return <ValhallaRing />;
   if (fx === 'tb-ninja')
     return (

@@ -24,7 +24,7 @@ export function FundadorSheet({ save }: { save: SaveData }) {
   const p = q.get('p') ?? 'itens';
   const all = q.get('e') === 'dama' ? DAMA_ITEMS : [...FUNDADOR_ITEMS, DEV_TITLE];
   if (p === 'placar') return <PlacarDemo />;
-  // pedido 108: folha do nome do Fundador (A pena / B placa / C estrelas): plaquinha da mesa e cartão grande
+  // pedido 108: folha do nome do Fundador (plaquinha da mesa e cartão grande)
   if (p === 'nome108') {
     const v = q.get('v') ?? 'A';
     const it = all.find((x) => x.id === 'name:fundador')!;
