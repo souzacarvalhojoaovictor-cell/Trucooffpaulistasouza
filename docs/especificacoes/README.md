@@ -138,6 +138,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `130-fontes-placar-barra.md` | Oswald + Barlow na interface; quadros do placar com a mesma altura; barra de cima da home maior |
 | `131-varal-tachinha.md` | Varal da home preso por prego na plaquinha; espaço entre avatar e nome |
 | `132-area-segura-colecao-cantos.md` | Fundo cobrindo a área segura do iPhone; folha de navegação da Coleção (grade x botão) e cantos menos arredondados |
+| `133-naipes-plaquinha.md` | Plaquinha dos naipes na ordem ♦ ♠ ♥ ♣ e com tamanhos iguais |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

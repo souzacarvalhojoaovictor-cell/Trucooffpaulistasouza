@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Versão no ar: **v1.46.1** (main). Site: GitHub Pages do repositório.
+Versão no ar: **v1.47.0** (main). Site: GitHub Pages do repositório.
 
 ## Prioridades (pedidos 89–95, nesta ordem)
 0. **Kit Fundador (pedidos 102/103):** abertura única da constelação ANTES da 1ª distribuição (v1.38.3:
