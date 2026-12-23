@@ -73,6 +73,22 @@ Versão no ar: **v1.47.0** (main). Site: GitHub Pages do repositório.
 4. **Avatares (Fase 3, ramo `pedido-81`):** retomar e parar na aprovação.
 5. **PC/tablet:** item 6 do pedido 84 (ramo `pedido-84-tela-larga`).
 
+## Regras fixas dos bots (pedidos 129, 136 e regra do dono)
+1. Bot nunca rouba: só usa o que um jogador veria numa mesa real (nada de cartas dos outros, carta coberta ou próximas do baralho).
+   Auditoria (pedido 129): o bot recebe só a PlayerView (carta coberta vem nula; mão do parceiro só na mão de 11, que é regra do jogo;
+   sinais e votos só do próprio time); o teste `tests/bots.test.ts` garante que `src/bots` não importa o motor.
+2. Dificuldade: a prioridade é deixar os níveis de cima mais inteligentes, sem mexer nos fáceis. Se não der, reduzir em cascata
+   de cima para baixo (Lenda, Mestre, Difícil...), mantendo a ordem de força e as metas. Fácil e Normal só mudam em último caso.
+3. Sinais só entre parceiros; bot nunca sinaliza mentindo; nível muda só a frequência. Bot só sabe a carta do parceiro se ele sinalizou.
+4. Memória de cartas: todos sabem o óbvio; quanto mais forte, mais completo o controle do que saiu e do que pode estar nas mãos.
+5. Leitura do jogador (fortes): só com informação revelada; truco com mão fraca revelada faz aceitar mais os trucos dele.
+6. Blefe mais frequente e melhor colocado nos fortes; placar com juízo (arriscar mais perdendo, sem burrice); mão de 11 bem decidida.
+7. Aumentar (seis, nove, doze) na hora certa; jogo em dupla (deixar o parceiro ganhar, guardar manilha, cangar quando precisa).
+8. Erro natural só nos níveis bem fáceis, pequeno e raro, nunca grotesco; o bot parceiro do jogador nunca erra feio.
+9. Tempo de pensar variável (demora no difícil, rápido no óbvio); personalidades agressivo/cauteloso dentro do nível.
+10. Calibração: `npx tsx scripts/sim-bots.ts [partidas] [pares]` (fora dos testes). Metas: níveis vizinhos 60–75%;
+    referência Iniciante x Fácil 45–60%, x Normal 30–45%, x Mestre ≤10%; Médio x Difícil 35–45%, x Mestre 25–35%, x Lenda 15–25%.
+
 ## Decisões fixas
 - Hierarquia: Primeira Dama > Fundador > Mítico (em tudo; se o Fundador sobe, a Dama sobe junto).
 - Sem emoji na interface: ícones desenhados (SVG).
