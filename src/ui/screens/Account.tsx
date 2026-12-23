@@ -111,11 +111,6 @@ export function AccountPanel({ save, onSynced, syncNow, flash, compact }: { comp
       <h3>
         <UserCircle size={22} weight="duotone" /> {mode === 'create' ? 'Criar conta' : 'Entrar na conta'}
       </h3>
-      {off ? (
-        <p className="acc-off">Contas em configuração. Por enquanto seu progresso fica salvo neste aparelho, com cópia de segurança.</p>
-      ) : (
-        <p className="small muted">Guarde seu progresso e jogue em outro aparelho. Funciona sem internet: sincroniza quando conectar.</p>
-      )}
       <input className="acc-input" disabled={off} placeholder="Usuário" value={user} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" onChange={(e) => setUser(e.target.value)} />
       <input className="acc-input" disabled={off} placeholder="Senha" type="password" value={pass} autoComplete={mode === 'create' ? 'new-password' : 'current-password'} onChange={(e) => setPass(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()} />
       {error && <p className="redeem-error">{error}</p>}

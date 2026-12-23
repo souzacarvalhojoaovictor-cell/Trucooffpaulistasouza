@@ -43,7 +43,7 @@ import { requestPersistentStorage, saveRepository } from '../state/repository';
 import { fetchSummary, getSession, listGifts, mergeSaves, saveDuelResult, sync as cloudSync } from '../state/cloud';
 import { type Gift as Present } from '../state/presents';
 import { claimPresent, deleteInbox, founderItems, inboxPresents, pendingPresents, replayPresents, type PendingPresent, type ReplayPresent } from '../state/founders';
-import { GiftIcon, GiftList, GiftReveal, GiftStrip, type Reveal } from './screens/GiftBar';
+import { GiftList, GiftReveal, type Reveal } from './screens/GiftBar';
 import { FundadorSheet } from './screens/FundadorSheet';
 import { DamaGift, damaNote, equipAll } from './screens/DamaGift';
 import { AccountPanel } from './screens/Account';
@@ -804,19 +804,16 @@ export function App() {
               onStreak={() => setStreakView(true)}
               onSettings={() => setScreen({ id: 'settings' })}
               onChests={() => setScreen({ id: 'chests' })}
+              // pedido 128: moedas diárias = "+100" pulsando na pílula; presentes = ícone com aviso na barra de cima
+              dailyReady={daily}
+              onDaily={() => {
+                update((s) => claimDaily(s));
+                sound.play('coins');
+                flash('+100 moedas! Volte amanhã para mais.');
+              }}
+              gifts={presents.length}
+              onGifts={() => (presents.length === 1 && replays.length + claimedInbox === 0 ? openPresent(presents[0]) : setGiftListOpen(true))}
             />
-            {daily && (
-              <button
-                className="daily-banner"
-                onClick={() => {
-                  update((s) => claimDaily(s));
-                  sound.play('coins');
-                  flash('+100 moedas! Volte amanhã para mais.');
-                }}
-              >
-                <GiftIcon size={20} /> Moedas diárias disponíveis! <b>Resgatar +100</b>
-              </button>
-            )}
             {resumeCode && (
               <button className="daily-banner online-banner" disabled={onlineBusy} onClick={() => void resumeOnline()}>
                 <Globe size={20} weight="duotone" /> Partida online em andamento (sala {resumeCode}) <b>Voltar para a partida</b>
@@ -827,7 +824,6 @@ export function App() {
                 <Globe size={20} weight="duotone" /> {i.fromName} te chamou para jogar {i.mode} online <b>Entrar</b>
               </button>
             ))}
-            <GiftStrip count={presents.length} replays={replays.length + claimedInbox} onClick={() => (presents.length === 1 && replays.length + claimedInbox === 0 ? openPresent(presents[0]) : setGiftListOpen(true))} />
             {damaReplay && (
               <DamaGift
                 items={DAMA_ITEMS.filter((i) => save.owned.includes(i.id))}

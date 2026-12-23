@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Versão no ar: **v1.44.0** (main). Site: GitHub Pages do repositório.
+Versão no ar: **v1.45.0** (main). Site: GitHub Pages do repositório.
 
 ## Prioridades (pedidos 89–95, nesta ordem)
 0. **Kit Fundador (pedidos 102/103):** abertura única da constelação ANTES da 1ª distribuição (v1.38.3:
@@ -13,9 +13,9 @@ Versão no ar: **v1.44.0** (main). Site: GitHub Pages do repositório.
    Vulcão A (Basalto rachado) PUBLICADO na v1.39.0 (`vulcao100.tsx`).
    v1.44.0 (123, 125, 126): NewsTicker (eventNews em event.ts) de ponta a ponta; GiftStrip só com presente; "Histórico de
    presentes" no Perfil; GiftIcon em traço; nome do time por lado (sideTeam/exclusivesOf em damaShared; look.team/exc).
-   Ramos aguardando aprovação: `pedido-114-sinais` (sinais119.png), `pedido-120-negrito` (negrito120.png),
-   `pedido-124-ajustes` (Ajustes em painéis + Pausa com abas; inclui os sinais; ajustes-pausa124.png),
-   `pedido-127-home` (home sem painel + varal de ponta a ponta; home127.png). Letreiro fica em cima; avisos na faixa: a confirmar.
+   v1.45.0 (128): publicados sinais (114/119/122), falso negrito (120), Ajustes/Pausa (124: settingsUi.tsx, QuickSettings,
+   DESLIGADO cinza, sem texto de "contas em configuração"), home (127: sem painel, varal 100vw fora do logo; daily = "+100"
+   na pílula, presentes = ícone na MenuTop). Letreiro só com eventos. Folha de fontes da interface (128.6) no ramo.
    v1.43.2 (121.1–2): aberturas em sequência (openingPlan com bossMs; entrada do Fundador espera o chefão); nomes de
    time Fundador/PD sem maiúsculas (teamName) e menores no placar.
    Ramo `pedido-114-sinais` (aguarda print/aprovação): sinais = bolinha só com o símbolo (SignalGlyph), histórico
