@@ -55,3 +55,5 @@
   .screen.menu.decor-natal.decor-natal-full .menu-row4 { margin-top: 20px; }
   .screen.menu.decor-natal .menu-row4 .btn { min-height: 56px; }
 }
+/* pedido 155: a decoração (neve do chão) vai até a borda de baixo da tela, inclusive a área segura */
+.home-decor, .screen.menu > .home-decor { inset: auto 0 auto 0; top: 0; height: max(100%, 100lvh, var(--app-h, 100vh)); }

@@ -5,7 +5,18 @@
  */
 export function installViewportFix(): void {
   const root = document.documentElement;
-  const set = () => root.style.setProperty('--app-h', `${window.innerHeight}px`);
+  // pedido 155: no app da tela de início do iPhone o innerHeight às vezes vem sem a área segura de baixo
+  // (sobrava uma faixa sem fundo). Em tela cheia o app ocupa a tela toda: usa a altura da tela.
+  const standalone = () => matchMedia('(display-mode: standalone)').matches || !!(navigator as { standalone?: boolean }).standalone;
+  const set = () => {
+    let h = window.innerHeight;
+    if (standalone()) {
+      const portrait = window.innerHeight >= window.innerWidth;
+      const sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+      if (sh > h && sh - h < 120) h = sh;
+    }
+    root.style.setProperty('--app-h', `${h}px`);
+  };
   set();
   window.addEventListener('resize', set);
   window.addEventListener('orientationchange', () => setTimeout(set, 250));

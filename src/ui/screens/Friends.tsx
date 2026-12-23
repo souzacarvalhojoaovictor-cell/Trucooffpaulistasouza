@@ -124,7 +124,7 @@ export function FriendsScreen({ save, update, onBack, onSettings, flash, onDuel,
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [online]);
+  }, [online, sdb]);
 
   useEffect(() => {
     if (!online) return;
@@ -132,13 +132,18 @@ export function FriendsScreen({ save, update, onBack, onSettings, flash, onDuel,
     setErr('');
     const load = DEMO ? Promise.resolve(demoSummaries().filter((d) => names.includes(d.username))) : Promise.all(names.map((n) => fetchSummary(n).catch(() => null))).then((r) => r.filter((x): x is PublicSummary => !!x));
     load
-      .then((r) => alive && setList(r))
+      .then((r) => {
+        if (!alive) return;
+        setList(r);
+        // pedido 152: amigos no save mas nenhum perfil lido = leitura falhou (não "lista vazia")
+        if (!DEMO && names.length && !r.length) setErr(sdb === null ? 'Sua conta desconectou neste aparelho: confirme a senha acima para ver amigos e duelos.' : 'Não deu para carregar seus amigos agora. Tente de novo.');
+      })
       .catch(() => alive && setErr('Não deu para carregar agora. Tente de novo mais tarde.'));
     return () => {
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [online, key]);
+  }, [online, key, sdb]);
 
   const add = async () => {
     const u = normUser(user);

@@ -50,8 +50,8 @@ export function ActivateSocial({ username, onDone }: { username: string; onDone:
   };
   return (
     <div className="soc-activate">
-      <b>Ative pedidos de amizade e o ranking global</b>
-      <small className="muted">Só uma vez neste aparelho: confirme a senha da sua conta.</small>
+      <b>Reconecte sua conta neste aparelho</b>
+      <small className="muted">Para ver amigos, duelos, pedidos e o ranking global, confirme a senha da sua conta. Nada é apagado.</small>
       <div className="fr-add">
         <input className="acc-input" type="password" placeholder="Senha" value={pass} onChange={(e) => setPass(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && go()} />
         <button className="btn primary" disabled={busy || !pass} onClick={go}>
