@@ -1164,20 +1164,6 @@
 .cat-grid > .cat-cell .cc-label { font-size: 12.5px; letter-spacing: 0.02em; line-height: 1.05; }
 .cat-grid > .cat-cell.done:not(.on) { border-color: rgba(127, 224, 154, 0.6); }
 @media (max-width: 370px) { .cat-grid > .cat-cell .cc-label { font-size: 11.5px; } }
-/* pedido 143: o nome cabe inteiro; os botões não encolhem (toque confortável) e, em tela estreita, ficam um pouco menores */
-.menu-top .mt-me { flex: 1 1 auto; min-width: 0; }
-.menu-top .mt-name { max-width: none; min-width: 0; flex: 1 1 auto; text-overflow: clip; text-align: left; }
-.menu-top .mt-name.wrap { white-space: normal; line-height: 1.02; overflow-wrap: anywhere; max-height: 2.1em; overflow: hidden; }
-.menu-top .spacer { flex: 0 0 0; }
-.menu-top > :not(.mt-me):not(.spacer) { flex: none; }
-@media (max-width: 400px) {
-  .menu-top { gap: 2px; padding-left: 3px; padding-right: 3px; }
-  .menu-top .mt-me { gap: 6px; padding-right: 0; }
-  .menu-top .topbar-av .avatar { width: 40px !important; height: 40px !important; }
-  .menu-top .mt-chests, .menu-top .mt-gift, .menu-top .mt-gear { width: 40px; height: 46px; }
-  .menu-top .coins-pill { font-size: 1.1em; padding: 4px 8px 4px 4px; gap: 3px; }
-  .menu-top .coins-pill svg { width: 21px; height: 21px; }
-}
 /* pedido 145: placar com os dois quadros da mesma largura e altura (só o fundo cresce; o nome encaixa) */
 .scorebar > .score { flex: none; width: 28%; min-width: 0; box-sizing: border-box; padding-left: 6px; padding-right: 6px; }
 .scorebar > .score small { display: block; width: 100%; text-align: center; }
@@ -1196,3 +1182,20 @@
 .felt .seat:has(.sig-history .sig-h-item) { z-index: 64; }
 /* pedido 148: "Ordenar" e "Mostrar a mão" no mesmo lugar, logo à direita da plaquinha, com o mesmo tamanho */
 .status-line > .sort-btn, .status-line > .reveal-btn { margin-left: 0; flex: none; height: 30px; padding-top: 0; padding-bottom: 0; white-space: nowrap; }
+/* pedido 147: topo da home em 2 linhas, logo abaixo da área segura (sem somar espaço extra) */
+.screen { padding-top: calc(var(--safe-t) + 8px); }
+.screen .header, .screen .topbar { padding-top: 0; }
+.screen.inventory { padding-top: calc(var(--safe-t) + 8px); }
+.menu-top.two-rows { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 0 2px; min-height: 0; }
+.menu-top.two-rows .mt-row1 { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.menu-top.two-rows .mt-me { flex: 1 1 auto; min-width: 0; gap: 12px; padding: 0; }
+.menu-top.two-rows .mt-name { flex: 1 1 auto; min-width: 0; max-width: none; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: clip; line-height: 1.1; }
+.menu-top.two-rows .mt-name.wrap { white-space: normal; overflow-wrap: normal; word-break: normal; hyphens: none; }
+.menu-top.two-rows .mt-name.ellip { text-overflow: ellipsis; }
+.menu-top.two-rows .mt-gear { flex: none; width: 48px; height: 48px; }
+.menu-top.two-rows .mt-row2 { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 6px; border-radius: 12px;
+  background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(243, 217, 139, 0.18); }
+.menu-top.two-rows .mt-row2 > * { flex: none; }
+.menu-top.two-rows .mt-chests, .menu-top.two-rows .mt-gift { width: 48px; height: 46px; margin: 0; }
+.menu-top.two-rows .mt-streak { height: 40px; font-size: 18px; }
+.menu-top.two-rows .coins-pill { font-size: 1.3em; }
