@@ -1,0 +1,35 @@
+/* Pedido 135: decoração da home por evento (só transform/opacity; efeitos reduzidos = parado) */
+.home-decor { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.screen.menu > .home-decor { position: fixed; z-index: 0; }
+.hd-snow, .hd-confetti, .hd-fw { position: absolute; inset: 0; }
+.hd-flake { position: absolute; top: -16px; border-radius: 50%; background: radial-gradient(circle, #fff 0 45%, rgba(255, 255, 255, 0) 70%);
+  animation: hd-fall linear infinite; will-change: transform; }
+.hd-l0 { filter: blur(0.6px); }
+@keyframes hd-fall { 0% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(14px, 55vh, 0); } 100% { transform: translate3d(-6px, 112vh, 0); } }
+/* neve acumulada no pé, de ponta a ponta (cobre a área segura) */
+.hd-ground { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: calc(34px + var(--safe-b, 0px)); }
+/* boneco de neve no canto */
+.hd-snowman-wrap { position: absolute; right: 8px; bottom: calc(10px + var(--safe-b, 0px)); width: 62px; height: 76px; }
+.hd-snowman { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); }
+.hd-mound { position: absolute; left: -10px; right: -10px; bottom: -8px; height: 16px; border-radius: 50% 50% 0 0; background: #eef5ff; }
+/* montinhos de neve em cima do JOGAR e dos 4 botões (só na versão completa) */
+.screen.menu.decor-natal-full .menu-buttons { position: relative; }
+.screen.menu.decor-natal-full .menu-buttons::before { content: ''; position: absolute; z-index: 2; left: 6px; right: 6px; top: -9px; height: 15px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 14' preserveAspectRatio='none'%3E%3Cpath d='M0 14 L0 9 Q3 5 8 7 Q12 2 19 5 Q24 1 31 5 Q36 3 41 6 Q47 1 55 5 Q60 2 66 6 Q72 2 79 5 Q85 3 90 6 Q96 4 100 8 L100 14 Z' fill='%23f4f9ff'/%3E%3C/svg%3E") center / 100% 100% no-repeat; filter: drop-shadow(0 1.5px 1px rgba(0, 0, 0, 0.35)); pointer-events: none; }
+.screen.menu.decor-natal-full .menu-row4 .btn { position: relative; overflow: visible; }
+.screen.menu.decor-natal-full .menu-row4 .btn::before { content: ''; position: absolute; left: 3px; right: 3px; top: -7px; height: 11px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 14' preserveAspectRatio='none'%3E%3Cpath d='M0 14 L0 9 Q3 5 8 7 Q12 2 19 5 Q24 1 31 5 Q36 3 41 6 Q47 1 55 5 Q60 2 66 6 Q72 2 79 5 Q85 3 90 6 Q96 4 100 8 L100 14 Z' fill='%23f4f9ff'/%3E%3C/svg%3E") center / 100% 100% no-repeat; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35)); pointer-events: none; }
+/* gorrinho de Papai Noel numa carta desfocada do fundo (a de baixo) */
+.screen.menu.decor-natal-full .floating-decor .float-card:nth-child(5)::before { content: ''; position: absolute; left: -12px; top: -24px; width: 46px; height: 36px; transform: rotate(-16deg);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 36'%3E%3Cpath d='M6 26 Q10 4 32 6 Q40 9 42 20 Q28 17 6 26Z' fill='%23d3222f'/%3E%3Cpath d='M3 26 Q22 18 40 22 L40 30 Q22 26 3 33Z' fill='%23fff'/%3E%3Ccircle cx='42' cy='20' r='4.5' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* réveillon e carnaval */
+.hd-conf { position: absolute; top: -12px; width: 6px; height: 9px; border-radius: 1px; opacity: 0.75; animation: hd-conf linear infinite; }
+@keyframes hd-conf { 0% { transform: translate3d(0, 0, 0) rotate(0); } 100% { transform: translate3d(18px, 112vh, 0) rotate(540deg); } }
+.hd-serp { position: absolute; top: -70px; width: 18px; height: 56px; opacity: 0.7; animation: hd-conf 18s linear infinite; }
+.hd-burst { position: absolute; width: 0; height: 0; animation: hd-burst 7s ease-out infinite; opacity: 0; }
+.hd-burst i { position: absolute; left: -1px; top: 0; width: 2px; height: 18px; border-radius: 2px; transform-origin: 50% 0; background: linear-gradient(#ffe7a0, rgba(255, 215, 106, 0)); }
+@keyframes hd-burst { 0% { opacity: 0; transform: scale(0.2); } 8% { opacity: 0.7; } 30% { opacity: 0; transform: scale(1.4); } 100% { opacity: 0; transform: scale(1.4); } }
+/* efeitos reduzidos: tudo parado */
+.reduced-fx .home-decor *, .reduced-fx .home-decor { animation: none !important; }
+.reduced-fx .hd-flake { transform: translate3d(0, 40vh, 0); }
+.reduced-fx .hd-burst { opacity: 0; }
