@@ -1123,3 +1123,44 @@
 /* pedido 133: naipes desenhados, todos do mesmo tamanho */
 .logo-gold .logo-suits { align-items: center; }
 .logo-gold .logo-suits i { display: grid; place-items: center; font-size: 0.95em; }
+/* pedido 132: navegação da Coleção por grade de categorias */
+.cat-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin: 6px 0 8px; }
+.cat-cell { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 1px 4px; min-width: 0; border: 1px solid rgba(201, 160, 74, 0.35);
+  border-radius: 8px; background: rgba(0, 0, 0, 0.3); color: #e9dcc0; }
+.cat-cell svg { color: #e3c27a; }
+.cat-cell .cc-label { font-size: 9.5px; font-weight: 700; line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cat-cell small { font-size: 8.5px; opacity: 0.7; line-height: 1; }
+.cat-cell.on { background: linear-gradient(180deg, #f3d98b, #c99a3e); color: #1d1405; border-color: #f7e2a2; }
+.cat-cell.on svg { color: #1d1405; }
+.cat-cell.done:not(.on) small { color: #7fe09a; opacity: 1; }
+.cat-cell.myth:not(.on) { border-color: rgba(255, 80, 110, 0.55); }
+.cat-cell.myth:not(.on) svg { color: #ff7a92; }
+.cat-grid > .cat-cell .cc-label { font-family: 'Oswald', 'Arial Narrow', sans-serif; font-weight: 600; font-size: 10px; letter-spacing: 0.01em; text-overflow: clip; }
+/* pedido 137: nomes das categorias sempre inteiros (quebra em 2 linhas se precisar) */
+.cat-grid > .cat-cell .cc-label { white-space: normal; overflow: visible; text-align: center; word-break: keep-all; hyphens: none; }
+/* cabeçalho da categoria aberta */
+.cat-head { display: flex; align-items: center; gap: 10px; margin: 2px 0 10px; padding: 8px 10px; border-radius: 10px;
+  background: linear-gradient(180deg, rgba(243, 217, 139, 0.14), rgba(0, 0, 0, 0.25)); border: 1px solid rgba(243, 217, 139, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.12); }
+.ch-icon { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 9px; color: #1d1405;
+  background: linear-gradient(180deg, #f7e2a2, #c99a3e); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+.ch-icon svg { width: 24px; height: 24px; }
+.ch-main { flex: 1; min-width: 0; }
+.ch-top { display: flex; align-items: baseline; gap: 8px; }
+.ch-name { margin: 0; font-family: var(--serif); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 19px; color: #f6e6bd; line-height: 1.1; }
+.ch-count { margin-left: auto; font-family: var(--serif); font-size: 19px; color: #f3d98b; line-height: 1; }
+.ch-count small { font-size: 13px; color: rgba(243, 217, 139, 0.65); }
+.ch-excl { font-size: 11px; color: #e9b8c4; white-space: nowrap; }
+.ch-bar { position: relative; height: 9px; margin-top: 6px; border-radius: 5px; background: rgba(0, 0, 0, 0.45); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6); overflow: hidden; }
+.ch-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: linear-gradient(180deg, #ffe9a6, #d8a640 55%, #b07e22);
+  box-shadow: 0 0 8px rgba(255, 210, 110, 0.55); }
+.ch-bar i::after { content: ''; position: absolute; inset: 1px 2px auto 2px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.45); }
+.cat-head .filter-btn { flex: none; width: 42px; height: 42px; padding: 0; display: grid; place-items: center; position: relative; }
+.cat-head .filter-btn .filter-count { position: absolute; top: -5px; right: -5px; }
+/* pedido 141: grade 3×6, sem contagem (fica no cabeçalho), ícone e nome maiores, legíveis em 360 px */
+.cat-grid { grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.cat-grid > .cat-cell { gap: 3px; padding: 7px 2px 6px; }
+.cat-grid > .cat-cell svg { width: 25px; height: 25px; }
+.cat-grid > .cat-cell .cc-label { font-size: 12.5px; letter-spacing: 0.02em; line-height: 1.05; }
+.cat-grid > .cat-cell.done:not(.on) { border-color: rgba(127, 224, 154, 0.6); }
+@media (max-width: 370px) { .cat-grid > .cat-cell .cc-label { font-size: 11.5px; } }
