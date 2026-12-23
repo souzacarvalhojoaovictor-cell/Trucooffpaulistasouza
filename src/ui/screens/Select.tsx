@@ -11,6 +11,7 @@ import { BETS, NORMAL_DAILY_CAP, NORMAL_REWARD, normalRemaining, type ModeKey, t
 import { Header, LEVEL_LABEL } from '../App';
 import { Coins } from '../common';
 import { ChipStack, FloatingDecor, Stars } from '../design';
+import { RoomRulesPicker, rulesText } from './RoomRules';
 
 const MODES: ModeKey[] = ['1x1', '2x2', '3x3'];
 const MODE_DESC: Record<ModeKey, string> = {
@@ -60,13 +61,14 @@ export function MiniTable({ players }: { players: 2 | 4 | 6 }) {
   );
 }
 
-function SelectShell({ title, onBack, top, children, grid }: { title: string; onBack: () => void; top?: ReactNode; children: ReactNode; grid?: boolean }) {
+function SelectShell({ title, onBack, top, bottom, children, grid }: { title: string; onBack: () => void; top?: ReactNode; bottom?: ReactNode; children: ReactNode; grid?: boolean }) {
   return (
     <div className="screen select menu">
       <FloatingDecor />
       <Header title={title} onBack={onBack} />
       {top}
       <div className={`choice-list fill ${grid ? 'grid2' : ''} n${Array.isArray(children) ? children.length : 1}`}>{children}</div>
+      {bottom && <div className="select-bottom">{bottom}</div>}
     </div>
   );
 }
@@ -137,8 +139,9 @@ const LEVEL_DESC: Record<Level, string> = {
   mestre: 'Calculam tudo e leem seu estilo',
 };
 
-export function DifficultySelect({ save, mode, onBack, onPick, online }: { save: SaveData; mode: ModeKey; onBack: () => void; onPick: (l: Level) => void; online?: boolean }) {
+export function DifficultySelect({ save, mode, onBack, onPick, online, mods = [], onMods }: { save: SaveData; mode: ModeKey; onBack: () => void; onPick: (l: Level) => void; online?: boolean; mods?: string[]; onMods?: (m: string[]) => void }) {
   const left = normalRemaining(save);
+  const [rulesOpen, setRulesOpen] = useState(false);
   return (
     <SelectShell
       title={online ? `Sala ${mode} · Nível dos bots` : `${mode} · Dificuldade`}
@@ -153,6 +156,17 @@ export function DifficultySelect({ save, mode, onBack, onPick, online }: { save:
             'Limite diário do modo Normal atingido · volte amanhã para ganhar mais'
           )}
         </p>
+      }
+      bottom={
+        onMods ? (
+          <>
+            {/* pedido 173: as mesmas regras da sala online, na partida normal contra bots */}
+            <button className={`btn online-rules-btn ${mods.length ? 'gold' : ''}`} onClick={() => setRulesOpen(true)}>
+              Regras da sala{mods.length ? ` (${mods.length}): ${rulesText(mods)}` : ': nenhuma'}
+            </button>
+            {rulesOpen && <RoomRulesPicker value={mods} onChange={onMods} onClose={() => setRulesOpen(false)} />}
+          </>
+        ) : undefined
       }
     >
       {(['facil', 'medio', 'dificil', 'mestre'] as Level[]).map((l, i) => {

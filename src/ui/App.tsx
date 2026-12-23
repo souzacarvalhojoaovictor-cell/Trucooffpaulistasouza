@@ -91,6 +91,8 @@ export type GameSetup = {
   aggressive: boolean;
   stake: number | null;
   tutorial?: boolean;
+  /** Pedido 173: regras da sala (partida normal offline contra bots). */
+  mods?: string[];
   /** Fase da Jornada. */
   journey?: number;
   /** Desafio diário: data e semente das cartas (pedido 32.2). */
@@ -1067,8 +1069,10 @@ export function App() {
             onPick={(l) => {
               update((s) => ({ ...s, lastDifficulty: l }));
               if (screen.online) void createOnline({ mode: screen.mode, level: l, aggressive: false, stake: null });
-              else startGame({ mode: screen.mode, level: l, aggressive: false, stake: null });
+              else startGame({ mode: screen.mode, level: l, aggressive: false, stake: null, mods: roomMods.length ? roomMods : undefined });
             }}
+            mods={screen.online ? undefined : roomMods}
+            onMods={screen.online ? undefined : setRoomMods}
           />
         );
       case 'bet':

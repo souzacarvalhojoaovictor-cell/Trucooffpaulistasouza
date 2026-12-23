@@ -13,3 +13,9 @@ Sala online normal: regras opcionais (modificadores da Jornada)
 - Quem vai entrar vê as regras ativas na lista de salas/convite e no lobby, antes de começar.
 - Durante a partida, um selo discreto no topo mostra as regras ativas; toque abre as explicações.
 - Me mande a lista de modificadores que entraram, os que ficaram fora (e por quê) e a tabela de incompatibilidades.
+
+## Ampliação (aprovação)
+
+Pode publicar, em duas etapas:
+
+1) Regras da sala (pedido-173-regras-sala): publique. Ampliação: as regras também ficam disponíveis na partida offline normal contra bots (mesma tela "Regras da sala", mesmos botões, limite e incompatibilidades). Na Jornada nada muda.

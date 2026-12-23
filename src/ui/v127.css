@@ -1289,3 +1289,4 @@
 .rules-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; border: 1px solid rgba(214, 178, 94, 0.55); background: rgba(10, 24, 16, 0.75); color: #f3d98b; font: 700 11px/1.4 var(--sans, system-ui), sans-serif; cursor: pointer; }
 .online-rules-btn { width: 100%; }
 .lobby-rules { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin-top: 6px; }
+.select-bottom { padding: 6px 14px calc(10px + env(safe-area-inset-bottom)); }

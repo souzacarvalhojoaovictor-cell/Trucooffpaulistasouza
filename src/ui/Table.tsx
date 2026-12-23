@@ -192,6 +192,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const jLevel = jBase ? withDrawn(jBase, setup.series?.mods) : undefined;
   const setBonus = activeSetBonus(save);
   const bossDef = jLevel?.boss ? BOSSES[jLevel.boss] : undefined;
+  // pedido 173: regras da sala (online: do dono; offline normal: escolhidas antes da partida). Na Jornada nada muda.
+  const roomMods = jLevel ? undefined : setup.online ? setup.online.meta.mods : setup.stake === null && !setup.tutorial ? setup.mods : undefined;
   // série MELHOR_DE_3: a apresentação do chefão só na 1ª partida
   const seriesWins = setup.series?.wins;
   const [bossIntro, setBossIntro] = useState(!!bossDef && (!seriesWins || !!bossDef.epic));
@@ -207,7 +209,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   useEffect(() => {
     const kit = save.equipped.kit;
     // pedido 173: sala online normal com regras escolhidas pelo dono
-    const rules = jLevel ? matchRules(jLevel) : setup.online?.meta.mods?.length ? roomMatchRules(setup.online.meta.mods as ModifierId[]) : undefined;
+    const rules = jLevel ? matchRules(jLevel) : roomMods?.length ? roomMatchRules(roomMods as ModifierId[]) : undefined;
     const boss = jLevel?.boss ? BOSSES[jLevel.boss] : undefined;
     const make = (online?: OnlineCfg) => new MatchController({
       mode: setup.mode,
@@ -689,9 +691,9 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
         </div>
       )}
       {/* pedido 173: regras da sala online (selo discreto; toque mostra as explicações) */}
-      {!jLevel && setup.online?.meta.mods?.length ? (
+      {!jLevel && roomMods?.length ? (
         <div className="mod-strip online-rules">
-          <RulesBadge mods={setup.online.meta.mods} />
+          <RulesBadge mods={roomMods} />
         </div>
       ) : null}
       <Scoreboard
