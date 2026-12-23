@@ -332,6 +332,15 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     );
   const ctrl = ctrlRef.current!;
   const { view, players } = ui;
+  /** Pedido 116: todos os sinais da mão de um jogador do meu time (para a janela de truco). */
+  const teamSigs = (seat: Seat) => {
+    const hs = view.signals.filter((x) => x.seat === seat && x.handNo === view.handNo);
+    return hs.length ? (
+      <span className="tv-sigs" aria-label={`Sinais: ${hs.length}`}>
+        {hs.map((x, i) => <SignalIcon key={i} type={x.type} size={14} />)}
+      </span>
+    ) : null;
+  };
   const LADDER = view.variant?.trucoLadder ?? DEFAULT_LADDER;
   const n = view.numPlayers;
   // online: cada aparelho se vê embaixo; as caixas da mesa giram para a cadeira de quem está vendo
@@ -1097,6 +1106,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               </p>
             )}
             {ui.turn && <TimeBar start={ui.turn.start} duration={ui.turn.duration} key={ui.turn.key} />}
+            {/* pedido 116: sinais do(s) parceiro(s) nesta mão, junto com o voto (os meus não aparecem aqui) */}
             {n > 2 && (
               <div className="team-votes">
                 <b className="small">Votos do seu time</b>
@@ -1107,7 +1117,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                     return (
                       <span key={p.seat} className="team-vote-row">
                         <Avatar id={p.avatar} size={24} />
-                        {shortName(p.name, 14)}:{' '}
+                        {shortName(p.name, 14)}
+                        {teamSigs(p.seat)}:{' '}
                         {v ? (
                           <span className={`vote-chip inline ${v.vote}`}>
                             <VoteIcon v={v.vote} size={13} /> {v.vote === 'raise' ? valueName(nextValue(pending.value, LADDER) ?? 12, LADDER) : VOTE_LABEL[v.vote]}
