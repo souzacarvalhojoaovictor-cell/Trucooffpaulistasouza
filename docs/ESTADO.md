@@ -106,6 +106,7 @@ Frentes do Fundador, frases, títulos Fundador/Desenvolvedor, animação do kit 
 céu da moldura, doze do Fundador, entradas do Fundador e da Dama na partida.
 
 ## Ramos em aberto
+- v1.53.4 (167): Table.tsx openFlip/seenDeal (refs por mão), .open-out.oflip com rc-inner/rv-flip em --open-at = fim da distribuição; etiqueta .open-tag real (keyed).
 - v1.53.3 (165): NewsTicker memo pelo conteúdo, 2 cópias, nt-loop translate3d(-50%), duração = largura/55px/s. (166) bots já estavam na v1.53.0; dupla do Mestre segue no ramo pedido-161-dupla.
 - v1.53.2 (164): .mt-row2 com caixa de novo; .coins-pill sem fundo/borda dentro dela.
 - v1.53.1 (162/163): Table.tsx mini-hand renderiza fechadas + `.open-out` (CardBack .open-back durante a distribuição, vira em --open-at); CSS em v127.css.

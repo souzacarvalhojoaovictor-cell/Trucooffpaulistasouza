@@ -173,6 +173,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `164-topo-volta-caixa.md` | Topo: volta a caixa da linha 2; moedas sem pílula própria |
 | `165-letreiro-fluido.md` | Letreiro da home fluido (translate3d, loop duplicado, sem re-render) |
 | `166-publicar-bots.md` | Publicar bots prontos; dupla do Mestre em ramo separado |
+| `167-carta-aberta-virada.md` | Cartas abertas viram juntas (rv-flip) no fim da distribuição |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 >>>>>>> origin/main
 

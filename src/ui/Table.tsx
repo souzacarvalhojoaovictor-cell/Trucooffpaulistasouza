@@ -179,6 +179,9 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const ctrlRef = useRef<MatchController | null>(null);
   const dozeShout = useRef<string | undefined>(undefined);
   const dealMount = useRef<{ handNo: number; t: number }>({ handNo: -1, t: 0 });
+  // pedido 167: momento (atraso desde a montagem) em que as cartas abertas viram, juntas, no fim da distribuição
+  const openFlip = useRef<{ handNo: number; delay: number } | null>(null);
+  const seenDeal = useRef(-1);
   const cbRef = useRef({ onAchievement, onProfile, onFinish });
   cbRef.current = { onAchievement, onProfile, onFinish };
 
@@ -501,6 +504,14 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     return deal.shuffleMs + k * deal.perCardMs;
   };
   const showDealAnim = !!deal && dealing && deal.perCardMs > 0;
+  if (deal && deal.perCardMs > 0 && deal.handNo === view.handNo && !reduced && openFlip.current?.handNo !== deal.handNo) {
+    const endAt = deal.shuffleMs + (deal.order.length - 1) * deal.perCardMs + 380 + 450;
+    if (Date.now() < deal.start + endAt) openFlip.current = { handNo: deal.handNo, delay: dealDelay(endAt) };
+  }
+  const flipDelay = openFlip.current && openFlip.current.handNo === view.handNo ? openFlip.current.delay : null;
+  // a etiqueta "ABERTA" da minha mão só aparece depois que a mão foi dada (nunca antes da distribuição)
+  if (deal && deal.handNo === view.handNo) seenDeal.current = view.handNo;
+  const handDealt = seenDeal.current === view.handNo || view.rounds.some((r) => r.plays.length > 0);
 
   // ordenar: da mais fraca (esquerda) para a mais forte (direita), Zap na ponta; só muda a exibição
   // só depois da distribuição: reordenar no meio da animação de virar reinicia a animação
@@ -759,14 +770,16 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                             />
                           ))}
                           {open && (
-                            // pedido 163: chega fechada como as outras e só vira quando a distribuição daquele jogador termina
-                            <span
-                              className={`open-out ${showDealAnim ? 'od' : ''}`}
-                              key={`open-${view.handNo}`}
-                              style={showDealAnim ? ({ ['--arr' as string]: `${dealDelay(arrivalOf(p.seat, view.handSizes[p.seat] - 1) + 380)}ms`, ['--open-at' as string]: `${dealDelay(arrivalOf(p.seat, view.handSizes[p.seat] - 1) + 380) + 260}ms` } as CSSProperties) : undefined}
-                            >
-                              {showDealAnim && <CardBack back={backOf(p.seat)} light className="mini open-back" />}
-                              <CardView card={open} vira={view.vira} highlight={highlight} front={front} suits={suits} className="mini face open-card" label="Carta aberta" />
+                            // pedido 167: chega fechada e vira (mesma virada do "Mostrar a mão") quando todos receberam; efeitos reduzidos: já aberta
+                            <span className={`open-out ${flipDelay !== null ? 'oflip' : ''}`} key={`open-${view.handNo}`} style={flipDelay !== null ? ({ ['--open-at' as string]: `${flipDelay}ms`, ['--arr' as string]: `${dealDelay(arrivalOf(p.seat, view.handSizes[p.seat] - 1) + 380)}ms` } as CSSProperties) : undefined}>
+                              {flipDelay !== null ? (
+                                <span className="rc-inner">
+                                  <span className="rc-back"><CardBack back={backOf(p.seat)} light className="mini" /></span>
+                                  <span className="rc-front"><CardView card={open} vira={view.vira} highlight={highlight} front={front} suits={suits} className="mini face open-card" label="Carta aberta" /></span>
+                                </span>
+                              ) : (
+                                <CardView card={open} vira={view.vira} highlight={highlight} front={front} suits={suits} className="mini face open-card" label="Carta aberta" />
+                              )}
                               <i className="open-eye" aria-hidden><Eye size={9} weight="bold" /></i>
                             </span>
                           )}
@@ -1051,9 +1064,12 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               <div
                 key={`${view.handNo}-${c ? c.rank + c.suit : 'x' + i}`}
                 data-key={`${view.handNo}-${c ? c.rank + c.suit : 'x' + i}`}
-                className={`hand-slot ${selected === i ? 'is-selected' : ''} ${showDealAnim ? 'deal-flip' : ''} ${c && view.openCards?.[me] && c.rank === view.openCards[me]!.rank && c.suit === view.openCards[me]!.suit ? 'open-card' : ''}`}
-                style={{ ['--i' as string]: handOrder.indexOf(i), ['--n' as string]: view.hand.length, ['--arrive' as string]: `${arrive}ms`, ['--open-at' as string]: `${showDealAnim ? dealDelay(arrivalOf(me, view.hand.length - 1) + 380) + 450 : 0}ms` } as CSSProperties}
+                className={`hand-slot ${selected === i ? 'is-selected' : ''} ${showDealAnim ? 'deal-flip' : ''} ${c && handDealt && view.openCards?.[me] && c.rank === view.openCards[me]!.rank && c.suit === view.openCards[me]!.suit ? 'open-card' : ''}`}
+                style={{ ['--i' as string]: handOrder.indexOf(i), ['--n' as string]: view.hand.length, ['--arrive' as string]: `${arrive}ms`, ['--open-at' as string]: `${flipDelay ?? 0}ms` } as CSSProperties}
               >
+                {c && handDealt && view.openCards?.[me] && c.rank === view.openCards[me]!.rank && c.suit === view.openCards[me]!.suit && (
+                  <i key={`ot-${flipDelay ?? 'x'}`} className={`open-tag ${flipDelay !== null ? 'late' : ''}`} aria-hidden>ABERTA</i>
+                )}
                 {ui.hint?.index === i && myTurn && <HandPointing className="hint-arrow" size={22} weight="fill" />}
                 <CardView
                   card={c}
