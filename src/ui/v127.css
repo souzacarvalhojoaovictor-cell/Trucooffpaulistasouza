@@ -1096,3 +1096,5 @@
 @keyframes mt-plus-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
 .reduced-fx .mt-plus, .reduced-fx .mt-gift { animation: none; }
 .mt-gift .mt-chest-count { min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; display: grid; place-items: center; font-size: 11px; font-weight: 900; color: #fff; background: #c0263c; border: 1.5px solid #fff3d6; }
+/* pedido 130: os dois quadros do placar sempre com a mesma altura (o fundo pautado cresce, o texto não muda) */
+.scorebar > .score { align-self: stretch; justify-content: center; }

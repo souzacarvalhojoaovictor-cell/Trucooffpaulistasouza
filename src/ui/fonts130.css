@@ -1,0 +1,30 @@
+/* Pedido 130: família da interface = Oswald Bold (títulos e botões, caixa alta) + Barlow (textos).
+   Nomes dos itens (Fundador, Primeira Dama, míticos) continuam com as fontes deles. */
+@import '@fontsource/oswald/latin-600.css';
+@import '@fontsource/oswald/latin-700.css';
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow/latin-600.css';
+@import '@fontsource/barlow/latin-700.css';
+@import '@fontsource/barlow/latin-800.css';
+
+:root {
+  --serif: 'Oswald', 'Arial Narrow', sans-serif;
+  --sans: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+body, button, input, select, textarea { font-family: var(--sans); }
+/* nomes de itens: fontes antigas preservadas */
+.pname, .pname *, [class*='nfx-'], .team-fundador, .team-dama, .team-mythic, .mu-title, .be-name {
+  --serif: 'Playfair Display', Georgia, serif;
+  --sans: 'Manrope', system-ui, sans-serif;
+}
+.gold-engrave { font-family: var(--serif) !important; font-weight: 700 !important; font-style: normal !important; letter-spacing: 0.06em; }
+.logo-sub { font-family: var(--sans) !important; font-style: normal !important; text-transform: uppercase; letter-spacing: 0.35em; font-weight: 700; }
+.header h2, .play-main, .menu-buttons .btn.big, .s-band, .screen h2, .screen h3, .tabs button, .inv-tabs button, .modal h2, .end-title, .wb-title, .jportal b {
+  font-family: var(--serif) !important; font-weight: 700 !important; text-transform: uppercase; font-style: normal !important; letter-spacing: 0.06em;
+}
+.s-label, .s-onoff, .s-seg button, .s-link, .pause-tabs button, .news-ticker, .acc-who, .btn:not(.play-main):not(.big) { font-family: var(--sans) !important; }
+.s-onoff, .menu-row4 .btn { font-weight: 800; }
+.score small:not(.team-fundador):not(.team-dama):not(.team-mythic), .hand-value { font-family: var(--serif) !important; font-weight: 700 !important; font-style: normal !important; text-transform: uppercase; }
+.score b { font-family: var(--serif); font-weight: 700; }
+/* nomes nos cards da coleção: Barlow, caixa normal, sem espremer */
+.shelf-name, .shelf-name * { font-family: var(--sans) !important; font-weight: 600 !important; text-transform: none !important; letter-spacing: 0.02em; }
