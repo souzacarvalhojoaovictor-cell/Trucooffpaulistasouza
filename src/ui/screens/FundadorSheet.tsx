@@ -13,6 +13,7 @@ import { ManilhaFx, manilhaFxFor, ZapScene } from '../manilhaFx';
 import { DamaShout, FundadorShout } from '../ShoutSpecial';
 import { GiftList, GiftReveal, GiftStrip } from './GiftBar';
 import { PreviewTable } from './ItemPreview';
+import { CANDIDATES, CandName } from '../inkCandidates';
 import { DamaGift } from './DamaGift';
 import { ShelfItem } from './Shop';
 import { Scoreboard } from '../Scoreboard';
@@ -26,6 +27,7 @@ export function FundadorSheet({ save }: { save: SaveData }) {
   if (p === 'placar') return <PlacarDemo />;
   // pedido 108: folha do nome do Fundador (plaquinha da mesa e cartão grande)
   if (p === 'nome111') return <Nome111 />;
+  if (p === 'fontes117') return <Fontes117 />;
   if (p === 'nomes112') return <Nomes112 />;
   if (p === 'nome108') {
     const v = q.get('v') ?? 'A';
@@ -176,6 +178,29 @@ function Nomes112() {
       </ol>
       {rows.slice(0, 3).map(([n, fx]) => (
         <div key={n} className="pvs-id"><h3><PlayerName name={n} fx={fx} /></h3></div>
+      ))}
+    </div>
+  );
+}
+
+/** Pedido 117: 3 fontes de assinatura com floreios próprios + "Fundadores" do placar em cada uma. */
+function Fontes117() {
+  const base = import.meta.env.BASE_URL;
+  const css = CANDIDATES.map((c) => `@font-face{font-family:'Cand ${c.name}';src:url(${base}fonts/cand/${c.file});font-feature-settings:'${c.tag}' 1;}
+.cand-${c.id} .bd-fundador .score small.team-fundador{font-family:'Cand ${c.name}',cursive;font-feature-settings:'${c.tag}' 1;}`).join('\n');
+  return (
+    <div className="screen game f117" style={{ padding: '8px 10px', display: 'grid', gap: 10, alignContent: 'start', background: 'radial-gradient(ellipse at 50% 30%, #1a2a5a, #070b1a)' }}>
+      <style>{css}</style>
+      {CANDIDATES.map((c, i) => (
+        <section key={c.id} className={`cand-${c.id}`} style={{ display: 'grid', gap: 2 }}>
+          <small style={{ color: '#9fb0d8' }}>{String.fromCharCode(65 + i)}) {c.name} — {c.note}</small>
+          <Scoreboard board="board:fundador" us={4} them={7} usName="Fundadores" themName="Eles" usCls="team-fundador" mid={<div className="hand-value v1">Vale 1</div>}>
+            <button className="btn icon pause-btn" aria-label="Pausa">II</button>
+          </Scoreboard>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '0 18px', paddingLeft: 6 }}>
+            {['Souza', 'Ni Neiva', 'Camara'].map((n) => <CandName key={n} file={c.file} tag={c.tag} text={n} size={40} />)}
+          </div>
+        </section>
       ))}
     </div>
   );

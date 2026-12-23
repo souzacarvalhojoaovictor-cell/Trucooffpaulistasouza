@@ -6,7 +6,7 @@ import fontUrl from '@fontsource/great-vibes/files/great-vibes-latin-400-normal.
  * de cada letra da fonte (opentype.js), com o preenchimento logo atrás; o sublinhado floreado se desenha no fim.
  * Roda uma vez quando o nome aparece e depois fica o texto normal, inteiro. Se a fonte não carregar, mostra o texto direto.
  */
-type Glyphs = { d: string[]; w: number; asc: number; desc: number };
+export type Glyphs = { d: string[]; w: number; asc: number; desc: number };
 const SIZE = 100;
 const LS = 0.01; // mesmo letter-spacing (em) do CSS
 let fontP: Promise<import('opentype.js').Font | null> | null = null;

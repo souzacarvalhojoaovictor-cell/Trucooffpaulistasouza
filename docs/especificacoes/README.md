@@ -119,6 +119,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `111-kits-bots-nome-pd-escrita-fundador.md` | Sai a opção de esconder kits dos bots; bots com itens pela dificuldade (nunca exclusivos); nome da PD sumindo na plaquinha; escrita letra por letra do nome do Fundador |
 | `112-nomes-listas-enfeites.md` | Nome do Fundador menor nas listas; coroa do Coroa de Fogo e outros enfeites de nome sem corte |
 | `113-constelacao-e-coracao-placar.md` | Constelação da Noite da Fundação centrada no feltro; coração do placar da PD (e coroa da Lenda) sobre o Vale |
+| `117-fontes-assinatura-e-fundadores.md` | Floreio por letra descartado; 3 fontes de assinatura com floreios próprios (folha); "Fundadores" encorpado |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

@@ -1685,3 +1685,14 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 /* pedido 111: floreio com a largura do nome (caixa própria, sem contar o lacre) */
 .nm-fund .nf-word { position: relative; display: inline-block; }
 .nm-fund .nf-word .nf-swash { left: -0.08em; right: auto; width: calc(100% + 0.12em); }
+
+/* Pedido 117 (folha): nome em fonte candidata e "Fundadores" encorpado (traço dourado grosso, sem contorno preto) */
+.cand-name { display: inline-block; line-height: 1.7; padding: 0.15em 0.1em 0.3em; }
+.f117 .bd-fundador .score small.team-fundador {
+  font-weight: 400; text-transform: none; letter-spacing: 0.01em; font-size: 1.9em; line-height: 1; padding: 0 0.1em;
+  background: linear-gradient(180deg, #d9a632 0%, #b47f14 45%, #8c5c06 75%, #c08a20 100%) !important;
+  -webkit-background-clip: text !important; background-clip: text !important;
+  -webkit-text-stroke: 1px #9a6a10; paint-order: stroke fill;
+  filter: drop-shadow(0 1px 0 rgba(255, 240, 200, 0.7)) !important;
+}
+.f117 .bd-fundador .score small.team-fundador::after { display: none; }

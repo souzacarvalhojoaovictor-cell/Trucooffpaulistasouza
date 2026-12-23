@@ -11,6 +11,10 @@ Versão no ar: **v1.42.2** (main). Site: GitHub Pages do repositório.
    `pedido-104-dama` — pedido 105: virou ROSA DE LADO COM CAULE (caule se desenha, folhas brotam, pétalas se
    encaixam com contorno ouro rosé); placar da PD sobressai com a mesa dela. Folha de 5 quadros enviada; esperando.
    Vulcão A (Basalto rachado) PUBLICADO na v1.39.0 (`vulcao100.tsx`).
+   Ramos aguardando aprovação: `pedido-114-sinais` (histórico de sinais), `pedido-116-janela-truco` (sobre o 114),
+   `pedido-117-fontes` (folha: Estonia ss01 / Waterfall ss03 / Moon Dance ss01 + "Fundadores" bronze). O 115 (floreio
+   desenhado por letra) foi descartado. Fontes candidatas: todas OFL (Google Fonts), nenhuma só de uso pessoal; Estonia
+   completa tem 1,4 MB (subconjunto antes de publicar).
    Pedido 113 (v1.42.2): FundadorSky centra o desenho (0,26), não a caixa com rótulos; `DamaCrest` dentro de .score-mid;
    .bd-lenda .score-mid relativo. Folha: /dev/fundador?p=placar&b=board:dama.
    Pedido 112 (v1.42.1): `.pname` tinha overflow:hidden e cortava enfeites (fire-crown, lenda-flames, pétalas); agora
