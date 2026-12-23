@@ -87,3 +87,17 @@ export function SignalChip({ type, size = 26, count = 1 }: { type: SignalType; s
     </span>
   );
 }
+
+/** Pedido 119: sinal na mesa = só o símbolo dentro da bolinha (sem a carta em volta). */
+const GLYPH: Record<SignalType, string> = { ouros: '♦', espadas: '♠', copas: '♥', zap: '♣', A: 'A', '2': '2', '3': '3', nada: '' };
+export function SignalGlyph({ type }: { type: SignalType }) {
+  if (type === 'nada')
+    return (
+      <svg className="sig-glyph sg-nada" viewBox="0 0 256 256" width="17" height="17" aria-label="Nada">
+        <path fill="currentColor" d="M234 160.2l-12-96A20 20 0 0 0 202.2 47H32a16 16 0 0 0-16 16v88a16 16 0 0 0 16 16h44v.1l37.8 75.6A8 8 0 0 0 121 248a36 36 0 0 0 36-36v-20h59.1a20 20 0 0 0 17.9-31.8ZM72 151H32V63h40Z" />
+      </svg>
+    );
+  const red = type === 'ouros' || type === 'copas';
+  const suit = type in SUIT_OF;
+  return <b className={`sig-glyph ${suit ? 'sg-suit' : 'sg-rank'} ${red ? 'sg-red' : ''}`} aria-label={SIGNAL_NAME[type]}>{GLYPH[type]}</b>;
+}

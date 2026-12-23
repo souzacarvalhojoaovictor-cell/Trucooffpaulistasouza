@@ -40,6 +40,7 @@ export function SettingsPanel({ settings, onChange, inGame = false }: { settings
       <p className="small muted setting-hint">Misturar: o jogo toca junto com o Spotify/YouTube e respeita a chave do silencioso. Tocar mesmo no silencioso: o jogo toca sempre e pausa a música dos outros apps.</p>
       <Toggle label="Efeitos visuais reduzidos" hint="Troca animações e partículas por quadros estáticos" value={settings.reducedEffects} onChange={(v) => set('reducedEffects', v)} />
       <Toggle label="Destaque dourado de manilhas" hint="Desligado = modo raiz, sem nenhum destaque de força" value={settings.highlightManilhas} onChange={(v) => set('highlightManilhas', v)} />
+      <Toggle label="Mostrar ordem das manilhas" hint="Legenda discreta no canto da mesa: ♦ ouros < ♠ espadas < ♥ copas < ♣ zap" value={settings.showManilhaOrder} onChange={(v) => set('showManilhaOrder', v)} />
       <Toggle label="Ordenar mão automaticamente" hint="Da mais fraca para a mais forte, Zap na ponta direita" value={settings.autoSortHand} onChange={(v) => set('autoSortHand', v)} />
       <Toggle label="Modo dica" hint="Só no modo Normal" value={settings.hints} onChange={(v) => set('hints', v)} />
       <Segmented
