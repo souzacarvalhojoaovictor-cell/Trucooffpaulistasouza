@@ -148,6 +148,9 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `142-faixa-escura-iphone.md` | Faixa escura no pé da tela no app da tela de início (diagnóstico vermelho/azul e correção na origem) |
 | `143-pendencias-extras.md` | Placar, nome cortado na barra, plaquinha, fontes e backlog antigo |
 | `144-natal-ajustes.md` | Natal na home: espaço para a neve, avisos por cima, boneco maior |
+| `145-bugs-partida-jornada.md` | Placar com quadros iguais, sinais do parceiro, bolinhas sem emoji, carta por cima da mão, mesa sem pulo, "x" solto, ícone de presente |
+| `146-fundadores-fonte-placar.md` | "Fundadores" na fonte de assinatura em qualquer placar |
+| `147-topo-home-duas-linhas.md` | Topo da home em 2 linhas, nome sem quebra no meio, barra logo abaixo da área segura |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base

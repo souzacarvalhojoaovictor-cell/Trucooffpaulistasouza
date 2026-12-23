@@ -1,5 +1,5 @@
 import { ChestArt } from './chestArt';
-import { GiftIcon } from './screens/GiftBar';
+import { GiftArt } from './screens/GiftBar';
 /** Pedido 75: faixa fina do topo do menu — avatar+nome (Perfil) · 🔥 sequência · moedas · engrenagem. */
 import { Crown, Fire, GearSix } from '@phosphor-icons/react';
 import { hasDailyCrown } from '../state/cloud';
@@ -65,7 +65,7 @@ export function MenuTop({ save, streakDay, onProfile, onStreak, onSettings, onCh
       )}
       {gifts > 0 && onGifts && (
         <button className="mt-gift" onClick={onGifts} aria-label={gifts > 1 ? `${gifts} presentes para resgatar` : 'Presente para resgatar'}>
-          <GiftIcon size={31} />
+          <GiftArt size={34} />
           <b className="mt-chest-count">{gifts}</b>
         </button>
       )}

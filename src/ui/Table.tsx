@@ -915,7 +915,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                 top: y,
                 width: lay.cardW,
                 // pedido 75: enquanto a animação da manilha roda, a carta fica por cima de avatares e placar
-                zIndex: mfx ? 62 + i : 10 + i,
+                zIndex: mfx ? 72 + i : 66 + i, // pedido 145: nunca por baixo das mãos (cadeira com balão fica em 64)
                 ['--from-x' as string]: `${(pp.x / 100) * feltSize.w - x}px`,
                 ['--from-y' as string]: `${(pp.y / 100) * feltSize.h - y}px`,
               }}

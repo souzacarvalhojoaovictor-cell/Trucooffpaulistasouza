@@ -1178,3 +1178,19 @@
   .menu-top .coins-pill { font-size: 1.1em; padding: 4px 8px 4px 4px; gap: 3px; }
   .menu-top .coins-pill svg { width: 21px; height: 21px; }
 }
+/* pedido 145: placar com os dois quadros da mesma largura e altura (só o fundo cresce; o nome encaixa) */
+.scorebar > .score { flex: none; width: 28%; min-width: 0; box-sizing: border-box; padding-left: 6px; padding-right: 6px; }
+.scorebar > .score small { display: block; width: 100%; text-align: center; }
+.scorebar > .score small .fit-text { margin: 0 auto; }
+.scorebar > .score-mid { flex: 1 1 auto; min-width: 0; }
+/* sem o brilho solto ("x") depois de "Fundadores" nos placares */
+.score small.team-fundador::after, .sp-score small.team-fundador::after, .pv-score .team-fundador::after { display: none !important; }
+/* fim da mão: a faixa de baixo nunca quebra em 2 linhas (a mesa não muda de tamanho); "Mostrar a mão" à direita da plaquinha */
+.status-line { flex-wrap: nowrap; }
+.status-line > .table-toast { flex: 0 1 auto; min-width: 0; }
+.status-line > .reveal-btn { flex: none; white-space: nowrap; }
+/* bolinhas de sinal: símbolos desenhados do mesmo tamanho */
+.sig-h-item svg.sig-glyph { display: block; width: 17px; height: 17px; }
+/* pedido 145: sinais do parceiro de cima à direita dele, na altura do avatar (por cima de enfeites, são temporários) */
+.felt .seat .sig-history.sh-top { left: calc(50% + 34px); top: 8px; transform: none; }
+.felt .seat:has(.sig-history .sig-h-item) { z-index: 64; }

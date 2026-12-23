@@ -1570,12 +1570,12 @@ export class MatchController {
         const res = ev.result;
         const humanWon = res.winnerTeam === this.myTeam;
         this.holdRound = v.rounds.length - 1;
-        let text: string;
+        let text = '';
+        // pedido 145: quem correu/foi ao baralho não ganha aviso (o placar já mostra)
         if (res.winnerTeam === null) text = 'Empate! Ninguém pontua';
-        else if (res.reason === 'run' || res.reason === 'mao11run' || res.reason === 'fold')
-          text = `${humanWon ? 'Nós' : 'Eles'} +${res.points} (${res.reason === 'fold' ? 'foram ao baralho' : 'correram'})`;
-        else text = `${humanWon ? 'Ganhamos' : 'Perdemos'} a mão: ${humanWon ? '+' : ''}${res.points} ${humanWon ? 'pra nós' : 'pra eles'}`;
-        this.showToast(text);
+        else if (res.reason !== 'run' && res.reason !== 'mao11run' && res.reason !== 'fold')
+          text = `${humanWon ? 'Ganhamos' : 'Perdemos'} a mão: ${humanWon ? '+' : ''}${res.points} ${humanWon ? 'pra nós' : 'pra eles'}`;
+        if (text) this.showToast(text);
         this.ev.lastHand = v.handNo;
         {
           const sc = this.engine.getViewFor(this.me).scores;
