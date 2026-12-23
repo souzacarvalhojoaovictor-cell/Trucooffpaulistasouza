@@ -1243,3 +1243,9 @@
 .reduced-fx .mini-hand .open-out.od *, .reduced-fx .hand-slot.open-card::after { animation-duration: 0.01s !important; }
 /* pedido 164: moedas e +100 soltos dentro da caixa grande (sem a pílula própria) */
 .menu-top.two-rows .mt-row2 .coins-pill { background: none !important; border: 0 !important; box-shadow: none !important; padding: 4px 4px; }
+/* pedido 165: letreiro fluido no iPhone — camada própria, só translate3d, laço contínuo com o texto duplicado (vale sobre as regras acima) */
+.news-ticker { contain: layout paint; isolation: isolate; }
+.news-ticker:not(.still) .nt-track { left: 0; will-change: transform; backface-visibility: hidden; transform: translate3d(0, 0, 0);
+  animation: nt-loop var(--nt-dur, 24s) linear infinite; }
+.news-ticker:not(.still) .nt-run { padding-right: 64px; flex: none; }
+@keyframes nt-loop { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }

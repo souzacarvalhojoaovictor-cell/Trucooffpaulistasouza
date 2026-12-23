@@ -106,6 +106,7 @@ Frentes do Fundador, frases, títulos Fundador/Desenvolvedor, animação do kit 
 céu da moldura, doze do Fundador, entradas do Fundador e da Dama na partida.
 
 ## Ramos em aberto
+- v1.53.3 (165): NewsTicker memo pelo conteúdo, 2 cópias, nt-loop translate3d(-50%), duração = largura/55px/s. (166) bots já estavam na v1.53.0; dupla do Mestre segue no ramo pedido-161-dupla.
 - v1.53.2 (164): .mt-row2 com caixa de novo; .coins-pill sem fundo/borda dentro dela.
 - v1.53.1 (162/163): Table.tsx mini-hand renderiza fechadas + `.open-out` (CardBack .open-back durante a distribuição, vira em --open-at); CSS em v127.css.
 - v1.53.0 (139/161): 4 níveis (Level sem 'lenda'; normalizeLevel p/ dados antigos; LookTier 'lenda' só visual do Mundo 5). levels.json: Mundo 5 mestre + aggressive; bosses sem-nome/rei com style. AGG exportado (ai.ts). Próximo: jogo em dupla do Mestre (2x2) no ramo pedido-136-bots; metas: vizinhos 55–75, Mestre > Difícil no 2x2, Iniciante x Mestre ≤10, Jogador x Sem-Nome/Rei 15–25.
