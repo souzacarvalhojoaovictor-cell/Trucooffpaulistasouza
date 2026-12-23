@@ -179,6 +179,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `170-backup-diario.md` | Backup diário criptografado para repositório privado + restauração |
 | `171-recuperacao-conta.md` | Recuperação de conta: código, Esqueci minha senha via Actions, e-mail opcional |
 | `173-regras-sala-online.md` | Sala online: regras opcionais (modificadores da Jornada) |
+| `174-bugs-regras-letreiro.md` | Bugs: toque nos botões de Regras da sala; letreiro tremendo |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 >>>>>>> origin/main
 

@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useRef, useState } from 'react';
+import { memo, useLayoutEffect, useRef } from 'react';
 import type { EventNews } from '../state/event';
 
 /** Pedido 123: letreiro de notícias da tela inicial (rola da direita para a esquerda, como rodapé de jornal).
@@ -13,12 +13,22 @@ export const NewsTicker = memo(NewsTickerInner, (a, b) =>
 
 function NewsTickerInner({ items, onOpen, reduced, badge }: Props) {
   const runRef = useRef<HTMLSpanElement>(null);
-  const [dur, setDur] = useState(0);
+  const trackRef = useRef<HTMLSpanElement>(null);
   const sig = items.map((i) => i.text).join('|');
+  // pedido 174: mede a largura UMA vez (de novo só se o texto mudar) e grava direto no elemento — sem estado,
+  // sem re-render. Larguras em px inteiros (o laço emenda exato) e a animação só começa depois de medida.
   useLayoutEffect(() => {
-    const w = runRef.current?.offsetWidth ?? 0;
-    if (w) setDur(Math.max(8, w / PX_PER_S));
-  }, [sig]);
+    const run = runRef.current, track = trackRef.current;
+    if (!run || !track || reduced) return;
+    track.classList.remove('go');
+    track.style.removeProperty('--nt-w');
+    const w = Math.ceil(run.getBoundingClientRect().width);
+    if (!w) return;
+    track.style.setProperty('--nt-w', `${w}px`);
+    track.style.setProperty('--nt-dur', `${Math.max(8, w / PX_PER_S).toFixed(2)}s`);
+    void track.offsetWidth; // reinicia do zero quando o texto muda
+    track.classList.add('go');
+  }, [sig, reduced]);
   if (!items.length) return null;
   const theme = (items.find((i) => i.current) ?? items[0]).phase;
   const line = items.map((i, k) => (
@@ -29,7 +39,7 @@ function NewsTickerInner({ items, onOpen, reduced, badge }: Props) {
   ));
   return (
     <button className={`news-ticker nt-theme-${theme} ${reduced ? 'still' : ''}`} onClick={() => onOpen()} aria-label={items.map((i) => i.text).join('. ')}>
-      <span className="nt-track" aria-hidden style={dur ? ({ ['--nt-dur' as string]: `${dur.toFixed(2)}s` } as React.CSSProperties) : undefined}>
+      <span className="nt-track" aria-hidden ref={trackRef}>
         <span className="nt-run" ref={runRef}>{line}</span>
         {!reduced && <span className="nt-run">{line}</span>}
       </span>

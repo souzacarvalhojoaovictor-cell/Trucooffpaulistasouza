@@ -6,17 +6,22 @@ import { Modal } from '../common';
 
 /** Pedido 173: escolha das regras da sala (só o dono). Cinza = desativado; amarelo = ativo; vermelho = bloqueado. */
 export function RoomRulesPicker({ value, onChange, onClose }: { value: string[]; onChange: (mods: string[]) => void; onClose: () => void }) {
-  const active = value as ModifierId[];
+  // pedido 174: estado local (resposta na hora, mesmo quando a sala online ainda vai sincronizar)
+  const [active, setActive] = useState<ModifierId[]>(() => value as ModifierId[]);
+  const set = (next: ModifierId[]) => {
+    setActive(next);
+    onChange(next);
+  };
   const [note, setNote] = useState<string | null>(null);
   const [info, setInfo] = useState<ModifierId | null>(null);
   const tap = (id: ModifierId) => {
     setInfo(null);
-    if (active.includes(id)) return onChange(active.filter((x) => x !== id));
+    if (active.includes(id)) return set(active.filter((x) => x !== id));
     const c = clashWith(id, active);
     if (c) return setNote(`Esse modificador não pode ser usado junto com ${modLabel(c)}.`);
     if (active.length >= MAX_ROOM_MODS) return setNote(`Dá para ativar até ${MAX_ROOM_MODS} regras.`);
     setNote(null);
-    onChange([...active, id]);
+    set([...active, id]);
   };
   return (
     <Modal onClose={onClose} className="sheet room-rules">
@@ -27,13 +32,15 @@ export function RoomRulesPicker({ value, onChange, onClose }: { value: string[];
           const on = active.includes(id);
           const blocked = !on && !!clashWith(id, active);
           return (
-            <div key={id} className={`rr-btn ${on ? 'on' : blocked ? 'blocked' : ''}`}>
-              <button className="rr-main" onClick={() => tap(id)} aria-pressed={on}>
+            <div key={id} className="rr-row">
+              {/* o botão inteiro (texto incluído) liga/desliga; nada dentro dele recebe o toque */}
+              <button type="button" className={`rr-btn ${on ? 'on' : blocked ? 'blocked' : ''}`} onClick={() => tap(id)} aria-pressed={on} aria-disabled={blocked}>
                 {blocked && <Lock size={12} weight="bold" aria-hidden />}
                 <span>{modLabel(id)}</span>
               </button>
-              <button className="rr-i" aria-label={`O que é ${modLabel(id)}`} onClick={() => setInfo(info === id ? null : id)}>
-                <Info size={15} weight="bold" />
+              {/* "i" fora do botão, área própria de 44x44: só abre a explicação */}
+              <button type="button" className={`rr-i ${info === id ? 'open' : ''}`} aria-label={`O que é ${modLabel(id)}`} onClick={() => setInfo(info === id ? null : id)}>
+                <Info size={18} weight="bold" aria-hidden />
               </button>
             </div>
           );
@@ -42,7 +49,7 @@ export function RoomRulesPicker({ value, onChange, onClose }: { value: string[];
       {info && <p className="rr-info"><b>{modLabel(info)}:</b> {modInfo(info)}</p>}
       {note && <p className="rr-note">{note}</p>}
       <div className="modal-actions">
-        {active.length > 0 && <button className="btn secondary" onClick={() => onChange([])}>Limpar</button>}
+        {active.length > 0 && <button className="btn secondary" onClick={() => set([])}>Limpar</button>}
         <button className="btn primary" onClick={onClose}>Pronto</button>
       </div>
     </Modal>
