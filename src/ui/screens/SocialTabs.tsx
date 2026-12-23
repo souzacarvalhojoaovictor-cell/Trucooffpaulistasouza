@@ -79,7 +79,7 @@ function RankLine({ r, pos, me, onOpen }: { r: RankRowG; pos: number; me?: boole
   );
 }
 
-export function GlobalTab({ db, save, meName, flash, onFriend, friendsOnly = false }: { db: SocialDb; save: SaveData; meName: string; flash: (t: string) => void; onFriend: (name: string) => void; friendsOnly?: boolean }) {
+export function GlobalTab({ db, save, update, meName, flash, onFriend, friendsOnly = false }: { db: SocialDb; save: SaveData; update?: (fn: (s: SaveData) => SaveData) => void; meName: string; flash: (t: string) => void; onFriend: (name: string) => void; friendsOnly?: boolean }) {
   const [top, setTop] = useState<RankRowG[] | null>(null);
   const [mine, setMine] = useState<{ pos: number; row: RankRowG } | null>(null);
   const [err, setErr] = useState(false);
@@ -140,7 +140,7 @@ export function GlobalTab({ db, save, meName, flash, onFriend, friendsOnly = fal
       </div>
       {open && (
         <Modal className="fr-profile" onClose={() => setOpen(null)}>
-          {open.p ? <ProfileShowcase p={open.p} /> : <RankLine r={open.row} pos={top.indexOf(open.row) + 1} />}
+          {open.p ? <ProfileShowcase p={open.p} viewer={update ? { save, update, flash } : undefined} /> : <RankLine r={open.row} pos={top.indexOf(open.row) + 1} />}
           <button className="btn primary" disabled={busy} onClick={() => send(open.row.name)}>
             Enviar pedido de amizade
           </button>

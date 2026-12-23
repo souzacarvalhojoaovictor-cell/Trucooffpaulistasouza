@@ -18,3 +18,15 @@ Mensagem seguinte (mesmo pedido):
 - Persistência do Firebase Auth local (IndexedDB), não session/none.
 - Conferir se não existe controle de sessão próprio com prazo curto e se a atualização de versão (service worker) não limpa o login.
 O login deve ficar salvo até tocar em "Sair". Correção: pode publicar.
+
+---
+Mensagem seguinte (mesmo pedido):
+
+5. Perfil dos amigos: os itens equipados dele (mesa, verso, grito, placar, naipes, time, moldura, nome, avatar) devem ser clicáveis e abrir a mesma prévia da coleção (com animação). No lugar do "Equipar":
+- se eu tenho o item: "Você tem" + botão Equipar;
+- se não tenho: "Você não tem" + como conseguir (baú, nível, loja, evento...);
+- se for exclusivo (Fundador/PD): selo "Exclusivo", sem equipar e sem "como conseguir".
+
+6. Coleção: confirme pelo código (eu tenho todos os itens e não consigo testar) se itens que a pessoa NÃO tem também abrem a prévia ao tocar. Se não abrem, fazer abrir, com "Bloqueado" + como conseguir no lugar do Equipar. Me diga o que encontrou.
+
+Itens 5 e 6: pode publicar.

@@ -1,7 +1,8 @@
 import { useState, type CSSProperties } from 'react';
 import { PencilSimple, Trophy } from '@phosphor-icons/react';
 import { ACHIEVEMENTS } from '../state/achievements';
-import { itemById, RARITY, RARITY_ORDER } from '../state/catalog';
+import { ALL_ITEMS, itemById, RARITY, RARITY_ORDER, type ShopItem } from '../state/catalog';
+import { ItemSheet, type Viewer } from './ItemSheet';
 import type { PublicSummary } from '../state/friends';
 import { defaultSave, type SaveData } from '../state/store';
 import { Avatar, Modal, PlayerName, RankBadge, TitleBadge } from './common';
@@ -19,8 +20,12 @@ const SLOTS: [keyof NonNullable<PublicSummary['showcase']>, string][] = [
 ];
 
 /** Perfil = vitrine (pedido 73). Mesmo layout para você e para amigos (só leitura). */
-export function ProfileShowcase({ p, onPickFeatured }: { p: PublicSummary; onPickFeatured?: () => void }) {
+export function ProfileShowcase({ p, onPickFeatured, viewer }: { p: PublicSummary; onPickFeatured?: () => void; viewer?: Viewer }) {
   const sc = p.showcase;
+  // pedido 111.5: no perfil de amigo, cada item equipado abre a prévia da coleção
+  const [peek, setPeek] = useState<ShopItem | null>(null);
+  const tap = (it: ShopItem | undefined) => (viewer && it ? { role: 'button' as const, tabIndex: 0, className: 'pvs-tap', onClick: () => setPeek(it) } : {});
+  const avItem = ALL_ITEMS.find((i) => i.kind === 'avatar' && i.avatar === p.avatar);
   // miniaturas precisam de um "save" com o avatar e o que está equipado
   const fake: SaveData = (() => {
     const s = defaultSave();
@@ -34,12 +39,16 @@ export function ProfileShowcase({ p, onPickFeatured }: { p: PublicSummary; onPic
   const equippedIds = [p.frame, p.nameFx, p.title, sc?.table, sc?.back, sc?.shout, sc?.board, sc?.suits, sc?.team, p.kit];
   return (
     <div className="pv-showcase">
+      {peek && viewer && <ItemSheet it={peek} viewer={viewer} onClose={() => setPeek(null)} />}
       <div className="pvs-head">
-        <Avatar id={p.avatar} frame={p.frame} size={104} className={mythicGlowClass(equippedIds)} />
+        <span {...tap(avItem)}><Avatar id={p.avatar} frame={p.frame} size={104} className={mythicGlowClass(equippedIds)} /></span>
         <div className="pvs-id">
-          <h3>
+          <h3 {...tap(itemById(p.nameFx ?? ''))}>
             <PlayerName name={p.name} fx={p.nameFx} />
           </h3>
+          {viewer && itemById(p.frame ?? '') && p.frame !== 'frame:nenhuma' && (
+            <button className="btn link small pvs-frame" onClick={() => setPeek(itemById(p.frame!)!)}>Moldura: {itemById(p.frame!)!.name}</button>
+          )}
           {p.title && p.title !== 'title:nenhum' && <TitleBadge id={p.title} />}
           <small className="muted">{p.me ? 'você' : `@${p.username}`}</small>
           {p.legend && <LegendBadge />}
@@ -54,7 +63,7 @@ export function ProfileShowcase({ p, onPickFeatured }: { p: PublicSummary; onPic
           {SLOTS.map(([k, label]) => {
             const it = itemById(sc[k] as string);
             return (
-              <div key={k} className={`pvs-slot r-${it?.rarity ?? 'comum'}`} style={{ ['--rar' as string]: RARITY[it?.rarity ?? 'comum'].color } as CSSProperties}>
+              <div key={k} {...tap(it)} className={`pvs-slot r-${it?.rarity ?? 'comum'} ${viewer && it ? 'pvs-tap' : ''}`} style={{ ['--rar' as string]: RARITY[it?.rarity ?? 'comum'].color } as CSSProperties}>
                 <span className="pvs-thumb">{it && <ItemThumb it={it} save={fake} />}</span>
                 <small>{label}</small>
               </div>

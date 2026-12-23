@@ -208,7 +208,7 @@ export function FriendsScreen({ save, update, onBack, onSettings, flash, onDuel,
         </div>
       )}
       {social && sdb === null && <ActivateSocial username={meName} onDone={setSdb} />}
-      {social && sdb && tab === 'global' && <GlobalTab db={sdb} save={save} meName={meName} flash={flash} onFriend={(n) => update((s) => addFriend(s, n))} />}
+      {social && sdb && tab === 'global' && <GlobalTab db={sdb} save={save} update={update} meName={meName} flash={flash} onFriend={(n) => update((s) => addFriend(s, n))} />}
       {social && sdb && tab === 'pendentes' && <PendingTab db={sdb} meName={meName} flash={flash} onFriend={(n) => update((s) => addFriend(s, n))} />}
       {(!social || tab === 'amigos') && (<>
       <div className="fr-add">
@@ -285,7 +285,7 @@ export function FriendsScreen({ save, update, onBack, onSettings, flash, onDuel,
       </>)}
       {open && (
         <Modal className="fr-profile" onClose={() => setOpen(null)}>
-          <ProfileShowcase p={open} />
+          <ProfileShowcase p={open} viewer={open.me ? undefined : { save, update, flash }} />
           {!open.me && duels && (() => {
             const h = headToHead(duels, meName, open.username);
             return (

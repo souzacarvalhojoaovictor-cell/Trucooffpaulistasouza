@@ -10,6 +10,7 @@ import type { SaveData } from '../../state/store';
 import { Header } from '../App';
 import { Coins, Modal, RarityTag, TitleBadge } from '../common';
 import { KitBuilder, PreviewTable } from './ItemPreview';
+import { applyEquip } from '../../state/equip';
 import { countdown, ShelfItem } from './Shop';
 
 interface Props {
@@ -75,16 +76,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
   usePauseOffscreen(rootRef);
 
   const equip = (it: ShopItem, side?: 'us' | 'them') => {
-    update((s) => {
-      const e = { ...s.equipped };
-      if (it.kind === 'avatar') return { ...s, profile: s.profile ? { ...s.profile, avatar: it.avatar! } : s.profile };
-      if (it.kind === 'name') e.nameFx = it.id;
-      else if (it.kind === 'team') {
-        if (side === 'them') e.teamThem = it.id;
-        else e.teamUs = it.id;
-      } else if (it.kind !== 'phrases') (e as unknown as Record<string, string>)[it.kind] = it.id;
-      return { ...s, equipped: e };
-    });
+    update((s) => applyEquip(s, it, side));
     flash(`Equipado: ${it.name}`);
     setOpen(null);
   };
@@ -252,6 +244,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
             <RarityTag rarity={open.rarity} />
           </div>
           <PreviewTable it={open} save={save} />
+          {!has(open) && <p className="li-locked"><LockSimple size={14} weight="bold" /> Bloqueado</p>}
           {!has(open) && (isMythic(open) || open.kind === 'title') ? <MythicLocked it={open} save={save} /> : !has(open) && open.event ? <EventLocked it={open} /> : !has(open) && open.journey ? <JourneyLocked it={open} onGo={() => onJourney(open.journey!.level)} /> : !has(open) && <LockedInfo it={open} save={save} onShop={() => onShop(open.id)} onWish={() => {
             const on = save.wishlist.includes(open.id);
             update((s) => ({ ...s, wishlist: on ? s.wishlist.filter((x) => x !== open.id) : [...s.wishlist, open.id] }));
