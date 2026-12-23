@@ -11,6 +11,10 @@ const SIZE = 100;
 const LS = 0.01; // mesmo letter-spacing (em) do CSS
 let fontP: Promise<import('opentype.js').Font | null> | null = null;
 let ready: import('opentype.js').Font | null = null;
+/** Fonte já carregada (ou null). */
+export const inkFont = () => ready;
+/** Largura do nome em centésimos de em. */
+export const textWidth = (font: import('opentype.js').Font, text: string) => layout(font, text).w;
 /** Carrega no início do jogo (main.tsx): quando o nome aparece, a fonte já está pronta. */
 export function preloadInkFont() {
   return (fontP ??= Promise.all([import('opentype.js'), fetch(fontUrl).then((r) => r.arrayBuffer())])

@@ -26,6 +26,7 @@ export function FundadorSheet({ save }: { save: SaveData }) {
   if (p === 'placar') return <PlacarDemo />;
   // pedido 108: folha do nome do Fundador (plaquinha da mesa e cartão grande)
   if (p === 'nome111') return <Nome111 />;
+  if (p === 'floreio115') return <Floreio115 />;
   if (p === 'nomes112') return <Nomes112 />;
   if (p === 'nome108') {
     const v = q.get('v') ?? 'A';
@@ -176,6 +177,30 @@ function Nomes112() {
       </ol>
       {rows.slice(0, 3).map(([n, fx]) => (
         <div key={n} className="pvs-id"><h3><PlayerName name={n} fx={fx} /></h3></div>
+      ))}
+    </div>
+  );
+}
+
+/** Pedido 115: floreio nascendo da inicial — 6 letras, nome curto e longo; placar com "Fundadores" em caligrafia. */
+function Floreio115() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setOn(true), 1500);
+    return () => window.clearTimeout(t);
+  }, []);
+  const names = [['Sol', 'Souza Carvalho'], ['Caio', 'camila Rocha'], ['Ni', 'Ni Neiva Lima'], ['Fê', 'Fernanda Alves'], ['Tom', 'Teresa Cristina'], ['Jô', 'João Victor']];
+  if (!on) return <div className="screen game" style={{ background: '#0b1226' }} />;
+  return (
+    <div className="screen game" style={{ padding: '10px 8px', display: 'grid', gap: 8, alignContent: 'start', background: 'radial-gradient(ellipse at 50% 30%, #1a2a5a, #070b1a)' }}>
+      <Scoreboard board="board:fundador" us={4} them={7} usName="Fundadores" themName="Eles" usCls="team-fundador" mid={<div className="hand-value v1">Vale 1</div>}>
+        <button className="btn icon pause-btn" aria-label="Pausa">II</button>
+      </Scoreboard>
+      {names.map(([a, b]) => (
+        <div key={a} style={{ display: 'grid', gridTemplateColumns: '1fr 1.7fr', alignItems: 'center', gap: 6, minHeight: 64 }}>
+          <span className="team-plate us" style={{ justifySelf: 'start' }}><span className="plate-name"><PlayerName name={a} fx="name:fundador" /></span></span>
+          <div className="nm-big" style={{ fontSize: 22 }}><PlayerName name={b} fx="name:fundador" /></div>
+        </div>
       ))}
     </div>
   );

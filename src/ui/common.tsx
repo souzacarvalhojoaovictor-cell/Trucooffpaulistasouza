@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import { InkGlyphs, useInkWrite } from './inkWrite';
+import { flourishFor, InkFlourish, useInkFontReady } from './inkFlourish';
 import { useId, type CSSProperties, type ReactNode } from 'react';
 import { FundadorFrameFx, WaxSeal } from './fundadorArt';
 import { DamaFrameFx } from './damaArt';
@@ -159,8 +160,13 @@ export function Segmented<T extends string | number>({ label, value, options, on
 }
 
 /** Nome do jogador com o efeito de nome equipado. */
-export function PlayerName({ name, fx }: { name: string; fx?: string }) {
-  const ink = useInkWrite(name, fx === 'name:fundador');
+export function PlayerName({ name: rawName, fx }: { name: string; fx?: string }) {
+  const fund = fx === 'name:fundador';
+  // pedido 115: no estilo do Fundador o nome sempre começa com maiúscula (o floreio nasce dela)
+  const name = fund && rawName ? rawName[0].toLocaleUpperCase('pt-BR') + rawName.slice(1) : rawName;
+  const fontOk = useInkFontReady();
+  const fl = fund && fontOk ? flourishFor(name) : null;
+  const ink = useInkWrite(name, fund);
   const key = fx && fx !== 'name:padrao' ? fx.replace('name:', 'nfx-') : '';
   const mythic = !!fx && itemById(fx)?.rarity === 'mitico';
   // a pílula (fundo) fica no span de fora; o efeito (gradiente recortado no texto) no de dentro,
@@ -169,8 +175,8 @@ export function PlayerName({ name, fx }: { name: string; fx?: string }) {
     <span className={`pname ${fx === 'name:fundador' ? 'nm-fund' : ''}`} title={name}>
       {fx === 'name:fundador' ? (
         // pedido 111: o floreio fica dentro da caixa do nome, com a largura de cada nome
-        <span className="nf-word">
-          <span className={`pname-text ${key} ${mythic ? 'nfx-mythic' : ''} ${ink.glyphs ? 'nf-writing' : ''}`}>{ink.glyphs ? <InkGlyphs g={ink.glyphs} /> : name}</span>
+        <span className={`nf-word ${fl ? 'has-fl' : ''}`}>
+          <span className={`pname-text ${key} ${mythic ? 'nfx-mythic' : ''} ${ink.glyphs ? 'nf-writing' : ''}`}>{fl && <InkFlourish fl={fl} drawing={!!ink.glyphs} delay={ink.swashDelay} />}{ink.glyphs ? <InkGlyphs g={ink.glyphs} /> : name}</span>
             <svg className={`nf-swash ${ink.glyphs ? 'drawing' : ''}`} style={{ ['--sw-delay' as string]: `${ink.swashDelay}s` } as CSSProperties} viewBox="0 0 160 16" preserveAspectRatio="none" aria-hidden>
               <path pathLength={1} d="M3 9 C24 3 52 13 82 8 C104 4 128 2 156 7 C140 6 126 10 112 13 C126 12 140 11 150 12" fill="none" stroke="url(#nf-gold)" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
               <defs>
