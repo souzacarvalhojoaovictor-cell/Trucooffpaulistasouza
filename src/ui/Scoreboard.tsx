@@ -6,7 +6,7 @@
 import { FundadorBoardFx, FundadorCrest } from './fundadorArt';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { itemById } from '../state/catalog';
-import { DamaBoardFx } from './damaArt';
+import { DamaBoardFx , DamaCrest } from './damaArt';
 
 interface Props {
   board?: string;
@@ -62,6 +62,7 @@ export function Scoreboard({ board = 'board:madeira', us, them, usName, themName
       {cell('us', usName, usCls, us)}
       <div className="score-mid">
         {fx === 'bd-fundador' && <FundadorCrest />}
+        {fx === 'bd-dama' && <DamaCrest />}
         {mid}
       </div>
       {cell('them', themName, themCls, them)}

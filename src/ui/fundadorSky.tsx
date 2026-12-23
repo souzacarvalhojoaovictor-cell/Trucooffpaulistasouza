@@ -116,8 +116,13 @@ export function FundadorSky({ lead }: { lead?: number }) {
   if (size) {
     const bb = SKY_SEAL.labels;
     const m = 2 * (SKY_BAND + 10);
-    const sc = Math.min(1.8, (size.w - m) / (bb.x1 - bb.x0), (size.h - m) / (bb.y1 - bb.y0));
-    if (sc > 0.2) f = { x: size.w / 2 - ((bb.x0 + bb.x1) / 2) * sc, y: size.h / 2 - ((bb.y0 + bb.y1) / 2) * sc, scale: sc, labels: true };
+    // pedido 113: centra o DESENHO (coroa + cartas: x -72..72, y -76..128) no feltro, não a caixa com os rótulos
+    const cx = 0;
+    const cy = 26;
+    const half = Math.max(cx - bb.x0, bb.x1 - cx);
+    const halfY = Math.max(cy - bb.y0, bb.y1 - cy);
+    const sc = Math.min(1.8, (size.w - m) / (2 * half), (size.h - m) / (2 * halfY));
+    if (sc > 0.2) f = { x: size.w / 2 - cx * sc, y: size.h / 2 - cy * sc, scale: sc, labels: true };
   }
   return (
     <div ref={ref} className="fsky-root">

@@ -333,6 +333,27 @@ export function DamaFrameFx() {
 }
 
 /* ------------------------------------------------------------------ placar: pérolas e brasão de coração (pedido 91: sem rosas nas laterais) */
+/** Pedido 113: coração do placar da PD, dentro do bloco do "Vale" (centrado nele, não na barra inteira). */
+export function DamaCrest() {
+  const u = useId().replace(/:/g, '');
+  return (
+    <svg className="dm-board-crest" viewBox="-16 -14 32 24" aria-hidden>
+      <defs>
+        <RoseGold id={`g${u}`} rose={ROSE_TEST} />
+        <RubyDefs u={u} />
+        <PearlDefs u={u} />
+      </defs>
+      <path d="M-15 2 C-10 -3 -5 -2 0 2 C5 -2 10 -3 15 2" fill="none" stroke={`url(#g${u})`} strokeWidth="1.2" />
+      <circle cx="-12" cy="0.6" r="1.3" fill={`url(#pl${u})`} />
+      <circle cx="12" cy="0.6" r="1.3" fill={`url(#pl${u})`} />
+      <g transform="translate(0 -1)">
+        <RubyHeart s={0.62} u={u} />
+      </g>
+      <Sparkle x={-3} y={-6} r={2.2} d={0.4} />
+    </svg>
+  );
+}
+
 export function DamaBoardFx() {
   const u = useId().replace(/:/g, '');
   return (
@@ -346,20 +367,6 @@ export function DamaBoardFx() {
           <Rose x={0} y={0} s={1.05} u={u + sd} rot={sd === 'l' ? -30 : 30} />
         </svg>
       ))}
-      <svg className="dm-board-crest" viewBox="-16 -14 32 24" aria-hidden>
-        <defs>
-          <RoseGold id={`g${u}`} rose={ROSE_TEST} />
-          <RubyDefs u={u} />
-          <PearlDefs u={u} />
-        </defs>
-        <path d="M-15 2 C-10 -3 -5 -2 0 2 C5 -2 10 -3 15 2" fill="none" stroke={`url(#g${u})`} strokeWidth="1.2" />
-        <circle cx="-12" cy="0.6" r="1.3" fill={`url(#pl${u})`} />
-        <circle cx="12" cy="0.6" r="1.3" fill={`url(#pl${u})`} />
-        <g transform="translate(0 -1)">
-          <RubyHeart s={0.62} u={u} />
-        </g>
-        <Sparkle x={-3} y={-6} r={2.2} d={0.4} />
-      </svg>
     </>
   );
 }

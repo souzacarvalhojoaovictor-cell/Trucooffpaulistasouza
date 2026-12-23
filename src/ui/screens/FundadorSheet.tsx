@@ -116,7 +116,7 @@ function PlacarDemo() {
   return (
     <div className="screen game" style={{ padding: 16 }}>
       <Scoreboard
-        board="board:fundador"
+        board={new URLSearchParams(location.search).get('b') ?? 'board:fundador'}
         us={us}
         them={11}
         usName="Fundadores"
@@ -132,7 +132,9 @@ function PlacarDemo() {
             </div>
           </>
         }
-      />
+      >
+        <button className="btn icon pause-btn" aria-label="Pausa">II</button>
+      </Scoreboard>
     </div>
   );
 }

@@ -228,3 +228,6 @@
 @keyframes db-name { 0% { opacity: 0; transform: translateY(8px) scale(0.85); } 30% { opacity: 1; transform: none; } 100% { opacity: 1; transform: none; } }
 .dbloom.intro .db-rest { animation: db-rest 1.3s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
 @keyframes db-rest { from { opacity: 0; transform: scale(0.05) rotate(-70deg); } to { opacity: 0.32; transform: none; } }
+
+/* Pedido 113: coração centrado sobre o "Vale" (o pause desloca o meio da barra) */
+.bd-dama .score-mid { position: relative; align-self: stretch; justify-content: center; }
