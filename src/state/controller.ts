@@ -499,7 +499,8 @@ export class MatchController {
     if (this.cfg.rival && !this.cfg.boss && !this.cfg.tutorial) this.rivalSay('hello', 900);
     if (!this.cfg.tutorial) this.watchdog = setInterval(() => this.watch(), 1000);
     // pedido 103: abertura da mesa ANTES da primeira distribuição (mesmo tempo para todos, decidido pelo dono)
-    const opening = this.cfg.boss || this.cfg.tutorial ? 0 : Math.max(0, this.cfg.openingMs?.(this.players) ?? 0);
+    // pedido 119: com chefão a abertura conta a apresentação dele (openingMs já inclui esse tempo)
+    const opening = this.cfg.tutorial ? 0 : Math.max(0, this.cfg.openingMs?.(this.players) ?? 0);
     if (opening > 0) {
       this.openingUntil = Date.now() + opening;
       this.later(opening, () => {

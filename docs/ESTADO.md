@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Versão no ar: **v1.43.1** (main). Site: GitHub Pages do repositório.
+Versão no ar: **v1.43.2** (main). Site: GitHub Pages do repositório.
 
 ## Prioridades (pedidos 89–95, nesta ordem)
 0. **Kit Fundador (pedidos 102/103):** abertura única da constelação ANTES da 1ª distribuição (v1.38.3:
@@ -11,6 +11,13 @@ Versão no ar: **v1.43.1** (main). Site: GitHub Pages do repositório.
    `pedido-104-dama` — pedido 105: virou ROSA DE LADO COM CAULE (caule se desenha, folhas brotam, pétalas se
    encaixam com contorno ouro rosé); placar da PD sobressai com a mesa dela. Folha de 5 quadros enviada; esperando.
    Vulcão A (Basalto rachado) PUBLICADO na v1.39.0 (`vulcao100.tsx`).
+   v1.43.2 (121.1–2): aberturas em sequência (openingPlan com bossMs; entrada do Fundador espera o chefão); nomes de
+   time Fundador/PD sem maiúsculas (teamName) e menores no placar.
+   Ramo `pedido-114-sinais` (aguarda print/aprovação): sinais = bolinha só com o símbolo (SignalGlyph), histórico
+   empilhado por lugar (5 s; os meus dentro do feltro, acima da borda), sem balão; opção "Mostrar ordem das manilhas".
+   PENDENTE (print antes): falso negrito nos nomes Fundador/PD (120); Pausa com abas + Ajustes em seções (121.3).
+   BACKLOG (não fazer agora): colecionável "Sinais" — estilo das bolinhas de sinal (lacre p/ Fundador, coração p/ PD,
+   estrela…), símbolo sempre legível.
    Pedidos 116–118 (v1.43.0): janela de truco com sinais do(s) parceiro(s) e cartas acima do borrado; Fundador na Estonia
    (ss01 nas iniciais, `.sw-cap`; escrita em inkWrite com a mesma fonte), sem o sublinhado genérico; PD na Waterfall (ss03),
    ouro rosé. Fontes em src/assets/fonts (subconjunto pyftsubset). LICENÇAS: Estonia e Waterfall são OFL (Google Fonts),

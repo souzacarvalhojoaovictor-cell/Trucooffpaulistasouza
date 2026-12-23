@@ -676,7 +676,9 @@ export function collectionProgress(owned: string[]) {
 /** Nome do time no placar ("Nós x Eles" é o padrão gratuito). */
 export function teamName(id: string, fallback: string): string {
   const it = itemById(id);
-  return it && it.kind === 'team' ? it.name.toUpperCase() : fallback;
+  if (!it || it.kind !== 'team') return fallback;
+  // pedido 119: nomes em fonte de assinatura (Fundador, Primeira Dama) ficam com a grafia original — em maiúsculas a cursiva fica ilegível
+  return it.rarity === 'fundador' || it.rarity === 'dama' ? it.name : it.name.toUpperCase();
 }
 
 /** Montagem padrão de um kit: desenhos 0–3 em ♦ ♠ ♥ ♣. */

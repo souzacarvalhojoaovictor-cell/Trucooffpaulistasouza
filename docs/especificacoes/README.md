@@ -125,6 +125,9 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `117-fontes-assinatura-e-fundadores.md` | 3 fontes de assinatura com floreios próprios (folha); "Fundadores" encorpado |
 | `118-estonia-waterfall-e-janela-truco.md` | Fundador na Estonia (nome e "Fundadores"); PD na Waterfall em ouro rosé; janela de truco sem a linha "Você" |
 | `119-nome-fundador-listas-e-sinais-bolinha.md` | Nome do Fundador do tamanho dos outros nas listas; sinais em bolinha empilhada (5 s); legenda da ordem das manilhas |
+| `120-nomes-assinatura-falso-negrito.md` | Nomes do Fundador/PD mais encorpados (falso negrito na cor das letras) |
+| `121-ordem-aberturas-placar-pausa.md` | Aberturas em sequência com chefão; "Fundadores" cabendo no placar; Pausa com abas e Ajustes em seções |
+| `122-sinal-so-simbolo-e-backlog.md` | Bolinha do sinal só com o símbolo; backlog do colecionável "Sinais" |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

@@ -1732,3 +1732,7 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
    (a Estonia tem letra baixa: compensa no tamanho), com folga até a borda do cartão */
 .fr-name .pname.nm-fund { font-size: 1em !important; padding: 0.18em 0 0.12em; }
 .fr-name .pname.nm-fund .pname-text.nfx-fundador { font-size: 1.85em !important; line-height: 1 !important; }
+/* pedido 119: "Fundadores"/time da PD cabem em todos os placares (normal, evento, Jornada, PD), sem cortar */
+.score small.team-fundador, .score small.team-dama { text-transform: none !important; letter-spacing: 0 !important; white-space: nowrap; max-width: 100%; overflow: visible; }
+.bd-fundador .score small.team-fundador { font-size: 1.55em; }
+.score small.team-dama { font-size: 1.4em; }

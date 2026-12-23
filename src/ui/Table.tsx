@@ -56,8 +56,16 @@ import { DAMA_INTRO_MS } from './damaBloom';
 /** a constelação começa logo depois do carimbo do selo do Fundador */
 /** pedidos 102–104: abertura da mesa antes da 1ª distribuição — atraso (ms) e duração por mesa da partida.
  *  Mesa da Primeira Dama: só a rosa (a entrada do Fundador não roda junto). */
-const openingPlan = (table: string, entrance: string | null) =>
-  table === DAMA_TABLE ? { lead: 200, ms: DAMA_INTRO_MS } : table === FUNDADOR_TABLE ? { lead: entrance === 'fundador' ? 3000 : 300, ms: SKY_INTRO_MS } : null;
+// pedido 119: uma abertura espera a outra — chefão/fase (bossMs) → carimbo do Fundador → constelação/rosa → cartas.
+// Com chefão a constelação/rosa é encurtada para o total não ficar longo.
+const STAMP_MS = 3000;
+const openingPlan = (table: string, entrance: string | null, bossMs = 0) => {
+  const stamp = entrance === 'fundador' && table !== DAMA_TABLE ? STAMP_MS : 0;
+  if (table === DAMA_TABLE) return { lead: bossMs + 200, ms: bossMs ? 3600 : DAMA_INTRO_MS };
+  if (table === FUNDADOR_TABLE) return { lead: bossMs + (stamp || 300), ms: bossMs ? 2800 : SKY_INTRO_MS };
+  // outras mesas: só com chefão o carimbo precisa esperar (e as cartas esperam o carimbo)
+  return bossMs && stamp ? { lead: bossMs, ms: stamp - 400 } : null;
+};
 import { DamaPetalRain, FundadorEntrance, useMatchEntrance } from './damaPetals';
 
 interface Props {
@@ -167,6 +175,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   // série MELHOR_DE_3: a apresentação do chefão só na 1ª partida
   const seriesWins = setup.series?.wins;
   const [bossIntro, setBossIntro] = useState(!!bossDef && (!seriesWins || !!bossDef.epic));
+  const bossLeadMs = bossDef && (!seriesWins || bossDef.epic) ? (bossDef.epic ? EPIC_INTRO_MS : BOSS_INTRO_MS) : 0;
   useEffect(() => {
     if (!bossIntro) return;
     const t = window.setTimeout(() => setBossIntro(false), bossDef?.epic ? EPIC_INTRO_MS : BOSS_INTRO_MS);
@@ -209,7 +218,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       // pedido 103: abertura da Noite da Fundação antes da 1ª distribuição (offline com efeitos reduzidos: pula)
       openingMs: (players) => {
         const looks = players.map((p) => p.look);
-        const plan = openingPlan(matchTable(save.equipped.table, looks), matchEntrance(save.equipped.title, looks));
+        const plan = openingPlan(matchTable(save.equipped.table, looks), matchEntrance(save.equipped.title, looks), bossLeadMs);
         if (!plan || (!online && save.settings.reducedEffects)) return 0;
         return plan.lead + plan.ms;
       },
@@ -274,14 +283,14 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const tableItem = itemById(matchTable(save.equipped.table, (ui?.players ?? []).map((p) => p.look)));
   // pedido 82: entrada da partida — Primeira Dama (pétalas) > Fundador (selo)
   const entranceKind = matchEntrance(save.equipped.title, (ui?.players ?? []).map((p) => p.look));
-  const matchFx = useMatchEntrance(entranceKind);
+  const matchFx = useMatchEntrance(entranceKind, bossLeadMs);
   // pedido 103: a abertura vem do controlador (no online, do dono da sala): as cartas só são dadas quando ela acaba
   const openingEnd = ui?.openingEnd ?? 0;
   useEffect(() => {
     if (skyStarted.current || !openingEnd) return;
     skyStarted.current = true;
     const now = Date.now();
-    const plan = openingPlan(tableItem?.id ?? '', entranceKind) ?? { lead: 0, ms: 0 };
+    const plan = openingPlan(tableItem?.id ?? '', entranceKind, bossLeadMs) ?? { lead: 0, ms: 0 };
     // convidado que chegou no meio: a animação começa adiantada (atraso negativo)
     setSkyLead(plan.lead - (now - (openingEnd - plan.lead - plan.ms)));
     setSkyIntro('run');
