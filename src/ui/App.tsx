@@ -68,7 +68,8 @@ import { activeSetBonus, equipItems } from '../state/themes';
 import { JourneyCredits, JourneyEnd, JourneyMap, ModifierBadges } from './screens/Journey';
 import { ChestsScreen } from './screens/Chests';
 import { MissionsScreen } from './screens/Missions';
-import { EventScreen, EventSlide, LogoLights, Snow } from './screens/Event';
+import { EventScreen, EventSlide, LogoLights } from './screens/Event';
+import { decorFor, HomeDecor } from './HomeDecor';
 import { applyEventMatch, applyTrail, claimableEvent, EVENT_BOSS_ID, eventNews, eventPhase } from '../state/event';
 import { NewsTicker } from './NewsTicker';
 import { isEventLevel } from '../state/journey';
@@ -793,10 +794,14 @@ export function App() {
           />
         );
       case 'menu': {
+        const decor = decorFor(evPhase, new Date());
+        // folha de comparação: ?decor=lite mostra só neve caindo + boneco
+        const decorLite = typeof location !== 'undefined' && location.search.includes('decor=lite');
         return (
-          <div className={`screen menu menu-clean ${evPhase !== 'fora' ? `ev-${evPhase}` : ''}`}>
+          <div className={`screen menu menu-clean ${evPhase !== 'fora' ? `ev-${evPhase}` : ''} ${decor === 'natal' && !decorLite ? 'decor-natal-full' : ''} ${decor === 'natal' ? 'decor-natal' : ''}`}>
             <FloatingDecor />
-            {evPhase !== 'fora' && <Snow />}
+            {/* pedido 135: decoração por evento (sem evento: home limpa) */}
+            {decor && <HomeDecor kind={decor} lite={decorLite} />}
             <MenuTop
               save={save}
               streakDay={!streak.available && save.loginStreak?.last === localDate() ? save.loginStreak!.day : null}

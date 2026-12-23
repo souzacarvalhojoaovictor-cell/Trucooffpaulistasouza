@@ -60,7 +60,7 @@ export function LogoLights({ phase = 'natal' }: { phase?: 'natal' | 'reveillon' 
   // duas barrigas do fio (esquerda e direita), presas no centro atrás da plaquinha
   // pedido 131: a plaquinha fica inteira acima do fio; as duas metades saem das bordas, fazem a barriga
   // e sobem até o preguinho na borda de baixo da plaquinha (x=50, y=PIN, em px)
-  const PIN = 11; // corpo do prego: 5 px acima da borda de baixo da plaquinha (y=16)
+  const PIN = 22; // corpo do prego: ~6 px acima da borda de baixo da plaquinha, abaixo dos naipes
   const curve = (t: number) => {
     const u = 1 - t;
     return { x: 3 * u * u * t * 12 + 3 * u * t * t * 40 + t * t * t * 50, y: u * u * u * 2 + 3 * u * u * t * 40 + 3 * u * t * t * 40 + t * t * t * PIN };

@@ -1786,3 +1786,10 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 .pname-text.nfx-dama, .team-plate .pname-text.nfx-dama { -webkit-text-stroke: 0.045em #eaa58f; paint-order: stroke fill; }
 .score small.team-dama, .sp-score small.team-dama, .pv-score .team-dama { -webkit-text-stroke: 0.035em #eaa58f; }
 .bd-fundador .score small.team-fundador { -webkit-text-stroke: 0.035em #a87414; }
+/* pedido 146: "Fundadores" sempre na fonte de assinatura em qualquer placar (como a PD); ouro com contorno para ler em qualquer fundo */
+.score small.team-fundador, .sp-score small.team-fundador, .pv-score .team-fundador {
+  font-family: 'Fundador Script', cursive !important; font-feature-settings: 'ss01' 1; font-weight: 400 !important; font-style: normal !important;
+  text-transform: none !important; letter-spacing: 0.01em !important; font-size: 1.6em; line-height: 1; white-space: nowrap;
+  -webkit-text-stroke: 0.8px #d6ad55; paint-order: stroke fill;
+}
+.score small.team-fundador .fit-text, .score small.team-dama .fit-text { overflow: visible; padding: 0 0.12em; }

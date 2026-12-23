@@ -1,0 +1,185 @@
+/**
+ * Pedido 135: decoração da home por evento, discreta. Só transform/opacity nas animações;
+ * com efeitos reduzidos tudo fica parado. Sem evento, a home fica limpa (não renderiza nada).
+ *  - natal: neve leve em 3 camadas, neve acumulada no pé da tela, boneco de neve com mão de truco,
+ *    montinhos de neve nos botões e gorro de Papai Noel numa carta do fundo (os dois últimos via classes no .screen);
+ *  - reveillon: confete dourado e fogos discretos;
+ *  - carnaval: serpentina e confete.
+ */
+export type DecorKind = 'natal' | 'reveillon' | 'carnaval';
+
+/** Carnaval: do sábado à quarta-feira de cinzas (terça = Páscoa − 47 dias). */
+export function carnavalActive(now: Date): boolean {
+  const y = now.getFullYear();
+  // algoritmo de Meeus para a Páscoa
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  const tue = new Date(y, month - 1, day - 47);
+  const start = new Date(tue.getFullYear(), tue.getMonth(), tue.getDate() - 3);
+  const end = new Date(tue.getFullYear(), tue.getMonth(), tue.getDate() + 2);
+  return now >= start && now < end;
+}
+
+export function decorFor(evPhase: 'natal' | 'reveillon' | 'fora', now: Date): DecorKind | null {
+  if (evPhase !== 'fora') return evPhase;
+  return carnavalActive(now) ? 'carnaval' : null;
+}
+
+/** Flocos em 3 camadas (longe, meio, perto): poucos e lentos. */
+function SnowLayers() {
+  const layers = [
+    { n: 7, size: 5, dur: 26, op: 0.35 },
+    { n: 5, size: 8, dur: 19, op: 0.5 },
+    { n: 3, size: 12, dur: 14, op: 0.7 },
+  ];
+  return (
+    <div className="hd-snow" aria-hidden>
+      {layers.map((L, li) =>
+        Array.from({ length: L.n }, (_, i) => (
+          <i
+            key={`${li}-${i}`}
+            className={`hd-flake hd-l${li}`}
+            style={{ left: `${(i * 53 + li * 17) % 100}%`, width: L.size, height: L.size, opacity: L.op, animationDuration: `${L.dur + (i % 3) * 3}s`, animationDelay: `${-((i * 7.3 + li * 3.1) % L.dur)}s` }}
+          />
+        )),
+      )}
+    </div>
+  );
+}
+
+/** Boneco de neve no estilo do jogo (contorno escuro), de gorro e segurando 3 cartas em leque. */
+function Snowman() {
+  const ink = '#1a1410';
+  // pedido 137: maior, afundado num monte de neve com sombra; traço grosso como os avatares; leque de 3 cartas claro
+  const cards: [string, string, string][] = [['A', '♣', ink], ['7', '♥', '#c8202f'], ['3', '♠', ink]];
+  return (
+    <svg className="hd-snowman" viewBox="0 0 120 130" aria-hidden>
+      <defs>
+        <radialGradient id="hdBody" cx="38%" cy="32%" r="75%">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="0.7" stopColor="#eef4fc" />
+          <stop offset="1" stopColor="#c9d8ec" />
+        </radialGradient>
+        <linearGradient id="hdMound" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="1" stopColor="#d7e3f3" />
+        </linearGradient>
+      </defs>
+      {/* sombra no chão */}
+      <ellipse cx="64" cy="124" rx="50" ry="5.5" fill="rgba(20,40,80,.32)" />
+      {/* braço esquerdo (galho) segurando o leque */}
+      <path d="M50 80 L30 70 M36 73 L33 64" stroke="#5a3a1e" strokeWidth="3.4" strokeLinecap="round" fill="none" />
+      {/* corpo */}
+      <circle cx="66" cy="94" r="27" fill="url(#hdBody)" stroke={ink} strokeWidth="3.2" />
+      <circle cx="66" cy="54" r="19" fill="url(#hdBody)" stroke={ink} strokeWidth="3.2" />
+      <circle cx="66" cy="84" r="2.6" fill={ink} />
+      <circle cx="66" cy="96" r="2.6" fill={ink} />
+      {/* rosto */}
+      <ellipse cx="59.5" cy="52" rx="2.3" ry="2.8" fill={ink} />
+      <ellipse cx="72.5" cy="52" rx="2.3" ry="2.8" fill={ink} />
+      <path d="M66 56.5 L80 59.5 L66 61 Z" fill="#f08a24" stroke={ink} strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M58 64 Q66 69 74 64" stroke={ink} strokeWidth="2.2" fill="none" strokeLinecap="round" />
+      <circle cx="56" cy="59" r="3" fill="#ff9aa8" opacity="0.55" />
+      <circle cx="76" cy="59" r="3" fill="#ff9aa8" opacity="0.55" />
+      {/* cachecol */}
+      <path d="M48 70 Q66 77 84 70 L84 76 Q66 83 48 76 Z" fill="#c8202f" stroke={ink} strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M76 77 L80 92 L73 92 L71 78 Z" fill="#c8202f" stroke={ink} strokeWidth="2" strokeLinejoin="round" />
+      {/* gorro de Papai Noel */}
+      <path d="M48 41 Q52 16 76 19 Q88 23 94 38 Q76 33 48 41 Z" fill="#d3222f" stroke={ink} strokeWidth="2.6" strokeLinejoin="round" />
+      <path d="M46 41 Q66 33 86 38 L86 45 Q66 39 46 47 Z" fill="#fff" stroke={ink} strokeWidth="2.3" strokeLinejoin="round" />
+      <circle cx="95" cy="39" r="5.5" fill="#fff" stroke={ink} strokeWidth="2.3" />
+      {/* braço direito */}
+      <path d="M90 82 L106 72 M101 75 L104 66" stroke="#5a3a1e" strokeWidth="3.4" strokeLinecap="round" fill="none" />
+      {/* leque de 3 cartas na mão esquerda */}
+      <g transform="translate(28 66)">
+        {cards.map(([r, su, col], i) => (
+          <g key={i} transform={`rotate(${(i - 1) * 20}) translate(-10 -34)`}>
+            <rect width="20" height="28" rx="2.6" fill="#fffaf0" stroke={ink} strokeWidth="1.8" />
+            <text x="3.2" y="8.6" fontSize="7.5" fontWeight="800" fill={col} fontFamily="system-ui, sans-serif">{r}</text>
+            <text x="10" y="21" textAnchor="middle" fontSize="12" fill={col}>{su}</text>
+          </g>
+        ))}
+      </g>
+      {/* monte de neve onde ele está afundado */}
+      <path d="M8 124 Q10 112 24 110 Q30 101 44 104 Q52 99 62 103 Q74 98 84 104 Q98 100 104 108 Q116 110 118 124 Z" fill="url(#hdMound)" stroke="#9fb6d4" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="M24 111 Q32 104 43 106 M62 104 Q73 100 83 105" stroke="#fff" strokeWidth="2" strokeLinecap="round" fill="none" opacity="0.9" />
+    </svg>
+  );
+}
+
+/** Neve acumulada no pé da tela: montes com volume em 3 camadas, contorno irregular e brilho. */
+function SnowGround() {
+  return (
+    <svg className="hd-ground" viewBox="0 0 390 56" preserveAspectRatio="none" aria-hidden>
+      <defs>
+        <linearGradient id="hdG1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#d9e5f4" /><stop offset="1" stopColor="#b9cbe3" /></linearGradient>
+        <linearGradient id="hdG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f1f6fd" /><stop offset="1" stopColor="#d3e0f1" /></linearGradient>
+        <linearGradient id="hdG3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#e6eef9" /></linearGradient>
+      </defs>
+      <path d="M0 22 Q18 10 40 16 Q62 4 92 14 Q118 8 140 17 Q170 6 204 15 Q232 9 258 18 Q290 5 322 14 Q352 8 372 16 Q384 12 390 14 L390 56 L0 56 Z" fill="url(#hdG1)" />
+      <path d="M0 32 Q24 20 52 28 Q78 18 108 27 Q136 22 160 30 Q190 16 226 27 Q252 21 280 29 Q312 18 344 27 Q370 22 390 26 L390 56 L0 56 Z" fill="url(#hdG2)" stroke="rgba(150,175,210,.6)" strokeWidth="1" />
+      <path d="M0 42 Q16 34 36 39 Q58 31 84 40 Q110 35 132 41 Q160 30 194 40 Q218 35 244 42 Q270 33 300 40 Q330 34 356 41 Q376 37 390 39 L390 56 L0 56 Z" fill="url(#hdG3)" stroke="rgba(160,185,220,.55)" strokeWidth="1" />
+      <path d="M58 32 Q70 30 80 33 M162 31 Q176 27 188 30 M282 30 Q296 27 306 30 M40 40 Q50 37 58 39 M200 39 Q212 36 222 39 M308 39 Q320 36 332 38" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" fill="none" opacity="0.95" />
+      {[[30, 47], [96, 50], [150, 46], [214, 51], [262, 47], [338, 50], [120, 37], [246, 36]].map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r="1.1" fill="#fff" opacity="0.9" />
+      ))}
+    </svg>
+  );
+}
+
+function Confetti({ colors, n, serpentina }: { colors: string[]; n: number; serpentina?: boolean }) {
+  return (
+    <div className="hd-confetti" aria-hidden>
+      {Array.from({ length: n }, (_, i) => (
+        <i key={i} className="hd-conf" style={{ left: `${(i * 37) % 100}%`, background: colors[i % colors.length], animationDuration: `${12 + (i % 4) * 3}s`, animationDelay: `${-((i * 2.9) % 14)}s` }} />
+      ))}
+      {serpentina &&
+        Array.from({ length: 4 }, (_, i) => (
+          <svg key={`s${i}`} className="hd-serp" viewBox="0 0 20 60" style={{ left: `${12 + i * 24}%`, animationDelay: `${-i * 4}s`, color: colors[(i + 1) % colors.length] }}>
+            <path d="M10 0 C18 8 2 14 10 22 C18 30 2 36 10 44 C18 52 2 56 10 60" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+          </svg>
+        ))}
+    </div>
+  );
+}
+
+function SoftFireworks() {
+  return (
+    <div className="hd-fw" aria-hidden>
+      {[0, 1, 2].map((i) => (
+        <span key={i} className="hd-burst" style={{ left: `${18 + i * 31}%`, top: `${14 + (i % 2) * 14}%`, animationDelay: `${i * 2.3}s` }}>
+          {Array.from({ length: 10 }, (_, k) => (
+            <i key={k} style={{ transform: `rotate(${k * 36}deg)` }} />
+          ))}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** Camada de fundo da home. `lite` (só para comparação): neve caindo + boneco. */
+export function HomeDecor({ kind, lite = false }: { kind: DecorKind; lite?: boolean }) {
+  if (kind === 'natal')
+    return (
+      <div className={`home-decor hd-natal ${lite ? 'hd-lite' : ''}`} aria-hidden>
+        <SnowLayers />
+        {!lite && <SnowGround />}
+        <div className="hd-snowman-wrap">
+          <Snowman />
+        </div>
+      </div>
+    );
+  if (kind === 'reveillon')
+    return (
+      <div className="home-decor hd-reveillon" aria-hidden>
+        <Confetti colors={['#ffd76a', '#f3c24a', '#fff1b8', '#e0a93a']} n={14} />
+        <SoftFireworks />
+      </div>
+    );
+  return (
+    <div className="home-decor hd-carnaval" aria-hidden>
+      <Confetti colors={['#ff4f8b', '#ffd23f', '#3bceac', '#7b61ff', '#ff8c42']} n={16} serpentina />
+    </div>
+  );
+}

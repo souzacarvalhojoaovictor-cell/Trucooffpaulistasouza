@@ -26,6 +26,29 @@ export function GiftIcon({ size = 22 }: { size?: number }) {
   );
 }
 
+/** Pedido 145: presente da barra de cima — caixinha com laço, colorida no estilo do baú (sem emoji). */
+export function GiftArt({ size = 31 }: { size?: number }) {
+  const ink = '#2a1608';
+  return (
+    <svg className="gift-art" width={size} height={size} viewBox="0 0 40 40" aria-hidden>
+      <defs>
+        <linearGradient id="gaBox" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e2414f" /><stop offset="1" stopColor="#9c1726" /></linearGradient>
+        <linearGradient id="gaRib" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#f7df8a" /><stop offset="0.5" stopColor="#e0b34a" /><stop offset="1" stopColor="#b8862a" /></linearGradient>
+      </defs>
+      {/* laço */}
+      <path d="M20 13 C15 5 7 5 8.5 10.5 C9.6 14 15 13.6 20 13 Z" fill="url(#gaRib)" stroke={ink} strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M20 13 C25 5 33 5 31.5 10.5 C30.4 14 25 13.6 20 13 Z" fill="url(#gaRib)" stroke={ink} strokeWidth="1.6" strokeLinejoin="round" />
+      {/* caixa e tampa */}
+      <rect x="7" y="19" width="26" height="17" rx="2" fill="url(#gaBox)" stroke={ink} strokeWidth="1.8" />
+      <rect x="5" y="13" width="30" height="7" rx="2" fill="url(#gaBox)" stroke={ink} strokeWidth="1.8" />
+      {/* fita */}
+      <rect x="17.3" y="13" width="5.4" height="23" fill="url(#gaRib)" stroke={ink} strokeWidth="1.2" />
+      <path d="M8 15 H33" stroke="#ff9aa4" strokeWidth="1.2" strokeLinecap="round" opacity="0.7" />
+      <circle cx="20" cy="13" r="2.4" fill="#f7df8a" stroke={ink} strokeWidth="1.3" />
+    </svg>
+  );
+}
+
 export function GiftStrip({ count, onClick, replays = 0 }: { count: number; onClick: () => void; replays?: number }) {
   // pedido 123: só aparece com presente para resgatar (o histórico fica no perfil)
   void replays;

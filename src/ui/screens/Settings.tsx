@@ -156,7 +156,18 @@ export function SettingsScreen({ save, update, onBack, flash, onReset, syncNow, 
           )}
         </Modal>
       )}
-      <p className="small muted center app-version">Versão {APP_VERSION}</p>
+      <p
+        className="small muted center app-version"
+        onClick={() => {
+          // pedido 142: 5 toques na versão ligam/desligam o diagnóstico de fundo (html vermelho, body azul)
+          const w = window as { __vTaps?: number[] };
+          const now = Date.now();
+          w.__vTaps = [...(w.__vTaps ?? []).filter((t) => now - t < 2500), now];
+          if (w.__vTaps.length >= 5) { w.__vTaps = []; void import('../viewportFix').then((m) => m.toggleDiag()); }
+        }}
+      >
+        Versão {APP_VERSION}
+      </p>
     </div>
   );
 }

@@ -89,7 +89,7 @@ export function SignalChip({ type, size = 26, count = 1 }: { type: SignalType; s
 }
 
 /** Pedido 119: sinal na mesa = só o símbolo dentro da bolinha (sem a carta em volta). */
-const GLYPH: Record<SignalType, string> = { ouros: '♦', espadas: '♠', copas: '♥', zap: '♣', A: 'A', '2': '2', '3': '3', nada: '' };
+const GLYPH: Record<SignalType, string> = { ouros: '', espadas: '', copas: '', zap: '', A: 'A', '2': '2', '3': '3', nada: '' };
 export function SignalGlyph({ type }: { type: SignalType }) {
   if (type === 'nada')
     return (
@@ -98,6 +98,18 @@ export function SignalGlyph({ type }: { type: SignalType }) {
       </svg>
     );
   const red = type === 'ouros' || type === 'copas';
-  const suit = type in SUIT_OF;
-  return <b className={`sig-glyph ${suit ? 'sg-suit' : 'sg-rank'} ${red ? 'sg-red' : ''}`} aria-label={SIGNAL_NAME[type]}>{GLYPH[type]}</b>;
+  const su = SUIT_OF[type];
+  // pedido 145: naipes desenhados no estilo do jogo (nada de emoji), todos do mesmo tamanho; A/2/3 centralizados e do mesmo tamanho visual
+  if (su)
+    return (
+      <svg className="sig-glyph sg-suit" viewBox="-50 -50 100 100" width="17" height="17" aria-label={SIGNAL_NAME[type]}>
+        {su === 'p' && <circle cx="0" cy="2" r="16" fill="#1b1b22" />}
+        <SuitShape suit={su} />
+      </svg>
+    );
+  return (
+    <svg className={`sig-glyph sg-rank ${red ? 'sg-red' : ''}`} viewBox="0 0 20 20" width="17" height="17" aria-label={SIGNAL_NAME[type]}>
+      <text x="10" y="10.6" textAnchor="middle" dominantBaseline="central" fontSize="19" fontWeight="700" fill="#1b1b22" fontFamily="Oswald, 'Arial Narrow', sans-serif">{GLYPH[type]}</text>
+    </svg>
+  );
 }

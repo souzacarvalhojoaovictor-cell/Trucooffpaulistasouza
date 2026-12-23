@@ -585,8 +585,11 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   /** Ranqueado: selo da divisão ao lado do nome (bots com pontuação parecida). */
   const rankPts = setup.ranked ? rankedState(save).points : null;
   const myVote = view.votes.find((v) => v.seat === me);
-  /** "Decide você": a decisão vai para a cabeça do bot (mesmas regras de bom senso). */
+  /** "Deixa com [parceiro]": a decisão vai para a cabeça do bot parceiro (mesmas regras de bom senso). */
   const teamDecide = showDecideForMe(n);
+  // pedido 150: o botão passa a decisão para o parceiro ("Deixa com Vanessa"); com 2 parceiros, "Deixa com o time"
+  const mates = players.filter((p) => p.seat !== me && teamOf(p.seat) === view.team);
+  const leaveTo = mates.length === 1 ? `Deixa com ${mates[0].name.split(' ')[0]}` : 'Deixa com o time';
   const decideForMe = () => {
     if (!teamDecide) return;
     const a = autoDecision(view);
@@ -915,7 +918,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                 top: y,
                 width: lay.cardW,
                 // pedido 75: enquanto a animação da manilha roda, a carta fica por cima de avatares e placar
-                zIndex: mfx ? 62 + i : 10 + i,
+                zIndex: mfx ? 72 + i : 66 + i, // pedido 145: nunca por baixo das mãos (cadeira com balão fica em 64)
                 ['--from-x' as string]: `${(pp.x / 100) * feltSize.w - x}px`,
                 ['--from-y' as string]: `${(pp.y / 100) * feltSize.h - y}px`,
               }}
@@ -980,6 +983,20 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               ))}
             </div>
           </div>
+          {/* pedido 148: "Ordenar" e "Mostrar a mão" dividem o mesmo lugar, à direita da plaquinha (nunca os dois juntos) */}
+          {ui.revealWindow ? (
+            !bannerOn && (
+              <button className="btn reveal-btn" onClick={() => ctrl.revealHand()}>
+                <Eye size={16} weight="bold" /> Mostrar a mão
+              </button>
+            )
+          ) : (
+            canSort && !save.settings.autoSortHand && (
+              <button className="btn sort-btn" disabled={sorted} onClick={sortHand} aria-label="Ordenar">
+                <SortAscending size={16} weight="bold" /> Ordenar
+              </button>
+            )
+          )}
           {/* avisos ficam nesta faixa, fora da mesa, para não cobrir as cartas jogadas */}
           {ui.notice ? (
             <span key={ui.notice} className="table-toast online-notice">
@@ -992,11 +1009,6 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           ) : view.ferro && !dealing ? (
             <span className="ferro-tag">MÃO DE FERRO</span>
           ) : null}
-          {ui.revealWindow && !bannerOn && (
-            <button className="btn reveal-btn" onClick={() => ctrl.revealHand()}>
-              <Eye size={16} weight="bold" /> Mostrar a mão
-            </button>
-          )}
           {setup.stake !== null && !ui.toast && !ui.revealWindow && (
             <span className="stake-chip" title={`Aposta de ${setup.stake} moedas, nível ${LEVEL_LABEL[setup.level]}`}>
               <ChipIcon size={14} /> {setup.stake} · {LEVEL_LABEL[setup.level]}
@@ -1009,11 +1021,6 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           ) : teach && myTurn ? (
             <span className="your-turn">{selected !== null ? 'Toque de novo para jogar' : 'Sua vez: toque numa carta'}</span>
           ) : null}
-          {canSort && !save.settings.autoSortHand && !ui.toast && !ui.revealWindow && (
-            <button className="btn sort-btn" disabled={sorted} onClick={sortHand} aria-label="Ordenar">
-              <SortAscending size={16} weight="bold" /> Ordenar
-            </button>
-          )}
         </div>
         <div ref={handRef} className={`hand ${view.hand.length > 3 ? "four" : ""} ${myTurn ? 'active' : ''} ${cover ? 'covering' : ''}`}>
           {handOrder.map((i) => {
@@ -1147,7 +1154,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             )}
             <button className="btn vote auto" onClick={decideForMe}>
               <MagicWand size={18} weight="duotone" />
-              Decide você
+              {leaveTo}
             </button>
           </div>
         </div>
@@ -1216,7 +1223,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           {/* pedido 54: no 1x1 não há votação nem "Decide você" */}
           {teamDecide && (
             <button className="btn decide-auto" onClick={decideForMe}>
-              <MagicWand size={18} weight="duotone" /> Decide você
+              <MagicWand size={18} weight="duotone" /> {leaveTo}
             </button>
           )}
         </Modal>
@@ -1268,7 +1275,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           {teamDecide && (
             <div className="modal-actions">
               <button className="btn decide-auto" onClick={decideForMe}>
-                <MagicWand size={18} weight="duotone" /> Decide você
+                <MagicWand size={18} weight="duotone" /> {leaveTo}
               </button>
             </div>
           )}
