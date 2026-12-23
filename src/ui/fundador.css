@@ -1682,3 +1682,6 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 @keyframes nfw-fill { to { fill-opacity: 1; stroke-opacity: 0.35; } }
 .nm-fund .nf-swash.drawing path { stroke-dasharray: 1 3; stroke-dashoffset: 1; opacity: 0; animation: nfw-swash 0.55s ease-in-out var(--sw-delay, 1s) forwards; }
 @keyframes nfw-swash { 0% { opacity: 1; } to { opacity: 1; stroke-dashoffset: 0; } }
+/* pedido 111: floreio com a largura do nome (caixa própria, sem contar o lacre) */
+.nm-fund .nf-word { position: relative; display: inline-block; }
+.nm-fund .nf-word .nf-swash { left: -0.08em; right: auto; width: calc(100% + 0.12em); }

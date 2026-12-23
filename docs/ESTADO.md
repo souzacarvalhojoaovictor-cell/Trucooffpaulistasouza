@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Versão no ar: **v1.41.3** (main). Site: GitHub Pages do repositório.
+Versão no ar: **v1.42.0** (main). Site: GitHub Pages do repositório.
 
 ## Prioridades (pedidos 89–95, nesta ordem)
 0. **Kit Fundador (pedidos 102/103):** abertura única da constelação ANTES da 1ª distribuição (v1.38.3:
@@ -14,7 +14,7 @@ Versão no ar: **v1.41.3** (main). Site: GitHub Pages do repositório.
    Pedido 111 (v1.41.2): sai `showBotKits` (campo fica no save, sem uso); bots com itens por `levelRarities` (nível) e
    `lobbyRarities` (aposta), até mítico, nunca isSecret; nome da PD na plaquinha corrigido (regra antiga em dama.css
    trocava o background-image). 111.4: login sempre no localStorage (sai o "Manter conectado"), Auth com IndexedDB +
-   authStateReady; sync sem conexão não desloga (só conta trocada). Item 3 (escrita letra por letra, opentype.js, `src/ui/inkWrite.tsx`) no ramo `pedido-111-escrita`, aguardando aprovação da folha.
+   authStateReady; sync sem conexão não desloga (só conta trocada). Item 3 (escrita letra por letra, opentype.js, `src/ui/inkWrite.tsx`) publicado na v1.42.0 (floreio em `.nf-word`, largura do nome); bots sem míticos de conquista (`conquestMythic`).
    111.5/6 (v1.41.3): `ItemSheet` (perfil de amigo, itens clicáveis), `state/equip.ts` (applyEquip, howToGet); coleção já abria prévia de bloqueado, ganhou selo "Bloqueado".
    Pedido 110 (v1.41.1): exclusivos de OUTROS jogadores aparecem como equipados (saiu `stripDama`; o online manda
    back/front/suits/table no look; manilha com kit de outro usa o baralho dele). Ocultar exclusivos vale só para

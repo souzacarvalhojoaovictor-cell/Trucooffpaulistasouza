@@ -60,10 +60,13 @@ function drawRarity(stake: number | null, rng: Rng, level?: Level): Rarity {
 }
 
 /** Item de uma categoria na raridade pedida (ou na mais próxima abaixo, se não houver). */
+/** Mítico que é prêmio de conquista (Invicto, Grito do Rei…): só com quem conquistou. */
+const conquestMythic = (it: ShopItem) => it.rarity === 'mitico' && !!it.from && !it.journey;
+
 function pickOf(kind: ShopItem['kind'], rarity: Rarity, rng: Rng, avoid: Set<string> = new Set(), ok: (it: ShopItem) => boolean = () => true): ShopItem | undefined {
-  // pedido 111: até mítico (prêmios de conquista/Jornada valem); NUNCA os exclusivos Fundador e Primeira Dama
+  // pedido 111: até mítico (de loja/coleção e da Jornada); NUNCA míticos de conquista nem Fundador/Primeira Dama
   for (let i = ALL_RARITIES.indexOf(rarity); i >= 0; i--) {
-    const pool = itemsOf(kind).filter((it) => it.rarity === ALL_RARITIES[i] && !avoid.has(it.avatar ?? it.id) && !isSecret(it) && ok(it));
+    const pool = itemsOf(kind).filter((it) => it.rarity === ALL_RARITIES[i] && !avoid.has(it.avatar ?? it.id) && !isSecret(it) && !conquestMythic(it) && ok(it));
     if (pool.length) return pool[Math.floor(rng() * pool.length)];
   }
   return undefined;

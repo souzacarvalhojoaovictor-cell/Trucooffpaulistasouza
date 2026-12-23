@@ -30,3 +30,9 @@ Mensagem seguinte (mesmo pedido):
 6. Coleção: confirme pelo código (eu tenho todos os itens e não consigo testar) se itens que a pessoa NÃO tem também abrem a prévia ao tocar. Se não abrem, fazer abrir, com "Bloqueado" + como conseguir no lugar do Equipar. Me diga o que encontrou.
 
 Itens 5 e 6: pode publicar.
+
+---
+Mensagem seguinte (mesmo pedido):
+
+1. Escrita do nome do Fundador: aprovada. Ajuste: o sublinhado floreado deve acompanhar a largura de cada nome (em "Souza" ficou certo, em "Fundador" ficou curto). Depois pode publicar.
+2. Bots: tirar os míticos que são prêmio de conquista (Invicto, Grito do Rei etc.); esses ficam só com quem conquistou. Bots fortes podem usar os míticos de loja/Jornada. Pode publicar.

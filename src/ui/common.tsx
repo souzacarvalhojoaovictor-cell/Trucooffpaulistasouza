@@ -167,20 +167,27 @@ export function PlayerName({ name, fx }: { name: string; fx?: string }) {
   // senão o fundo da pílula apaga o gradiente e o texto transparente some
   return (
     <span className={`pname ${fx === 'name:fundador' ? 'nm-fund' : ''}`} title={name}>
-      <span className={`pname-text ${key} ${mythic ? 'nfx-mythic' : ''} ${ink.glyphs ? 'nf-writing' : ''}`}>{ink.glyphs ? <InkGlyphs g={ink.glyphs} /> : name}</span>
+      {fx === 'name:fundador' ? (
+        // pedido 111: o floreio fica dentro da caixa do nome, com a largura de cada nome
+        <span className="nf-word">
+          <span className={`pname-text ${key} ${mythic ? 'nfx-mythic' : ''} ${ink.glyphs ? 'nf-writing' : ''}`}>{ink.glyphs ? <InkGlyphs g={ink.glyphs} /> : name}</span>
+            <svg className={`nf-swash ${ink.glyphs ? 'drawing' : ''}`} style={{ ['--sw-delay' as string]: `${ink.swashDelay}s` } as CSSProperties} viewBox="0 0 160 16" preserveAspectRatio="none" aria-hidden>
+              <path pathLength={1} d="M3 9 C24 3 52 13 82 8 C104 4 128 2 156 7 C140 6 126 10 112 13 C126 12 140 11 150 12" fill="none" stroke="url(#nf-gold)" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+              <defs>
+                <linearGradient id="nf-gold" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stopColor="#b8862e" />
+                  <stop offset="0.5" stopColor="#fff2c0" />
+                  <stop offset="1" stopColor="#d1aa55" />
+                </linearGradient>
+              </defs>
+            </svg>
+        </span>
+      ) : (
+        <span className={`pname-text ${key} ${mythic ? 'nfx-mythic' : ''} ${ink.glyphs ? 'nf-writing' : ''}`}>{ink.glyphs ? <InkGlyphs g={ink.glyphs} /> : name}</span>
+      )}
       {/* pedidos 108–109: Tinta de Ata — assinatura à pena (sublinhado floreado) + lacre novo ao lado */}
       {fx === 'name:fundador' && (
         <>
-          <svg className={`nf-swash ${ink.glyphs ? 'drawing' : ''}`} style={{ ['--sw-delay' as string]: `${ink.swashDelay}s` } as CSSProperties} viewBox="0 0 160 16" preserveAspectRatio="none" aria-hidden>
-            <path pathLength={1} d="M3 9 C24 3 52 13 82 8 C104 4 128 2 156 7 C140 6 126 10 112 13 C126 12 140 11 150 12" fill="none" stroke="url(#nf-gold)" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-            <defs>
-              <linearGradient id="nf-gold" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stopColor="#b8862e" />
-                <stop offset="0.5" stopColor="#fff2c0" />
-                <stop offset="1" stopColor="#d1aa55" />
-              </linearGradient>
-            </defs>
-          </svg>
           <WaxSeal size={30} className="nf-seal s" />
           <WaxSeal size={64} className="nf-seal l" />
         </>

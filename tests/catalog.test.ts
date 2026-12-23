@@ -225,7 +225,7 @@ describe('pedido 111: itens dos bots', () => {
         const l = botCosmetics(null, makeRng(i + 1), new Set(), 'u', lvl);
         for (const id of [l.frame, l.nameFx, l.kit, l.back ?? '', l.shout ?? '']) {
           const it = itemById(id);
-          if (it) { expect(isSecret(it)).toBe(false); out.push(it.rarity); }
+          if (it) { expect(isSecret(it)).toBe(false); if (it.rarity === 'mitico') expect(!!it.from && !it.journey).toBe(false); out.push(it.rarity); }
         }
       }
       return out;
