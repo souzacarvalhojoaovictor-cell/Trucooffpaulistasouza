@@ -81,6 +81,8 @@ const teamOf = (s: Seat) => (s % 2) as TeamId;
 /** Modo agressivo (mesas de 500/1000 e Mundo 5): quanto cada decisão se solta. Exportado para a simulação calibrar. */
 // pedido 139: agressivo = pressão com blefe (testado na simulação); aceitar/pedir mais solto só perdia pontos
 export const AGG = { truco: 0, bluff: 1.8, accept: 0, raise: 0.03, press: 0.06 };
+/** Pedido 161: jogo em dupla — ajustes do Mestre no 2x2 (dois adversários: blefe rende menos). */
+export const DUO = { bluff: 1 };
 
 // ------------------------------------------------------------------ conhecimento
 
@@ -989,7 +991,7 @@ function wantsTruco(input: BotInput, p: number, rng: Rng): { yes: boolean; bluff
     thr = thr * (1 - cfg.equity) + Math.max(0.5, be + 0.06) * cfg.equity;
   }
   if (p >= thr) return { yes: true, bluff: false, reason: `Chance de ganhar ~${Math.round(p * 100)}%: peça ${nv === 3 ? 'truco' : 'aumento'}` };
-  let bluff = cfg.bluff * (params.aggressive ? AGG.bluff : 1) * (params.style?.bluff ?? 1);
+  let bluff = cfg.bluff * (params.aggressive ? AGG.bluff : 1) * (params.style?.bluff ?? 1) * (view.numPlayers > 2 ? DUO.bluff : 1);
   if (isTop(params.level) && input.profile && input.profile.trucoFaced > 3) {
     const runRate = input.profile.runs / input.profile.trucoFaced;
     bluff *= 0.5 + runRate * 1.5;

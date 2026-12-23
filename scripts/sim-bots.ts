@@ -6,7 +6,7 @@
  */
 import { fork } from 'node:child_process';
 import { cpus } from 'node:os';
-import { AGG, decide, handScore, LEVEL_CFG, openingSignals, type Level } from '../src/bots/ai';
+import { AGG, DUO, decide, handScore, LEVEL_CFG, openingSignals, type Level } from '../src/bots/ai';
 import { strength, type Card } from '../src/engine/cards';
 import { EMPTY_PROFILE, type Action, type OpponentProfile, type PlayerView } from '../src/engine/types';
 import { isManilha } from '../src/engine/cards';
@@ -44,6 +44,7 @@ const PAIRS: [Who, Who][] = [
 // experimentos: SIM_CFG='{"lenda":{"bluff":0.2}}' sobrescreve parâmetros dos níveis (só nesta simulação)
 if (process.env.SIM_CFG) for (const [lv, o] of Object.entries(JSON.parse(process.env.SIM_CFG))) Object.assign(LEVEL_CFG[lv as Level], o);
 if (process.env.SIM_AGG) Object.assign(AGG, JSON.parse(process.env.SIM_AGG));
+if (process.env.SIM_DUO) Object.assign(DUO, JSON.parse(process.env.SIM_DUO));
 const isRef = (w: Who): w is Ref => w === 'iniciante' || w === 'jogador';
 
 function refDecide(who: Ref, v: PlayerView, _rng: () => number): Action {
