@@ -353,12 +353,14 @@ export function App() {
   // ------------------------------------------------------------------ online (pedido 54.4)
   const [onlineBusy, setOnlineBusy] = useState(false);
   const onlineErr = (e: unknown) => flash(e instanceof RoomError ? e.message : 'Sem conexão com o servidor. Tente de novo.');
+  // pedido 173: regras escolhidas antes de criar a sala normal
+  const [roomMods, setRoomMods] = useState<string[]>([]);
   const createOnline = async (o: { mode: ModeKey; level: Level; aggressive: boolean; stake: number | null }, invite?: string) => {
     if (onlineBusy) return;
     setOnlineBusy(true);
     try {
       const db = await connectOnline();
-      const ses = await createRoom(db, onlineMe(saveRef.current), { ...o, kind: o.stake !== null ? 'apostado' : 'normal' });
+      const ses = await createRoom(db, onlineMe(saveRef.current), { ...o, kind: o.stake !== null ? 'apostado' : 'normal', mods: o.stake === null && !invite ? roomMods : [] });
       if (invite) await ses.invite(invite).catch(() => flash(`Não deu para convidar @${invite}; mande o código`));
       setScreen({ id: 'lobby', session: ses });
     } catch (e) {
@@ -1092,6 +1094,8 @@ export function App() {
             onBack={() => setScreen({ id: 'mode', apostado: screen.apostado })}
             onCreate={() => setScreen(screen.apostado ? { id: 'bet', mode: screen.mode, online: true } : { id: 'difficulty', mode: screen.mode, online: true })}
             onJoined={(ses) => setScreen({ id: 'lobby', session: ses })}
+            mods={roomMods}
+            onMods={setRoomMods}
           />
         );
       case 'lobby':

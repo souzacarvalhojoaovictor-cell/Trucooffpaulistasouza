@@ -177,6 +177,8 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `168-loja-valor-pago.md` | Loja: valor pago/origem no lugar de "Comprado"; histórico de compras |
 | `169-painel-dev-convite-conta.md` | Painel do Desenvolvedor (estatísticas, só souza) + convite para criar conta com baú |
 | `170-backup-diario.md` | Backup diário criptografado para repositório privado + restauração |
+| `171-recuperacao-conta.md` | Recuperação de conta: código, Esqueci minha senha via Actions, e-mail opcional |
+| `173-regras-sala-online.md` | Sala online: regras opcionais (modificadores da Jornada) |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 >>>>>>> origin/main
 

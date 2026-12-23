@@ -1274,3 +1274,18 @@
 .acct-invite .ai-main b { font-size: 13.5px; }
 .acct-invite .ai-main small { font-size: 11.5px; color: rgba(255, 244, 214, 0.72); }
 .acct-invite .ai-x { flex: none; width: 34px; background: none; border: 0; border-left: 1px solid rgba(214, 178, 94, 0.25); color: rgba(255, 244, 214, 0.6); font-size: 14px; cursor: pointer; }
+/* pedido 173: regras da sala online */
+.room-rules h3 { margin: 0 0 4px; }
+.rr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0 6px; max-height: 52vh; overflow-y: auto; }
+.rr-btn { display: flex; align-items: stretch; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.14); background: #2a2f2c; color: #b9bdb9; overflow: hidden; }
+.rr-btn .rr-main { flex: 1; display: flex; align-items: center; gap: 4px; padding: 9px 8px; background: none; border: 0; color: inherit; font: 700 12.5px/1.15 var(--sans, system-ui), sans-serif; text-align: left; cursor: pointer; min-width: 0; }
+.rr-btn .rr-i { flex: none; width: 30px; background: rgba(0, 0, 0, 0.18); border: 0; border-left: 1px solid rgba(255, 255, 255, 0.1); color: inherit; cursor: pointer; }
+.rr-btn.on { background: linear-gradient(180deg, #f3d98b, #d6b25e); border-color: #f3d98b; color: #241a05; }
+.rr-btn.on .rr-i { background: rgba(0, 0, 0, 0.08); border-left-color: rgba(0, 0, 0, 0.15); }
+.rr-btn.blocked { background: #4a1c1c; border-color: #8a3030; color: #f0a8a0; }
+.rr-btn.blocked .rr-main { cursor: not-allowed; }
+.rr-info { margin: 6px 0; padding: 8px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.25); font-size: 13px; line-height: 1.35; }
+.rr-note { margin: 6px 0; font-size: 13px; color: #ff9a8a; }
+.rules-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; border: 1px solid rgba(214, 178, 94, 0.55); background: rgba(10, 24, 16, 0.75); color: #f3d98b; font: 700 11px/1.4 var(--sans, system-ui), sans-serif; cursor: pointer; }
+.online-rules-btn { width: 100%; }
+.lobby-rules { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin-top: 6px; }

@@ -49,7 +49,9 @@ import { TableFx } from './themeArt';
 import { KitIcon } from './cardArt';
 import { ManilhaFx, manilhaFxFor, ZapScene, type ManilhaFxDef, type ManilhaSuit } from './manilhaFx';
 import { activeSetBonus } from '../state/themes';
-import { BOSSES, isSeries, levelById, matchRules, starText, withDrawn } from '../state/journey';
+import { BOSSES, isSeries, levelById, matchRules, starText, withDrawn, type ModifierId } from '../state/journey';
+import { roomMatchRules } from '../state/roomRules';
+import { RulesBadge } from './screens/RoomRules';
 import { matchTable, matchEntrance, matchBoard, exclusivesOf, sideTeam, FUNDADOR_TABLE, DAMA_TABLE } from '../state/damaShared';
 import { DAMA_INTRO_MS } from './damaBloom';
 
@@ -204,7 +206,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const [connErr, setConnErr] = useState<string | null>(null);
   useEffect(() => {
     const kit = save.equipped.kit;
-    const rules = jLevel ? matchRules(jLevel) : undefined;
+    // pedido 173: sala online normal com regras escolhidas pelo dono
+    const rules = jLevel ? matchRules(jLevel) : setup.online?.meta.mods?.length ? roomMatchRules(setup.online.meta.mods as ModifierId[]) : undefined;
     const boss = jLevel?.boss ? BOSSES[jLevel.boss] : undefined;
     const make = (online?: OnlineCfg) => new MatchController({
       mode: setup.mode,
@@ -685,6 +688,12 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           <ModifierBadges mods={jLevel.modifiers} compact />
         </div>
       )}
+      {/* pedido 173: regras da sala online (selo discreto; toque mostra as explicações) */}
+      {!jLevel && setup.online?.meta.mods?.length ? (
+        <div className="mod-strip online-rules">
+          <RulesBadge mods={setup.online.meta.mods} />
+        </div>
+      ) : null}
       <Scoreboard
         board={matchBoard(save.equipped.board, save.equipped.table, (ui?.players ?? []).map((p) => p.look))}
         us={view.scores[view.team]}
