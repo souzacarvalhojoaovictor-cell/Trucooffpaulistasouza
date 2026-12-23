@@ -140,6 +140,10 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `132-area-segura-colecao-cantos.md` | Fundo cobrindo a área segura do iPhone; folha de navegação da Coleção (grade x botão) e cantos menos arredondados |
 | `133-naipes-plaquinha.md` | Plaquinha dos naipes na ordem ♦ ♠ ♥ ♣ e com tamanhos iguais |
 | `136-inteligencia-bots.md` | Regra fixa (bot nunca rouba; deixar os de cima mais inteligentes) e inteligência por nível |
+| `137-colecao-a-natal.md` | Coleção opção A com ajustes (Manilhas, ícones, cabeçalho da categoria) e Natal na home refeito |
+| `138-iniciante-realista.md` | Jogador de referência Iniciante realista; Fácil "manso" só se preciso |
+| `139-quatro-niveis.md` | Mapa dos níveis e redução para 4 (Lenda vira jeito dos chefões; Mundo 5 Mestre agressivo) |
+| `140-pendencias.md` | Listar e retomar tudo que ficou parado, ramo por ramo |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.
