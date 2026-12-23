@@ -798,7 +798,7 @@ export function App() {
         // folha de comparação: ?decor=lite mostra só neve caindo + boneco
         const decorLite = typeof location !== 'undefined' && location.search.includes('decor=lite');
         return (
-          <div className={`screen menu menu-clean ${evPhase !== 'fora' ? `ev-${evPhase}` : ''} ${decor === 'natal' && !decorLite ? 'decor-natal-full' : ''}`}>
+          <div className={`screen menu menu-clean ${evPhase !== 'fora' ? `ev-${evPhase}` : ''} ${decor === 'natal' && !decorLite ? 'decor-natal-full' : ''} ${decor === 'natal' ? 'decor-natal' : ''}`}>
             <FloatingDecor />
             {/* pedido 135: decoração por evento (sem evento: home limpa) */}
             {decor && <HomeDecor kind={decor} lite={decorLite} />}

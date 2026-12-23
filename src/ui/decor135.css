@@ -42,3 +42,16 @@
 .screen.menu .menu-row4 .btn .dot-new, .screen.menu .menu-row4 .btn .chest-count, .screen.menu .menu-buttons .btn .dot-new, .screen.menu .menu-buttons .btn .chest-count { z-index: 3; }
 /* boneco um pouco maior na tela cheia */
 .hd-natal:not(.hd-lite) .hd-snowman-wrap { width: 122px; height: 132px; right: 0; }
+/* pedido 151: o bloco central fica centralizado entre a faixa do evento e o topo do boneco/neve do chão;
+   o boneco tem altura proporcional à tela e nunca fica coberto pelos botões */
+.screen.menu.decor-natal { --hd-sm: clamp(80px, calc(var(--app-h, 100vh) * 0.15), 132px); padding-bottom: calc(var(--hd-sm) + 22px + var(--safe-b, 0px)); }
+.hd-natal .hd-snowman-wrap, .hd-natal:not(.hd-lite) .hd-snowman-wrap { height: var(--hd-sm, 132px); width: calc(var(--hd-sm, 132px) * 0.92); }
+.screen.menu.decor-natal > .menu-panel { margin-top: auto; margin-bottom: auto; }
+@media (max-height: 720px) {
+  .screen.menu.decor-natal { --hd-sm: 76px; padding-bottom: calc(76px + 16px + var(--safe-b, 0px)); }
+  .screen.menu.decor-natal .menu-panel { padding-top: 4px; padding-bottom: 4px; }
+  .screen.menu.decor-natal .logo-wrap { transform: scale(0.74); margin: -16px 0 -22px; }
+  .screen.menu.decor-natal .logo-lights { margin-bottom: -4px; }
+  .screen.menu.decor-natal.decor-natal-full .menu-row4 { margin-top: 20px; }
+  .screen.menu.decor-natal .menu-row4 .btn { min-height: 56px; }
+}
