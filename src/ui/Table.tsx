@@ -26,7 +26,7 @@ import { isManilha, isZap, manilhaRank, manilhaRanks, strength, type Card } from
 import { sound } from '../audio/sound';
 import { DEFAULT_LADDER, nextValue, teamOf, valueName, type OpponentProfile, type Seat, type SignalType, type TrucoVote } from '../engine/types';
 import { isMythic, itemById, teamName } from '../state/catalog';
-import { BOSS_INTRO_MS, EPIC_INTRO_MS, MatchController, SIGNAL_LABEL, signalHandText, type MatchSummary, type OnlineCfg, type PlayerInfo, type UiState } from '../state/controller';
+import { BOSS_INTRO_MS, EPIC_INTRO_MS, MatchController, SIGNAL_LABEL, type MatchSummary, type OnlineCfg, type PlayerInfo, type UiState } from '../state/controller';
 import type { SaveData, Settings } from '../state/store';
 import { isComplete, missionDef } from '../state/missions';
 import type { GameSetup } from './App';
@@ -34,7 +34,7 @@ import { LEVEL_LABEL } from './App';
 import { CardBack, CardView } from './CardView';
 import { DozeEdges, TrucoBanner } from './TrucoBanner';
 import { Scoreboard } from './Scoreboard';
-import { SignalChip, SignalIcon } from './SignalIcon';
+import { SignalChip, SignalGlyph, SignalIcon } from './SignalIcon';
 import { tableLayout } from './tableLayout';
 import { SKY_INTRO_MS } from './fundadorSky';
 
@@ -123,6 +123,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   // pedido 114: histórico de sinais — cada sinal fica ~5 s (some do mais antigo para o mais novo);
   // tocar no avatar mostra de novo os sinais da mão daquele jogador
   const sigSeen = useRef(new Map<string, number>());
+  // atraso da animação fixado na 1ª vez que a bolinha aparece (mudar a cada render adiantaria o fade)
+  const sigDelay = useRef(new Map<string, number>());
   const [sigReplay, setSigReplay] = useState<Partial<Record<Seat, number>>>({});
   const [, setSigTick] = useState(0);
   const sigActive = !!ui?.view.signals.some((x) => x.handNo === ui.view.handNo);
@@ -359,6 +361,9 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     return hs.length ? (
       <span className="tv-sigs" aria-label={`Sinais: ${hs.length}`}>
         {hs.map((x, i) => <SignalIcon key={i} type={x.type} size={14} />)}
+      </span>
+    ) : null;
+  };
   const SIG_MS = 5000;
   const sigItems = (seat: Seat) => {
     const now = Date.now();
@@ -379,8 +384,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     return items.length > 0 ? (
       <span className={`sig-history ${cls}`} aria-label={`Sinais desta mão: ${items.length}`}>
         {items.map((x) => (
-          <span key={x.key} className="sig-h-item" style={{ animationDelay: `${-x.age}ms` } as CSSProperties}>
-            <SignalIcon type={x.s.type} size={14} />
+          <span key={x.key} className="sig-h-item" style={{ animationDelay: `${sigDelay.current.get(x.key) ?? (sigDelay.current.set(x.key, -x.age), -x.age)}ms` } as CSSProperties}>
+            <SignalGlyph type={x.s.type} />
           </span>
         ))}
       </span>
@@ -675,6 +680,14 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       {/* mesa */}
       <div ref={feltRef} className={`felt ${feltShake ? `mfx-shake-${feltShake}` : ''} ${tableItem?.fx ?? ''} ${lay.compact ? 'compact' : ''}`}>
         <div className="felt-light" aria-hidden />
+        {/* pedido 119: meus sinais dentro do feltro, logo acima da borda de baixo (não cobrem moldura nem plaquinha) */}
+        {sigHistory(me, 'sh-me')}
+        {/* pedido 119: legenda discreta da ordem das manilhas (Configurações) */}
+        {save.settings.showManilhaOrder && (
+          <div className="manilha-order" aria-label="Ordem das manilhas: ouros, espadas, copas, zap">
+            <span className="mo-s mo-d">♦</span><i>&lt;</i><span className="mo-s">♠</span><i>&lt;</i><span className="mo-s mo-h">♥</span><i>&lt;</i><span className="mo-s">♣</span>
+          </div>
+        )}
         <TableFx fx={tableItem?.fx} skyLead={skyIntro !== 'off' && !reduced ? skyLead : undefined} />
         {matchFx === 'dama' && tableItem?.fx !== 'tb-dama' && <DamaPetalRain />}
         {matchFx === 'fundador' && tableItem?.fx !== 'tb-dama' && <FundadorEntrance />}
@@ -728,7 +741,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               {/* pedido 114: cresce para o lado livre (em cima: à direita; laterais: acima) */}
               {sigHistory(p.seat, `sh-${side}`)}
               <div className="bubble-stack">
-                {bubblesFor(p.seat).map((b) => (
+                {bubblesFor(p.seat).filter((b) => !b.sig).map((b) => (
                   <div key={b.id} className={`bubble ${b.kind}`}>
                     {b.sig ? (
                       <>
@@ -775,10 +788,9 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                       {/* histórico agrupado: o mesmo sinal repetido aparece como quantidade (A ×2) */}
                       <span className="sig-row">
                         {[...new Set(view.signals.filter((s) => s.seat === p.seat).map((s) => s.type))].map((t) => (
-                          <SignalChip key={t} type={t} size={22} count={view.signals.filter((s) => s.seat === p.seat && s.type === t).length} />
+                          <SignalIcon key={t} type={t} size={22} />
                         ))}
                       </span>
-                      {view.signals.some((s) => s.seat === p.seat) && <span className="small sig-text">{signalHandText(view.signals.filter((s) => s.seat === p.seat).map((s) => s.type))}</span>}
                     </>
                   )}
                 </div>
@@ -942,14 +954,13 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               {view.dealer === me && <span className="dealer-chip">Pé</span>}
             </span>
             <span className="team-plate us">
-              {sigHistory(me, 'sh-me')}
               <FitText min={7} className="plate-name"><PlayerName name={players[me].name} fx={save.equipped.nameFx} /></FitText>
               {rankPts !== null && <RankBadge points={rankPts} size={16} />}
               <TitleBadge id={save.equipped.title} small />
             </span>
             {voteChip(me)}
             <div className="bubble-stack mine">
-              {bubblesFor(me).map((b) => (
+              {bubblesFor(me).filter((b) => !b.sig).map((b) => (
                 <div key={b.id} className={`bubble ${b.kind}`}>
                   {b.sig ? <SignalChip type={b.sig} size={26} count={b.sigCount} /> : b.text}
                 </div>

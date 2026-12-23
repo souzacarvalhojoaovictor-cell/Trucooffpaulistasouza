@@ -1747,3 +1747,34 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 @keyframes sig-h-life { 0% { opacity: 0; transform: scale(0.6); } 5% { opacity: 1; transform: scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
 .reduced-fx .sig-h-item { animation-name: sig-h-life-r; }
 @keyframes sig-h-life-r { 0%, 90% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ================================================================ pedido 119: sinais na mesa = só a bolinha com o símbolo
+   (o nome do sinal aparece só na aba de Sinais). A bolinha é o próprio histórico: empilha na horizontal e some em ~5 s. */
+.sig-history { gap: 3px; padding: 0; background: none; border-radius: 0; }
+.sig-h-item {
+  width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, #fffaf0, #efe2c4 70%, #cdb88a);
+  border: 1.5px solid #c9a04a; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+.sig-h-item .sig-ico { width: 18px; height: 18px; }
+/* a minha pilha fica dentro do feltro, acima da borda de baixo, dentro da área livre (não cobre a moldura nem o "FUNDADO EM 2026") */
+.felt > .sig-history.sh-me { position: absolute; z-index: 6; top: auto; bottom: 8px; left: 50%; transform: translateX(-50%); margin: 0; }
+.felt.tb-fundador > .sig-history.sh-me { bottom: 26px; }
+
+/* legenda da ordem das manilhas: canto livre de cima à esquerda do feltro */
+.manilha-order {
+  position: absolute; top: 10px; left: 12px; z-index: 3; pointer-events: none;
+  display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 10px;
+  font: 600 12px/1 system-ui, sans-serif; color: rgba(255, 248, 230, 0.8);
+  background: rgba(0, 0, 0, 0.32); border: 1px solid rgba(255, 230, 170, 0.18);
+}
+.manilha-order i { font-style: normal; opacity: 0.55; font-size: 10px; }
+.manilha-order .mo-d, .manilha-order .mo-h { color: #ff8f8f; }
+.felt.tb-fundador .manilha-order { top: 28px; left: 30px; }
+.felt.tb-dama .manilha-order { top: 100px; left: 14px; }
+.felt.compact .manilha-order { font-size: 11px; padding: 1px 5px; }
+.sig-h-item .sig-glyph { display: block; color: #1b1b22; line-height: 1; font-style: normal; }
+.sig-h-item .sg-suit { font: 400 20px/1 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'DejaVu Sans', sans-serif; margin-top: -1px; }
+.sig-h-item .sg-rank { font: 800 17px/1 Georgia, 'Times New Roman', serif; }
+.sig-h-item .sg-red { color: #c4162a; }
+.sig-h-item .sg-nada { color: #3a2a12; }

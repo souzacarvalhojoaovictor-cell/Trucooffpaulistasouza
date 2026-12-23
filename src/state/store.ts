@@ -41,6 +41,8 @@ export interface Settings {
   /** Manilhas jogadas por bots aparecem com o kit deles. */
   /** Pedido 111: sem uso (a opção saiu; kits dos bots sempre aparecem). Mantido para não mexer nos saves. */
   showBotKits: boolean;
+  /** Pedido 119: legenda da ordem das manilhas no canto da mesa (padrão desligada). */
+  showManilhaOrder: boolean;
   hints: boolean;
   /** Ordena a mão da mais fraca para a mais forte ao receber as cartas. */
   autoSortHand: boolean;
@@ -181,6 +183,7 @@ export const DEFAULT_SETTINGS: Settings = {
   reducedEffects: false,
   highlightManilhas: true,
   showBotKits: true,
+  showManilhaOrder: false,
   hints: false,
   autoSortHand: false,
   turnTimer: 12,
