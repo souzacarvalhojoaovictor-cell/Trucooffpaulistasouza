@@ -268,8 +268,11 @@ export function connectOnline(): Promise<OnlineDb> {
 
 async function firebaseDb(): Promise<OnlineDb> {
   const [{ initializeApp, getApps }, auth, d] = await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/database')]);
-  const app = getApps()[0] ?? initializeApp(firebaseConfig);
+  // pedido 152: só o app padrão. Antes pegava o primeiro app aberto, que podia ser o da conta ("social"),
+  // e o login anônimo das salas substituía o login da conta neste aparelho (amigos e duelos sumiam).
+  const app = getApps().find((x) => x.name === '[DEFAULT]') ?? initializeApp(firebaseConfig);
   const a = auth.getAuth(app);
+  if (typeof a.authStateReady === 'function') await a.authStateReady();
   const cred = a.currentUser ? { user: a.currentUser } : await auth.signInAnonymously(a);
   const db = d.getDatabase(app);
   const r = (p: string) => d.ref(db, p);
