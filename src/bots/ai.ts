@@ -73,11 +73,14 @@ export const LEVEL_CFG: Record<Level, LevelCfg> = {
   facil: { sims: 0, forget: 0.35, err: 0.25, bluff: 0.02, credibility: 1, infer: 0, useSignals: 0.5, trucoThr: 0.8, acceptMargin: 0.15, raiseThr: 0.9 },
   medio: { sims: 50, forget: 0, err: 0.1, bluff: 0.05, credibility: 0.6, infer: 0.4, useSignals: 1, trucoThr: 0.7, acceptMargin: 0.08, raiseThr: 0.82 },
   dificil: { sims: 300, forget: 0, err: 0.03, bluff: 0.1, credibility: 0.3, infer: 0.7, useSignals: 1, trucoThr: 0.66, acceptMargin: 0.04, raiseThr: 0.78 },
-  mestre: { sims: 1000, forget: 0, err: 0.005, bluff: 0.13, credibility: 0.3, infer: 0.85, useSignals: 1, trucoThr: 0.63, acceptMargin: 0.02, raiseThr: 0.75 },
-  // LENDA (Mundo 5): nenhum erro proposital, leitura de jogo no máximo, mais simulações
+  // pedido 139: blefe calculado mais alto (com o filtro de quem corre muito do perfil), sem mudar os outros níveis
+  mestre: { sims: 1000, forget: 0, err: 0.005, bluff: 0.2, credibility: 0.3, infer: 0.85, useSignals: 1, trucoThr: 0.63, acceptMargin: 0.02, raiseThr: 0.75 },
 };
 
 const teamOf = (s: Seat) => (s % 2) as TeamId;
+/** Modo agressivo (mesas de 500/1000 e Mundo 5): quanto cada decisão se solta. Exportado para a simulação calibrar. */
+// pedido 139: agressivo = pressão com blefe (testado na simulação); aceitar/pedir mais solto só perdia pontos
+export const AGG = { truco: 0, bluff: 1.8, accept: 0, raise: 0.03, press: 0.06 };
 
 // ------------------------------------------------------------------ conhecimento
 
@@ -968,7 +971,7 @@ function wantsTruco(input: BotInput, p: number, rng: Rng): { yes: boolean; bluff
   // pedido 84: mão garantida na mesa → aumenta (Médio para cima sempre; o Fácil às vezes se distrai)
   if (certainHand(view) === 'win' && rule !== 'hold' && (params.level !== 'facil' || rng() < 0.65)) return { yes: true, bluff: false, reason: 'Mão garantida: aumenta' };
   let thr = cfg.trucoThr + (nv > 3 ? 0.04 * (nv / 3) : 0);
-  if (params.aggressive) thr -= 0.05;
+  if (params.aggressive) thr -= AGG.truco;
   if (params.style) thr += params.style.truco;
   if (partnerSaid(view, ['nada'])) thr += 0.08;
   const my = view.scores[view.team];
@@ -986,7 +989,7 @@ function wantsTruco(input: BotInput, p: number, rng: Rng): { yes: boolean; bluff
     thr = thr * (1 - cfg.equity) + Math.max(0.5, be + 0.06) * cfg.equity;
   }
   if (p >= thr) return { yes: true, bluff: false, reason: `Chance de ganhar ~${Math.round(p * 100)}%: peça ${nv === 3 ? 'truco' : 'aumento'}` };
-  let bluff = cfg.bluff * (params.aggressive ? 1.6 : 1) * (params.style?.bluff ?? 1);
+  let bluff = cfg.bluff * (params.aggressive ? AGG.bluff : 1) * (params.style?.bluff ?? 1);
   if (isTop(params.level) && input.profile && input.profile.trucoFaced > 3) {
     const runRate = input.profile.runs / input.profile.trucoFaced;
     bluff *= 0.5 + runRate * 1.5;
@@ -1045,18 +1048,18 @@ function respondTruco(input: BotInput, p: number, rng: Rng): { action: Action; r
     return { action: { type: ok ? 'accept' : 'run' }, reason: ok ? 'Aceitou' : 'Ficou com medo' };
   }
   let thr = (nv - cur) / (2 * nv) + cfg.acceptMargin;
-  if (params.aggressive) thr -= 0.04;
+  if (params.aggressive) thr -= AGG.accept;
   if (params.style) thr += params.style.accept;
   // correr daria a partida ao adversário → aceita
   const runLosesGame = opp + cur >= view.targetScore;
-  let raiseThr = cfg.raiseThr - (params.aggressive ? 0.05 : 0);
+  let raiseThr = cfg.raiseThr - (params.aggressive ? AGG.raise : 0);
   if (canRaise && pp >= raiseThr) return { action: { type: 'raise' }, reason: `Chance ~${Math.round(p * 100)}%: aumenta!` };
   if (
     canRaise &&
     rule === null &&
     isTop(params.level) &&
     pp > 0.45 &&
-    rng() < (params.aggressive ? 0.12 : 0.06)
+    rng() < (params.aggressive ? AGG.press : 0.06)
   )
     return { action: { type: 'raise' }, reason: 'Pressão (blefe calculado)' };
   if (cfg.equity && !runLosesGame) {

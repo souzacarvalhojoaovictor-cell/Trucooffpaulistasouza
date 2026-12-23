@@ -63,7 +63,7 @@
   {
    "id": 5,
    "name": "Mesa dos Lendários",
-   "level": "lenda",
+   "level": "mestre",
    "from": 81,
    "to": 100,
    "scene": "lendas",
@@ -156,7 +156,13 @@
    "frame": "frame:fumaca",
    "nameFx": "name:gelo",
    "gender": "m",
-   "taunt": "Nome? Eu não preciso de nome. Só de duas viras."
+   "taunt": "Nome? Eu não preciso de nome. Só de duas viras.",
+   "style": {
+    "truco": 0.04,
+    "bluff": 0.35,
+    "accept": 0.03
+   },
+   "mania": "Frio e calado: quase nunca blefa, só pede truco com jogo de verdade e corre de mão ruim. Quando ele pede, tem."
   },
   "rei": {
    "name": "O Rei do Truco",
@@ -166,7 +172,13 @@
    "nameFx": "name:fogo",
    "gender": "m",
    "taunt": "Cem mesas até aqui. Agora ajoelha, que o baralho é meu.",
-   "epic": true
+   "epic": true,
+   "style": {
+    "truco": -0.08,
+    "bluff": 1.6,
+    "accept": -0.05
+   },
+   "mania": "Dono da mesa: pede truco o tempo todo, blefa sem medo e quase nunca corre."
   }
  },
  "levels": [
@@ -2505,7 +2517,7 @@
    "id": 81,
    "name": "Portal dos Lendários",
    "mode": "2x2",
-   "level": "lenda",
+   "level": "mestre",
    "target": 12,
    "modifiers": [
     {
@@ -2531,13 +2543,14 @@
    "reward": {
     "coins": 180
    },
-   "intro": "Bem-vindo à mesa dos lendários: aqui os bots não erram nunca. Vira nova a cada rodada e ninguém corre de truco."
+   "intro": "Bem-vindo à mesa dos lendários: aqui os bots não erram nunca. Vira nova a cada rodada e ninguém corre de truco.",
+   "aggressive": true
   },
   {
    "id": 82,
    "name": "Relâmpago ao contrário",
    "mode": "1x1",
-   "level": "lenda",
+   "level": "mestre",
    "target": 12,
    "modifiers": [
     {
@@ -2563,13 +2576,14 @@
    ],
    "reward": {
     "coins": 180
-   }
+   },
+   "aggressive": true
   },
   {
    "id": 83,
    "name": "Oito manilhas, quatro cartas",
    "mode": "3x3",
-   "level": "lenda",
+   "level": "mestre",
    "target": 12,
    "modifiers": [
     {
@@ -2594,13 +2608,14 @@
    ],
    "reward": {
     "coins": 180
-   }
+   },
+   "aggressive": true
   },
   {
    "id": 84,
    "name": "Duplo mistério",
    "mode": "2x2",
-   "level": "lenda",
+   "level": "mestre",
    "target": 12,
    "modifiers": [
     {
@@ -2625,13 +2640,14 @@
    ],
    "reward": {
     "coins": 180
-   }
+   },
+   "aggressive": true
   },
   {
    "id": 85,
    "name": "Ferro dobrado",
    "mode": "1x1",
-   "level": "lenda",
+   "level": "mestre",
    "target": 12,
    "modifiers": [
     {
@@ -2656,13 +2672,14 @@
    ],
    "reward": {
     "coins": 180
-   }
+   },
+   "aggressive": true
   },
   {
    "id": 86,
    "name": "Mesa transparente",
    "mode": "3x3",
-   "level": "lenda",
+   "level": "mestre",
    "target": 12,
    "modifiers": [
     {
@@ -2691,13 +2708,14 @@
    ],
    "reward": {
     "coins": 180
-   }
+   },
+   "aggressive": true
   },
   {
    "id": 87,
    "name": "Última chance",
    "mode": "2x2",
-   "level": "lenda",
+   "level": "mestre",
    "target": 12,
    "modifiers": [
     {
@@ -2727,13 +2745,14 @@
    "reward": {
     "coins": 180
    },
-   "intro": "A partida começa 0 x 9 para eles e o truco só vale 3, uma vez por mão."
+   "intro": "A partida começa 0 x 9 para eles e o truco só vale 3, uma vez por mão.",
+   "aggressive": true
   },
   {
    "id": 88,
    "name": "Peito aberto",
    "mode": "1x1",
-   "level": "lenda",
+   "level": "mestre",
    "target": 12,
    "modifiers": [
     {
@@ -2758,13 +2777,14 @@
    ],
    "reward": {
     "coins": 180
-   }
+   },
+   "aggressive": true
   },
   {
    "id": 89,
    "name": "Carrossel invertido",
    "mode": "3x3",
-   "level": "lenda",
+   "level": "mestre",
    "target": 12,
    "modifiers": [
     {
@@ -2789,13 +2809,14 @@
    ],
    "reward": {
     "coins": 180
-   }
+   },
+   "aggressive": true
   },
   {
    "id": 90,
    "name": "O Mestre Sem Nome",
    "mode": "2x2",
-   "level": "lenda",
+   "level": "mestre",
    "target": 12,
    "modifiers": [
     {
@@ -2827,14 +2848,15 @@
     "coins": 500
    },
    "boss": "sem-nome",
-   "bossLevel": "lenda",
-   "intro": "Ninguém sabe o nome dele, só a fama. Melhor de 3 com duas viras, vira escondida e ninguém corre de truco."
+   "bossLevel": "mestre",
+   "intro": "Ninguém sabe o nome dele, só a fama. Melhor de 3 com duas viras, vira escondida e ninguém corre de truco.",
+   "aggressive": true
   },
   {
    "id": 91,
    "name": "Zap a jato",
    "mode": "1x1",
-   "level": "lenda",
+   "level": "mestre",
    "target": 12,
    "modifiers": [
     {
@@ -2863,13 +2885,14 @@
    ],
    "reward": {
     "coins": 180
-   }
+   },
+   "aggressive": true
   },
   {
    "id": 92,
    "name": "Quatro do avesso",
    "mode": "2x2",
-   "level": "lenda",
+   "level": "mestre",
    "target": 12,
    "modifiers": [
     {
@@ -2894,13 +2917,14 @@
    ],
    "reward": {
     "coins": 180
-   }
+   },
+   "aggressive": true
   },
   {
    "id": 93,
    "name": "Virada sem fuga",
    "mode": "3x3",
-   "level": "lenda",
+   "level": "mestre",
    "target": 12,
    "modifiers": [
     {
@@ -2930,13 +2954,14 @@
    "reward": {
     "coins": 180
    },
-   "intro": "Começa 4 x 10 para eles e ninguém pode correr."
+   "intro": "Começa 4 x 10 para eles e ninguém pode correr.",
+   "aggressive": true
   },
   {
    "id": 94,
    "name": "Surpresa giratória",
    "mode": "1x1",
-   "level": "lenda",
+   "level": "mestre",
    "target": 12,
    "modifiers": [
     {
@@ -2961,13 +2986,14 @@
    ],
    "reward": {
     "coins": 180
-   }
+   },
+   "aggressive": true
   },
   {
    "id": 95,
    "name": "Ferro em dobro",
    "mode": "2x2",
-   "level": "lenda",
+   "level": "mestre",
    "target": 12,
    "modifiers": [
     {
@@ -2992,13 +3018,14 @@
    ],
    "reward": {
     "coins": 180
-   }
+   },
+   "aggressive": true
   },
   {
    "id": 96,
    "name": "Um truco, uma carta",
    "mode": "3x3",
-   "level": "lenda",
+   "level": "mestre",
    "target": 12,
    "modifiers": [
     {
@@ -3023,13 +3050,14 @@
    ],
    "reward": {
     "coins": 180
-   }
+   },
+   "aggressive": true
   },
   {
    "id": 97,
    "name": "Espelho escondido",
    "mode": "1x1",
-   "level": "lenda",
+   "level": "mestre",
    "target": 12,
    "modifiers": [
     {
@@ -3057,13 +3085,14 @@
    ],
    "reward": {
     "coins": 180
-   }
+   },
+   "aggressive": true
   },
   {
    "id": 98,
    "name": "Silêncio que gira",
    "mode": "2x2",
-   "level": "lenda",
+   "level": "mestre",
    "target": 12,
    "modifiers": [
     {
@@ -3092,13 +3121,14 @@
    ],
    "reward": {
     "coins": 180
-   }
+   },
+   "aggressive": true
   },
   {
    "id": 99,
    "name": "Antessala do Rei",
    "mode": "3x3",
-   "level": "lenda",
+   "level": "mestre",
    "target": 12,
    "modifiers": [
     {
@@ -3126,13 +3156,14 @@
    ],
    "reward": {
     "coins": 180
-   }
+   },
+   "aggressive": true
   },
   {
    "id": 100,
    "name": "O Rei do Truco",
    "mode": "2x2",
-   "level": "lenda",
+   "level": "mestre",
    "target": 12,
    "modifiers": [
     {
@@ -3158,8 +3189,9 @@
     "coins": 1000
    },
    "boss": "rei",
-   "bossLevel": "lenda",
-   "intro": "O chefão final. Melhor de 3 partidas de 6 pontos; antes de cada partida o Rei sorteia 2 regras do Mundo 5. Ele e o parceiro jogam no nível LENDA."
+   "bossLevel": "mestre",
+   "intro": "O chefão final. Melhor de 3 partidas de 6 pontos; antes de cada partida o Rei sorteia 2 regras do Mundo 5. Ele e o parceiro jogam no nível LENDA.",
+   "aggressive": true
   }
  ],
  "milestones": [

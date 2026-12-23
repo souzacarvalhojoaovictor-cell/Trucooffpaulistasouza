@@ -47,7 +47,7 @@ function playOut(id: number, mods?: ReturnType<typeof drawKingMods>, seed = id) 
       const vw = e.getViewFor(s as Seat);
       const L = vw.legal;
       if (!(L.canPlay || L.mustRespond || L.mao11Decision)) continue;
-      e.act(s as Seat, decide({ view: vw, params: { level: 'lenda' as Level }, seed: guard * 31 + s }).action);
+      e.act(s as Seat, decide({ view: vw, params: { level: 'mestre' as Level, aggressive: true }, seed: guard * 31 + s }).action);
       acted = true;
     }
     if (!acted) break;
@@ -63,10 +63,10 @@ const cleared = (n: number): SaveData => {
 };
 
 describe('Mundo 5 "Mesa dos Lendários" e fim da Jornada (pedido 43)', () => {
-  it('fases 81–100 no nível LENDA; chefões O Mestre Sem Nome (90) e O Rei do Truco (100)', () => {
+  it('fases 81–100 no Mestre agressivo; chefões O Mestre Sem Nome (90) e O Rei do Truco (100)', () => {
     const w5 = LEVELS.filter((l) => l.id >= 81 && l.id <= 100);
     expect(w5).toHaveLength(20);
-    expect(w5.every((l) => l.level === 'lenda')).toBe(true);
+    expect(w5.every((l) => l.level === 'mestre' && l.aggressive)).toBe(true);
     expect(levelById(90)!.boss).toBe('sem-nome');
     expect(levelById(100)!.boss).toBe('rei');
     expect(BOSSES.rei.epic).toBe(true);
@@ -76,10 +76,12 @@ describe('Mundo 5 "Mesa dos Lendários" e fim da Jornada (pedido 43)', () => {
     expect(LEVELS).toHaveLength(100);
   });
 
-  it('LENDA = Mestre sem erro proposital e com leitura de jogo no máximo', () => {
-    expect(LEVEL_CFG.lenda.err).toBe(0);
-    expect(LEVEL_CFG.lenda.infer).toBe(1);
-    expect(LEVEL_CFG.lenda.sims).toBeGreaterThanOrEqual(LEVEL_CFG.mestre.sims);
+  it('pedido 139: 4 níveis — Mundo 5 é Mestre agressivo; Sem-Nome e Rei com força de Mestre e mania própria', () => {
+    expect(Object.keys(LEVEL_CFG)).toEqual(['facil', 'medio', 'dificil', 'mestre']);
+    expect(levelById(90)!.bossLevel).toBe('mestre');
+    expect(levelById(100)!.bossLevel).toBe('mestre');
+    expect(BOSSES['sem-nome'].style).toBeTruthy();
+    expect(BOSSES.rei.style).toBeTruthy();
   });
 
   it('Sorteio do Rei: 2 regras diferentes do Mundo 5, nunca uma combinação que se anula', () => {

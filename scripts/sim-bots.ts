@@ -6,7 +6,7 @@
  */
 import { fork } from 'node:child_process';
 import { cpus } from 'node:os';
-import { decide, handScore, LEVEL_CFG, openingSignals, type Level } from '../src/bots/ai';
+import { AGG, decide, handScore, LEVEL_CFG, openingSignals, type Level } from '../src/bots/ai';
 import { strength, type Card } from '../src/engine/cards';
 import { EMPTY_PROFILE, type Action, type OpponentProfile, type PlayerView } from '../src/engine/types';
 import { isManilha } from '../src/engine/cards';
@@ -16,47 +16,67 @@ import { DEFAULT_RULES, teamOf } from '../src/engine/types';
 
 /** Jogadores de referência (só da simulação): "iniciante" e "jogador" (médio, estratégia básica). */
 type Ref = 'iniciante' | 'jogador';
-type Who = Level | Ref;
+/** Pedido 139: Mundo 5 = Mestre agressivo; chefões = Mestre agressivo + mania (estilo) do chefão. */
+type Special = 'mundo5' | 'semnome' | 'rei';
+type Who = Level | Ref | Special;
+const BOSS_STYLE: Record<'semnome' | 'rei', { truco: number; bluff: number; accept: number }> = {
+  semnome: { truco: 0.04, bluff: 0.35, accept: 0.03 },
+  rei: { truco: -0.08, bluff: 1.6, accept: -0.05 },
+};
+if (process.env.SIM_STYLE) Object.assign(BOSS_STYLE, JSON.parse(process.env.SIM_STYLE));
+const paramsOf = (w: Level | Special) =>
+  w === 'mundo5' ? { level: 'mestre' as Level, aggressive: true } : w === 'semnome' || w === 'rei' ? { level: 'mestre' as Level, aggressive: true, style: BOSS_STYLE[w] } : { level: w };
+const levelOf = (w: Level | Special): Level => (w === 'mundo5' || w === 'semnome' || w === 'rei' ? 'mestre' : w);
 /** [mais fraco/referência, bot]: a tabela mostra a % de vitória do SEGUNDO (bot x bot) ou do PRIMEIRO (referência). */
 const PAIRS: [Who, Who][] = [
   ['facil', 'medio'],
   ['medio', 'dificil'],
   ['dificil', 'mestre'],
-  ['mestre', 'lenda'],
   ['iniciante', 'facil'],
   ['iniciante', 'medio'],
   ['iniciante', 'mestre'],
   ['jogador', 'dificil'],
   ['jogador', 'mestre'],
-  ['jogador', 'lenda'],
+  ['jogador', 'mundo5'],
+  ['jogador', 'semnome'],
+  ['jogador', 'rei'],
 ];
 // experimentos: SIM_CFG='{"lenda":{"bluff":0.2}}' sobrescreve parâmetros dos níveis (só nesta simulação)
 if (process.env.SIM_CFG) for (const [lv, o] of Object.entries(JSON.parse(process.env.SIM_CFG))) Object.assign(LEVEL_CFG[lv as Level], o);
+if (process.env.SIM_AGG) Object.assign(AGG, JSON.parse(process.env.SIM_AGG));
 const isRef = (w: Who): w is Ref => w === 'iniciante' || w === 'jogador';
 
-function refDecide(who: Ref, v: PlayerView, rng: () => number): Action {
+function refDecide(who: Ref, v: PlayerView, _rng: () => number): Action {
   const L = v.legal;
   const hand = v.hand.filter((c): c is Card => !!c);
   const won = v.rounds.filter((r) => r.result !== null && r.winnerSeat !== null && (r.winnerSeat % 2) === v.team).length;
   const lost = v.rounds.filter((r) => r.result !== null && r.winnerSeat !== null && (r.winnerSeat % 2) !== v.team).length;
   const sc = handScore(hand, v.vira) + 0.2 * won - 0.2 * lost;
-  if (L.mao11Decision) return { type: 'mao11', play: who === 'iniciante' ? true : sc >= 0.45 };
+  const strong = hand.some((c) => isManilha(c, v.vira) || c.rank === '3');
+  if (L.mao11Decision) return { type: 'mao11', play: who === 'iniciante' ? sc >= 0.3 : sc >= 0.45 };
   if (L.mustRespond) {
-    if (who === 'iniciante') return { type: rng() < 0.9 || !L.canRun ? 'accept' : 'run' };
+    // iniciante realista: corre com mão muito ruim, aceita com mão razoável
+    if (who === 'iniciante') return { type: sc >= 0.3 || !L.canRun ? 'accept' : 'run' };
     if (L.canRaise && sc >= 0.85) return { type: 'raise' };
     return { type: sc >= 0.45 || !L.canRun ? 'accept' : 'run' };
   }
   if (L.canTruco) {
-    if (who === 'iniciante' ? rng() < 0.03 : v.truco.value === 1 && sc >= 0.75) return { type: 'truco' };
+    // iniciante: só pede com manilha ou 3, nunca blefa
+    if (who === 'iniciante' ? v.truco.value === 1 && strong && sc >= 0.55 : v.truco.value === 1 && sc >= 0.75) return { type: 'truco' };
   }
   const idx = hand.map((_, i) => i);
-  if (who === 'iniciante') return { type: 'play', index: idx[Math.floor(rng() * idx.length)] };
   const st = (c: Card) => strength(c, v.vira);
   const cur = v.rounds[v.rounds.length - 1];
   const plays = cur ? cur.plays : [];
   const opp = Math.max(-1, ...plays.filter((x) => x.seat % 2 !== v.team).map((x) => (x.card ? st(x.card) : -1)));
   const mate = Math.max(-1, ...plays.filter((x) => x.seat % 2 === v.team).map((x) => (x.card ? st(x.card) : -1)));
   const byStr = idx.slice().sort((a, b) => st(hand[a]) - st(hand[b]));
+  if (who === 'iniciante') {
+    // iniciante: a mais alta quando precisa ganhar a rodada; a mais baixa quando não precisa
+    if (mate > opp && plays.length) return { type: 'play', index: byStr[0] };
+    const need = !plays.length || byStr.some((i) => st(hand[i]) > opp);
+    return { type: 'play', index: need ? byStr[byStr.length - 1] : byStr[0] };
+  }
   if (!plays.length) return { type: 'play', index: byStr[byStr.length - 1] }; // abre com a mais forte
   if (mate > opp) return { type: 'play', index: byStr[0] };
   const win = byStr.find((i) => st(hand[i]) > opp);
@@ -99,12 +119,12 @@ export function playMatch(n: 2 | 4, levels: [Who, Who], seed: number, firstDeale
     }
     if (e.handNo !== lastHand) {
       lastHand = e.handNo;
-      if (n > 2) for (let s = 0; s < n; s++) { const w = levels[teamOf(s)]; if (!isRef(w)) for (const sig of openingSignals(e.getViewFor(s), w, rng)) e.signal(s, sig); }
+      if (n > 2) for (let s = 0; s < n; s++) { const w = levels[teamOf(s)]; if (!isRef(w)) for (const sig of openingSignals(e.getViewFor(s), levelOf(w), rng)) e.signal(s, sig); }
     }
     const a = e.actor()!;
     const w = levels[teamOf(a)];
     const v = e.getViewFor(a);
-    e.act(a, isRef(w) ? refDecide(w, v, rng) : decide({ view: v, params: { level: w }, seed: Math.floor(rng() * 1e9), profile: humanSeat === undefined ? undefined : { ...profile }, humanSeat }).action);
+    e.act(a, isRef(w) ? refDecide(w, v, rng) : decide({ view: v, params: paramsOf(w), seed: Math.floor(rng() * 1e9), profile: humanSeat === undefined ? undefined : { ...profile }, humanSeat }).action);
   }
   return e.scores[0] >= e.scores[1] ? 0 : 1;
 }

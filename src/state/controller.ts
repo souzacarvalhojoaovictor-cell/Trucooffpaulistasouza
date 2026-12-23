@@ -29,7 +29,7 @@ import {
   type Variant,
 } from '../engine/types';
 import { RemoteEngine } from '../online/remoteEngine';
-import { botCosmetics, type BotLook } from './cosmetics';
+import { botCosmetics, type BotLook, type LookTier } from './cosmetics';
 import { itemById, shoutStructure } from './catalog';
 import { drawBotNames, type Gender } from './names';
 import type { Ghost } from './ghost';

@@ -281,7 +281,7 @@ export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { sav
             }}
           />
           <div className="world-banner">
-            <small>Mundo {world.id} · bots {LEVEL_LABEL[world.level]}</small>
+            <small>Mundo {world.id} · bots {LEVEL_LABEL[world.level]}{world.id === 5 ? ' agressivo' : ''}</small>
             <b>{world.name}</b>
           </div>
           <svg className="journey-path" viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" aria-hidden>

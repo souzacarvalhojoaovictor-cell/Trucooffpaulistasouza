@@ -144,7 +144,8 @@ type Screen =
 /** Moedas do modo Normal nesta partida e quanto ainda dá para ganhar hoje. */
 export type NormalInfo = { gained: number; remaining: number; capped: boolean };
 
-export const LEVEL_LABEL: Record<Level, string> = { facil: 'Fácil', medio: 'Médio', dificil: 'Difícil', mestre: 'Mestre' };
+// 'lenda' só para dados antigos (histórico/salas de versões anteriores): hoje é Mestre
+export const LEVEL_LABEL = { facil: 'Fácil', medio: 'Médio', dificil: 'Difícil', mestre: 'Mestre', lenda: 'Mestre' } as Record<Level, string>;
 
 export function App() {
   const [save, setSave] = useState<SaveData>(() => saveRepository.load());
