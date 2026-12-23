@@ -25,6 +25,7 @@ export function FundadorSheet({ save }: { save: SaveData }) {
   const all = q.get('e') === 'dama' ? DAMA_ITEMS : [...FUNDADOR_ITEMS, DEV_TITLE];
   if (p === 'placar') return <PlacarDemo />;
   // pedido 108: folha do nome do Fundador (plaquinha da mesa e cartão grande)
+  if (p === 'nome111') return <Nome111 />;
   if (p === 'nome108') {
     const v = q.get('v') ?? 'A';
     const it = all.find((x) => x.id === 'name:fundador')!;
@@ -131,6 +132,25 @@ function PlacarDemo() {
           </>
         }
       />
+    </div>
+  );
+}
+
+/** Pedido 111.3: folha da escrita letra por letra (monta depois que a fonte carregou). */
+function Nome111() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setOn(true), 1500);
+    return () => window.clearTimeout(t);
+  }, []);
+  if (!on) return <div className="screen game" style={{ background: '#0b1226' }} />;
+  return (
+    <div className="screen game" style={{ padding: 16, display: 'grid', gap: 18, justifyItems: 'center', alignContent: 'start', background: 'radial-gradient(ellipse at 50% 30%, #1d3a2a, #0b1a12)' }}>
+      <div className="me-area" style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 8 }}>
+        <span className="me-avatar"><Avatar id="fundador" size={40} frame="frame:fundador" team="us" /></span>
+        <span className="team-plate us"><span className="plate-name"><PlayerName name="Souza" fx="name:fundador" /></span></span>
+      </div>
+      <div className="nm-big" style={{ fontSize: 40 }}><PlayerName name="Fundador" fx="name:fundador" /></div>
     </div>
   );
 }
