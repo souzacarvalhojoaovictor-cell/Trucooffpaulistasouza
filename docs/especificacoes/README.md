@@ -145,6 +145,9 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `139-quatro-niveis.md` | Mapa dos níveis e redução para 4 (Lenda vira jeito dos chefões; Mundo 5 Mestre agressivo) |
 | `140-pendencias.md` | Listar e retomar tudo que ficou parado, ramo por ramo |
 | `141-colecao-grade-3x6.md` | Coleção: grade de categorias 3×6 sem contagem, ícone e nome legíveis |
+| `142-faixa-escura-iphone.md` | Faixa escura no pé da tela no app da tela de início (diagnóstico vermelho/azul e correção na origem) |
+| `143-pendencias-extras.md` | Placar, nome cortado na barra, plaquinha, fontes e backlog antigo |
+| `144-natal-ajustes.md` | Natal na home: espaço para a neve, avisos por cima, boneco maior |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
