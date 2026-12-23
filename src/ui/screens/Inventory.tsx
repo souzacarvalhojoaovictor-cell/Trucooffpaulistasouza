@@ -1,5 +1,5 @@
 import { eventPhase } from '../../state/event';
-import { CaretDown, Cards, CardsThree, ChatCircleText, CheckCircle, Club, Clock, Crown, FrameCorners, Funnel, LockSimple, Medal, Megaphone, ShieldStar, Sparkle, SquaresFour, Stack, Star, Storefront, Table, TextAa, UserCircle, UsersThree } from '@phosphor-icons/react';
+import { Cards, CardsThree, ChatCircleText, CheckCircle, Club, Clock, Crown, FrameCorners, Funnel, LockSimple, Medal, Megaphone, ShieldStar, Sparkle, SquaresFour, Stack, Star, Storefront, TextAa, UserCircle, UsersThree } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import { activeFilters, applyFilter, DEFAULT_FILTER, filterRarities, GROUPS, SORTS, type InvFilter } from '../../state/invFilter';
 import { useEffect, useRef, useState } from 'react';
@@ -25,9 +25,6 @@ interface Props {
 
 export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Props) {
   const [tab, setTab] = useState<ItemKind | 'colecoes' | 'miticos'>('avatar');
-  const [catOpen, setCatOpen] = useState(false);
-  // folha de comparação do pedido 132: ?colnav=b mostra a opção B
-  const navMode: 'a' | 'b' = typeof location !== 'undefined' && location.search.includes('colnav=b') ? 'b' : 'a';
   const [open, setOpen] = useState<ShopItem | null>(null);
   const [builder, setBuilder] = useState<string | null>(null);
   const eq = save.equipped;
@@ -100,7 +97,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
           <i style={{ width: pct(prog.have, prog.total) }} />
         </div>
       </div>
-      {/* pedido 132: grade de categorias (A: sempre visível; B: botão "Categoria" que abre a grade por cima) */}
+      {/* pedido 132/137: grade de categorias sempre visível no topo (2 linhas) */}
       {(() => {
         const cats: { id: typeof tab; label: string; count: string; done?: boolean; myth?: boolean }[] = [
           { id: 'miticos', label: 'Míticos', count: `${MYTHICS.filter((m) => mythicUnlocked(save, m)).length}/${MYTHICS.length}`, myth: true },
@@ -108,10 +105,10 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
           ...prog.byKind.map((c) => ({ id: c.kind as typeof tab, label: CAT_SHORT[c.kind] ?? c.label, count: `${c.have}/${c.total}`, done: c.have === c.total })),
           { id: 'title', label: 'Títulos', count: `${TITLES.filter((t) => has(t)).length}/${TITLES.length}` },
         ];
-        const grid = (onPick?: () => void) => (
+        const grid = () => (
           <div className="cat-grid" role="tablist">
             {cats.map((c) => (
-              <button key={c.id} role="tab" aria-selected={tab === c.id} className={`cat-cell ${tab === c.id ? 'on' : ''} ${c.done ? 'done' : ''} ${c.myth ? 'myth' : ''}`} onClick={() => { setTab(c.id); onPick?.(); }}>
+              <button key={c.id} role="tab" aria-selected={tab === c.id} className={`cat-cell ${tab === c.id ? 'on' : ''} ${c.done ? 'done' : ''} ${c.myth ? 'myth' : ''}`} onClick={() => setTab(c.id)}>
                 {CAT_ICON[c.id] ?? <SquaresFour size={20} weight="duotone" />}
                 <span className="cc-label">{c.label}</span>
                 <small className="tabnum">{c.count}</small>
@@ -119,23 +116,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
             ))}
           </div>
         );
-        if (navMode === 'a') return grid();
-        const cur = cats.find((c) => c.id === tab)!;
-        return (
-          <>
-            <button className="cat-pick" onClick={() => setCatOpen(true)}>
-              {CAT_ICON[cur.id]} <span>Categoria: <b>{cur.label}</b></span> <small className="tabnum">{cur.count}</small> <CaretDown size={18} weight="bold" />
-            </button>
-            {catOpen && (
-              <div className="cat-sheet" onClick={() => setCatOpen(false)}>
-                <div className="cat-sheet-box" onClick={(e) => e.stopPropagation()}>
-                  <h3>Categorias</h3>
-                  {grid(() => setCatOpen(false))}
-                </div>
-              </div>
-            )}
-          </>
-        );
+        return grid();
       })()}
       {tab === 'miticos' && <MythicTab save={save} onOpen={setOpen} />}
       {tab === 'title' && (
@@ -212,16 +193,19 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
           })}
         </div>
       )}
-      {grid && <div className="coll-line small">
-        <span>
-          {cur.label} {cur.have}/{cur.total}
-          {secretN > 0 && <small className="muted"> + {secretN} exclusivo{secretN > 1 ? 's' : ''}</small>}
-        </span>
-        <div className="coll-bar thin">
-          <i style={{ width: pct(cur.have, cur.total) }} />
+      {/* pedido 137: cabeçalho da categoria aberta (ícone, nome em fonte de título, contagem destacada e barra caprichada) */}
+      {grid && <div className="cat-head">
+        <span className="ch-icon">{CAT_ICON[tab]}</span>
+        <div className="ch-main">
+          <div className="ch-top">
+            <h3 className="ch-name">{CAT_SHORT[tab] ?? cur.label}</h3>
+            <b className="ch-count tabnum">{cur.have}<small>/{cur.total}</small></b>
+            {secretN > 0 && <small className="ch-excl">+{secretN} exclusivo{secretN > 1 ? 's' : ''}</small>}
+          </div>
+          <div className="ch-bar"><i style={{ width: pct(cur.have, cur.total) }} /></div>
         </div>
-        <button className={`btn small filter-btn ${nActive ? 'on' : ''}`} onClick={() => setFiltersOpen(true)}>
-          <Funnel size={16} weight={nActive ? 'fill' : 'bold'} /> Filtros{nActive ? <span className="filter-count">{nActive}</span> : null}
+        <button className={`btn small filter-btn ${nActive ? 'on' : ''}`} onClick={() => setFiltersOpen(true)} aria-label="Filtros">
+          <Funnel size={18} weight={nActive ? 'fill' : 'bold'} />{nActive ? <span className="filter-count">{nActive}</span> : null}
         </button>
       </div>}
       {grid && nActive > 0 && (
@@ -326,7 +310,26 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
 }
 
 /** Pedido 132: nome curto e ícone de cada categoria na grade da Coleção. */
-const CAT_SHORT: Partial<Record<string, string>> = { kit: 'Kits', shout: 'Gritos', board: 'Placar' };
+const CAT_SHORT: Partial<Record<string, string>> = { kit: 'Manilhas', shout: 'Gritos', board: 'Placar' };
+/** Ícones próprios: placar ("0 x 0" numa plaquinha) e mesa vista de cima (feltro com moldura). */
+function BoardIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <rect x="2" y="6" width="20" height="12" rx="2.5" fill="currentColor" fillOpacity="0.15" />
+      <text x="12" y="15.2" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="currentColor" stroke="none" fontFamily="system-ui, sans-serif">0x0</text>
+      <path d="M8 6 L9.5 3.5 H14.5 L16 6" strokeLinejoin="round" />
+    </svg>
+  );
+}
+function TableIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <rect x="2.5" y="4.5" width="19" height="15" rx="5" />
+      <rect x="5.5" y="7.5" width="13" height="9" rx="3" fill="currentColor" fillOpacity="0.28" strokeWidth="1.1" />
+      <rect x="10" y="9.6" width="4" height="4.8" rx="0.8" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
 const ic = (el: ReactNode) => el;
 const CAT_ICON: Record<string, ReactNode> = {
   miticos: ic(<Crown size={20} weight="duotone" />),
@@ -337,12 +340,12 @@ const CAT_ICON: Record<string, ReactNode> = {
   back: ic(<Cards size={20} weight="duotone" />),
   front: ic(<CardsThree size={20} weight="duotone" />),
   suits: ic(<Club size={20} weight="duotone" />),
-  table: ic(<Table size={20} weight="duotone" />),
+  table: ic(<TableIcon />),
   team: ic(<UsersThree size={20} weight="duotone" />),
   phrases: ic(<ChatCircleText size={20} weight="duotone" />),
   kit: ic(<ShieldStar size={20} weight="duotone" />),
   shout: ic(<Megaphone size={20} weight="duotone" />),
-  board: ic(<SquaresFour size={20} weight="duotone" />),
+  board: ic(<BoardIcon />),
   title: ic(<Medal size={20} weight="duotone" />),
 };
 
