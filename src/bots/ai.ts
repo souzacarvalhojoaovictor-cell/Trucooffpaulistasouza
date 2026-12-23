@@ -1109,7 +1109,32 @@ export function botVote(view: PlayerView): 'run' | 'accept' | 'raise' {
   return v === 'run' && view.variant?.noRun ? 'accept' : v;
 }
 
+/** Mão às cegas: chance de ganhar só pelo que já aconteceu na mesa (rodadas e cartas jogadas). */
+export function ferroOdds(view: PlayerView): number {
+  const me = view.team;
+  const done = view.rounds.filter((r) => r.result !== null).map((r) => r.result);
+  const won = done.filter((r) => r === me).length;
+  const lost = done.filter((r) => r !== me && r !== 'tie').length;
+  let p = 0.5;
+  if (done[0] === 'tie') p = 0.5;
+  else if (won > lost) p = 0.75;
+  else if (lost > won) p = 0.25;
+  const cur = view.rounds[view.rounds.length - 1];
+  if (cur && cur.result === null && cur.plays.length > 0) {
+    const { T, O } = tableBest(view);
+    p += T > O ? 0.1 : O > T ? -0.1 : 0;
+  }
+  return Math.max(0.05, Math.min(0.95, p));
+}
+function ferroVote(view: PlayerView, p: number): 'run' | 'accept' | 'raise' {
+  const pend = view.truco.pending;
+  const canRaise = pend ? pend.value < 12 && scoreRule(view, pend.value) !== 'hold' : false;
+  const v = p >= 0.8 && canRaise ? 'raise' : p < 0.35 ? 'run' : 'accept';
+  return v === 'run' && view.variant?.noRun ? 'accept' : v;
+}
+
 function botVoteRaw(view: PlayerView): 'run' | 'accept' | 'raise' {
+  if (view.ferro) return ferroVote(view, ferroOdds(view));
   const sc = handScore(view.hand.filter((c): c is Card => !!c), view.vira);
   const pend = view.truco.pending;
   const rule = pend ? scoreRule(view, pend.value) : null;
@@ -1166,10 +1191,19 @@ function decideInner(input: BotInput): BotDecision {
   const rng = makeRng(input.seed);
   const L = view.legal;
 
-  // mão de ferro: todos às cegas
-  if (view.ferro && L.canPlay) {
-    const i = Math.floor(rng() * view.hand.length);
-    return { action: { type: 'play', index: i }, reason: 'Mão de ferro: às cegas', think: 'normal' };
+  // mão de ferro: todos às cegas (pedido 180: na Mão de Ferro Sempre também tem truco; o bot só usa o que está na mesa)
+  if (view.ferro) {
+    const p = ferroOdds(view);
+    if (L.mao11Decision) return { action: { type: 'mao11', play: rng() < 0.65 }, reason: 'Mão de 11 às cegas', think: 'normal' };
+    if (L.mustRespond) {
+      const v = ferroVote(view, p);
+      return { action: { type: v === 'raise' && !L.canRaise ? 'accept' : v }, reason: `Às cegas: ${v} (~${Math.round(p * 100)}%)`, p, think: 'normal' };
+    }
+    if (L.canTruco && p >= 0.7 && rng() < 0.6) return { action: { type: 'truco' }, reason: 'Às cegas, mas a mesa está a favor', p, think: 'normal' };
+    if (L.canPlay) {
+      const i = Math.floor(rng() * view.hand.length);
+      return { action: { type: 'play', index: i }, reason: 'Mão de ferro: às cegas', think: 'normal' };
+    }
   }
 
   const k = buildKnowledge(input, rng);

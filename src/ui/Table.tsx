@@ -883,6 +883,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                 front={front}
                 suits={suits}
                 className={`vira vira2 ${showDealAnim ? 'vira-in' : ''}`}
+                // pedido 179: embaralha, distribui, vira a 1ª e só depois a 2ª (mesmo flip)
+                style={showDealAnim ? ({ animationDelay: `${dealDelay(deal!.viraAt - deal!.start) + 550}ms` } as CSSProperties) : undefined}
                 label={`Segunda vira: ${view.vira.rule.second.rank}`}
               />
             )}
@@ -996,6 +998,20 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             </div>
           );
         })}
+
+        {/* pedido 179: fim de mão às cegas → o jogador vê as próprias cartas por alguns segundos (só ele; não trava o jogo) */}
+        {view.ferroMine && view.ferroMine.length > 0 && !view.revealed.some((r) => r.seat === view.seat) && (
+          <div key={`fm-${view.handNo}`} className="ferro-mine" style={{ left: lay.played[view.seat].x, top: lay.played[view.seat].y, ['--w' as string]: `${lay.cardW}px` } as CSSProperties} aria-label="Suas cartas nesta mão">
+            <small>Suas cartas</small>
+            <div className="fm-row">
+              {view.ferroMine.map((c, k) => (
+                <div key={k} className="fm-card">
+                  <CardView card={c} vira={view.vira} highlight={highlight} front={front} suits={suits} kit={myKit} still />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {zapFx && <ZapScene key={zapFx.key} fx={zapFx.fx} x={zapFx.x} y={zapFx.y} reduced={reduced} card={zapFx.card} />}
 

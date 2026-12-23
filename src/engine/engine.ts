@@ -243,17 +243,18 @@ export class GameEngine {
     s.revealed = [];
     this.emit({ type: 'deal', handNo: s.handNo, dealer: s.dealer, vira: s.vira });
     // MAO_DE_FERRO_SEMPRE: todas as mãos às cegas
-    if (this.config.variant?.ferroAlways) {
+    // pedido 180: às cegas, mas com truco nas mãos normais; com 11 vale a regra normal da mão de 11 (sem truco, vale 3)
+    const always = !!this.config.variant?.ferroAlways;
+    if (always) {
       s.ferro = true;
       this.emit({ type: 'ferro' });
-      s.phase = 'playing';
-      return;
     }
 
     const t = this.config.targetScore - 1;
     const at11 = [s.scores[0] === t, s.scores[1] === t];
     if (at11[0] && at11[1]) {
-      if (this.config.rules.maoDeFerro) {
+      if (always) s.truco.value = 3;
+      else if (this.config.rules.maoDeFerro) {
         s.ferro = true;
         this.emit({ type: 'ferro' });
       }
@@ -357,13 +358,13 @@ export class GameEngine {
     const s = this.s;
     return (
       (s.phase === 'handEnd' || s.phase === 'gameOver') &&
-      !s.ferro &&
+      (!s.ferro || !!this.config.variant?.ferroAlways) &&
       s.hands[seat]?.length > 0 &&
       !s.revealed.some((r) => r.seat === seat)
     );
   }
 
-  /** "Mostrar a mão": as cartas que sobraram ficam públicas. Proibido na mão de ferro. */
+  /** "Mostrar a mão": as cartas que sobraram ficam públicas. Proibido na mão de ferro (menos na regra Mão de Ferro Sempre, pedido 179). */
   revealHand(seat: Seat): Card[] {
     if (!this.canReveal(seat)) throw new IllegalActionError('Não pode mostrar a mão agora');
     const cards = this.s.hands[seat].map((c) => ({ ...c }));
@@ -379,7 +380,7 @@ export class GameEngine {
       !this.config.variant?.noTruco &&
       seat === s.currentSeat &&
       s.mao11Team === null &&
-      !s.ferro &&
+      (!s.ferro || !!this.config.variant?.ferroAlways) &&
       !this.anyAt11() &&
       this.next(s.truco.value) !== null &&
       s.truco.lastRaiseTeam !== teamOf(seat)
@@ -602,6 +603,8 @@ export class GameEngine {
       mao11Team: s.mao11Team,
       mao11Decider: s.mao11Decider,
       ferro: s.ferro,
+      // pedido 179: fim da mão às cegas → o jogador vê as próprias cartas que tinha (inclusive a que sobrou)
+      ...(s.ferro && (s.phase === 'handEnd' || s.phase === 'gameOver') ? { ferroMine: (s.initialHands[seat] ?? []).map((c) => ({ ...c })) } : {}),
       partnerHands,
       signals: n > 2 ? s.signals.filter((x) => teamOf(x.seat) === team).map((x) => ({ ...x })) : [],
       votes: s.votes.filter((v) => teamOf(v.seat) === team).map((v) => ({ ...v })),

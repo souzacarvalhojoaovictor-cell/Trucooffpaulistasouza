@@ -52,7 +52,6 @@ export const ROOM_CLASH: [ModifierId, ModifierId, string][] = [
   ['BARALHO_LIMPO', 'MAO_DE_4', 'o baralho limpo não tem cartas para 4 por jogador'],
   ['MAO_DE_FERRO_SEMPRE', 'PRIMEIRA_SURPRESA', 'às cegas a surpresa não muda nada'],
   ['MAO_DE_FERRO_SEMPRE', 'CARTA_ABERTA', 'às cegas a carta aberta não vale'],
-  ['MAO_DE_FERRO_SEMPRE', 'SEM_CORRER', 'na mão de ferro não tem truco'],
   ['MAO_DE_FERRO_SEMPRE', 'VIRA_ESCONDIDA', 'às cegas a vira já não ajuda'],
 ];
 

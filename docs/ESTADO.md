@@ -106,6 +106,7 @@ Frentes do Fundador, frases, títulos Fundador/Desenvolvedor, animação do kit 
 céu da moldura, doze do Fundador, entradas do Fundador e da Dama na partida.
 
 ## Ramos em aberto
+- v1.58.1 (pedidos 179/180): Duas Viras com a 2ª vira atrasada 550 ms; Mão de Ferro Sempre: truco liberado (bots às cegas usam só rodadas/mesa: ferroOdds), 11 → mão de 11 (vale 3), 11x11 vale 3 sem truco, view.ferroMine no fim da mão, Mostrar a mão liberado. Sem Correr deixou de conflitar.
 - v1.58.0 (pedido 171): recuperação de conta (código, Esqueci minha senha via Actions recovery.yml, e-mail opcional por SMTP, ferramenta do souza no DevPanel). Ver docs/recuperacao.md. Depende de: regras do banco coladas + Secrets do backup.
 - v1.57.1 (pedido 178): na mesa o verso do Fundador anima uma vez (escreve/carimba/fica); nas cartas viradas da MÃO (.game .hand) volta ao ciclo de 12 s. Outros versos não têm esse "uma vez só".
 - v1.57.0 (pedidos 161/172): bots — DUO {truco .2, accept .05, raise .08, press 0} no 2x2 (Mestre); style.duo dos chefões; Rei {-.03,1.3,-.02}; Sem-Nome Casca-grossa {0,1,-.03}. 1x1 de Fácil–Mestre idêntico ao anterior (mesmas sementes).

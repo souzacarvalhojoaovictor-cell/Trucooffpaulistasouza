@@ -1120,7 +1120,8 @@ export class MatchController {
     const shuffleMs = fast ? 0 : SHUFFLE_MS;
     const perCardMs = fast ? 0 : DEAL_MS / order.length;
     const viraAt = now + shuffleMs + perCardMs * order.length;
-    const end = viraAt + (fast ? 0 : VIRA_MS + LOOK_MS);
+    const two = !!v.vira.rule?.second; // pedido 179: a 2ª vira vira depois da 1ª
+    const end = viraAt + (fast ? 0 : VIRA_MS + LOOK_MS + (two ? 550 : 0));
     this.deal = { handNo: v.handNo, start: now, shuffleMs, perCardMs, order, viraAt, end };
     this.holdUntil = end;
     if (!fast) {
@@ -1128,6 +1129,7 @@ export class MatchController {
       this.later(shuffleMs * 0.5, () => sound.play('shuffle'));
       order.forEach((_, k) => this.later(shuffleMs + k * perCardMs, () => sound.play('deal')));
       this.later(viraAt - now, () => sound.play('card'));
+      if (two) this.later(viraAt - now + 550, () => sound.play('card'));
       // kit lendário: som próprio quando a manilha chega na mão
       if (this.legendKit(this.me) && v.hand.some((c) => c && isManilha(c, v.vira))) this.later(viraAt - now + 350, () => sound.play('legend'));
     }

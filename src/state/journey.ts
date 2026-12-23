@@ -166,7 +166,7 @@ export const MODIFIERS: Record<ModifierId, { label: string; short: (m: ModifierR
   PARCEIRO_MUDO: { label: 'Parceiro mudo', short: () => 'Sem sinais nesta fase: confie no seu parceiro.', icon: 'speaker-slash' },
   SEM_TRUCO: { label: 'Sem truco', short: () => 'Ninguém pode pedir truco.', icon: 'hand-palm' },
   TRUCO_DOBRADO: { label: 'Truco dobrado', short: () => 'Tudo vale o dobro: truco 6, seis 12, nove 18, doze 24.', icon: 'arrows-out' },
-  MAO_DE_FERRO_SEMPRE: { label: 'Mão de ferro', short: () => 'Todas as mãos são jogadas às cegas.', icon: 'eye-slash' },
+  MAO_DE_FERRO_SEMPRE: { label: 'Mão de ferro', short: () => 'Todas as mãos às cegas: ninguém vê as próprias cartas. Truco liberado normalmente; com 11 pontos vale a mão de 11 (sem truco, vale 3). No fim da mão você vê as cartas que tinha.', icon: 'eye-slash' },
   TEMPO_CURTO: { label: 'Tempo curto', short: (m) => `Só ${m.seconds ?? 8} s por jogada.`, icon: 'hourglass' },
   DUAS_VIRAS: { label: 'Duas viras', short: () => 'Duas viras: 8 manilhas. O grupo da carta mais forte fica acima; dentro do grupo vale o naipe.', icon: 'copy' },
   CARTA_ABERTA: { label: 'Carta aberta', short: () => 'Cada jogador tem 1 carta virada para cima, visível para todos.', icon: 'eye' },
@@ -267,7 +267,6 @@ const KING_CLASH: [ModifierId, ModifierId][] = [
   ['MAO_DE_FERRO_SEMPRE', 'PRIMEIRA_SURPRESA'],
   ['MAO_DE_FERRO_SEMPRE', 'CARTA_ABERTA'],
   ['MAO_DE_FERRO_SEMPRE', 'MINHA_CARTA_ABERTA'],
-  ['MAO_DE_FERRO_SEMPRE', 'SEM_CORRER'],
 ];
 
 export function kingClash(a: ModifierId, b: ModifierId): boolean {
