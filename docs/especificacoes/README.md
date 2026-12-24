@@ -222,6 +222,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `215-primeira-dama-ajustes-finais.md` | PD: biquinho antigo, piercing em C na asa da narina (esquerda de quem olha), dentes sempre brancos, vestido na nova base |
 | `216-pd-argolinha-separada.md` | Argolinha por cima do nariz com respiro cor de pele, prata com contorno cinza; depois variedade e roupas |
 | `217-folha5-rostos-dentes-cabelos.md` | Argolinha maior sem traço; 5 formatos de rosto distintos; todos os dentes brancos; sem boca babando; cores de cabelo; cabelos novos; tabela |
+| `218-noite-rostos-cabelos-tabela.md` | PD/cores/exemplos/roupas aprovados; refazer rostos e 15 cabelos no traço Lorelei (com boné), dentes, tabela final |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
