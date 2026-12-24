@@ -629,7 +629,7 @@ AVATAR_GENDER['primeira-dama'] = 'f';
 const FUND = { rarity: 'fundador' as const, price: 0, exclusive: 'Kit Fundador · edição beta' };
 /** Kit Fundador: fora de ALL_ITEMS, como a Primeira Dama. Entregue uma vez às contas fundadoras (state/founders.ts). */
 export const FUNDADOR_ITEMS: ShopItem[] = [
-  { id: 'avatar:fundador', kind: 'avatar', name: 'Sócio Fundador', ...FUND, avatar: 'fundador', desc: 'Paletó azul-meia-noite de lapela dourada.' },
+  { id: 'avatar:fundador', kind: 'avatar', name: 'Fundador', ...FUND, avatar: 'fundador', desc: 'Paletó azul-meia-noite de lapela dourada.' },
   { id: 'frame:fundador', kind: 'frame', name: 'Selo de Fundação', ...FUND, fx: 'fr-fundador', animated: true, desc: 'Aro de ouro ornamentado com filete gravado, folhagem dourada, brilho passando e o selo de cera embaixo.' },
   { id: 'name:fundador', kind: 'name', name: 'Tinta de Ata', ...FUND, fx: 'nfx-fundador', animated: true, desc: 'Escrito à pena em tinta dourada, com gota de lacre no fim e brilho correndo pelas letras.' },
   { id: 'title:fundador', kind: 'title', name: 'Fundador', ...FUND, fx: 'tt-fundador', animated: true },

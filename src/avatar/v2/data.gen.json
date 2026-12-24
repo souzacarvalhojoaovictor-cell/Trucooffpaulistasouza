@@ -572,9 +572,9 @@
   },
   {
    "id": "fundador",
-   "name": "Sócio Fundador",
+   "name": "Fundador",
    "g": "u",
-   "skin": "d9a079",
+   "skin": "fbcdac",
    "top": 115,
    "tee": "w",
    "special": 1
@@ -583,9 +583,9 @@
    "id": "primeira-dama",
    "name": "Primeira Dama",
    "g": "f",
-   "skin": "f3c9ad",
+   "skin": "fcceae",
    "top": 0,
-   "tee": "b",
+   "tee": "w",
    "special": 1
   }
  ],
@@ -874,7 +874,7 @@
   },
   {
    "id": "oculosFund",
-   "name": "Óculos dourados do Fundador",
+   "name": "Óculos tartaruga do Fundador",
    "slot": "face",
    "rarity": "exclusivo"
   },
