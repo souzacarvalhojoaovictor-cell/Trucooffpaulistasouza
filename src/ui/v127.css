@@ -1601,3 +1601,39 @@
 .sig-h-item.sgs-dama::after { content: ''; position: absolute; left: 50%; top: -7px; width: 11px; height: 11px; margin-left: -5.5px; z-index: 3; animation: sg-rose 4s ease-in-out infinite;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8' fill='%23c2405a' stroke='%23f3c3b0' stroke-width='1.5'/%3E%3Cpath d='M5 10c1-4 5-5 7-4s3 4 0 6' fill='none' stroke='%238f2238' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
 .sig-h-item:not(.sgs-classico) svg.sig-glyph { width: 11.5px; height: 11.5px; } /* pedido 200: símbolo com folga dentro do disco interno */
+
+/* ===== pedido 203: exclusivos acima do mítico (bolinha, coleção e menu) — só transform/opacity ===== */
+.sig-h-item .sgx-clip { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; z-index: 0; pointer-events: none; }
+.sig-h-item .sgx-sheen { position: absolute; top: -20%; bottom: -20%; left: 0; width: 40%; background: linear-gradient(100deg, transparent, rgba(255, 246, 216, .85), transparent);
+  transform: translateX(-160%) skewX(-16deg); animation: sgx-sheen 3.2s ease-in-out infinite; }
+@keyframes sgx-sheen { 0%, 35% { transform: translateX(-160%) skewX(-16deg); } 75%, 100% { transform: translateX(330%) skewX(-16deg); } }
+.sig-h-item .sgx-glint { position: absolute; left: 50%; top: -9px; width: 7px; height: 7px; margin-left: -1px; z-index: 4; pointer-events: none;
+  background: radial-gradient(circle, #fffbe8 0 18%, transparent 20%), linear-gradient(#fffbe8, #fffbe8) center / 100% 1.2px no-repeat, linear-gradient(#fffbe8, #fffbe8) center / 1.2px 100% no-repeat;
+  opacity: 0; animation: sgx-glint 3.2s ease-in-out infinite; }
+@keyframes sgx-glint { 0%, 60%, 100% { opacity: 0; transform: scale(.3) rotate(0); } 70% { opacity: 1; transform: scale(1) rotate(45deg); } 80% { opacity: 0; transform: scale(.4) rotate(90deg); } }
+.sig-h-item .sgx-p { position: absolute; left: calc(20% + var(--k) * 28%); bottom: 2px; width: 2.5px; height: 2.5px; border-radius: 50%; background: #ffe9a8; box-shadow: 0 0 4px #e8c260;
+  z-index: 4; pointer-events: none; opacity: 0; animation: sgx-p 2.6s ease-out infinite; animation-delay: calc(var(--k) * -0.85s); }
+@keyframes sgx-p { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(calc((var(--k) - 1) * 6px), -26px); opacity: 0; } }
+.sig-h-item .sgx-ring { position: absolute; inset: -30%; background: conic-gradient(from 0deg, transparent 0 290deg, rgba(255, 238, 228, .95) 320deg, transparent 350deg); animation: sgs-spin 2.8s linear infinite; }
+.sig-h-item .sgx-petal { position: absolute; left: calc(10% + var(--k) * 34%); top: -6px; width: 5px; height: 4px; border-radius: 70% 0 70% 0; background: linear-gradient(135deg, #f7b8c0, #c2405a);
+  z-index: 4; pointer-events: none; opacity: 0; animation: sgx-petal 3.4s linear infinite; animation-delay: calc(var(--k) * -1.1s); }
+@keyframes sgx-petal { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 15% { opacity: .95; } 100% { transform: translate(7px, 34px) rotate(260deg); opacity: 0; } }
+/* coroinha/rosinha com balanço e coroa com reflexo */
+.sig-h-item.sgs-fundador::after { animation: sgx-crown 3.2s ease-in-out infinite; }
+@keyframes sgx-crown { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1px); } }
+/* volume da cera */
+.sig-h-item.sgs-fundador { box-shadow: 0 0 0 1px #7a5208, 0 2px 4px rgba(0, 0, 0, .65), inset 0 -2px 3px rgba(60, 0, 0, .55), inset 0 2px 2px rgba(255, 170, 170, .45), 0 0 7px rgba(232, 194, 96, .6); }
+.sig-bubbles .sig-h-item.still .sgx-sheen, .sig-bubbles .sig-h-item.still .sgx-ring { animation-play-state: running; }
+/* menu: Lacre da Ata e Rosa */
+.sg-goldp { position: absolute; bottom: -6px; left: calc(4% + var(--i) * 8%); width: 4px; height: 4px; border-radius: 50%; background: #ffe9a8; box-shadow: 0 0 6px #e8c260, 0 0 2px #fff;
+  opacity: 0; animation: sg-goldp 6s linear infinite; animation-delay: calc(var(--i) * -0.5s); }
+.sg-goldp:nth-child(3n) { width: 2.5px; height: 2.5px; }
+@keyframes sg-goldp { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: .9; } 100% { transform: translate(14px, -420px); opacity: 0; } }
+.sg-seal-gloss { animation: sg-seal-gloss 3.6s ease-in-out infinite; transform-box: view-box; }
+@keyframes sg-seal-gloss { 0%, 40% { transform: rotate(25deg) translateX(-10px); } 90%, 100% { transform: rotate(25deg) translateX(60px); } }
+.sg-crown-glint { opacity: 0; transform-box: fill-box; transform-origin: center; animation: sgx-glint 3.6s ease-in-out infinite; }
+.sg-sweep.gold { background: linear-gradient(100deg, transparent, rgba(255, 240, 184, .45), rgba(232, 194, 96, .3), transparent); opacity: .8; animation-duration: 4.2s; }
+.sg-sweep.rose { background: linear-gradient(100deg, transparent, rgba(255, 230, 220, .42), rgba(233, 169, 154, .3), transparent); opacity: .8; animation-duration: 4.6s; }
+.sg-roseglint { position: absolute; left: calc(6% + var(--i) * 12%); top: calc(14% + var(--i) * 9%); width: 5px; height: 5px; opacity: 0;
+  background: linear-gradient(#ffe6dc, #ffe6dc) center / 100% 1px no-repeat, linear-gradient(#ffe6dc, #ffe6dc) center / 1px 100% no-repeat; animation: sgx-glint 4s ease-in-out infinite; animation-delay: calc(var(--i) * -0.55s); }
+.reduced-fx :is(.sgx-sheen, .sgx-ring, .sgx-p, .sgx-petal, .sgx-glint, .sg-goldp, .sg-roseglint) { animation: none; opacity: 0; }

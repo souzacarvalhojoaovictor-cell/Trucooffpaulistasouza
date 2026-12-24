@@ -35,7 +35,7 @@ import { CardBack, CardView } from './CardView';
 import { TeamSeal } from './fundadorArt';
 import { DozeEdges, TrucoBanner } from './TrucoBanner';
 import { Scoreboard } from './Scoreboard';
-import { SignalChip, SignalGlyph, SignalIcon, signalFx, SignalMenuFx, signalTierCls } from './SignalIcon';
+import { SignalChip, SignalGlyph, SignalIcon, SigExtras, signalFx, SignalMenuFx, signalTierCls } from './SignalIcon';
 import { tableLayout } from './tableLayout';
 import { SKY_INTRO_MS } from './fundadorSky';
 
@@ -398,6 +398,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
         {items.map((x) => (
           <span key={x.key} className={`sig-h-item ${signalFx(players.find((pl) => pl.seat === seat)?.look?.signal)} ${signalFx(players.find((pl) => pl.seat === seat)?.look?.signal)}-g ${signalTierCls(players.find((pl) => pl.seat === seat)?.look?.signal)}`} style={{ animationDelay: `${sigDelay.current.get(x.key) ?? (sigDelay.current.set(x.key, -x.age), -x.age)}ms` } as CSSProperties}>
             <SignalGlyph type={x.s.type} />
+            <SigExtras id={players.find((pl) => pl.seat === seat)?.look?.signal} />
           </span>
         ))}
       </span>

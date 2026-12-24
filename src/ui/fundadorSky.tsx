@@ -242,12 +242,15 @@ const star4 = (s: number, fill: string) => {
 function frameGeo(w: number, h: number, r: number) {
   const B = SKY_BAND;
   const plate = { x: w / 2, y: h - B / 2 };
-  const pts = along(w, h, r, B, 30).filter((p) => !(p.side === 'b' && Math.abs(p.x - plate.x) < 62));
+  // pedido 202: placa de latão maior e filigrana nos cantos → sem enfeites embaixo dela nem perto dos cantos
+  const nearCorner = (p: { x: number; y: number }) => (p.x < 64 || p.x > w - 64) && (p.y < 64 || p.y > h - 64);
+  const pts = along(w, h, r, B, 30).filter((p) => !(p.side === 'b' && Math.abs(p.x - plate.x) < 74) && !nearCorner(p));
   // no máx. 8 estrelas com brilho animado
   const flares = pts.filter((_, i) => i % 3 === 0 && i % 2 === 0).filter((_, k, a) => k % Math.max(1, Math.ceil(a.length / 8)) === 0);
   return { B, plate, pts, flares };
 }
 
+const FIL = 'M15 -7 C20 -13 25 -1 31 -7 C35 -11 40 -10 41 -6.5 C42 -3 38 -2 37 -5 M24 -7.6 C26 -12 30 -12.4 31 -10.4 M27 -4.2 C28.4 -1.4 31.6 -1.2 32.6 -3';
 function madeiraSvg(w: number, h: number, r: number, pw: number, ph: number) {
   const { B, plate, pts } = frameGeo(w, h, r);
   const ring = rr(0, 0, w, h, r) + ' ' + rr(B, B, w - 2 * B, h - 2 * B, Math.max(4, r - B));
@@ -272,7 +275,8 @@ function madeiraSvg(w: number, h: number, r: number, pw: number, ph: number) {
 <circle r="11.5" fill="#000" opacity="0.5" filter="url(#fl)"/><circle r="10.5" fill="url(#g)" stroke="#1a0c04" stroke-width="0.6"/><circle r="8.2" fill="url(#pearl)"/>
 <circle cx="2.2" cy="-1.6" r="1.6" fill="#b9c0d8" opacity="0.6"/><circle cx="-2.4" cy="2.2" r="1.1" fill="#b9c0d8" opacity="0.5"/><circle cx="-1" cy="-3.4" r="0.8" fill="#b9c0d8" opacity="0.5"/>
 <path d="M-5.5 -5.5 A8 8 0 0 1 3 -7.6" fill="none" stroke="#fff" stroke-width="1" opacity="0.8"/>
-${[30, 60].map((a) => `<g transform="rotate(${a}) translate(0 -15.5)">${star4(2.6, '#f0d98c')}</g>`).join('')}</g>`,
+${[30, 60].map((a) => `<g transform="rotate(${a}) translate(0 -15.5)">${star4(2.6, '#f0d98c')}</g>`).join('')}
+${['', 'matrix(0 1 1 0 0 0)'].map((m) => `<g transform="${m}" fill="none" stroke-linecap="round"><path d="${FIL}" stroke="#1a0c04" stroke-width="2.4" transform="translate(0.6 0.9)"/><path d="${FIL}" stroke="url(#g)" stroke-width="1.5"/><path d="${FIL}" stroke="#fff3c8" stroke-width="0.45" opacity="0.7" transform="translate(-0.3 -0.35)"/><circle cx="44" cy="-6.6" r="1.5" fill="url(#g)" stroke="#1a0c04" stroke-width="0.4"/></g>`).join('')}</g>`,
     )
     .join('');
   const grainM = '<feColorMatrix values="0.34 0 0 0 0.02  0.15 0 0 0 0.008  0.08 0 0 0 0.004  0 0 0 0 1"/>';
@@ -282,6 +286,7 @@ ${[30, 60].map((a) => `<g transform="rotate(${a}) translate(0 -15.5)">${star4(2.
 <clipPath id="hc"><path d="${hClip}"/></clipPath><clipPath id="vc"><path d="${vClip}"/></clipPath>
 <filter id="grH" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.32" numOctaves="3" seed="11"/>${grainM}</filter>
 <filter id="grV" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.32 0.008" numOctaves="3" seed="5"/>${grainM}</filter>
+<linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dc95"/><stop offset="0.45" stop-color="#c99a3e"/><stop offset="0.55" stop-color="#b8862c"/><stop offset="1" stop-color="#7a5414"/></linearGradient>
 <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0bd"/><stop offset="0.45" stop-color="#d9b45e"/><stop offset="1" stop-color="#8a6418"/></linearGradient>
 <radialGradient id="pearl" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#fffaf0"/><stop offset="0.45" stop-color="#e4e2f2"/><stop offset="0.75" stop-color="#c9d8e6"/><stop offset="1" stop-color="#9aa6c8"/></radialGradient>
 <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.16"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.35"/></linearGradient>
@@ -301,9 +306,14 @@ ${[30, 60].map((a) => `<g transform="rotate(${a}) translate(0 -15.5)">${star4(2.
 <path d="${rr(B, B, w - 2 * B, h - 2 * B, Math.max(4, r - B))}" fill="none" stroke="#d1aa55" stroke-width="1.6"/>
 <path d="${rr(0.5, 0.5, w - 1, h - 1, r)}" fill="none" stroke="#000" stroke-width="1"/>
 ${marq}
-<g transform="translate(${f1(plate.x - 46)} ${f1(plate.y)})"><circle r="5.2" fill="url(#g)" stroke="#1a0c04" stroke-width="0.5"/><circle cx="1.4" cy="-1" r="1.1" fill="#b08a34" opacity="0.6"/><circle cx="-1.6" cy="1.6" r="0.8" fill="#b08a34" opacity="0.5"/></g>
-<g font-family="Georgia, 'Times New Roman', serif" font-size="7.2" font-weight="700" letter-spacing="1.4" text-anchor="middle">
-<text x="${f1(plate.x + 8)}" y="${f1(plate.y + 3.2)}" fill="#000" opacity="0.75">FUNDADO EM 2026</text><text x="${f1(plate.x + 8)}" y="${f1(plate.y + 2.6)}" fill="#e2c172">FUNDADO EM 2026</text></g>
+<g transform="translate(${f1(plate.x)} ${f1(plate.y)})">
+<rect x="-66" y="-8.6" width="132" height="17.2" rx="3.4" fill="#000" opacity="0.55" filter="url(#fl)" transform="translate(0.8 1.4)"/>
+<rect x="-66" y="-8.6" width="132" height="17.2" rx="3.4" fill="url(#brass)" stroke="#3a2608" stroke-width="0.8"/>
+<rect x="-63.6" y="-6.4" width="127.2" height="12.8" rx="2.2" fill="none" stroke="#fff3c8" stroke-width="0.5" opacity="0.65"/>
+<rect x="-63" y="-5.8" width="126" height="11.6" rx="2" fill="none" stroke="#5a3c0c" stroke-width="0.5" opacity="0.7"/>
+${[-59, 59].map((x) => `<g transform="translate(${x} 0)"><circle r="2.3" fill="url(#g)" stroke="#3a2608" stroke-width="0.5"/><path d="M-1.4 -0.9 L1.4 0.9" stroke="#3a2608" stroke-width="0.6"/></g>`).join('')}
+<g font-family="Georgia, 'Times New Roman', serif" font-size="7.4" font-weight="700" letter-spacing="1.5" text-anchor="middle">
+<text x="0" y="3.3" fill="#fff3c8" opacity="0.7">FUNDADO EM 2026</text><text x="0" y="2.6" fill="#3a2608">FUNDADO EM 2026</text></g></g>
 ${corners}
 </svg>`;
 }

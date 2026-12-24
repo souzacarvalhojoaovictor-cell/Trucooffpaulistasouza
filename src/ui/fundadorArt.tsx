@@ -138,6 +138,16 @@ export function FundadorBack() {
           <stop offset="0.5" stopColor="#fff6d8" stopOpacity="0.75" />
           <stop offset="1" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
+        <radialGradient id={u('edge')} cx="0.5" cy="0.5" r="0.72">
+          <stop offset="0.62" stopColor="#6e4a18" stopOpacity="0" />
+          <stop offset="0.9" stopColor="#6e4a18" stopOpacity=".28" />
+          <stop offset="1" stopColor="#4a2e0c" stopOpacity=".55" />
+        </radialGradient>
+        <pattern id={u('f')} width="23" height="17" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+          <path d="M0 3 q6 -1.2 11 0.4 t12 -0.2" stroke="#8a6a38" strokeWidth=".18" fill="none" opacity=".45" />
+          <path d="M2 11 q5 0.8 9 -0.3 t11 0.5" stroke="#fff" strokeWidth=".2" fill="none" opacity=".35" />
+          <circle cx="17" cy="7" r=".9" fill="#a07a3a" opacity=".12" />
+        </pattern>
         <clipPath id={u('gold')}>
           <rect x="3" y="3" width="94" height="134" rx="5" fill="none" />
         </clipPath>
@@ -159,6 +169,14 @@ export function FundadorBack() {
       <rect x="5.2" y="5.2" width="89.6" height="129.6" rx="4" fill="none" stroke={FUND.gold} strokeWidth=".4" strokeDasharray=".8 1.2" opacity=".8" />
       <rect x="8" y="8" width="84" height="124" rx="2" fill={`url(#${u('p')})`} />
       <rect x="8" y="8" width="84" height="124" rx="2" fill={`url(#${u('t')})`} />
+      {/* pedido 202: fibras do papel, bordas envelhecidas e brasão d'água ao fundo */}
+      <rect x="8" y="8" width="84" height="124" rx="2" fill={`url(#${u('f')})`} />
+      <rect x="8" y="8" width="84" height="124" rx="2" fill={`url(#${u('edge')})`} />
+      <path d="M8.4 14 q1.2 4 0 8 q-0.8 6 0.6 11 M91.6 48 q-1.2 5 0 10 M30 8.4 q5 1 9 0 M60 131.6 q6 -1 11 0 M8.6 104 q1 5 -0.2 9" stroke="#5a3a10" strokeWidth=".9" fill="none" opacity=".35" strokeLinecap="round" />
+      <g opacity=".22" fill="none" stroke="#a07a3a" strokeWidth=".5" transform="translate(50 64)">
+        <path d="M-11 -8 H11 V3 C11 11 5 15 0 17 C-5 15 -11 11 -11 3 Z" />
+        <path d="M-9 -10 L-10.5 -18 L-5 -14 L0 -21 L5 -14 L10.5 -18 L9 -10 Z" />
+      </g>
       {/* manchas do tempo */}
       <ellipse cx="22" cy="118" rx="12" ry="7" fill="#a07a3a" opacity=".12" />
       <ellipse cx="80" cy="30" rx="9" ry="12" fill="#a07a3a" opacity=".1" />
@@ -170,9 +188,12 @@ export function FundadorBack() {
         [10, 130, 1, -1],
         [90, 130, -1, -1],
       ].map(([x, y, sx, sy], i) => (
-        <g key={i} transform={`translate(${x} ${y}) scale(${sx * 0.5} ${sy * 0.5})`}>
-          <path d={CORNER} fill="none" stroke={FUND.goldLo} strokeWidth="2.4" strokeLinecap="round" />
-          <path d={CORNER} fill="none" stroke={`url(#${u('g')})`} strokeWidth="1.3" strokeLinecap="round" />
+        <g key={i} transform={`translate(${x} ${y}) scale(${sx * 0.62} ${sy * 0.62})`}>
+          {/* pedido 202: relevo — sombra embaixo, ouro e luz em cima */}
+          <path d={CORNER} fill="none" stroke="#2a1a06" strokeOpacity=".55" strokeWidth="3.2" strokeLinecap="round" transform="translate(0.9 1.2)" />
+          <path d={CORNER} fill="none" stroke={FUND.goldLo} strokeWidth="2.6" strokeLinecap="round" />
+          <path d={CORNER} fill="none" stroke={`url(#${u('g')})`} strokeWidth="1.5" strokeLinecap="round" />
+          <path d={CORNER} fill="none" stroke="#fff6d8" strokeOpacity=".75" strokeWidth=".45" strokeLinecap="round" transform="translate(-0.4 -0.5)" />
           <circle cx="4" cy="4" r="2.4" fill={FUND.wax} stroke={FUND.goldLo} strokeWidth=".8" />
         </g>
       ))}
@@ -210,7 +231,10 @@ export function FundadorBack() {
       {/* pedido 157: o selo carimba ("puf") depois que as assinaturas terminam */}
       <g className="fdb-seal">
         {/* pedido 159: as fitas entram junto com o selo, no mesmo carimbo */}
+        <path d="M43 98 L36 125 L42 121 L46 127 L49 100 Z M57 98 L64 125 L58 121 L54 127 L51 100 Z" fill="#2a1a06" opacity=".35" transform="translate(1.2 1.6)" />
         <path d="M43 98 L36 125 L42 121 L46 127 L49 100 Z M57 98 L64 125 L58 121 L54 127 L51 100 Z" fill={FUND.night2} stroke={FUND.gold} strokeWidth=".6" />
+        <path d="M44.6 100 L39 121 M55.4 100 L61 121" stroke="#4a5a9a" strokeWidth=".7" opacity=".6" />
+        <ellipse cx="51.2" cy="98.6" rx="13.6" ry="12.6" fill="#2a1a06" opacity=".4" />
         <g transform="translate(50 96) scale(0.3)">
           <WaxSealInner uid={uid} />
         </g>
@@ -259,6 +283,14 @@ export function FundadorBack() {
       ].map(([x, y, r], i) => (
         <path key={'st' + i} d={`M${x} ${y - r * 2} L${x + r * 0.45} ${y - r * 0.45} L${x + r * 2} ${y} L${x + r * 0.45} ${y + r * 0.45} L${x} ${y + r * 2} L${x - r * 0.45} ${y + r * 0.45} L${x - r * 2} ${y} L${x - r * 0.45} ${y - r * 0.45} Z`} fill={FUND.gold} stroke={FUND.goldLo} strokeWidth=".2" />
       ))}
+      {/* pedido 202: brilho dourado ocasional nos cantos e no selo */}
+      {[
+        [10, 10, 0],
+        [90, 130, 2.6],
+        [58, 88, 4.4],
+      ].map(([x, y, d], i) => (
+        <path key={'gl' + i} className="fdb-glint" style={{ animationDelay: `${d}s`, transformOrigin: `${x}px ${y}px` }} d={`M${x} ${y - 4} L${x + 0.8} ${y - 0.8} L${x + 4} ${y} L${x + 0.8} ${y + 0.8} L${x} ${y + 4} L${x - 0.8} ${y + 0.8} L${x - 4} ${y} L${x - 0.8} ${y - 0.8} Z`} fill="#fffbe8" />
+      ))}
       {/* brilho percorrendo o ouro */}
       <g clipPath={`url(#${u('gold')})`}>
         <rect className="fdb-shine" x="-40" y="-10" width="22" height="160" fill={`url(#${u('s')})`} transform="rotate(18 50 70)" style={{ mixBlendMode: 'screen' }} />
@@ -299,6 +331,14 @@ export function FundadorTableFx({ skyLead }: { skyLead?: number }) {
   return (
     <div className="tbfx fundador-table sky" aria-hidden>
       <FundadorSky lead={skyLead} />
+      {/* pedido 202: veludo com padrão sutil, luz de lustre e poeira de ouro (por baixo da moldura) */}
+      <i className="f202-velvet" />
+      <i className="f202-lamp" />
+      <span className="f202-dust">
+        {Array.from({ length: 12 }, (_, i) => (
+          <i key={i} style={{ left: `${8 + ((i * 37) % 84)}%`, top: `${20 + ((i * 53) % 66)}%`, animationDelay: `${-i * 1.1}s`, animationDuration: `${9 + (i % 4) * 2}s` }} />
+        ))}
+      </span>
     </div>
   );
 }
