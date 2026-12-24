@@ -14,7 +14,7 @@
           "$seat": {
             ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || data.child('uid').val() === auth.uid || root.child('rooms/' + $code + '/meta/host').val() === auth.uid)",
             "look": {
-              ".validate": "!newData.isString() || ((!newData.child(X).val().matches(/\"(avatar|back|board|frame|front|kit|name|phrases|shout|signal|suits|table|title):(fundador|desenvolvedor)\"|\"team:fundadores\"/) || root.child('codeClaims/17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c/uid').val() === auth.uid) && (!newData.child(X).val().matches(/\"(avatar|back|board|frame|front|kit|name|phrases|shout|signal|suits|table|title):(dama|primeira-dama)\"|\"team:casal-20\"/) || root.child('codeClaims/dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655/uid').val() === auth.uid))"
+              ".validate": "(!newData.isString() || ((!newData.child(X).val().matches(/\"(avatar|back|board|frame|front|kit|name|phrases|shout|signal|suits|table|title):(fundador|desenvolvedor)\"|\"team:fundadores\"/) || root.child('codeClaims/17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c/uid').val() === auth.uid) && (!newData.child(X).val().matches(/\"(avatar|back|board|frame|front|kit|name|phrases|shout|signal|suits|table|title):(dama|primeira-dama)\"|\"team:casal-20\"/) || root.child('codeClaims/dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655/uid').val() === auth.uid))) && (!newData.isString() || ((!newData.val().matches(/v2:fundador[.]|[.](paletoFund|oculosFund)([.\"]|$)/) || root.child('codeClaims/17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c/uid').val() === auth.uid || auth.uid === 'UID_DA_CONTA_DE_TESTE') && (!newData.val().matches(/v2:primeira-dama[.]|[.](tiara|blushPD|vestido)([.\"]|$)/) || root.child('codeClaims/dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655/uid').val() === auth.uid || auth.uid === 'UID_DA_CONTA_DE_TESTE')))"
             }
           }
         },
@@ -78,7 +78,7 @@
     "profiles": {
       ".read": "auth != null",
       "$uid": {
-        ".write": "auth != null && $uid === auth.uid",
+        ".write": "(auth != null && $uid === auth.uid) && auth.uid !== 'UID_DA_CONTA_DE_TESTE'",
         ".validate": "newData.child('username').val() + '@jogadores.truco-paulista.app' === auth.token.email",
         "avatar": {
           ".validate": "!newData.isString() || ((!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|signal|suits|table|title):(fundador|desenvolvedor)$|^team:fundadores$/) || root.child('codeClaims/17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c/uid').val() === auth.uid) && (!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|signal|suits|table|title):(dama|primeira-dama)$|^team:casal-20$/) || root.child('codeClaims/dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655/uid').val() === auth.uid))"
@@ -123,6 +123,9 @@
           "front": {
             ".validate": "!newData.isString() || ((!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|signal|suits|table|title):(fundador|desenvolvedor)$|^team:fundadores$/) || root.child('codeClaims/17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c/uid').val() === auth.uid) && (!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|signal|suits|table|title):(dama|primeira-dama)$|^team:casal-20$/) || root.child('codeClaims/dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655/uid').val() === auth.uid))"
           }
+        },
+        "av2": {
+          ".validate": "newData.isString() && newData.val().length < 120 && (!newData.val().matches(/v2:fundador[.]|[.](paletoFund|oculosFund)([.\"]|$)/) || root.child('codeClaims/17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c/uid').val() === auth.uid || auth.uid === 'UID_DA_CONTA_DE_TESTE') && (!newData.val().matches(/v2:primeira-dama[.]|[.](tiara|blushPD|vestido)([.\"]|$)/) || root.child('codeClaims/dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655/uid').val() === auth.uid || auth.uid === 'UID_DA_CONTA_DE_TESTE')"
         }
       }
     },
@@ -130,7 +133,7 @@
       "$to": {
         ".read": "auth != null && $to === auth.uid",
         "$from": {
-          ".write": "auth != null && (($from === auth.uid && $from !== $to && !data.exists() && newData.exists() && root.child('users/' + $to).exists() && !root.child('friends/' + $from + '/' + $to).exists()) || (!newData.exists() && ($to === auth.uid || $from === auth.uid)))",
+          ".write": "(auth != null && (($from === auth.uid && $from !== $to && !data.exists() && newData.exists() && root.child('users/' + $to).exists() && !root.child('friends/' + $from + '/' + $to).exists()) || (!newData.exists() && ($to === auth.uid || $from === auth.uid)))) && (auth.uid !== 'UID_DA_CONTA_DE_TESTE' || !newData.exists())",
           ".validate": "newData.child('name').val() + '@jogadores.truco-paulista.app' === auth.token.email && newData.child('at').val() === now"
         }
       }
@@ -139,7 +142,7 @@
       "$from": {
         ".read": "auth != null && $from === auth.uid",
         "$to": {
-          ".write": "auth != null && (($from === auth.uid && (!newData.exists() || !data.exists())) || ($to === auth.uid && !newData.exists()))",
+          ".write": "(auth != null && (($from === auth.uid && (!newData.exists() || !data.exists())) || ($to === auth.uid && !newData.exists()))) && (auth.uid !== 'UID_DA_CONTA_DE_TESTE' || !newData.exists())",
           ".validate": "newData.child('name').val() === root.child('users/' + $to + '/name').val() && newData.child('at').val() === now"
         }
       }
@@ -169,7 +172,7 @@
           "pts"
         ],
         "$uid": {
-          ".write": "auth != null && $uid === auth.uid && newData.exists()",
+          ".write": "(auth != null && $uid === auth.uid && newData.exists()) && auth.uid !== 'UID_DA_CONTA_DE_TESTE'",
           ".validate": "$season.matches(/^[0-9]{4}-[0-9]{2}$/) && newData.hasChildren(['name','pts','wins','since','at']) && newData.child('name').val() + '@jogadores.truco-paulista.app' === auth.token.email && newData.child('at').val() === now && newData.child('pts').val() >= 0 && newData.child('wins').val() >= 0 && (!data.exists() ? (newData.child('pts').val() <= 1000 && newData.child('wins').val() <= 500 && newData.child('since').val() === now) : (newData.child('since').val() === data.child('since').val() && ((newData.child('pts').val() === data.child('pts').val() && newData.child('wins').val() === data.child('wins').val()) || (now - data.child('at').val() >= 60000 && ((newData.child('wins').val() === data.child('wins').val() + 1 && newData.child('pts').val() > data.child('pts').val() && newData.child('pts').val() <= data.child('pts').val() + 35) || (newData.child('wins').val() === data.child('wins').val() && newData.child('pts').val() < data.child('pts').val() && newData.child('pts').val() >= data.child('pts').val() - 15))))))",
           "name": {
             ".validate": "newData.isString()"
@@ -242,7 +245,7 @@
           "s"
         ],
         "$uid": {
-          ".write": "auth != null && $uid === auth.uid",
+          ".write": "(auth != null && $uid === auth.uid) && auth.uid !== 'UID_DA_CONTA_DE_TESTE'",
           ".validate": "newData.child('u').val() + '@jogadores.truco-paulista.app' === auth.token.email && newData.child('s').isNumber()"
         }
       }
@@ -265,7 +268,7 @@
       "$user": {
         ".read": "auth != null && $user + '@jogadores.truco-paulista.app' === auth.token.email",
         "$id": {
-          ".write": "auth != null && ((!data.exists() && newData.child('to').val() === $user && newData.child('from').val() + '@jogadores.truco-paulista.app' === auth.token.email))"
+          ".write": "(auth != null && ((!data.exists() && newData.child('to').val() === $user && newData.child('from').val() + '@jogadores.truco-paulista.app' === auth.token.email))) && auth.uid !== 'UID_DA_CONTA_DE_TESTE'"
         }
       }
     },
@@ -281,7 +284,7 @@
       ".read": "auth != null && root.child('names/souza').val() === auth.uid",
       "seen": {
         "$uid": {
-          ".write": "auth != null && $uid === auth.uid && auth.token.email != null",
+          ".write": "(auth != null && $uid === auth.uid && auth.token.email != null) && auth.uid !== 'UID_DA_CONTA_DE_TESTE'",
           ".validate": "newData.isNumber() && newData.val() <= now + 60000"
         }
       },
