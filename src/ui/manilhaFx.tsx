@@ -425,6 +425,11 @@ export function ZapScene({ fx, x, y, reduced, card }: { fx: ManilhaFxDef; x: num
         <>
           <i className="zf-night" />
           <i className="zs-rays fund" />
+        </>
+      );
+      front = (
+        <>
+          {/* pedido 184: o decreto inteiro (pergaminho, texto, varas) na camada da frente, junto com faixas e selo */}
           <div className="zf-decree">
             <i className="zf-paper" />
             <svg className="zf-writing" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden>
@@ -443,10 +448,6 @@ export function ZapScene({ fx, x, y, reduced, card }: { fx: ManilhaFxDef; x: num
             <i className="zf-rod l" />
             <i className="zf-rod r" />
           </div>
-        </>
-      );
-      front = (
-        <>
           {many(4, (i) => (
             <i key={'k' + i} className={`zf-corner k${i}`}>
               <WaxSeal size={60} />
