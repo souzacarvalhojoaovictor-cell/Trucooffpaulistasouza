@@ -12,7 +12,10 @@
         "seats": {
           ".read": "auth != null",
           "$seat": {
-            ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || data.child('uid').val() === auth.uid || root.child('rooms/' + $code + '/meta/host').val() === auth.uid)"
+            ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || data.child('uid').val() === auth.uid || root.child('rooms/' + $code + '/meta/host').val() === auth.uid)",
+            "look": {
+              ".validate": "!newData.isString() || ((!newData.child(X).val().matches(/\"(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(fundador|desenvolvedor)\"|\"team:fundadores\"/) || root.child('codeClaims/17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c/uid').val() === auth.uid) && (!newData.child(X).val().matches(/\"(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(dama|primeira-dama)\"|\"team:casal-20\"/) || root.child('codeClaims/dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655/uid').val() === auth.uid))"
+            }
           }
         },
         "map": {
@@ -76,7 +79,51 @@
       ".read": "auth != null",
       "$uid": {
         ".write": "auth != null && $uid === auth.uid",
-        ".validate": "newData.child('username').val() + '@jogadores.truco-paulista.app' === auth.token.email"
+        ".validate": "newData.child('username').val() + '@jogadores.truco-paulista.app' === auth.token.email",
+        "avatar": {
+          ".validate": "!newData.isString() || ((!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(fundador|desenvolvedor)$|^team:fundadores$/) || root.child('codeClaims/17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c/uid').val() === auth.uid) && (!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(dama|primeira-dama)$|^team:casal-20$/) || root.child('codeClaims/dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655/uid').val() === auth.uid))"
+        },
+        "frame": {
+          ".validate": "!newData.isString() || ((!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(fundador|desenvolvedor)$|^team:fundadores$/) || root.child('codeClaims/17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c/uid').val() === auth.uid) && (!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(dama|primeira-dama)$|^team:casal-20$/) || root.child('codeClaims/dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655/uid').val() === auth.uid))"
+        },
+        "nameFx": {
+          ".validate": "!newData.isString() || ((!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(fundador|desenvolvedor)$|^team:fundadores$/) || root.child('codeClaims/17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c/uid').val() === auth.uid) && (!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(dama|primeira-dama)$|^team:casal-20$/) || root.child('codeClaims/dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655/uid').val() === auth.uid))"
+        },
+        "title": {
+          ".validate": "!newData.isString() || ((!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(fundador|desenvolvedor)$|^team:fundadores$/) || root.child('codeClaims/17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c/uid').val() === auth.uid) && (!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(dama|primeira-dama)$|^team:casal-20$/) || root.child('codeClaims/dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655/uid').val() === auth.uid))"
+        },
+        "kit": {
+          ".validate": "!newData.isString() || ((!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(fundador|desenvolvedor)$|^team:fundadores$/) || root.child('codeClaims/17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c/uid').val() === auth.uid) && (!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(dama|primeira-dama)$|^team:casal-20$/) || root.child('codeClaims/dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655/uid').val() === auth.uid))"
+        },
+        "back": {
+          ".validate": "!newData.isString() || ((!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(fundador|desenvolvedor)$|^team:fundadores$/) || root.child('codeClaims/17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c/uid').val() === auth.uid) && (!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(dama|primeira-dama)$|^team:casal-20$/) || root.child('codeClaims/dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655/uid').val() === auth.uid))"
+        },
+        "team": {
+          ".validate": "!newData.isString() || ((!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(fundador|desenvolvedor)$|^team:fundadores$/) || root.child('codeClaims/17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c/uid').val() === auth.uid) && (!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(dama|primeira-dama)$|^team:casal-20$/) || root.child('codeClaims/dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655/uid').val() === auth.uid))"
+        },
+        "showcase": {
+          "table": {
+            ".validate": "!newData.isString() || ((!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(fundador|desenvolvedor)$|^team:fundadores$/) || root.child('codeClaims/17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c/uid').val() === auth.uid) && (!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(dama|primeira-dama)$|^team:casal-20$/) || root.child('codeClaims/dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655/uid').val() === auth.uid))"
+          },
+          "back": {
+            ".validate": "!newData.isString() || ((!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(fundador|desenvolvedor)$|^team:fundadores$/) || root.child('codeClaims/17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c/uid').val() === auth.uid) && (!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(dama|primeira-dama)$|^team:casal-20$/) || root.child('codeClaims/dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655/uid').val() === auth.uid))"
+          },
+          "shout": {
+            ".validate": "!newData.isString() || ((!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(fundador|desenvolvedor)$|^team:fundadores$/) || root.child('codeClaims/17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c/uid').val() === auth.uid) && (!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(dama|primeira-dama)$|^team:casal-20$/) || root.child('codeClaims/dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655/uid').val() === auth.uid))"
+          },
+          "board": {
+            ".validate": "!newData.isString() || ((!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(fundador|desenvolvedor)$|^team:fundadores$/) || root.child('codeClaims/17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c/uid').val() === auth.uid) && (!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(dama|primeira-dama)$|^team:casal-20$/) || root.child('codeClaims/dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655/uid').val() === auth.uid))"
+          },
+          "suits": {
+            ".validate": "!newData.isString() || ((!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(fundador|desenvolvedor)$|^team:fundadores$/) || root.child('codeClaims/17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c/uid').val() === auth.uid) && (!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(dama|primeira-dama)$|^team:casal-20$/) || root.child('codeClaims/dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655/uid').val() === auth.uid))"
+          },
+          "team": {
+            ".validate": "!newData.isString() || ((!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(fundador|desenvolvedor)$|^team:fundadores$/) || root.child('codeClaims/17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c/uid').val() === auth.uid) && (!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(dama|primeira-dama)$|^team:casal-20$/) || root.child('codeClaims/dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655/uid').val() === auth.uid))"
+          },
+          "front": {
+            ".validate": "!newData.isString() || ((!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(fundador|desenvolvedor)$|^team:fundadores$/) || root.child('codeClaims/17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c/uid').val() === auth.uid) && (!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(dama|primeira-dama)$|^team:casal-20$/) || root.child('codeClaims/dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655/uid').val() === auth.uid))"
+          }
+        }
       }
     },
     "requests": {
@@ -128,13 +175,13 @@
             ".validate": "newData.isString()"
           },
           "avatar": {
-            ".validate": "newData.isString() && newData.val().length < 60"
+            ".validate": "!newData.isString() || ((!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(fundador|desenvolvedor)$|^team:fundadores$/) || root.child('codeClaims/17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c/uid').val() === auth.uid) && (!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(dama|primeira-dama)$|^team:casal-20$/) || root.child('codeClaims/dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655/uid').val() === auth.uid))"
           },
           "frame": {
-            ".validate": "newData.isString() && newData.val().length < 60"
+            ".validate": "!newData.isString() || ((!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(fundador|desenvolvedor)$|^team:fundadores$/) || root.child('codeClaims/17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c/uid').val() === auth.uid) && (!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(dama|primeira-dama)$|^team:casal-20$/) || root.child('codeClaims/dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655/uid').val() === auth.uid))"
           },
           "title": {
-            ".validate": "newData.isString() && newData.val().length < 60"
+            ".validate": "!newData.isString() || ((!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(fundador|desenvolvedor)$|^team:fundadores$/) || root.child('codeClaims/17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c/uid').val() === auth.uid) && (!newData.val().matches(/^(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(dama|primeira-dama)$|^team:casal-20$/) || root.child('codeClaims/dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655/uid').val() === auth.uid))"
           },
           "pts": {
             ".validate": "newData.isNumber()"
@@ -167,7 +214,7 @@
       "$uid": {
         ".read": "auth != null && $uid === auth.uid",
         ".write": "auth != null && $uid === auth.uid",
-        ".validate": "newData.child('data').isString() && newData.child('u').val() + '@jogadores.truco-paulista.app' === auth.token.email"
+        ".validate": "newData.child('data').isString() && newData.child('u').val() + '@jogadores.truco-paulista.app' === auth.token.email && (!newData.child('data').val().matches(/\"(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(fundador|desenvolvedor)\"|\"team:fundadores\"/) || root.child('codeClaims/17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c/uid').val() === auth.uid) && (!newData.child('data').val().matches(/\"(avatar|back|board|frame|front|kit|name|phrases|shout|suits|table|title):(dama|primeira-dama)\"|\"team:casal-20\"/) || root.child('codeClaims/dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655/uid').val() === auth.uid)"
       }
     },
     "legacySalt": {
