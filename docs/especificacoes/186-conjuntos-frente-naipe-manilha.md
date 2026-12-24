@@ -20,3 +20,24 @@ Aprovado o caminho dos conjuntos, com ajustes antes de seguir:
 - Art Déco: K (e Q, J) ganham figura própria no estilo déco, como Jarl e Shogun.
 - Regra para todos os temas: o número da carta tem que ser contável de relance (4 a 7 sem esforço).
 Depois disso, faça todos os temas, a tela de conjunto na coleção e me mande a folha completa antes de publicar.
+
+## Aprovação + escada de raridade (texto na íntegra)
+
+Conjuntos: os 9 temas aprovados, com ajustes antes de publicar:
+
+1) Escada visual por raridade (frentes e naipes), para dar para saber o nível só de olhar a carta:
+- Comum: papel liso, sem enfeite.
+- Incomum: + detalhe de cor (moldura fina colorida).
+- Raro: + moldura temática e layout próprio no meio.
+- Épico: + acabamento metálico (prata/ouro) na moldura e nos cantos.
+- Lendário: + brilho animado leve que passa de vez em quando.
+- Mítico/exclusivo: + efeito especial próprio do tema (partículas, reflexo holográfico ou marca d'água animada).
+Cada degrau tem tudo do anterior. Animações só com transform/opacity. Número e naipe sempre legíveis de relance. Aplique em todas as frentes e naipes conforme a raridade atual de cada um.
+
+2) Exclusivas (Clube dos Fundadores e Corte dos Namorados) no topo da escada:
+- Fundadores: papel da Ata com marca d'água do lacre/coroa, moldura de folha de ouro, naipes do Estatuto em dourado com relevo, "Anno MMXXVI" discreto nos cantos.
+- Namorados: rose gold metálico na moldura e nos naipes, marca d'água da rosa, pétalas discretas nos cantos.
+
+3) Alcateia: a lua clara no meio do 4 parece mancha; deixe mais sutil.
+
+Raridades atuais e Art Déco sem manilha: manter. Mande uma folha com uma frente de cada raridade lado a lado (7♦ e K♣) + as duas exclusivas, e depois pode publicar.

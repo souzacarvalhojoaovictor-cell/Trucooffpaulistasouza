@@ -5,6 +5,7 @@
 import { svgFit } from './FitText';
 import { useId, type ReactNode } from 'react';
 import iconData from '../generated/icons.json';
+import { itemById } from '../state/catalog';
 import type { Card, Suit } from '../engine/cards';
 
 export const ICONS = (iconData as { icons: Record<string, string> }).icons;
@@ -225,7 +226,9 @@ export function SuitShape({ suit, set = 'suits:classicos', size = 1 }: { suit: S
     // pedido 186: Corte dos Namorados — contorno rose gold e um coraçãozinho de brilho em cada naipe
     body = (
       <g>
-        {classicShape(suit, { fill: color, stroke: '#e3a58f', strokeWidth: 5, strokeLinejoin: 'round' })}
+        {classicShape(suit, { fill: color, stroke: '#9c5a48', strokeWidth: 7, strokeLinejoin: 'round' })}
+        {classicShape(suit, { fill: 'none', stroke: '#f6cdbd', strokeWidth: 3, strokeLinejoin: 'round' })}
+        <g transform="translate(-3 -3) scale(0.8)">{classicShape(suit, { fill: 'none', stroke: '#fff', strokeOpacity: 0.28, strokeWidth: 4, strokeLinejoin: 'round' })}</g>
         <path transform="translate(-16 -14) scale(0.24)" fill="#fff" fillOpacity=".85" d="M0 38 C-12 26 -46 6 -46 -14 C-46 -34 -20 -42 0 -22 C20 -42 46 -34 46 -14 C46 6 12 26 0 38 Z" />
       </g>
     );
@@ -233,7 +236,13 @@ export function SuitShape({ suit, set = 'suits:classicos', size = 1 }: { suit: S
     // pedido 186: Clube dos Fundadores — o naipe como brasão do estatuto: filete dourado e coroa
     body = (
       <g>
-        <g transform="translate(0 7) scale(0.84)">{classicShape(suit, { fill: color, stroke: '#c9a04a', strokeWidth: 6, strokeLinejoin: 'round' })}</g>
+        <g transform="translate(0 7) scale(0.84)">
+          {classicShape(suit, { fill: color, stroke: '#7a5410', strokeWidth: 9, strokeLinejoin: 'round' })}
+          {classicShape(suit, { fill: 'none', stroke: '#e8c768', strokeWidth: 4.5, strokeLinejoin: 'round' })}
+          {/* relevo: luz em cima à esquerda, sombra embaixo */}
+          <g transform="translate(-3 -3) scale(0.78)">{classicShape(suit, { fill: 'none', stroke: '#fff3c4', strokeOpacity: 0.45, strokeWidth: 4, strokeLinejoin: 'round' })}</g>
+          <g transform="translate(3 4) scale(0.8)">{classicShape(suit, { fill: 'none', stroke: '#000', strokeOpacity: 0.22, strokeWidth: 4, strokeLinejoin: 'round' })}</g>
+        </g>
         <path d="M-15 -36 L-15 -48 L-8 -41 L0 -51 L8 -41 L15 -48 L15 -36 Z" fill="#c9a04a" stroke="#7a5a1c" strokeWidth="1.5" strokeLinejoin="round" />
       </g>
     );
@@ -285,15 +294,17 @@ interface FrontStyle {
   /** Figuras temáticas: ícone e título de K, Q e J. */
   figures?: Record<'K' | 'Q' | 'J', [string, string]>;
   /** pedido 186: como os naipes se distribuem nas cartas de número */
-  layout?: 'ring' | 'twin' | 'lozenge' | 'moon' | 'route' | 'chips' | 'tree' | 'heart' | 'ata';
+  layout?: 'ring' | 'twin' | 'lozenge' | 'moon' | 'route' | 'chips' | 'tree' | 'heart' | 'ata' | 'court';
+  /** pedido 186: cor do filete fino (degrau Incomum) quando a frente não tem moldura */
+  accent?: string;
   paper2?: string;
 }
 export const FRONT_STYLES: Record<string, FrontStyle> = {
   'front:classica': { paper: '#ffffff', font: 'Georgia, "Times New Roman", serif', weight: 700, index: 46 },
   'front:moderna': { paper: '#ffffff', font: 'Manrope, Inter, system-ui, sans-serif', weight: 800, index: 50 },
-  'front:gigante': { paper: '#ffffff', font: 'Manrope, Inter, system-ui, sans-serif', weight: 900, index: 82 },
+  'front:gigante': { accent: '#1d4ed8', paper: '#ffffff', font: 'Manrope, Inter, system-ui, sans-serif', weight: 900, index: 82 },
   'front:marfim': { paper: '#f5ebd7', border: '#8a6a25', font: '"Playfair Display", Georgia, serif', weight: 700, index: 48 },
-  'front:real': { paper: '#fffaf0', border: '#c9a04a', double: true, font: '"Playfair Display", Georgia, serif', weight: 800, index: 48 },
+  'front:real': { layout: 'court', paper: '#fffaf0', border: '#c9a04a', double: true, font: '"Playfair Display", Georgia, serif', weight: 800, index: 48 },
   'front:deco': { layout: 'lozenge', theme: 'deco', paper: '#f7f1e3', border: '#c9a04a', font: 'Barlow, "Arial Narrow", sans-serif', weight: 800, index: 48 , figures: { K: ['top-hat', 'MAGNATA'], Q: ['gem-necklace', 'DIVA'], J: ['bow-tie', 'GALÃ'] } },
   'front:holo': { paper: '#ffffff', font: 'Manrope, Inter, system-ui, sans-serif', weight: 800, index: 50 },
   'front:viking': { layout: 'ring', paper2: '#d6bd86', paper: '#efe2c4', border: '#3b4855', double: true, theme: 'viking', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['horned-helm', 'JARL'], Q: ['viking-shield', 'SKJALD'], J: ['battle-axe', 'HUSKARL'] } },
@@ -408,7 +419,7 @@ function LayoutBg({ layout, ink, red, gold, empty, pts }: { layout: Layout; ink:
         </g>
       );
     case 'moon':
-      return <circle cx="125" cy="175" r="58" fill={ink} fillOpacity=".06" stroke={ink} strokeOpacity=".15" strokeWidth="1.5" />;
+      return <circle cx="125" cy="175" r="58" fill="none" stroke={ink} strokeOpacity=".12" strokeWidth="1.2" strokeDasharray="1.5 5" strokeLinecap="round" />;
     case 'tree':
       return (
         <g>
@@ -436,6 +447,14 @@ function LayoutBg({ layout, ink, red, gold, empty, pts }: { layout: Layout; ink:
           ))}
         </g>
       );
+    case 'court':
+      return (
+        <g fill="none" stroke={gold}>
+          <ellipse cx="125" cy="175" rx="74" ry="112" strokeOpacity=".45" strokeWidth="2" />
+          <ellipse cx="125" cy="175" rx="66" ry="104" strokeOpacity=".3" strokeWidth="1" strokeDasharray="2 4" />
+          <path d="M113 58 L118 48 L125 56 L132 48 L137 58 Z M113 292 L118 302 L125 294 L132 302 L137 292 Z" fill={gold} fillOpacity=".7" stroke="none" />
+        </g>
+      );
     case 'ata':
       return (
         <g stroke={ink} strokeOpacity=".12" strokeWidth="1">
@@ -454,6 +473,8 @@ export function needsCustomFace(front?: string, suits?: string): boolean {
 export function CustomFace({ card, front = 'front:classica', suits = 'suits:classicos' }: { card: Card; front?: string; suits?: string }) {
   let f = FRONT_STYLES[front] ?? FRONT_STYLES['front:classica'];
   const uid = useId().replace(/:/g, '');
+  const tier = frontTier(front);
+  const rose = f.theme === 'dama';
   const color = suitColor(card.suit, suits);
   // pedido 54: índice ~12% maior e mais perto da borda
   f = { ...f, index: Math.round(f.index * 1.12) };
@@ -545,15 +566,29 @@ export function CustomFace({ card, front = 'front:classica', suits = 'suits:clas
   }
   return (
     <svg viewBox="0 0 250 350" width="100%" height="100%" style={{ display: 'block' }} aria-hidden>
-      {f.paper2 && (
-        <defs>
+      <defs>
+        {f.paper2 && (
           <radialGradient id={`pp${uid}`} cx="0.5" cy="0.45" r="0.78">
             <stop offset="0.5" stopColor={f.paper} />
             <stop offset="1" stopColor={f.paper2} />
           </radialGradient>
-        </defs>
-      )}
+        )}
+        <linearGradient id={`mt${uid}`} x1="0" y1="0" x2="1" y2="1">
+          {METAL[rose ? 'rose' : 'gold'].map((c, i, a) => (
+            <stop key={i} offset={i / (a.length - 1)} stopColor={c} />
+          ))}
+        </linearGradient>
+        <linearGradient id={`sh${uid}`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#fff" stopOpacity="0" />
+          <stop offset=".5" stopColor="#fff" stopOpacity=".42" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <clipPath id={`cl${uid}`}>
+          <rect x="1" y="1" width="248" height="348" rx="16" />
+        </clipPath>
+      </defs>
       <rect x="1" y="1" width="248" height="348" rx="16" fill={f.paper2 ? `url(#pp${uid})` : f.paper} stroke="#c8c8c8" strokeWidth="2" />
+      {tier >= 5 && <TierUnder theme={f.theme} />}
       {f.theme === 'ninja' && (
         <g>
           {/* papel de arroz: fibras */}
@@ -612,10 +647,89 @@ export function CustomFace({ card, front = 'front:classica', suits = 'suits:clas
           <path d="M54 339 L11 339 L11 296" />
         </g>
       )}
+      <TierOver tier={tier} theme={f.theme} border={f.border ?? f.accent} uid={uid} />
       <g transform={`translate(${corner} 13)`}>{idx}</g>
       <g transform={`translate(${250 - corner} 337) rotate(180)`}>{idx}</g>
       {center}
+      {tier >= 4 && (
+        <g clipPath={`url(#cl${uid})`} pointerEvents="none">
+          <rect className="cf-shine" x="-100" y="-40" width="56" height="430" fill={`url(#sh${uid})`} transform="rotate(14 125 175)" />
+        </g>
+      )}
     </svg>
+  );
+}
+
+/** Pedido 186: degrau visual da raridade (cada degrau soma ao anterior). */
+const TIER: Record<string, number> = { comum: 0, incomum: 1, raro: 2, epico: 3, lendario: 4, mitico: 5, dama: 5, fundador: 5 };
+export function frontTier(front: string): number {
+  return TIER[itemById(front)?.rarity ?? 'comum'] ?? 0;
+}
+const METAL: Record<'gold' | 'rose', string[]> = {
+  gold: ['#7a5410', '#f6e3a3', '#b8862b', '#fff4cc', '#8a6418'],
+  rose: ['#8e4a3c', '#f9d9cc', '#c98572', '#fff0ea', '#9c5a48'],
+};
+/** Camada de baixo (marca d'água dos exclusivos), desenhada antes do miolo. */
+function TierUnder({ theme }: { theme?: string }) {
+  if (theme === 'fundador')
+    return (
+      <g className="cf-wm" opacity=".1" fill="none" stroke="#7a1220" strokeWidth="2.5" strokeLinejoin="round">
+        {/* lacre com a coroa, só em traço (não vira mancha atrás dos naipes) */}
+        <path d="M125 105 C150 100 178 112 186 138 C198 160 192 196 176 214 C160 238 132 248 108 240 C80 234 60 210 58 182 C54 152 70 120 96 110 C106 106 114 106 125 105 Z" />
+        <circle cx="125" cy="175" r="48" strokeDasharray="3 4" />
+        <path d="M95 192 L95 160 L110 174 L125 150 L140 174 L155 160 L155 192 Z" strokeWidth="3" />
+      </g>
+    );
+  if (theme === 'dama')
+    return (
+      <g className="cf-wm" opacity=".11" fill="none" stroke="#a0163f" strokeWidth="4" strokeLinecap="round">
+        {/* rosa: espiral de pétalas + caule e folhas */}
+        <path d="M125 160 C133 156 138 166 130 172 C120 180 108 168 114 156 C122 140 146 146 148 164 C150 186 124 196 108 186 C88 172 96 136 124 132 C156 128 170 156 162 180" />
+        <path d="M128 196 C126 220 124 240 126 262" />
+        <path d="M126 228 C108 216 96 222 92 232 C106 238 118 236 126 228 Z M126 244 C142 232 156 236 160 246 C146 252 134 250 126 244 Z" fill="#a0163f" fillOpacity=".5" />
+      </g>
+    );
+  return null;
+}
+/** Camada de cima: filete (Incomum), metal (Épico), enfeites dos exclusivos. */
+function TierOver({ tier, theme, border, uid }: { tier: number; theme?: string; border?: string; uid: string }) {
+  const metal = `url(#mt${uid})`;
+  return (
+    <g>
+      {tier >= 1 && border && <rect x="8.5" y="8.5" width="233" height="333" rx="11" fill="none" stroke={border} strokeWidth="1.6" strokeOpacity=".9" />}
+      {tier >= 3 && (
+        <g>
+          <rect x="3" y="3" width="244" height="344" rx="14.5" fill="none" stroke={metal} strokeWidth={theme === 'fundador' ? 6 : 3.5} />
+          {/* cantoneiras metálicas só nos cantos livres (os índices ficam nos outros dois) */}
+          <g fill="none" stroke={metal} strokeWidth="3.2" strokeLinecap="round">
+            <path d="M206 16 H234 V44" />
+            <path d="M16 306 V334 H44" />
+          </g>
+          <g fill={metal}>
+            <path d="M234 16 m-5 0 l5 -5 l5 5 l-5 5 Z" />
+            <path d="M16 334 m-5 0 l5 -5 l5 5 l-5 5 Z" />
+          </g>
+        </g>
+      )}
+      {theme === 'fundador' && (
+        <g>
+          {/* folha de ouro: textura batida por cima do metal */}
+          <rect x="3" y="3" width="244" height="344" rx="14.5" fill="none" stroke="#fff6d8" strokeOpacity=".55" strokeWidth="1.2" strokeDasharray="1 6 3 4" />
+          <g fontFamily='"Playfair Display", Georgia, serif' fontSize="9.5" fontWeight="700" fill="#8a6418" letterSpacing="1.2" opacity=".75">
+            <text x="226" y="60" textAnchor="middle" transform="rotate(90 226 60)">ANNO MMXXVI</text>
+            <text x="24" y="290" textAnchor="middle" transform="rotate(-90 24 290)">ANNO MMXXVI</text>
+          </g>
+        </g>
+      )}
+      {theme === 'dama' && (
+        <g fill={metal}>
+          {/* pétalas discretas nos cantos livres */}
+          {[[222, 28, 20], [212, 22, -30], [226, 40, 70], [28, 322, 200], [38, 328, 150], [24, 310, 250]].map(([x, y, r], i) => (
+            <ellipse key={i} cx={x} cy={y} rx="6.5" ry="3.4" transform={`rotate(${r} ${x} ${y})`} opacity=".9" />
+          ))}
+        </g>
+      )}
+    </g>
   );
 }
 

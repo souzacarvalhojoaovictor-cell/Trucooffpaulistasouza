@@ -252,6 +252,7 @@ Os mesmos créditos aparecem na tela **Créditos** do app.
 | v1.58.4 | Versos animados também nas mãos dos outros jogadores; linha do Aurora Boreal sem emenda |
 | v1.58.5 | Decreto do Clube (Fundador) inteiro por cima da carta jogada |
 | v1.58.6 | Selo de lacre com coroa no avatar do Fundador (Primeira Dama em ouro rosé) |
+| v1.58.7 | Conjuntos de cartas por tema (frente + naipe + manilha) com naipes e layouts próprios, figuras Art Déco, escada visual de raridade e conjuntos na coleção (pedido 186) |
 | v1.2 | Conferência das telas da Jornada e dos baús (portal, ficha do chefão, rolagem da vitória, aba "Baús"), prints atualizados (38 telas) e guia completo do jogo. Resumo em `RESUMO-v1.2.txt`. |
 | v1.1 | Verso de baralho individual (monte com verso fixo da casa), avatar inicial único, Jornada fases 11–20 com chefão Seu Valdir, prêmios exclusivos da Jornada (5 mundos cadastrados, conjunto Lenda do Truco), baús sorteados (Comum a Lendário) com "Meus baús" e abertura animada, Marcos de estrelas, conquistas e missões da Jornada. |
 | v1.0 | Parte 1 completa: Truco Paulista 1x1/2x2/3x3 com bots honestos em 4 níveis, Jornada (10 fases), Normal e Apostado (até 1000), loja diária/semanal, inventário com lista de desejos, 5 coleções temáticas, kits de manilha animados, missões e conquistas, resgatar código, conta com usuário e senha (saves no GitHub), chat em tempo real com os bots, avatar inicial único. Resumo em `RESUMO-v1.0.txt`. |

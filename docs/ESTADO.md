@@ -106,7 +106,7 @@ Frentes do Fundador, frases, títulos Fundador/Desenvolvedor, animação do kit 
 céu da moldura, doze do Fundador, entradas do Fundador e da Dama na partida.
 
 ## Ramos em aberto
-- pedido-186-conjuntos (NÃO publicar; aguardando aprovação da amostra): layouts de número por frente (ring/slash/lozenge), naipes próprios blade (ninja) e deco; ramo pedido-185-frentes descartado pelo usuário.
+- pedido 186 publicado em v1.58.7 (conjuntos, escada de raridade em cardArt.tsx: frontTier/TierUnder/TierOver; CARD_SETS no catálogo). Ramo pedido-185-frentes descartado.
 - v1.58.6 (pedido 185.1): TeamSeal (fundadorArt) no team-badge do Fundador/PD. 185.2 (frentes) no ramo pedido-185-frentes, aguardando aprovação da folha.
 - v1.58.5 (pedido 184): cena 'fundador' (zap) — .zf-decree saiu do `back` para o `front` (z 70); no fundo só noite e raios.
 - v1.58.4 (pedido 183): mini-mãos sem `light` (versos animam; Fundador em ciclo de 12 s em .hand e .mini-hand); Aurora: fundo em laço (ladrilho 200%) + ::after com a linha roxa saindo da carta (6 s, pausa).

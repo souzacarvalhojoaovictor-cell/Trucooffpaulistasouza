@@ -1395,3 +1395,15 @@
 .card-sets .cs-kind { font: 600 11px Barlow, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: #bdbdbd; text-align: center; }
 .card-sets .cs-piece .shelf-item { width: 100%; }
 .card-sets .cs-own { color: #8fe3a0; }
+
+/* pedido 186: degraus de raridade das frentes — só transform/opacity */
+.cf-shine { transform-box: view-box; animation: cf-shine 9s ease-in-out infinite; opacity: 0; }
+@keyframes cf-shine {
+  0%, 70% { transform: rotate(14deg) translateX(0); opacity: 0; }
+  73% { opacity: 1; }
+  92% { opacity: 1; }
+  96%, 100% { transform: rotate(14deg) translateX(420px); opacity: 0; }
+}
+.cf-wm { animation: cf-wm 6s ease-in-out infinite; }
+@keyframes cf-wm { 0%, 100% { opacity: .07; } 50% { opacity: .13; } }
+.reduced-fx .cf-shine, .reduced-fx .cf-wm { animation: none; }
