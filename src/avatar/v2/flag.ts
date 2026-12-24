@@ -20,7 +20,7 @@ export const AV2_UIDS: string[] = [
 ];
 
 export const TEST_UIDS: string[] = [
-  // 'uid-da-conta-de-teste',
+  'ceNPAXGhZHcbXaOq3UT6rUPgfLM2', // conta de teste (usuário "teste")
 ];
 
 let uid: string | null = null;
