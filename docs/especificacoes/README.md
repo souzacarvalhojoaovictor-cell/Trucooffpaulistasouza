@@ -237,6 +237,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `232-editor-avatar-na-colecao-selo.md` | Editor do avatar novo na Coleção > Avatares (Perfil só mostra); selo Equipado não cobre o selo Mítico |
 | `233-editor-filtro-fundo-raridade-vestido.md` | Editor: filtro por aba, fundo por raridade; vestido da PD assentado nos ombros |
 | `234-personagem-fundador.md` | Personagem exclusivo do Fundador (cacheado com degradê + cavanhaque); 3 opções para aprovar, nada no jogo antes |
+| `236-fundador-ajustes-opcao-b.md` | Fundador: base opção B + ajustes do rascunho (bigode, tufinho, boca, cabelo rente, rosto, olhos com pupila, degradê) |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base

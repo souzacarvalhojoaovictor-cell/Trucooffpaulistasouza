@@ -109,7 +109,7 @@ céu da moldura, doze do Fundador, entradas do Fundador e da Dama na partida.
 - pedido-214-avatares: desenhos aprovados (226 decidiu: tigelinha plano B, Noel original, rabo atual).
 - v1.59.1: avatar v2 ligado só para a conta de teste (TEST_UIDS em `src/avatar/v2/flag.ts`); regras 192+227 com o uid no ramo pedido-227-regras (colar manualmente). AV2_UIDS vazio; ligar para todos bloqueado até o backup diário.
 - v1.60.0 (pedidos 231–233): editor do avatar v2 em Coleção > Avatares (`src/ui/screens/AvatarEditor.tsx`), Perfil só mostra; selo Equipado no card mítico vai para a direita; vestido da PD com decote novo (gerador pd/items2.cjs, fora do repo); sync recusado tenta de novo (1→10 min). Regras corrigidas e testadas no emulador (26/26) no ramo pedido-227-regras — ainda não coladas.
-- pedido-234-fundador (ramo): personagem do Fundador — 3 opções enviadas, aguardando aprovação (gerador no scratchpad, fora do repo).
+- pedido-234-fundador (ramo): personagem do Fundador — opção B escolhida; ajustes do pedido 236 enviados, aguardando aprovação (gerador no scratchpad, fora do repo).
 - v1.58.24: kits completos dos chefões/rivais (`src/state/botKits.ts`) e itens de evento nos bots pela data (Natal ≤30/12, Ano Novo 31/12–06/01) — publicado (pedido 213).
 - Avatares (pedidos 210–212): só folhas de imagem (base Lorelei CC0 + pontos de encaixe + peças desenhadas); nenhum código no jogo nem saves até aprovar.
 - pedido 209: trava `.githooks/pre-push` (testes + build) e regra no CLAUDE.md; o deploy já roda testes + build antes de publicar.
