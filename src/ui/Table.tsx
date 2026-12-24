@@ -777,7 +777,6 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                             <CardBack
                               key={`${view.handNo}-${i}`}
                               back={backOf(p.seat)}
-                              light
                               className={`mini fan ${showDealAnim ? 'deal-arrive' : ''}`}
                               style={{ ['--fan' as string]: `${(i - (closed - 1) / 2) * 14}deg`, ...(showDealAnim ? { animationDelay: `${dealDelay(arrivalOf(p.seat, i) + 380)}ms` } : {}) } as CSSProperties}
                             />
@@ -787,7 +786,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                             <span className={`open-out ${flipDelay !== null ? 'oflip' : ''}`} key={`open-${view.handNo}`} style={flipDelay !== null ? ({ ['--open-at' as string]: `${flipDelay}ms`, ['--arr' as string]: `${dealDelay(arrivalOf(p.seat, view.handSizes[p.seat] - 1) + 380)}ms` } as CSSProperties) : undefined}>
                               {flipDelay !== null ? (
                                 <span className="rc-inner">
-                                  <span className="rc-back"><CardBack back={backOf(p.seat)} light className="mini" /></span>
+                                  <span className="rc-back"><CardBack back={backOf(p.seat)} className="mini" /></span>
                                   <span className="rc-front"><CardView card={open} vira={view.vira} highlight={highlight} front={front} suits={suits} className="mini face open-card" label="Carta aberta" /></span>
                                 </span>
                               ) : (

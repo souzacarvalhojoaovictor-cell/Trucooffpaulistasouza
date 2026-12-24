@@ -1341,3 +1341,36 @@
 .game .hand.ferro-up { position: relative; z-index: 120; }
 .hand-slot.ferro-flip > .card-btn { animation: flip-in 0.42s ease-out calc(var(--i) * 90ms) backwards; }
 .reduced .hand-slot.ferro-flip > .card-btn { animation: none; }
+/* pedido 183: Aurora Boreal sem emenda — o fundo corre em laço contínuo (o ladrilho começa e termina na mesma cor)
+   e a linha roxa do scanner é uma camada própria: entra e sai totalmente fora da carta (com o rastro junto),
+   com fade no começo e no fim e uma pausa entre as passagens */
+.card-css-inner.bk-aurora {
+  background: linear-gradient(170deg, #021b2b, #04333f 40%, #0a1a3a), linear-gradient(90deg, #00e676, #00b0ff 50%, #00e676);
+  background-blend-mode: screen;
+  background-size: 100% 100%, 200% 100%;
+  background-repeat: no-repeat, repeat-x;
+  animation: aurora-loop 14s linear infinite;
+}
+@keyframes aurora-loop { from { background-position: 0 0, 0 0; } to { background-position: 0 0, -200% 0; } }
+.card-css-inner.bk-aurora::after {
+  content: '';
+  position: absolute;
+  top: -5%;
+  bottom: -5%;
+  left: 0;
+  width: 45%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgba(150, 0, 230, 0.05) 25%, rgba(150, 0, 230, 0.28) 74%, rgba(190, 40, 255, 0.85) 90%, rgba(236, 170, 255, 0.95) 93%, rgba(170, 0, 245, 0.55) 96%, transparent 100%);
+  transform: translateX(-105%);
+  opacity: 0;
+  animation: aurora-scan 6s ease-in-out infinite;
+}
+@keyframes aurora-scan {
+  0% { transform: translateX(-105%); opacity: 0; }
+  10% { opacity: 1; }
+  62% { opacity: 1; }
+  75% { transform: translateX(235%); opacity: 0; }
+  100% { transform: translateX(235%); opacity: 0; }
+}
+.reduced-fx .card-css-inner.bk-aurora, .reduced-fx .card-css-inner.bk-aurora::after { animation: none; }
+.reduced-fx .card-css-inner.bk-aurora::after { opacity: 0; }

@@ -189,6 +189,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `180-ferro-sempre-truco.md` | Mão de Ferro Sempre com truco; com 11 vale a mão de 11 (vale 3, sem truco) |
 | `181-layout-mesa-faixa.md` | Mesa sem redimensionar (Mão de 4 → 3), plaquinha fixa à esquerda, etiqueta em 2 linhas, nome com prioridade |
 | `182-ferro-cartas-viram-na-mao.md` | Mão de Ferro: sem painel; as cartas que sobraram viram para cima na própria mão (só você vê) |
+| `183-versos-mini-maos-aurora.md` | Versos animados também nas mãos dos outros; scanner do Aurora Boreal sem emenda |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 >>>>>>> origin/main
 
