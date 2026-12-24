@@ -50,7 +50,9 @@
 @media (max-height: 720px) {
   .screen.menu.decor-natal { --hd-sm: 76px; padding-bottom: calc(76px + 16px + var(--safe-b, 0px)); }
   .screen.menu.decor-natal .menu-panel { padding-top: 4px; padding-bottom: 4px; }
-  .screen.menu.decor-natal .logo-wrap { transform: scale(0.74); margin: -16px 0 -22px; }
+  /* pedido 192: o varal nunca encosta no TRUCO (lâmpadas ficavam ~15 px sobre o título) */
+  .screen.menu.decor-natal .logo-wrap { transform: scale(0.74); margin: 4px 0 -26px; }
+  .screen.menu.decor-natal .logo-wrap h1.gold-engrave { margin-top: 16px; }
   .screen.menu.decor-natal .logo-lights { margin-bottom: -4px; }
   .screen.menu.decor-natal.decor-natal-full .menu-row4 { margin-top: 20px; }
   .screen.menu.decor-natal .menu-row4 .btn { min-height: 56px; }

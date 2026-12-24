@@ -1425,3 +1425,14 @@
 .cards-table .ct-tools { display: flex; align-items: center; gap: 10px; }
 .cards-table .ct-active { flex: 1; margin: 0; color: #cfcfcf; line-height: 1.35; }
 .cards-table .ct-active b { color: #f3d98b; font-weight: 600; }
+
+/* pedido 192: cartas mostradas ("Mostrar a mão") sempre por cima das cartas da mesa —
+   a fileira embaixo do jogador sobe acima das jogadas (66–78) e abaixo do leque grande (90) */
+.felt .seat:has(.revealed-row) { z-index: 80; }
+.felt .reveal-spread { z-index: 95; }
+
+/* pedido 192: miniatura da Ata (coleção/loja) já assinada e com o selo carimbado — estado final, parado */
+.shelf-preview .fundador-back :is(.fdb-sig, .fdb-seal, .fdb-puf), .thumb .fundador-back :is(.fdb-sig, .fdb-seal, .fdb-puf) { animation: none !important; }
+.shelf-preview .fundador-back .fdb-sig, .thumb .fundador-back .fdb-sig { stroke-dashoffset: 0; opacity: 1; }
+.shelf-preview .fundador-back .fdb-seal, .thumb .fundador-back .fdb-seal { opacity: 1; transform: none; }
+.shelf-preview .fundador-back .fdb-puf, .thumb .fundador-back .fdb-puf { opacity: 0; }
