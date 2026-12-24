@@ -8,7 +8,12 @@ import iconData from '../generated/icons.json';
 import { itemById } from '../state/catalog';
 import type { Card, Suit } from '../engine/cards';
 
-export const ICONS = (iconData as { icons: Record<string, string> }).icons;
+export const ICONS: Record<string, string> = {
+  ...(iconData as { icons: Record<string, string> }).icons,
+  // pedido 189: cometa da frente Holográfica (cauda em três rastros + núcleo com estrela)
+  'holo-comet':
+    '<path fill="currentColor" d="M330 120c62-8 112 42 104 104-6 52-52 92-104 92-30 0-58-12-78-32L60 476c-8 8-20 8-28 0s-8-20 0-28l192-192c-20-20-32-48-32-78 0-52 40-98 92-104z"/><path fill="currentColor" opacity=".55" d="M210 210L40 300c-10 6-14 18-8 28s18 12 28 6l178-96zM300 302l-90 170c-6 10-2 22 8 28s22 2 28-8l96-178z"/><path fill="#fff" opacity=".9" d="M340 170l12 34 36 2-28 22 10 34-30-20-30 20 10-34-28-22 36-2z"/>',
+};
 const RED_SUITS: Suit[] = ['o', 'c'];
 export const SUIT_INDEX: Record<Suit, number> = { o: 0, e: 1, c: 2, p: 3 };
 
@@ -306,7 +311,8 @@ export const FRONT_STYLES: Record<string, FrontStyle> = {
   'front:marfim': { paper: '#f5ebd7', border: '#8a6a25', font: '"Playfair Display", Georgia, serif', weight: 700, index: 48 },
   'front:real': { layout: 'court', paper: '#fffaf0', border: '#c9a04a', double: true, font: '"Playfair Display", Georgia, serif', weight: 800, index: 48 },
   'front:deco': { layout: 'lozenge', theme: 'deco', paper: '#f7f1e3', border: '#c9a04a', font: 'Barlow, "Arial Narrow", sans-serif', weight: 800, index: 48 , figures: { K: ['top-hat', 'MAGNATA'], Q: ['gem-necklace', 'DIVA'], J: ['bow-tie', 'GALÃ'] } },
-  'front:holo': { paper: '#ffffff', font: 'Manrope, Inter, system-ui, sans-serif', weight: 800, index: 50 },
+  // pedido 189: figuras próprias cósmicas (Imperador, Estrela, Cometa) com acabamento iridescente
+  'front:holo': { paper: '#ffffff', border: '#34386a', font: 'Manrope, Inter, system-ui, sans-serif', weight: 800, index: 50, figures: { K: ['ringed-planet', 'IMPERADOR'], Q: ['polar-star', 'ESTRELA'], J: ['holo-comet', 'COMETA'] } },
   'front:viking': { layout: 'ring', paper2: '#d6bd86', paper: '#efe2c4', border: '#3b4855', double: true, theme: 'viking', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['horned-helm', 'JARL'], Q: ['viking-shield', 'SKJALD'], J: ['battle-axe', 'HUSKARL'] } },
   'front:ninja': { layout: 'twin', paper2: '#e4dccb', font: 'Oswald, "Arial Narrow", sans-serif', weight: 600, paper: '#f4efe6', border: '#1a1a1a', double: true, theme: 'ninja', index: 48, figures: { K: ['ninja-head', 'SHOGUN'], Q: ['ninja-mask', 'KUNOICHI'], J: ['running-ninja', 'SHINOBI'] } },
   'front:lobisomem': { layout: 'moon', paper2: '#c6c9db', paper: '#e8e8f0', border: '#2b2d4a', double: true, theme: 'lobisomem', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['werewolf', 'ALFA'], Q: ['wolf-howl', 'LUA'], J: ['claw-slashes', 'CAÇADOR'] } },
@@ -522,8 +528,23 @@ export function CustomFace({ card, front = 'front:classica', suits = 'suits:clas
     const [icon, title] = f.figures[card.rank];
     center = (
       <g>
-        <rect x="56" y="48" width="138" height="254" rx="10" fill={color} fillOpacity="0.08" stroke={f.border} strokeWidth="3" />
-        <path d="M56 92 L194 92 M56 262 L194 262" stroke={f.border} strokeWidth="2" strokeDasharray="6 4" />
+        {iri ? (
+          <>
+            <rect x="56" y="48" width="138" height="254" rx="10" fill="#fff" />
+            <rect x="56" y="48" width="138" height="254" rx="10" fill={`url(#hb${uid})`} fillOpacity="0.45" />
+            <rect x="56" y="48" width="138" height="254" rx="10" fill="none" stroke={`url(#ir${uid})`} strokeWidth="4" />
+            <rect x="61" y="53" width="128" height="244" rx="7" fill="none" stroke="#fff" strokeOpacity=".7" strokeWidth="1.2" />
+            <path d="M56 92 L194 92 M56 262 L194 262" stroke={`url(#ir${uid})`} strokeWidth="2.4" strokeDasharray="6 4" />
+            {[[72, 112], [176, 120], [80, 214], [170, 206], [125, 104]].map(([x, y], i) => (
+              <path key={i} transform={`translate(${x} ${y}) scale(${i === 4 ? 0.7 : 0.5})`} d="M0 -9 L2 -2 L9 0 L2 2 L0 9 L-2 2 L-9 0 L-2 -2 Z" fill={`url(#ir${uid})`} />
+            ))}
+          </>
+        ) : (
+          <>
+            <rect x="56" y="48" width="138" height="254" rx="10" fill={color} fillOpacity="0.08" stroke={f.border} strokeWidth="3" />
+            <path d="M56 92 L194 92 M56 262 L194 262" stroke={f.border} strokeWidth="2" strokeDasharray="6 4" />
+          </>
+        )}
         <svg x="60" y="96" width="130" height="130" viewBox="0 0 512 512" style={{ color }} dangerouslySetInnerHTML={{ __html: ICONS[icon] ?? '' }} />
         {(() => {
           // pedido 73: auto-fit do título da figura (faixa de 138 px): diminui e, no mínimo, quebra em 2 linhas

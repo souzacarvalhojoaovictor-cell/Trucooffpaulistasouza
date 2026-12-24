@@ -106,6 +106,7 @@ Frentes do Fundador, frases, títulos Fundador/Desenvolvedor, animação do kit 
 céu da moldura, doze do Fundador, entradas do Fundador e da Dama na partida.
 
 ## Ramos em aberto
+- pedido 189 publicado em v1.58.10: figuras da Holográfica (ícone extra 'holo-comet' em ICONS); revisadas as frentes épicas+ — só a Holográfica tinha figura genérica.
 - pedido 188 publicado em v1.58.9: aba 'cartas' (CardsTable em Inventory.tsx); painel de conjuntos ficou só na aba Manilhas.
 - pedido 187 publicado em v1.58.8: degrau Lendário+ (iri) em cardArt.tsx; obs.: a Holográfica é 'Corte Lendária', raridade mítica (Jornada 100); não há frente nem naipe com raridade lendária hoje.
 - pedido 186 publicado em v1.58.7 (conjuntos, escada de raridade em cardArt.tsx: frontTier/TierUnder/TierOver; CARD_SETS no catálogo). Ramo pedido-185-frentes descartado.
