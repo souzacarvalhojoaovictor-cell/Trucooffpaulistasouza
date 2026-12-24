@@ -7,7 +7,7 @@
 import { personaOf, revealChance, RevealMemory } from '../bots/reveal';
 import { basicPlay, blindView, canMakeRound, isTop, bestSignals, botVote, openingSignals, quickStrength, readPlays, resignals, type BotDecision, type BotStyle, type Level } from '../bots/ai';
 import { botClient } from '../bots/client';
-import { PHRASE_BY_ID, phraseText } from '../bots/phrases';
+import { PHRASE_BY_ID, PHRASES, phraseText } from '../bots/phrases';
 import { sound } from '../audio/sound';
 import { isManilha, isZap, strength, SUIT_SYMBOL, type Card } from '../engine/cards';
 import { GameEngine } from '../engine/engine';
@@ -444,7 +444,7 @@ export class MatchController {
         avatar: g.avatar,
         human: false,
         team: teamOf(1),
-        look: { avatar: g.avatar, frame: g.frame, nameFx: g.nameFx, kit: g.kit, kitMap: g.kitMap, back: g.back, title: g.title, table: g.table, team: g.team, exc: g.exc },
+        look: { avatar: g.avatar, frame: g.frame, nameFx: g.nameFx, kit: g.kit, kitMap: g.kitMap, back: g.back, title: g.title, table: g.table, team: g.team, exc: g.exc, shout: g.shout, signal: g.signal, front: g.front, suits: g.suits, board: g.board, phrases: g.phrases },
         ghost: g.name,
         rankPoints: g.rankPoints,
       };
@@ -1468,6 +1468,21 @@ export class MatchController {
 
   // ------------------------------------------------------------- chat dos bots
 
+  /** Pedido 208: o fantasma troca metade das falas por frases dos pacotes que o amigo tem (mesmo tipo de frase).
+   *  Escolha fixa pela mão e pela fala (sem usar o sorteio da partida, para o duelo continuar igual dos dois lados). */
+  private ghostPhrase(seat: Seat, id: string): string {
+    const look = this.players[seat]?.ghost ? this.players[seat].look : undefined;
+    const packs = look?.phrases?.map((p) => p.replace('phrases:', ''));
+    const base = PHRASE_BY_ID[id];
+    if (!packs?.length || !base || base.bot) return id;
+    const n = this.players.length;
+    const opts = PHRASES.filter((p) => p.pack && packs.includes(p.pack) && p.kind === base.kind && (n > 2 || !p.team));
+    if (!opts.length) return id;
+    let h = this.engine.handNo * 31;
+    for (const ch of id) h = (h * 33 + ch.charCodeAt(0)) >>> 0;
+    return h % 2 === 0 ? opts[h % opts.length].id : id;
+  }
+
   private botChat(seat: Seat, id: string, force = false, prob = 1) {
     // nunca fala por um humano; no convidado quem faz os bots falarem é o dono
     if (this.role === 'client' || !this.isBot(seat)) return;
@@ -1481,6 +1496,7 @@ export class MatchController {
       if (this.rng() > prob * lvlBoost) return;
     }
     if (zoeira) this.lastZoeira.set(seat, now);
+    id = this.ghostPhrase(seat, id);
     this.engine.chat(seat, id);
     this.processSocial();
     this.emit();

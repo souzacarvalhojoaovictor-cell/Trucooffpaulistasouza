@@ -33,6 +33,13 @@ export interface Ghost {
   title?: string;
   table?: string;
   exc?: Exc[];
+  /** Pedido 208: todos os itens equipados do amigo. */
+  shout?: string;
+  signal?: string;
+  front?: string;
+  suits?: string;
+  board?: string;
+  phrases?: string[];
 }
 
 export type Exc = 'dev' | 'dama' | 'fund';
@@ -95,7 +102,7 @@ interface SummaryLike {
   style?: GhostStyle;
   title?: string;
   exc?: Exc[];
-  showcase?: { table?: string; back?: string };
+  showcase?: { table?: string; back?: string; shout?: string; signal?: string; front?: string; suits?: string; board?: string; phrases?: string[] };
 }
 
 export function ghostFromSummary(s: SummaryLike): Ghost {
@@ -107,12 +114,18 @@ export function ghostFromSummary(s: SummaryLike): Ghost {
     nameFx: s.nameFx || 'name:padrao',
     kit: s.kit || 'kit:classico',
     kitMap: s.kitMap ?? null,
-    back: s.back || 'back:classico',
+    back: s.back || s.showcase?.back || 'back:classico',
     team: s.team || 'team:nos',
     rankPoints: s.rankPoints ?? 0,
     style: { ...NEUTRAL_STYLE, ...(s.style ?? {}) },
     title: s.title,
     table: s.showcase?.table,
     exc: ghostExclusives(s),
+    shout: s.showcase?.shout,
+    signal: s.showcase?.signal,
+    front: s.showcase?.front,
+    suits: s.showcase?.suits,
+    board: s.showcase?.board,
+    phrases: s.showcase?.phrases,
   };
 }

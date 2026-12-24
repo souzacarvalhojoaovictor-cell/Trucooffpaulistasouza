@@ -213,6 +213,8 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `205-fundador-ajustes-e-nome-dama.md` | Ata com título em tinta azul e lacre no tamanho anterior; mesa sem castiçal/tinteiro; coração SVG rose gold no nome da Primeira Dama; nenhum emoji |
 | `206-exclusivos-na-partida.md` | Casal 20 só entre parceiros; mesa/abertura: Primeira Dama > Fundador > própria; fantasma leva exclusivos; pétalas aleatórias e translúcidas |
 | `207-pacote-cache-offline.md` | Baralho clássico num pedaço separado (2,12 → 1,68 MB), todos os pedaços no cache do PWA; proposta nova da Primeira Dama cancelada |
+| `208-fantasma-todos-os-itens.md` | Fantasma leva grito, frases, sinal, verso, frente, naipes, manilha, avatar, moldura, nome, título, placar e mesa |
+| `209-nunca-enviar-com-falha.md` | Regra fixa: build + testes verdes antes de cada envio; trava pre-push e deploy só com testes/build ok |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base

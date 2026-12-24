@@ -1,0 +1,17 @@
+#!/bin/sh
+# Pedido 209: nunca enviar com build ou testes falhando.
+# Ative uma vez por clone: git config core.hooksPath .githooks
+# Só pula envios que não mandam commits (apagar ramo).
+while read local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "0000000000000000000000000000000000000000" ] && continue
+  need=1
+done
+[ -z "$need" ] && exit 0
+echo "pre-push: rodando testes e build..."
+if ! npx vitest run --reporter=dot >/tmp/pre-push-tests.log 2>&1; then
+  tail -30 /tmp/pre-push-tests.log; echo "pre-push: TESTES FALHARAM, envio cancelado."; exit 1
+fi
+if ! npm run build >/tmp/pre-push-build.log 2>&1 || grep -qiE "error during build|error TS" /tmp/pre-push-build.log; then
+  grep -iE "error" /tmp/pre-push-build.log | head -20; echo "pre-push: BUILD FALHOU, envio cancelado."; exit 1
+fi
+echo "pre-push: tudo verde."

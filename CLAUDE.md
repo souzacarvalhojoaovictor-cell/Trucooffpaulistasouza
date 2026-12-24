@@ -17,6 +17,7 @@
 - Cada pedido novo: salvar o texto na íntegra em `docs/especificacoes/NN-*.md` + linha no índice.
 - Ao fim de cada pedido: atualizar `docs/ESTADO.md` em poucas linhas.
 - Testes: `npx vitest run <arquivos>`; tipos: `npx tsc --noEmit -p .`; build: `npm run build`.
+- REGRA FIXA (pedido 209): nunca enviar/publicar com build ou testes falhando. Antes de cada push: `npx vitest run` + `npm run build`, tudo verde. Trava automática: `.githooks/pre-push` (ativar com `git config core.hooksPath .githooks`); o deploy no GitHub também roda testes + build antes de publicar. Nunca usar `--no-verify`.
 - Publicar (só com aprovação quando o pedido exigir): subir APP_VERSION em `src/version.ts`, linha em "Versões"
   do README, build, commit, `git push origin main` e `main:refs/heads/vX.Y.Z` (tags não sobem; a versão vira ramo).
   O GitHub Pages publica só a partir de main; conferir com `gh run list -L 1`.
