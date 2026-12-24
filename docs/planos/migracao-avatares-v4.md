@@ -14,7 +14,7 @@
 | — | `avatarV4: true` (marca que a migração já rodou) |
 
 - Personagem: pele, rosto, cabelo e barba fixos, com camiseta branca ou preta como roupa base.
-- Itens: cada item tem UMA raridade só (pedido 222). Quando o mesmo item aparecia em raridades diferentes, cada raridade virou uma variação com visual próprio (ex.: Gorro de lã liso = comum, Gorro de lã listrado = incomum). Lista final em `docs/planos/itens-avatares-v5.md`.
+- Itens: cada item tem UMA raridade só (pedido 222). Quando o mesmo item aparecia em raridades diferentes, cada raridade virou uma variação com visual próprio (ex.: Gorro de lã liso = comum, Gorro de lã listrado = incomum). Lista final em `docs/planos/itens-avatares-v6.md`.
 - Rostos: Padrão, Delicado e Suave são unissex; o rosto de maxilar marcado é só masculino (pedido 223).
 
 ## 2. Cópia de segurança dentro do próprio save

@@ -228,6 +228,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `221-feedback-v3-sistema-itens.md` | Feedback v3: língua rosa, padrão + 2 rostos bons, cabelos a partir da Lorelei, sistema personagem sem raridade + itens por encaixe, tabela v4 com 12 especiais, plano de migração |
 | `222-feedback-v4-itens-raridade.md` | Feedback v4: bocas aprovadas, rosto masculino, cabelos v5 (última chance), ajustes de itens, uma raridade por item com variações, lista de itens |
 | `223-rostos-unissex.md` | Padrão/Delicado/Suave unissex; maxilar marcado só masculino |
+| `224-feedback-v5-cabelos-itens.md` | Feedback v5: remove dreads/box/trança, rabo e brilhos, rosto masculino v2, ajustes de itens, 2º item do Fundador |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base

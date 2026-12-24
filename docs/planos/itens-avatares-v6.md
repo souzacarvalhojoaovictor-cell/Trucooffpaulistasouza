@@ -1,4 +1,4 @@
-# Itens dos avatares v5 — lista final (proposta, nada no jogo)
+# Itens dos avatares v6 — lista final (proposta, nada no jogo; Fundador: opção A no lugar, aguardando escolha A ou B)
 
 Cada item tem uma raridade só. Quem tinha vários avatares com o mesmo item recebe esse item uma vez só.
 
@@ -21,6 +21,7 @@ Cada item tem uma raridade só. Quem tinha vários avatares com o mesmo item rec
 | Gorro de Noel | cabeça | Épico | natal-gorro |
 | Coroa de louros | cabeça | Lendário | jornada-lenda |
 | Faixa do Disciplinado | cabeça | Mítico | mitico-disciplinado |
+| Fedora do Fundador | cabeça | Exclusivo | fundador |
 | Tiara delicada | cabeça | Exclusivo | primeira-dama |
 | Óculos redondo | rosto | Comum | av17, av23, av29 |
 | Óculos quadrado | rosto | Incomum | av51, av57, av63 |
@@ -31,8 +32,8 @@ Cada item tem uma raridade só. Quem tinha vários avatares com o mesmo item rec
 | Monóculo | rosto | Épico | jornada-banqueiro |
 | Bochecha corada | rosto | Épico | natal-gorro |
 | Blush de coração | rosto | Exclusivo | primeira-dama |
-| Camisa xadrez | roupa | Comum | av13, av17, av21, av25, av29 |
-| Moletom | roupa | Comum | av14, av18, av22, av26, av30 |
+| Camisa xadrez fechada | roupa | Comum | av13, av17, av21, av25, av29 |
+| Moletom liso | roupa | Comum | av14, av18, av22, av26, av30 |
 | Suéter liso | roupa | Comum | av15, av19, av23, av27, av31 |
 | Regata | roupa | Comum | av16, av20, av24, av28, av32 |
 | Moletom com estampa | roupa | Incomum | av49, av53, av57, av61 |
