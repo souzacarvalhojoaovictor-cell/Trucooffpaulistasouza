@@ -13,9 +13,10 @@ import { AvatarEditor } from './AvatarEditor';
 import { av2Enabled } from '../../avatar/v2/flag';
 import { Avatar, Coins, Modal, RarityTag, TitleBadge } from '../common';
 import { encodeLook, equipItem, myAvatarId } from '../../avatar/v2/save';
-import { conjuntoEmUso, conjuntos, type Conjunto } from '../../state/conjuntos';
+import { conjuntoEmUso, conjuntoMaisPerto, conjuntos, type Conjunto } from '../../state/conjuntos';
 import { v2ItemById } from '../../avatar/v2/catalog';
 import { ItemThumb } from './ItemPreview';
+import { FitText } from '../FitText';
 import { KitBuilder, PreviewTable } from './ItemPreview';
 import { applyEquip } from '../../state/equip';
 import { countdown, ShelfItem } from './Shop';
@@ -59,8 +60,12 @@ function hubEquipped(id: HubId, save: SaveData, setName?: string): string {
   const nm = (k: string) => (e[k] ? itemById(e[k]!)?.name : undefined);
   const keys: Record<HubId, string[]> = { perfil: ['frame', 'nameFx', 'title'], mesa: ['table', 'back', 'front', 'kit'], partida: ['signal', 'shout', 'teamUs'], conjuntos: [] };
   if (id === 'conjuntos') {
-    const u = conjuntoEmUso(conjuntos(save, !!save.av2 && av2Enabled()));
-    return u ? `Em uso: ${u.name} (${u.worn} peça${u.worn > 1 ? 's' : ''})` : setName ? `Em uso: ${setName}` : 'Nenhum conjunto em uso';
+    const cs = conjuntos(save, !!save.av2 && av2Enabled());
+    const u = conjuntoEmUso(cs);
+    if (u) return `Em uso: ${u.name} (${u.worn} peça${u.worn > 1 ? 's' : ''})`;
+    if (setName) return `Em uso: ${setName}`;
+    const m = conjuntoMaisPerto(cs);
+    return m ? `Mais perto de completar: ${m.name}` : 'Nenhum conjunto em uso';
   }
   return keys[id].map(nm).filter(Boolean).join(' · ');
 }
@@ -810,15 +815,28 @@ function HubPreview({ id, save }: { id: HubId; save: SaveData }) {
     return it ? <span className="hub-thumb">{<ItemThumb it={it} save={save} />}</span> : null;
   }
   const v2 = !!save.av2 && av2Enabled();
-  const u = conjuntoEmUso(conjuntos(save, v2));
+  const cs = conjuntos(save, v2);
+  const u = conjuntoEmUso(cs) ?? conjuntoMaisPerto(cs);
   if (!u) return <span className="hub-thumb muted"><Stack size={40} weight="duotone" /></span>;
   return (
     <span className="hub-set">
+      <span className="hub-set-row">
       {u.theme && <KitIcon name={u.theme.icon} color={u.color} size={40} />}
       {v2 && u.av2Items.some((i) => save.av2?.items.includes(i)) ? (
         <Avatar id={encodeLook(u.av2Items.filter((i) => save.av2!.items.includes(i)).reduce((l, i) => ({ ...l, [v2ItemById(i)!.slot]: i }), { ...save.av2!.eq }))} size={64} />
       ) : null}
+      </span>
+      <small className="tabnum hub-set-n">{u.have}/{u.total} peças</small>
     </span>
+  );
+}
+
+/** Pedido 241: mesmo indicador de tenho / não tenho em todas as peças do conjunto. */
+function OwnTag({ own }: { own: boolean }) {
+  return own ? (
+    <span className="small own-tag"><CheckCircle size={12} weight="fill" /> Tenho</span>
+  ) : (
+    <span className="small muted"><LockSimple size={12} weight="bold" /> Não tem</span>
   );
 }
 
@@ -871,7 +889,7 @@ function ConjuntosTab({ save, update, flash, onOpen, bonusId }: { save: SaveData
                     equipped={own && isEquipped(save, it)}
                     wish={!own && save.wishlist.includes(it.id)}
                     onOpen={() => onOpen(it)}
-                    footer={!own ? (<span className="small muted"><LockSimple size={12} weight="bold" /> Não tem</span>) : null}
+                    footer={<OwnTag own={own} />}
                   />
                 );
               })}
@@ -881,12 +899,17 @@ function ConjuntosTab({ save, update, flash, onOpen, bonusId }: { save: SaveData
                 const own = save.av2.items.includes(i);
                 const worn = save.av2.eq[d.slot] === i;
                 return (
-                  <button key={i} className={`shelf-item av2-item r-${d.rarity} ${own ? '' : 'locked'} ${worn ? 'is-equipped' : ''}`} onClick={() => own && !worn && (update((s) => equipItem(s, d.slot, i)), flash(`Equipado: ${d.name}`))}>
-                    {worn && (<span className="gold-check equipped" aria-label="Equipado"><CheckCircle size={14} weight="fill" /> Equipado</span>)}
-                    <Avatar id={encodeLook({ ...save.av2.eq, [d.slot]: i })} size={60} />
-                    <span className="shelf-name">{d.name}</span>
-                    <RarityTag rarity={d.rarity} />
-                    {!own && <span className="small muted"><LockSimple size={12} weight="bold" /> Não tem</span>}
+                  <button
+                    key={i}
+                    className={`shelf-item r-${d.rarity} ${own ? '' : 'locked'} ${worn ? 'is-equipped' : ''}`}
+                    style={{ ['--rar' as string]: RARITY[d.rarity as Rarity]?.color }}
+                    onClick={() => own && !worn && (update((s) => equipItem(s, d.slot, i)), flash(`Equipado: ${d.name}`))}
+                  >
+                    {worn && (<span className="gold-check equipped" aria-label="Equipado"><CheckCircle size={18} weight="fill" /> Equipado</span>)}
+                    <span className="shelf-preview"><Avatar id={encodeLook({ ...save.av2.eq, [d.slot]: i })} size={60} /></span>
+                    <span className="shelf-name"><FitText min={10}>{d.name}</FitText></span>
+                    <RarityTag rarity={d.rarity as Rarity} />
+                    <span className="shelf-foot"><OwnTag own={own} /></span>
                   </button>
                 );
               })}

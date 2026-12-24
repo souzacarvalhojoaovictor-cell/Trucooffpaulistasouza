@@ -240,6 +240,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `237-colecao-hub-previa-fixa-cabelo.md` | Coleção em hub (4 cartões com abas), prévia fixa ao rolar no editor, cabelo saindo por baixo dos itens de cabeça |
 | `239-rodada-final-colecao.md` | Hub com prévias por cartão, conjuntos com itens de avatar (contagem corrigida), tiara por cima do cabelo volumoso, Fundador (só rascunho) |
 | `240-previa-fixa-maior.md` | Avatar da prévia fixa ao rolar 2x maior (48 → 96 px), barra até ~1/4 da tela |
+| `241-ajustes-v162.md` | Hub Conjuntos mostra o mais perto de completar, cards de conjunto num padrão só com Tenho/Não tem, tiara assentada no volume, 3 opções novas do Fundador (só rascunho) |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base

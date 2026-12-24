@@ -76,3 +76,11 @@ export function conjuntoEmUso(cs: Conjunto[]): Conjunto | null {
   const best = [...cs].sort((a, b) => b.worn - a.worn)[0];
   return best && best.worn > 0 ? best : null;
 }
+
+/** Pedido 241: sem conjunto em uso, o que está mais perto de completar (maior fração de peças; incompleto antes). */
+export function conjuntoMaisPerto(cs: Conjunto[]): Conjunto | null {
+  const vis = cs.filter((c) => c.total > 0 && c.have > 0);
+  const inc = vis.filter((c) => c.have < c.total);
+  const pool = inc.length ? inc : vis;
+  return [...pool].sort((a, b) => b.have / b.total - a.have / a.total || b.have - a.have)[0] ?? null;
+}

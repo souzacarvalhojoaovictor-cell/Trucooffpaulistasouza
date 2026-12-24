@@ -38,3 +38,8 @@
 .conj-note { margin: 2px 0 8px; opacity: .75; }
 .screen.inventory .shelf.grid.theme-pieces { grid-template-columns: repeat(3, 1fr); }
 .av2-mini .av2-mini-txt b { font-size: 17px; } .av2-mini { max-height: 25vh; }
+/* pedido 241 */
+.hub-set { flex-direction: column; gap: 4px; }
+.hub-set-row { display: inline-flex; align-items: center; gap: 6px; }
+.hub-set-n { color: #f2d27a; font-weight: 600; }
+.own-tag { color: #f2d27a; display: inline-flex; align-items: center; gap: 3px; }

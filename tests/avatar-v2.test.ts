@@ -281,3 +281,12 @@ describe('pedido 239: conjuntos com itens de avatar', () => {
     expect(cs.some((c) => c.id === 'jornada-banqueiro')).toBe(true);
   });
 });
+
+describe('pedido 241: conjunto mais perto de completar', () => {
+  it('escolhe o incompleto com maior fração', async () => {
+    const { conjuntoMaisPerto } = await import('../src/state/conjuntos');
+    const c = (id: string, have: number, total: number) => ({ id, have, total }) as never;
+    expect(conjuntoMaisPerto([c('a', 1, 4), c('b', 3, 4), c('c', 4, 4), c('d', 0, 2)])!).toMatchObject({ id: 'b' });
+    expect(conjuntoMaisPerto([c('d', 0, 2)])).toBeNull();
+  });
+});
