@@ -293,6 +293,15 @@
       "$uid": {
         ".read": "auth != null && auth.uid === $uid"
       }
+    },
+    "syncErrors": {
+      ".read": "auth != null && root.child('names/souza').val() === auth.uid",
+      "$uid": {
+        "$id": {
+          ".write": "auth != null && $uid === auth.uid && auth.token.email != null",
+          ".validate": "newData.hasChildren(['at','where','msg']) && newData.child('msg').isString() && newData.child('msg').val().length <= 300 && newData.child('where').isString() && newData.child('where').val().length <= 40"
+        }
+      }
     }
   }
 }

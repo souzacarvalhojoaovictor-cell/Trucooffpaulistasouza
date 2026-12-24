@@ -106,6 +106,7 @@ Frentes do Fundador, frases, títulos Fundador/Desenvolvedor, animação do kit 
 céu da moldura, doze do Fundador, entradas do Fundador e da Dama na partida.
 
 ## Ramos em aberto
+- v1.58.16 (pedido 198): perfil público regravado ao abrir e ao mudar equipado/coleção/título; falhas de gravação vão para syncErrors/<uid> e o Painel do Desenvolvedor (regra syncErrors a colar). Pedido 197 (escada dos Sinais) segue no ramo pedido-197-sinais-escada.
 - pedido 195: colecionável Sinais (11 estilos, comum→lendário) publicado em v1.58.14. Fila: versos/mesas sem graça (folha), avatares (pedido-81), kits dos chefões/rivais e itens de evento nos bots.
 - pedido 194: Ano Novo + telas baixas + aviso do baú no topo publicados em v1.58.13. Fila: Sinais (folha), versos/mesas (folha), avatares (pedido-81), kits dos chefões/rivais e itens de evento nos bots.
 - pedido 193: Ano Novo caprichado + telas baixas no ramo pedido-192-anonovo (aguardando print; publicar antes de 26/12 00:00 BRT). Depois: Sinais, versos/mesas, avatares (pedido-81), kits dos chefões e itens de evento nos bots.

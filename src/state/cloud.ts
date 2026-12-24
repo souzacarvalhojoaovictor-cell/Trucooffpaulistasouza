@@ -18,7 +18,9 @@ import type { Duel, DuelResult } from './duel';
 import type { Gift } from './presents';
 import { doubleCountedCoins } from './rewards';
 import { mergeStreak } from './loginStreak';
-import { connectSocial, SERVER_TS, socialConfigured, socialDeleteMe, socialSignIn, socialSignOut, type SocialDb } from '../social/socialDb';
+import { connectSocial, socialLoginLost as loginLost, SERVER_TS, socialConfigured, socialDeleteMe, socialSignIn, socialSignOut, type SocialDb } from '../social/socialDb';
+import { logSyncError, flushSyncLog } from './syncLog';
+import { APP_VERSION } from '../version';
 import { profileOf, publishProfile, register, uidOf } from '../social/social';
 
 export const cloudConfigured = (): boolean => socialConfigured();
@@ -303,7 +305,12 @@ export async function sync(local: SaveData): Promise<SaveData> {
   if (!ses || !cloudConfigured()) return local;
   const db = await connectSocial().catch(() => null);
   // pedido 111.4: sem conexão / Firebase sem a conta neste momento NÃO tira o login (só "Sair" tira)
-  if (!db) throw new CloudError('Sem conexão com a conta agora. Tente sincronizar de novo depois.');
+  if (!db) {
+    // pedido 198: sem o login da conta neste aparelho nada sincroniza (nem o perfil público) — registra e avisa
+    const lost = loginLost();
+    logSyncError('conectar', lost ? 'login da conta perdido neste aparelho' : 'sem conexão', APP_VERSION);
+    throw new CloudError(lost ? 'Sessão da conta perdida neste aparelho: entre de novo para sincronizar progresso e perfil.' : 'Sem conexão com a conta agora. Tente sincronizar de novo depois.');
+  }
   if (ses.uid && ses.uid !== db.uid) {
     // aparelho entrou em outra conta no Firebase: a sessão do jogo não vale mais
     logout();
@@ -326,7 +333,12 @@ export async function sync(local: SaveData): Promise<SaveData> {
     merged = { ...mergeSaves(base, local, remote), syncRev: newSalt().slice(0, 12) };
   }
   setPending(merged);
-  await db.update({ [`saves/${db.uid}`]: { u: ses.username, data: JSON.stringify(merged), at: SERVER_TS } });
+  try {
+    await db.update({ [`saves/${db.uid}`]: { u: ses.username, data: JSON.stringify(merged), at: SERVER_TS } });
+  } catch (e) {
+    logSyncError('save', e, APP_VERSION);
+    throw e;
+  }
   setBase(merged);
   setPending(null);
   updateSession({ lastSync: new Date().toISOString() });
@@ -335,8 +347,27 @@ export async function sync(local: SaveData): Promise<SaveData> {
     await db.update({ [`legacy/${await legacyId(ses.username, ses.hash)}`]: null, [`legacySalt/${normUser(ses.username)}`]: null }).catch(() => undefined);
     updateSession({ hash: undefined });
   }
-  await publish(db, ses.username, merged).catch(() => undefined);
+  await publish(db, ses.username, merged).catch((e) => logSyncError('perfil', e, APP_VERSION));
+  void flushSyncLog(db, ses.username);
   return merged;
+}
+
+/** Pedido 198: regrava o perfil público agora (ao abrir o jogo e quando muda equipado, coleção ou título). */
+export async function publishMine(s: SaveData): Promise<void> {
+  const ses = getSession();
+  if (!ses || !cloudConfigured() || !s.profile) return;
+  const db = await connectSocial().catch(() => null);
+  if (!db) {
+    if (loginLost()) logSyncError('perfil', 'login da conta perdido neste aparelho', APP_VERSION);
+    return;
+  }
+  try {
+    await publishProfile(db, summarize(ses.username, s, localDate()));
+  } catch (e) {
+    logSyncError('perfil', e, APP_VERSION);
+    return;
+  }
+  void flushSyncLog(db, ses.username);
 }
 
 /** Perfil público (sem Primeira Dama) e linha do desafio do dia. */

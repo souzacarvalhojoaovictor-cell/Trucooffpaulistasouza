@@ -203,6 +203,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `194-publicar-ano-novo-aviso-bau.md` | Publicar Ano Novo e telas baixas; aviso do baú no topo, perto do baú, sem cobrir botões |
 | `195-sinais-ajustes.md` | Sinais: ícone do cabeçalho, card centralizado, grade centralizada, menu de sinal no estilo equipado; parceiro vê o estilo |
 | `196-menu-sinal-estilo.md` | Menu de sinal: cartinhas de volta; fundo/borda/moldura/realce/contador seguem o estilo equipado |
+| `198-perfil-publico-regravar.md` | Perfil público regravado ao abrir e ao mudar equipado/coleção/título; erros de gravação no Painel do Desenvolvedor |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 >>>>>>> origin/main
 

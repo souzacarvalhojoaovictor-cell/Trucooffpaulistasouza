@@ -40,7 +40,7 @@ import { shareCardData, shareVictory } from './shareVictory';
 import { FloatingDecor, Logo } from './design';
 import { StyleGuide } from './screens/StyleGuide';
 import { requestPersistentStorage, saveRepository } from '../state/repository';
-import { fetchSummary, getSession, listGifts, mergeSaves, saveDuelResult, sync as cloudSync } from '../state/cloud';
+import { fetchSummary, getSession, listGifts, mergeSaves, publishMine, saveDuelResult, sync as cloudSync } from '../state/cloud';
 import { type Gift as Present } from '../state/presents';
 import { claimPresent, deleteInbox, founderItems, inboxPresents, pendingPresents, replayPresents, type PendingPresent, type ReplayPresent } from '../state/founders';
 import { GiftList, GiftReveal, type Reveal } from './screens/GiftBar';
@@ -212,6 +212,13 @@ export function App() {
     const t = window.setTimeout(() => void syncNow(), 6000);
     return () => window.clearTimeout(t);
   }, [save.coins, save.owned.length, save.stats, save.journey, syncNow]);
+  // pedido 198: perfil público regravado ao abrir e sempre que muda o equipado, a coleção ou o título (sem esperar a sincronização inteira)
+  const pubKey = JSON.stringify([save.equipped, save.owned.length, save.profile?.name, save.profile?.avatar, Object.keys(save.achievements ?? {}).length]);
+  useEffect(() => {
+    if (!getSession() || !navigator.onLine) return;
+    const t = window.setTimeout(() => void publishMine(saveRef.current), 2500);
+    return () => window.clearTimeout(t);
+  }, [pubKey]);
 
   useEffect(() => {
     sound.configure(save.settings);
