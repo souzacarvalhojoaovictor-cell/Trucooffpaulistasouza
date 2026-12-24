@@ -16,7 +16,8 @@ export interface GiftDef {
    * 'cat-each': 1 item aleatório de cada categoria da loja, de qualquer raridade.
    * 'pidao': 1 item Épico + 1 Raro de outra categoria + 100 moedas (pedido 54).
    */
-  reward: 'cat-each' | 'pidao' | 'mythic-all' | 'mythic-each' | 'dama' | 'dono';
+  reward: 'cat-each' | 'pidao' | 'mythic-all' | 'mythic-each' | 'dama' | 'dono' | 'signals-all';
+  /* 'signals-all': todos os estilos de sinal, menos os exclusivos Fundador / Primeira Dama (pedido 200). */
   /* 'dono': todos os itens do jogo, menos os da Primeira Dama (pedido 76). */
   /** Vale uma vez só no jogo inteiro (todas as contas). */
   global?: boolean;
@@ -35,6 +36,8 @@ export const GIFT_CODES: GiftDef[] = [
   { hash: 'dc1e38d6ed816d7744762d82b899dda668aa350c8d38e41788c456c0d3a87655', reward: 'dama', global: true, note: 'yQwYfyeGh0Ot6IVR83VIOFjgCP8t37kC/qqLbxotf5ybRuveK/K7tnPUWvsCQFwGeZ5mX85NRlXLURyOAIfjls9Im7wCGMMOOi/+576afgMpXSymTbKny3o53VBhLyspRUlP55mf5JBHMqSp7bgTMwC4VTTQUckZwlzCwHKGgVHSNIMUoIt5ljegR7J7sgtvWvpBJ3RAgA==' },
   // código dono (pedido 76): todos os itens menos os da Primeira Dama, uma vez no jogo inteiro
   { hash: '17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c', reward: 'dono', global: true },
+  // pedido 200: todos os sinais (uma vez por conta)
+  { hash: '064243232f910c15e18b75025cbb0c9419fd1bee4e6cc6f1a1567e3bbf6a921e', reward: 'signals-all' },
 ];
 /** Mensagem do envelope do kit Primeira Dama (pedido 70). */
 /** Pedido 80: o texto do bilhete fica cifrado com o próprio código (só quem digita o código consegue ler). */
@@ -56,6 +59,10 @@ export type GlobalClaim = (hash: string) => Promise<'ok' | 'taken' | 'offline'>;
 
 /** Todos os itens míticos (com os títulos) que o jogador ainda não tem. */
 export const mythicAllGift = (owned: string[]): ShopItem[] => ALL_ITEMS.filter((i) => i.rarity === 'mitico' && !owned.includes(i.id));
+
+/** Pedido 200: todos os sinais que faltam, sem os exclusivos (Fundador / Primeira Dama só pelos kits). */
+export const signalsGift = (owned: string[]): ShopItem[] =>
+  ALL_ITEMS.filter((i) => i.kind === 'signal' && i.rarity !== 'fundador' && i.rarity !== 'dama' && !owned.includes(i.id));
 
 export const PIDAO_COINS = 100;
 
@@ -155,6 +162,11 @@ export async function checkGiftHash(save: SaveData, hash: string, rand?: () => n
   if (gift.reward === 'mythic-each') {
     return { ok: true, items: rollMythicEachGift(save.owned, rand), hash, coins: 0, stamp: ['MÍTICO', 'PRESENTE ESPECIAL'], message: 'Um presente lendário: um item mítico de cada categoria, só pra você.' };
   }
+  if (gift.reward === 'signals-all') {
+    const items = signalsGift(save.owned);
+    if (!items.length) return { ok: false, error: 'Você já tem todos os sinais.' };
+    return { ok: true, items, hash, coins: 0, stamp: ['SINAIS', 'COLEÇÃO COMPLETA'], message: 'Todos os estilos de sinal para combinar com o parceiro.' };
+  }
   if (gift.reward === 'pidao') {
     const r = rand ?? Math.random;
     return { ok: true, items: rollPidaoGift(save.owned, r), hash, coins: PIDAO_COINS, message: PIDAO_MESSAGES[Math.floor(r() * PIDAO_MESSAGES.length)] };
@@ -165,6 +177,8 @@ export async function checkGiftHash(save: SaveData, hash: string, rand?: () => n
 export function applyGift(save: SaveData, r: { items: ShopItem[]; hash: string; coins?: number; mythicAll?: boolean }): SaveData {
   const coins = r.coins ?? 0;
   // presente com todos os míticos: sem as 8 cenas de desbloqueio em sequência (o presente já é a cena)
-  const mythicSeen = r.mythicAll ? Array.from(new Set([...(save.mythicSeen ?? []), ...MYTHICS.map((m) => m.id)])) : save.mythicSeen;
+  // pedido 200: mítico que chega por código (ex.: Constelação no código dos sinais) também não abre a cena de conquista
+  const viaCode = MYTHICS.filter((m) => m.items.some((id) => r.items.some((i) => i.id === id))).map((m) => m.id);
+  const mythicSeen = r.mythicAll ? Array.from(new Set([...(save.mythicSeen ?? []), ...MYTHICS.map((m) => m.id)])) : viaCode.length ? Array.from(new Set([...(save.mythicSeen ?? []), ...viaCode])) : save.mythicSeen;
   return record({ ...noteAcq(save, r.items.map((i) => i.id).filter((id) => !save.owned.includes(id)), 'codigo'), coins: save.coins + coins, owned: Array.from(new Set([...save.owned, ...r.items.map((i) => i.id)])), redeemed: [...save.redeemed, r.hash], mythicSeen }, rid.code(r.hash), coins);
 }

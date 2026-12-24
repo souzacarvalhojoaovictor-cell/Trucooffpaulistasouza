@@ -206,6 +206,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `197-sinais-escada-raridade.md` | Escada de raridade no menu e na bolinha de sinal; sinal mítico Constelação; Lacre da Ata (Fundador) e Sinal da Rosa (Primeira Dama) |
 | `198-perfil-publico-regravar.md` | Perfil público regravado ao abrir e ao mudar equipado/coleção/título; erros de gravação no Painel do Desenvolvedor |
 | `199-relogin-sem-perder-progresso.md` | Relogin após sessão perdida: junção sem base (maior valor + união), cópia do save local antes |
+| `200-sinais-publicar-presente.md` | Publica a escada dos Sinais; símbolos com folga na bolinha; código de presente com todos os sinais (sem exclusivos) |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 >>>>>>> origin/main
 

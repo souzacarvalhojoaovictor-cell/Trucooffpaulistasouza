@@ -1600,3 +1600,4 @@
 .sig-h-item.sgs-dama::before { background: radial-gradient(circle at 40% 35%, #fff, #fde8e2 80%); box-shadow: 0 0 0 1.5px #d99a8c; }
 .sig-h-item.sgs-dama::after { content: ''; position: absolute; left: 50%; top: -7px; width: 11px; height: 11px; margin-left: -5.5px; z-index: 3; animation: sg-rose 4s ease-in-out infinite;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8' fill='%23c2405a' stroke='%23f3c3b0' stroke-width='1.5'/%3E%3Cpath d='M5 10c1-4 5-5 7-4s3 4 0 6' fill='none' stroke='%238f2238' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.sig-h-item:not(.sgs-classico) svg.sig-glyph { width: 11.5px; height: 11.5px; } /* pedido 200: símbolo com folga dentro do disco interno */
