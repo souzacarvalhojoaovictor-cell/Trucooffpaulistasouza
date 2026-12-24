@@ -108,6 +108,7 @@ céu da moldura, doze do Fundador, entradas do Fundador e da Dama na partida.
 ## Ramos em aberto
 - pedido-214-avatares: desenhos aprovados (226 decidiu: tigelinha plano B, Noel original, rabo atual).
 - v1.59.0 (pedido 227/228): avatar v2 publicado DESLIGADO (listas vazias em `src/avatar/v2/flag.ts`). Falta: uid da conta de teste (usuário "teste", via "Copiar meu ID") → pôr em TEST_UIDS, preencher UID_DA_CONTA_DE_TESTE no ramo pedido-227-regras (192+227 num arquivo só) e publicar. Ligar para todos bloqueado até o backup diário.
+- pedido-229-colecao (ramo): Coleção em hub — maquete enviada, aguardando aprovação antes de implementar.
 - v1.58.24: kits completos dos chefões/rivais (`src/state/botKits.ts`) e itens de evento nos bots pela data (Natal ≤30/12, Ano Novo 31/12–06/01) — publicado (pedido 213).
 - Avatares (pedidos 210–212): só folhas de imagem (base Lorelei CC0 + pontos de encaixe + peças desenhadas); nenhum código no jogo nem saves até aprovar.
 - pedido 209: trava `.githooks/pre-push` (testes + build) e regra no CLAUDE.md; o deploy já roda testes + build antes de publicar.
