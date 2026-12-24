@@ -196,6 +196,10 @@ export async function socialSignOut() {
 }
 
 /** Conexão com a conta social já entrada neste aparelho (null = ainda não ativou). */
+/** Pedido 198: o último connectSocial voltou null porque o Firebase perdeu o login (não por falta de rede). */
+let noUser = false;
+export const socialLoginLost = () => noUser;
+
 export function connectSocial(): Promise<SocialDb | null> {
   if (!socialConfigured()) return Promise.resolve(null);
   if (current) return current;
@@ -218,6 +222,7 @@ export function connectSocial(): Promise<SocialDb | null> {
         if (/invalid-credential|wrong-password|user-not-found|user-disabled/.test((e as { code?: string }).code ?? '')) clearKey();
       }
     }
+    noUser = !user || user.isAnonymous;
     if (!user || user.isAnonymous) {
       current = null; // não guarda o "sem conta": tenta de novo na próxima vez
       return null;

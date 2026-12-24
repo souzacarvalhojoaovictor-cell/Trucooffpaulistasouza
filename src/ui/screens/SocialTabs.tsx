@@ -1,6 +1,6 @@
 /** Pedido 74: ativação, ranking Global e pedidos Pendentes (Firebase). */
 import { useEffect, useState } from 'react';
-import { verifyPassword } from '../../state/cloud';
+import { markLoginLost, verifyPassword } from '../../state/cloud';
 import { rankedState, rankLabel, divisionOf } from '../../state/ranked';
 import type { SaveData } from '../../state/store';
 import type { PublicSummary } from '../../state/friends';
@@ -39,6 +39,7 @@ export function ActivateSocial({ username, onDone }: { username: string; onDone:
     setBusy(true);
     setErr('');
     try {
+      markLoginLost(); // pedido 199: a próxima junção fica com o maior de cada lado
       if (!(await verifyPassword(username, pass))) throw new Error('Senha incorreta.');
       const db = await socialSignIn(username, pass, true);
       await register(db, username);

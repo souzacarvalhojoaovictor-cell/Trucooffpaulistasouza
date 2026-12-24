@@ -1,3 +1,5 @@
+import { logSyncError } from '../../state/syncLog';
+import { APP_VERSION } from '../../version';
 import { ProfileShowcase } from '../ProfileShowcase';
 import { useEffect, useState } from 'react';
 import { cloudConfigured, fetchSummary, getSession, listDuels, normUser, sendGift } from '../../state/cloud';
@@ -72,9 +74,9 @@ export function FriendsScreen({ save, update, onBack, onSettings, flash, onDuel,
           for (const g of gone) n = removeFriend(n, g);
           return n;
         });
-        await publishProfile(sdb, summarize(meName, save, localDate()));
-      } catch {
-        /* sem conexão: tenta na próxima vez */
+        await publishProfile(sdb, summarize(meName, save, localDate())).catch((e) => logSyncError('perfil (amigos)', e, APP_VERSION));
+      } catch (e) {
+        logSyncError('amigos', e, APP_VERSION);
       }
     })();
     return () => {
