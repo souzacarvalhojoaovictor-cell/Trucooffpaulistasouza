@@ -106,7 +106,7 @@ Frentes do Fundador, frases, títulos Fundador/Desenvolvedor, animação do kit 
 céu da moldura, doze do Fundador, entradas do Fundador e da Dama na partida.
 
 ## Ramos em aberto
-- pedido-211-kits: kits completos dos chefões/rivais (`src/state/botKits.ts`) e itens de evento nos bots só durante o evento — testes/build verdes, aguardando aprovação para publicar.
+- v1.58.24: kits completos dos chefões/rivais (`src/state/botKits.ts`) e itens de evento nos bots pela data (Natal ≤30/12, Ano Novo 31/12–06/01) — publicado (pedido 213).
 - Avatares (pedidos 210–212): só folhas de imagem (base Lorelei CC0 + pontos de encaixe + peças desenhadas); nenhum código no jogo nem saves até aprovar.
 - pedido 209: trava `.githooks/pre-push` (testes + build) e regra no CLAUDE.md; o deploy já roda testes + build antes de publicar.
 - v1.58.23 (pedido 208): fantasma leva todos os itens equipados (grito/frente/naipes/verso vinham no perfil e eram ignorados; sinal e frases entram no perfil a partir desta versão). pedido-81 atualizado com a principal (502 testes ok); próximo: avatares B1/B2.

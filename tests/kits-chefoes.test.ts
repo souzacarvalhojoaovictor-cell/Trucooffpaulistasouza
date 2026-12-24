@@ -5,6 +5,7 @@ import { BOSSES } from '../src/state/journey';
 import { RIVALS } from '../src/state/rivals';
 import { botCosmetics } from '../src/state/cosmetics';
 import { makeRng } from '../src/engine/rng';
+import { eventPhase } from '../src/state/event';
 
 const byId = new Map(ALL_ITEMS.map((i) => [i.id, i]));
 const SLOTS = ['kit', 'back', 'front', 'suits', 'table', 'board', 'shout', 'signal'] as const;
@@ -33,5 +34,21 @@ describe('pedido 211: kits completos de chefões e rivais', () => {
       for (const v of [ev.kit, ev.back, ev.frame, ev.nameFx]) expect(byId.get(v ?? '')?.event ?? 'natal').toBe('natal');
     }
     expect(natal).toBeGreaterThan(100);
+  });
+  it('o evento segue a data: Natal até 30/12, Ano Novo 31/12–06/01, nada fora; no Ano Novo só itens do Ano Novo', () => {
+    expect(eventPhase(new Date(2026, 11, 1))).toBe('natal');
+    expect(eventPhase(new Date(2026, 11, 30))).toBe('natal');
+    expect(eventPhase(new Date(2026, 11, 31))).toBe('reveillon');
+    expect(eventPhase(new Date(2027, 0, 6))).toBe('reveillon');
+    expect(eventPhase(new Date(2027, 0, 7))).toBe('fora');
+    expect(eventPhase(new Date(2026, 10, 30))).toBe('fora');
+    let rev = 0;
+    for (let i = 0; i < 200; i++) {
+      const ev = botCosmetics(50, makeRng(i), new Set(), 'f', 'mestre', 'reveillon');
+      const evs = [ev.kit, ev.back, ev.frame, ev.nameFx, ev.shout, ev.table, ...(ev.phrases ?? [])].map((v) => byId.get(v ?? '')?.event).filter(Boolean);
+      for (const e of evs) expect(e).toBe('reveillon');
+      if (evs.length) rev++;
+    }
+    expect(rev).toBeGreaterThan(50);
   });
 });
