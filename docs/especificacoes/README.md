@@ -192,6 +192,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `183-versos-mini-maos-aurora.md` | Versos animados também nas mãos dos outros; scanner do Aurora Boreal sem emenda |
 | `184-decreto-fundador-frente.md` | Decreto do Clube (zap Fundador) inteiro na camada da frente |
 | `185-selo-fundador-frentes.md` | Selo de lacre do Fundador/PD no avatar (publicado); frentes das cartas revisadas (folha antes x depois) |
+| `186-conjuntos-frente-naipe-manilha.md` | Conjuntos por tema (frente + naipe + manilha); amostra de 3 temas no ramo pedido-186-conjuntos |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 >>>>>>> origin/main
 
