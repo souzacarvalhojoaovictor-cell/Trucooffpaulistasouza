@@ -1,18 +1,21 @@
 import { eventPhase } from '../../state/event';
-import { CaretRight, Eye, Cards, CardsThree, ChatCircleText, CheckCircle, Club, Clock, Crown, FrameCorners, Funnel, LockSimple, Medal, Megaphone, ShieldStar, Sparkle, Stack, Star, Storefront, TextAa, UserCircle, UsersThree } from '@phosphor-icons/react';
+import { Eye, Cards, CardsThree, ChatCircleText, CheckCircle, Club, Clock, Crown, FrameCorners, Funnel, LockSimple, Medal, Megaphone, ShieldStar, Sparkle, Stack, Star, Storefront, TextAa, UserCircle, UsersThree } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import { activeFilters, applyCardFilter, applyFilter, CARD_SORTS, DEFAULT_CARD_FILTER, DEFAULT_FILTER, filterRarities, GROUPS, SORTS, type CardRow, type InvFilter } from '../../state/invFilter';
 import { useEffect, useRef, useState } from 'react';
 import { CARD_SETS, cardSetPieces, shopAvailability, collectionProgress, isMythic, ownedSecret, hasFundador, isOwned, itemById, itemsOf, RARITY, THEMES, TITLES, type ItemKind, type Rarity, type ShopItem } from '../../state/catalog';
 import { MYTHICS, mythicOfItem, mythicProgress, mythicUnlocked, type MythicDef } from '../../state/mythic';
-import { activeSetBonus, equipTheme, isEquipped, themeProgress } from '../../state/themes';
+import { activeSetBonus, equipTheme, isEquipped } from '../../state/themes';
 import { KitIcon } from '../cardArt';
 import type { SaveData } from '../../state/store';
 import { Header } from '../App';
 import { AvatarEditor } from './AvatarEditor';
 import { av2Enabled } from '../../avatar/v2/flag';
 import { Avatar, Coins, Modal, RarityTag, TitleBadge } from '../common';
-import { myAvatarId } from '../../avatar/v2/save';
+import { encodeLook, equipItem, myAvatarId } from '../../avatar/v2/save';
+import { conjuntoEmUso, conjuntos, type Conjunto } from '../../state/conjuntos';
+import { v2ItemById } from '../../avatar/v2/catalog';
+import { ItemThumb } from './ItemPreview';
 import { KitBuilder, PreviewTable } from './ItemPreview';
 import { applyEquip } from '../../state/equip';
 import { countdown, ShelfItem } from './Shop';
@@ -38,8 +41,8 @@ export const HUB: { id: HubId; label: string; tabs: { id: Tab; label: string }[]
 /** Progresso de um cartão do hub: soma das categorias dele (Cartas = frentes + naipes). */
 export function hubProgress(id: HubId, save: SaveData, prog: ReturnType<typeof collectionProgress>): { have: number; total: number } {
   if (id === 'conjuntos') {
-    const ps = THEMES.map((t) => themeProgress(save, t.id));
-    return { have: ps.filter((p) => p.total > 0 && p.have === p.total).length, total: THEMES.length };
+    const cs = conjuntos(save, !!save.av2 && av2Enabled());
+    return { have: cs.reduce((a, c) => a + c.have, 0), total: cs.reduce((a, c) => a + c.total, 0) };
   }
   const kinds = HUB.find((g) => g.id === id)!.tabs.flatMap((t) => (t.id === 'cartas' ? ['front', 'suits'] : [t.id]));
   const k = prog.byKind.filter((c) => kinds.includes(c.kind));
@@ -55,7 +58,10 @@ function hubEquipped(id: HubId, save: SaveData, setName?: string): string {
   const e = save.equipped as unknown as Record<string, string | undefined>;
   const nm = (k: string) => (e[k] ? itemById(e[k]!)?.name : undefined);
   const keys: Record<HubId, string[]> = { perfil: ['frame', 'nameFx', 'title'], mesa: ['table', 'back', 'front', 'kit'], partida: ['signal', 'shout', 'teamUs'], conjuntos: [] };
-  if (id === 'conjuntos') return setName ? `Conjunto em uso: ${setName}` : '';
+  if (id === 'conjuntos') {
+    const u = conjuntoEmUso(conjuntos(save, !!save.av2 && av2Enabled()));
+    return u ? `Em uso: ${u.name} (${u.worn} peça${u.worn > 1 ? 's' : ''})` : setName ? `Em uso: ${setName}` : 'Nenhum conjunto em uso';
+  }
   return keys[id].map(nm).filter(Boolean).join(' · ');
 }
 
@@ -145,7 +151,6 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
               const eqText = hubEquipped(g.id, save, bonus?.name);
               return (
                 <button key={g.id} className={`hub-card hub-${g.id}`} onClick={() => { setHub(g.id); setTab(g.tabs[0].id); }}>
-                  {g.id === 'perfil' && <Avatar id={myAvatarId(save)} frame={eq.frame} size={92} className="hub-avatar" />}
                   <div className="hub-main">
                     <div className="hub-top">
                       <b className="hub-name">{g.label}</b>
@@ -155,7 +160,9 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
                     {eqText && <span className="hub-eq">{eqText}</span>}
                     <span className="hub-tabs">{g.tabs.map((t) => t.label).join(' · ')}</span>
                   </div>
-                  <CaretRight size={20} weight="bold" className="hub-go" />
+                  <span className="hub-prev">
+                    <HubPreview id={g.id} save={save} />
+                  </span>
                 </button>
               );
             })}
@@ -193,61 +200,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
           })}
         </div>
       )}
-      {hub && tab === 'colecoes' && (
-        <div className="theme-list">
-          {THEMES.map((t) => {
-            const p = themeProgress(save, t.id);
-            const on = bonus?.id === t.id;
-            return (
-              <section key={t.id} className={`theme-card theme-${t.id} ${on ? 'bonus-on' : ''}`} style={{ ['--th' as string]: t.color }}>
-                <div className="theme-head">
-                  <span className="theme-icon">
-                    <KitIcon name={t.icon} color={t.color} size={34} />
-                  </span>
-                  <div>
-                    <b>{t.name}</b>
-                    <small className="tabnum">
-                      {p.have}/{p.total} peças
-                    </small>
-                  </div>
-                  <button className="btn small primary" disabled={!p.have} onClick={() => { update((s) => equipTheme(s, t.id)); flash(`Conjunto ${t.name} equipado`); }}>
-                    Equipar conjunto
-                  </button>
-                </div>
-                <div className="coll-bar thin">
-                  <i style={{ width: pct(p.have, p.total) }} />
-                </div>
-                <div className="shelf grid theme-pieces">
-                  {p.items.map((it) => {
-                    const own = has(it);
-                    return (
-                      <ShelfItem
-                        key={it.id}
-                        it={it}
-                        save={save}
-                        locked={!own}
-                        equipped={own && isEquipped(save, it)}
-                        wish={!own && save.wishlist.includes(it.id)}
-                        onOpen={() => setOpen(it)}
-                        footer={
-                          !own ? (
-                            <span className="small muted">
-                              <LockSimple size={12} weight="bold" /> Não tem
-                            </span>
-                          ) : null
-                        }
-                      />
-                    );
-                  })}
-                </div>
-                <p className={`theme-bonus small ${on ? 'on' : ''}`}>
-                  <Sparkle size={14} weight="fill" /> <b>Bônus de conjunto completo{on ? ' (ativo!)' : ''}:</b> {t.bonus}
-                </p>
-              </section>
-            );
-          })}
-        </div>
-      )}
+      {hub && tab === 'colecoes' && <ConjuntosTab save={save} update={update} flash={flash} onOpen={setOpen} bonusId={bonus?.id} />}
       {/* pedido 137: cabeçalho da categoria aberta (ícone, nome em fonte de título, contagem destacada e barra caprichada) */}
       {hub && grid && <div className="cat-head">
         <span className="ch-icon">{CAT_ICON[tab]}</span>
@@ -841,5 +794,111 @@ function CardsTable({ save, isEq, onOpen, onEquip, prog }: { save: SaveData; isE
         </div>
       ))}
     </section>
+  );
+}
+
+/** Pedido 239: prévia do item principal equipado em cada cartão do hub. */
+function HubPreview({ id, save }: { id: HubId; save: SaveData }) {
+  const e = save.equipped;
+  if (id === 'perfil') return <Avatar id={myAvatarId(save)} frame={e.frame} size={104} />;
+  if (id === 'mesa') {
+    const t = itemById(e.table);
+    return t ? <span className="hub-thumb">{<ItemThumb it={t} save={save} />}</span> : null;
+  }
+  if (id === 'partida') {
+    const it = (e.shout ? itemById(e.shout) : undefined) ?? (e.signal ? itemById(e.signal) : undefined);
+    return it ? <span className="hub-thumb">{<ItemThumb it={it} save={save} />}</span> : null;
+  }
+  const v2 = !!save.av2 && av2Enabled();
+  const u = conjuntoEmUso(conjuntos(save, v2));
+  if (!u) return <span className="hub-thumb muted"><Stack size={40} weight="duotone" /></span>;
+  return (
+    <span className="hub-set">
+      {u.theme && <KitIcon name={u.theme.icon} color={u.color} size={40} />}
+      {v2 && u.av2Items.some((i) => save.av2?.items.includes(i)) ? (
+        <Avatar id={encodeLook(u.av2Items.filter((i) => save.av2!.items.includes(i)).reduce((l, i) => ({ ...l, [v2ItemById(i)!.slot]: i }), { ...save.av2!.eq }))} size={64} />
+      ) : null}
+    </span>
+  );
+}
+
+/** Pedido 239: conjuntos temáticos com TUDO do tema (itens da loja + peças do avatar novo). */
+function ConjuntosTab({ save, update, flash, onOpen, bonusId }: { save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; flash: (t: string) => void; onOpen: (it: ShopItem) => void; bonusId?: string }) {
+  const v2 = !!save.av2 && av2Enabled();
+  const cs = conjuntos(save, v2);
+  const has = (it: ShopItem) => isOwned(save.owned, it.id);
+  const pct = (h: number, t: number) => `${t ? Math.round((h / t) * 100) : 0}%`;
+  const equipAll = (c: Conjunto) => {
+    update((s) => {
+      let x = c.theme ? equipTheme(s, c.theme.id) : s;
+      if (x.av2) x = c.av2Items.filter((i) => x.av2!.items.includes(i)).reduce((acc, i) => equipItem(acc, v2ItemById(i)!.slot, i), x);
+      for (const it of c.items) if (!c.theme && has(it)) x = applyEquip(x, it);
+      return x;
+    });
+    flash(`Conjunto ${c.name} equipado`);
+  };
+  return (
+    <div className="theme-list">
+      <p className="small muted center conj-note">Nem todos os itens fazem parte de um conjunto.</p>
+      {cs.map((c) => {
+        const on = bonusId === c.id;
+        return (
+          <section key={c.id} className={`theme-card theme-${c.id} ${on ? 'bonus-on' : ''}`} style={{ ['--th' as string]: c.color }}>
+            <div className="theme-head">
+              <span className="theme-icon">{c.theme ? <KitIcon name={c.theme.icon} color={c.color} size={34} /> : <Stack size={30} weight="duotone" color={c.color} />}</span>
+              <div>
+                <b>{c.name}</b>
+                <small className="tabnum">
+                  {c.have}/{c.total} peças{c.have === c.total ? ' · completo' : ''}
+                </small>
+              </div>
+              <button className="btn small primary" disabled={!c.have} onClick={() => equipAll(c)}>
+                Equipar conjunto
+              </button>
+            </div>
+            <div className="coll-bar thin">
+              <i style={{ width: pct(c.have, c.total) }} />
+            </div>
+            <div className="shelf grid theme-pieces">
+              {c.items.map((it) => {
+                const own = has(it);
+                return (
+                  <ShelfItem
+                    key={it.id}
+                    it={it}
+                    save={save}
+                    locked={!own}
+                    equipped={own && isEquipped(save, it)}
+                    wish={!own && save.wishlist.includes(it.id)}
+                    onOpen={() => onOpen(it)}
+                    footer={!own ? (<span className="small muted"><LockSimple size={12} weight="bold" /> Não tem</span>) : null}
+                  />
+                );
+              })}
+              {c.av2Items.map((i) => {
+                const d = v2ItemById(i);
+                if (!d || !save.av2) return null;
+                const own = save.av2.items.includes(i);
+                const worn = save.av2.eq[d.slot] === i;
+                return (
+                  <button key={i} className={`shelf-item av2-item r-${d.rarity} ${own ? '' : 'locked'} ${worn ? 'is-equipped' : ''}`} onClick={() => own && !worn && (update((s) => equipItem(s, d.slot, i)), flash(`Equipado: ${d.name}`))}>
+                    {worn && (<span className="gold-check equipped" aria-label="Equipado"><CheckCircle size={14} weight="fill" /> Equipado</span>)}
+                    <Avatar id={encodeLook({ ...save.av2.eq, [d.slot]: i })} size={60} />
+                    <span className="shelf-name">{d.name}</span>
+                    <RarityTag rarity={d.rarity} />
+                    {!own && <span className="small muted"><LockSimple size={12} weight="bold" /> Não tem</span>}
+                  </button>
+                );
+              })}
+            </div>
+            {c.theme && (
+              <p className={`theme-bonus small ${on ? 'on' : ''}`}>
+                <Sparkle size={14} weight="fill" /> <b>Bônus de conjunto completo{on ? ' (ativo!)' : ''}:</b> {c.theme.bonus}
+              </p>
+            )}
+          </section>
+        );
+      })}
+    </div>
   );
 }

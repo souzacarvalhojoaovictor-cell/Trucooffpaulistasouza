@@ -266,3 +266,18 @@ describe('pedido 237: hub da Coleção', () => {
     expect(all).toBeGreaterThanOrEqual(prog.total);
   });
 });
+
+describe('pedido 239: conjuntos com itens de avatar', () => {
+  it('conta peças de avatar e esconde exclusivos de quem não tem', async () => {
+    const { conjuntos } = await import('../src/state/conjuntos');
+    const { AV2_SETS } = await import('../src/avatar/v2/sets');
+    const pir = AV2_SETS.find((s) => s.id === 'tema-pirata')!;
+    const base = { owned: [], equipped: {}, wishlist: [], av2: { chars: [pir.char], items: pir.items, eq: {} } } as never;
+    const cs = conjuntos(base, true);
+    const p = cs.find((c) => c.id === 'pirata')!;
+    expect(p.have).toBe(pir.items.length);
+    expect(p.total).toBeGreaterThan(pir.items.length);
+    expect(cs.some((c) => c.id === 'fundador' || c.id === 'primeira-dama')).toBe(false);
+    expect(cs.some((c) => c.id === 'jornada-banqueiro')).toBe(true);
+  });
+});

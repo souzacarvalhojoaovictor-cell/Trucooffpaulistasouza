@@ -238,6 +238,8 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `233-editor-filtro-fundo-raridade-vestido.md` | Editor: filtro por aba, fundo por raridade; vestido da PD assentado nos ombros |
 | `235-maquete-e-etiquetas-conjunto.md` | Reenvio da maquete v2 da Coleção; etiqueta de conjunto curta ("Pirata 3/3") e inteira dentro do card |
 | `237-colecao-hub-previa-fixa-cabelo.md` | Coleção em hub (4 cartões com abas), prévia fixa ao rolar no editor, cabelo saindo por baixo dos itens de cabeça |
+| `239-rodada-final-colecao.md` | Hub com prévias por cartão, conjuntos com itens de avatar (contagem corrigida), tiara por cima do cabelo volumoso, Fundador (só rascunho) |
+| `240-previa-fixa-maior.md` | Avatar da prévia fixa ao rolar 2x maior (48 → 96 px), barra até ~1/4 da tela |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base

@@ -11,7 +11,7 @@ import { Avatar, Modal, RarityTag } from '../common';
 import { RARITY_RANK, type Rarity } from '../../state/catalog';
 import { DEFAULT_FILTER, type InvFilter, type SortKey } from '../../state/invFilter';
 import type { SaveData } from '../../state/store';
-import { CHARS, CONV, EXCLUSIVE_CHARS, EXCLUSIVE_ITEMS, ITEMS, charById, v2ItemById } from '../../avatar/v2/catalog';
+import { CHARS, EXCLUSIVE_CHARS, EXCLUSIVE_ITEMS, ITEMS, charById, v2ItemById } from '../../avatar/v2/catalog';
 import { encodeLook, equipItem, setLook } from '../../avatar/v2/save';
 import type { Look, Slot } from '../../avatar/v2/compose';
 import { FilterSheet } from './Inventory';
@@ -35,30 +35,8 @@ const GROUPS = [
 ];
 const RESET: InvFilter = { ...DEFAULT_FILTER, sort: 'raridade-asc' };
 
-/** Conjuntos: as peças que vinham juntas num avatar antigo de tema / Jornada / evento (2 ou mais itens). */
-const SET_NAMES: Record<string, string> = {
-  'tema-viking': 'Viking',
-  'tema-ninja': 'Ninja',
-  'tema-lobisomem': 'Lobisomem',
-  'tema-pirata': 'Pirata',
-  'tema-realeza': 'Realeza',
-  'jornada-banqueiro': 'Banqueiro',
-  'mitico-disciplinado': 'Disciplinado',
-  'natal-gorro': 'Natal',
-  fundador: 'Fundador',
-  'primeira-dama': 'Primeira Dama',
-};
-export interface Av2Set {
-  id: string;
-  name: string;
-  char: string;
-  items: string[];
-}
-export const AV2_SETS: Av2Set[] = Object.entries(SET_NAMES)
-  .map(([id, name]) => ({ id, name, char: CONV[id]?.char ?? id, items: CONV[id]?.items ?? [] }))
-  .filter((s) => s.items.length >= 2);
-const SET_OF = new Map<string, Av2Set>();
-for (const s of AV2_SETS) for (const i of s.items) SET_OF.set(i, s);
+import { AV2_SETS, SET_OF, type Av2Set } from '../../avatar/v2/sets';
+export { AV2_SETS, type Av2Set };
 
 interface Entry {
   id: string;
@@ -162,7 +140,7 @@ export function AvatarEditor({ save, update, flash }: { save: SaveData; update: 
     <div className="av2-editor">
       <div className="av2-mini-wrap" aria-hidden={!mini}>
         <div className={`av2-mini ${mini ? 'on' : ''}`}>
-          <Avatar id={encodeLook(preview)} size={48} frame={frame} />
+          <Avatar id={encodeLook(preview)} size={96} frame={frame} />
           <div className="av2-mini-txt">
             <b>{sel ? (sel.id === null ? 'Sem item' : selEntry?.name) : charById(eq.char)?.name}</b>
             {sel && sel.tab !== 'char' && sel.id && v2ItemById(sel.id) && <RarityTag rarity={v2ItemById(sel.id)!.rarity} />}

@@ -35,6 +35,12 @@ export interface CharMeta {
   tee: 'w' | 'b';
 }
 
+import CROWN from './crown.json';
+
+/** Pedido 239: itens que ficam por cima do volume do cabelo (sobem até o topo medido de cada personagem). */
+export const CROWN_ITEMS = new Set(['tiara']);
+const crownDy = (char: string): number => (CROWN as Record<string, number>)[char] ?? 0;
+
 const BIG = 'M-1000 -1000 H3000 V3000 H-1000 Z';
 /**
  * Pedido 237: o cabelo sai por baixo do item de cabeça e cai natural pelos lados.
@@ -59,7 +65,13 @@ export function composeSvg(tpl: string, meta: CharMeta, look: Look, items: Recor
   const outfit = look.outfit ? items[look.outfit] : undefined;
   const head = look.head ? items[look.head] : undefined;
   const under = sel.map((i) => pick(i.under, meta.top)).join('');
-  const over = sel.map((i) => pick(i.over, meta.top)).join('');
+  const over = sel
+    .map((i) => {
+      const o = pick(i.over, meta.top);
+      const dy = CROWN_ITEMS.has(i.id) ? crownDy(meta.id) : 0;
+      return dy ? `<g transform="translate(0 ${dy})">${o}</g>` : o;
+    })
+    .join('');
   const base = outfit?.mid !== undefined ? outfit : items[meta.tee === 'b' ? 'tee-b' : 'tee-w'];
   const mid = pick(base?.mid, meta.top).replaceAll('fill="SKIN"', `fill="#${meta.skin}"`);
   const face = sel.map((i) => i.face ?? '').join('');
