@@ -9,10 +9,9 @@ import { Header } from '../App';
 import { TopBar } from '../common';
 import { ChipIcon, FloatingDecor } from '../design';
 import { countdown } from './Shop';
-import { MyChests } from './Chests';
 import { CHEST_COLOR, CHEST_LABEL } from '../../state/chests';
 
-type Tab = 'daily' | 'weekly' | 'conquistas' | 'baus';
+type Tab = 'daily' | 'weekly' | 'conquistas';
 type Fly = { id: number; x: number; y: number; dx: number; dy: number };
 
 export function MissionsScreen({ save, update, onBack, initialTab }: { save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onBack: () => void; initialTab?: Tab }) {
@@ -31,7 +30,6 @@ export function MissionsScreen({ save, update, onBack, initialTab }: { save: Sav
     daily: countReady(save, 'daily'),
     weekly: countReady(save, 'weekly'),
     conquistas: claimableAchievements(save).length,
-    baus: save.chests.length,
   };
 
   /** Fichas voando do botão até o saldo; o saldo sobe quando elas chegam. */
@@ -64,7 +62,6 @@ export function MissionsScreen({ save, update, onBack, initialTab }: { save: Sav
             ['daily', 'Diárias'],
             ['weekly', 'Semanais'],
             ['conquistas', 'Conquistas'],
-            ['baus', 'Baús'],
           ] as [Tab, string][]
         ).map(([t, label]) => (
           <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
@@ -74,11 +71,7 @@ export function MissionsScreen({ save, update, onBack, initialTab }: { save: Sav
         ))}
       </div>
 
-      {tab === 'baus' ? (
-        <section className="mission-sec grow">
-          <MyChests save={save} update={update} />
-        </section>
-      ) : tab !== 'conquistas' ? (
+      {tab !== 'conquistas' ? (
         <section className="mission-sec grow">
           <div className="rot-head">
             <h3>

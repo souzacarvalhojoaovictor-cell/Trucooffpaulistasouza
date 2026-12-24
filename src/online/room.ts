@@ -10,6 +10,7 @@
  * roomIndex/<CODE>       última atividade (para apagar salas paradas há 2 h)
  * invites/<usuario>/<CODE> convites de amigos
  */
+import { cleanMods } from '../state/roomRules';
 import type { Level } from '../bots/ai';
 import type { Seat } from '../engine/types';
 import type { MatchController, OnlineCfg, PlayerInfo, RemoteMsg, RemoteSnap } from '../state/controller';
@@ -33,6 +34,8 @@ export interface RoomMeta {
   updatedAt: number;
   hb: number;
   seed: number;
+  /** Pedido 173: regras opcionais (modificadores da Jornada), só em sala normal. */
+  mods?: string[];
 }
 
 export interface SeatInfo {
@@ -60,6 +63,7 @@ export interface Invite {
   mode: ModeKey;
   stake: number | null;
   at: number;
+  mods?: string[];
 }
 
 export class RoomError extends Error {}
@@ -123,7 +127,7 @@ async function cleanupStale(db: OnlineDb) {
 export async function createRoom(
   db: OnlineDb,
   me: OnlineMe,
-  o: { kind: RoomKind; mode: ModeKey; level: Level; aggressive: boolean; stake: number | null },
+  o: { kind: RoomKind; mode: ModeKey; level: Level; aggressive: boolean; stake: number | null; mods?: string[] },
   rand: () => number = Math.random,
 ): Promise<RoomSession> {
   if (o.kind === 'apostado' && (o.stake === null || me.coins < o.stake)) throw new RoomError('Saldo insuficiente para esta aposta.');
@@ -131,7 +135,7 @@ export async function createRoom(
   const now = Date.now();
   for (let tries = 0; tries < 8; tries++) {
     const code = newCode(rand);
-    const meta: RoomMeta = { host: db.uid, hostName: me.name, ...o, stake: o.kind === 'apostado' ? o.stake : null, status: 'lobby', createdAt: now, updatedAt: now, hb: now, seed: Math.floor(rand() * 2 ** 31) };
+    const meta: RoomMeta = { host: db.uid, hostName: me.name, ...o, mods: o.kind === 'normal' ? cleanMods(o.mods) : [], stake: o.kind === 'apostado' ? o.stake : null, status: 'lobby', createdAt: now, updatedAt: now, hb: now, seed: Math.floor(rand() * 2 ** 31) };
     const ok = await db.claim(`rooms/${code}/meta`, (cur) => (cur ? undefined : meta));
     if (!ok) continue;
     await db.set(`rooms/${code}/seats/s0`, seatOf(db.uid, me, true));
@@ -338,12 +342,22 @@ export class RoomSession {
     const ok = await this.db.claim(`rooms/${this.code}/seats/s${i}`, (cur) => (cur ? undefined : { ...mine, ready: this.isHost }));
     if (ok) await this.db.remove(`rooms/${this.code}/seats/s${from}`);
   }
+  /** Pedido 173: o dono troca as regras enquanto a sala está no lobby (todos veem na hora). */
+  async setMods(mods: string[]) {
+    if (!this.isHost || this.meta.status !== 'lobby' || this.meta.kind !== 'normal') return;
+    const clean = cleanMods(mods);
+    this.meta = { ...this.meta, mods: clean };
+    await this.db.update(`rooms/${this.code}/meta`, { mods: clean, updatedAt: Date.now() });
+    // quem está pronto precisa ver a regra nova: volta para "não pronto"
+    await Promise.all(this.seats.map((s, i) => (s && s.uid !== this.meta.host && s.ready ? this.db.update(`rooms/${this.code}/seats/s${i}`, { ready: false }) : null))).catch(() => undefined);
+  }
+
   async setReady(ready: boolean) {
     const i = this.mySeat;
     if (i >= 0) await this.db.update(`rooms/${this.code}/seats/s${i}`, { ready });
   }
   async invite(friend: string) {
-    const inv: Omit<Invite, 'code'> = { from: this.me.user, fromName: this.me.name, kind: this.meta.kind, mode: this.meta.mode, stake: this.meta.stake, at: Date.now() };
+    const inv: Omit<Invite, 'code'> = { from: this.me.user, fromName: this.me.name, kind: this.meta.kind, mode: this.meta.mode, stake: this.meta.stake, at: Date.now(), mods: this.meta.mods ?? [] };
     await this.db.set(`invites/${userKey(friend)}/${this.code}`, inv);
   }
   /** Sair da sala de espera (o dono fecha a sala para todos). */
@@ -520,6 +534,8 @@ export class RoomSession {
     this.timers = [];
     if (this.isHost) {
       await this.db.update(`${base}/meta`, { status: aborted ? 'aborted' : 'ended', updatedAt: Date.now() }).catch(() => undefined);
+      // pedido 169: conta a partida online terminada (Painel do Desenvolvedor)
+      if (!aborted) void import('../social/devStats').then(({ markMatch }) => markMatch(this.db, this.code));
       // dá tempo de os convidados receberem o fim; depois a sala some
       setTimeout(() => {
         void this.db.remove(base).catch(() => undefined);

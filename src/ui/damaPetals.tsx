@@ -13,15 +13,16 @@ export function useDamaPetals(active: boolean): boolean {
  * Pedido 82: efeito de entrada da partida (uma vez por montagem da mesa). Pétalas da Primeira Dama
  * ganham do selo do Fundador; se a Primeira Dama aparecer depois do selo começar, troca para as pétalas.
  */
-export function useMatchEntrance(kind: 'dama' | 'fundador' | null): 'dama' | 'fundador' | null {
+export function useMatchEntrance(kind: 'dama' | 'fundador' | null, delay = 0): 'dama' | 'fundador' | null {
   const started = useRef<'dama' | 'fundador' | null>(null);
   const [on, setOn] = useState<'dama' | 'fundador' | null>(null);
   useEffect(() => {
     if (!kind || started.current === 'dama' || started.current === kind) return;
     started.current = kind;
-    setOn(kind);
-    const t = setTimeout(() => setOn(null), PETAL_MS);
-    return () => clearTimeout(t);
+    // pedido 119: com chefão, a entrada espera a apresentação dele terminar
+    const t0 = setTimeout(() => setOn(kind), delay);
+    const t = setTimeout(() => setOn(null), delay + PETAL_MS);
+    return () => { clearTimeout(t0); clearTimeout(t); };
   }, [kind]);
   return on;
 }

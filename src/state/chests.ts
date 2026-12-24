@@ -3,6 +3,7 @@
  * com raridade pela tabela do baú, mais moedas. Repetido (pedido 34): sem novo sorteio,
  * vira direto 50% do preço do item em moedas.
  */
+import { noteAcq } from './acq';
 import { ALL_ITEMS, isOwned, RARITY_ORDER, type Rarity, type ShopItem } from './catalog';
 import type { SaveData } from './store';
 import { claimed, record, rid } from './rewards';
@@ -85,8 +86,9 @@ export function grantChest(save: SaveData, tier: ChestTier, from: string): SaveD
 /** Aplica um resultado já sorteado (a animação sorteia antes e grava depois). */
 export function applyChestResult(save: SaveData, chestId: string, result: ChestResult): SaveData {
   if (!save.chests.some((x) => x.id === chestId) || claimed(save, rid.chest(chestId))) return save;
+  const s0 = result.item && !save.owned.includes(result.item) ? noteAcq(save, [result.item], 'bau') : save;
   return record({
-    ...save,
+    ...s0,
     chests: save.chests.filter((x) => x.id !== chestId),
     coins: save.coins + result.coins + result.repeatedCoins,
     owned: result.item && !save.owned.includes(result.item) ? [...save.owned, result.item] : save.owned,
@@ -100,4 +102,4 @@ export function openChest(save: SaveData, chestId: string, rand: () => number = 
   return { result, save: applyChestResult(save, chestId, result) };
 }
 
-export const CHEST_COLOR: Record<ChestTier, string> = { comum: '#b9bec4', incomum: '#3fb96b', raro: '#4a8ef0', epico: '#b066ff', lendario: '#ffc94a', mitico: '#ff3b5c', fundador: '#2fbf7f', dama: '#ff8fbf' };
+export const CHEST_COLOR: Record<ChestTier, string> = { comum: '#b9bec4', incomum: '#3fb96b', raro: '#4a8ef0', epico: '#b066ff', lendario: '#ffc94a', mitico: '#ff3b5c', fundador: '#d6b25e', dama: '#ff8fbf' };

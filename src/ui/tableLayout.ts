@@ -48,9 +48,10 @@ export function seatSize(n: number, compact = false) {
   return { avatar, w, h };
 }
 
-export function tableLayout(W: number, H: number, n: number): TableLayout {
-  const compact = n === 6 && H < COMPACT_BELOW;
-  const PAD = compact ? 8 : 12;
+/** edge: faixa de borda desenhada DENTRO do feltro (ex.: madeira da Noite da Fundação, 20px) — nada passa por cima */
+export function tableLayout(W: number, H: number, n: number, edge = 0): TableLayout {
+  const compact = n === 6 && H - 2 * edge < COMPACT_BELOW;
+  const PAD = (compact ? 8 : 12) + edge;
   const GAP = compact ? 4 : 6;
   const { avatar, w: sw, h: sh } = seatSize(n, compact);
   const deckScale = n === 2 ? 1 : compact ? 0.65 : 0.8;
@@ -62,7 +63,10 @@ export function tableLayout(W: number, H: number, n: number): TableLayout {
   side[0] = 'me';
   const at = (s: number, cx: number, y: number) => (seats[s] = { x: cx - sw / 2, y, w: sw, h: sh });
   const top = n / 2;
-  at(top, W / 2, PAD);
+  // pedido 84: folga para a moldura (aro, aura e ornamentos saem ~10px da foto) não encostar na borda da mesa
+  // pedido 101: folga mínima maior para o balão "…" de cima não ser cortado
+  const FRAME = compact ? 6 : H >= 420 && W >= 360 ? 10 : 8;
+  at(top, W / 2, PAD + FRAME);
   const leftX = PAD + sw / 2;
   const rightX = W - PAD - sw / 2;
   if (n === 4) {
@@ -144,9 +148,29 @@ export function tableLayout(W: number, H: number, n: number): TableLayout {
     played[1] = { x: cx + d, y: cy + dy };
   }
   cardW = Math.max(30, Math.floor(cardW));
+  // pedido 101: o conjunto das cartas jogadas fica no centro da mesa (não baixo), sem sair da zona livre
+  {
+    const ch = cardW * 1.4;
+    const ys = played.map((p) => p.y);
+    const top = Math.min(...ys) - ch / 2;
+    const bot = Math.max(...ys) + ch / 2;
+    const want = H / 2 - (top + bot) / 2;
+    const dy = Math.max(zTop - top, Math.min(want, zBottom - bot));
+    if (dy) for (const p of played) p.y += dy;
+  }
   return { cardW, cardH: cardW * 1.4, avatar, seats, played, deck, deckScale, compact, side };
 }
 
 export function overlaps(a: Box, b: Box) {
   return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+}
+
+/** Pedido 99/101: caixa do selo da Mesa do Fundador (centro = estrela de baixo da coroa; unidades do desenho). */
+export const SKY_SEAL = { labels: { x0: -94, x1: 112, y0: -94, y1: 138 }, plain: { x0: -86, x1: 86, y0: -94, y1: 138 } };
+export interface SkyFit {
+  /** centro do selo em px */
+  x: number;
+  y: number;
+  scale: number;
+  labels: boolean;
 }

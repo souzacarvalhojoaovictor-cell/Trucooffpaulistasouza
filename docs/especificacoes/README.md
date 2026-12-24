@@ -89,6 +89,131 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `80-migracao-contas-bilhetes-avatares.md` | v1.31.0: contas e saves no Firebase (token do GitHub removido do site, migração das contas do truco-saves), bilhete da Primeira Dama cifrado com o código, preparação dos avatares modulares (molde, peças de vetor, prompts, importador; ainda não lançado). |
 | `81-avatares-ajustes-kit-fundador.md` | Parte A (preparação, não lançado): rostos com contorno próprio (5 formatos), cabelo/barba ajustados ao contorno com checagem automática, cara padrão por personalidade e 7 reações, pescoço mais curto/largo, novo molde e prompts. Parte B: barra de presentes, Kit Fundador (raridade Fundador), 3 estruturas de grito, prioridade Dama > Fundador. Encerra o pedido 79. |
 | `82-migracao-fim-kit-fundador-avatares.md` | Fim da migração (legacy apagado nas 3 contas), barra de presentes, Kit Fundador (raridade Fundador, entrega única para souza/camara/nineiva, título Desenvolvedor), 3 estruturas de grito (Padrão/Fundador/Primeira Dama), entrada e mesa Fundador com prioridade da Primeira Dama; avatares: ajustes e conversão dos atuais (ramo pedido-81). Substitui a Parte B do pedido 81. |
+| `83-fundador-no-ar-gritos-dama-avatares.md` | Fase 1: Kit Fundador refeito (paleta azul-meia-noite + ouro + lacre, selo de cera novo, moldura/verso/frentes/naipes/mesa/kit ricos, bug do buraco branco na revelação corrigido na raiz, sem emoji na interface) e publicado após aprovação. Fase 2: 4 gritos diferentes por kit, zap/manilha novos (Fundador e Primeira Dama). Fase 2.5: Primeira Dama no nível máximo. Fase 3: avatares (ramo pedido-81). |
+| `85-hotfix-revelacao-por-cima.md` | Hotfix: janelas de presente/baú/revelação/bilhete num portal por cima de tudo com fundo opaco; revelação rola dentro da janela com botões fixos; "Ver de novo" para Kit Fundador e Primeira Dama já resgatados. (O pedido 84 vem depois deste.) |
+| `84-bugs-jogando-placar-baus-ranking-tela-larga.md` | Bugs jogando: moldura do bot cortada, animação do truco dobrado, fila de sinais, bot pedindo seis; placar real da lavada (22 x 0) + "Maior lavada"; baús no topo; abertura de baú com repetido; ranking no Ranqueado; revisão de tela larga (notebook/PC/tablet) com prints. |
+| `86-polimento-kit-fundador.md` | Polimento do Kit Fundador (feedback da v1.32.0) junto com a Fase 2: bugs da prévia de grito, time, placar, verso, kit de manilha e contador da Coleção; moldura, nome, verso, mesa e naipes mais ricos; Primeira Dama sobe junto. Sem publicar antes da aprovação. |
+| `87-economia-de-tokens.md` | Regras de economia no topo do CLAUDE.md; docs/ESTADO.md e docs/MAPA.md. |
+| `88-errata-prioridades.md` | Nova ordem: publicar 84 (1–5), Fundador Fase 2 + polimento, Dama 2.5, tela larga, avatares. |
+| `89-fase2-decisoes-mesa-nova.md` | Fase 2: decisões, 4 correções antes de publicar, 3 conceitos de mesa+moldura do Fundador, nova ordem. |
+| `90-mesa-fundador-old-money.md` | Mesa/moldura do Fundador: conceito único "old money", folha estática antes da animação; seguir Fase 2.5. |
+| `91-dama-ajustes-feedback-fundador.md` | Fase 2.5 aprovada com ajustes (verso, placar, Casal 20); old money recusado, Fundador pausado. |
+| `92-dama-rosa-placar-teste-ouro-rose.md` | Rosa do placar de volta (inteira por cima ou por baixo de caixa opaca); teste de ouro rosé em verso, placar e time. |
+| `93-dama-ouro-rose-kit-inteiro.md` | Ouro rosé no kit Primeira Dama inteiro; folha antes × depois dos itens ainda não vistos. |
+| `94-feedback-fundador-caixa-presentes.md` | Fundador pausado (direção "céu do clube"), ajustes diretos, "Ver animação" nos kits, caixa de presentes com seleção, abertura de baú. |
+| `95-mesa-fundador-passo1-indice-cartas.md` | Mesa do Fundador passo 1: 2 opções de centro (constelação × cofre), folha sem publicar; índice dos cantos das cartas de kit sem fresta. |
+| `96-mesa-fundador-passo2-borda-placar.md` | Centro 1A escolhido; passo 2: borda 2A madeira celestial × 2B mapa celeste; placar da Ata incrementado e rótulo legível. Sem publicar. |
+| `97-mesa-fundador-final-placar.md` | Borda 2A escolhida; nomes Presidente/Madrinha/Sócio, estrela em lacre, "Fundado em 2026" na madeira; rótulo do placar em ouro claro; animação completa; folha final sem publicar. |
+| `98-noite-da-fundacao-publicar-moldura.md` | Mesa aprovada e renomeada "Noite da Fundação"; Vale/rodadas no placar; publicar; passo 3: 2 opções de moldura sem publicar. |
+| `99-hotfix-desempenho-noite-da-fundacao.md` | Hotfix: mesa Noite da Fundação leve no iPhone (bitmap em cache, só transform/opacity) e selo na área livre de cada modo |
+| `100-moldura-aprovada-mesas-simples.md` | Moldura 3B aprovada e publicada; próximo: revisão das mesas simples (Vulcão primeiro), folha com 2 opções do centro |
+| `101-hotfix-iphone-mesa-layout-placar.md` | Hotfix iPhone: selo/animação visíveis por padrão (sem contain/transform em SVG), mesa respeita a madeira, cartas jogadas no centro, placar com brasão sobre o Vale, área do jogador compacta |
+| `102-kit-fundador-abertura-cartas-identidade.md` | Abertura única da constelação (mesa livre), cartas do kit sem lacre, identidade única céu + ata (folha antes×depois) |
+| `103-abertura-online-e-ajustes-leves-fundador.md` | Abertura da constelação antes da 1ª distribuição (online sincronizado pelo dono); item 3 recusado → ajustes leves (verso sem borda branca, estrelinhas, flâmula lacre) |
+| `104-abertura-primeira-dama-rosa.md` | Publicar ajustes 103; abertura da Primeira Dama "Rosa que floresce" (uma vez, antes da 1ª distribuição); folha do Vulcão |
+| `105-ajustes-rosa-pd-e-vulcao-a.md` | Rosa da PD em ouro rosé metálico, nome abaixo, pétalas espalhadas, placar da PD sobressai; Vulcão A com lava mais baixa |
+| `106-acabamento-rosa-vulcao-e-lendarios.md` | Acabamento da rosa da PD; publicar Vulcão A; Mesa dos Lendários sem constelação (Galáxia × Aurora) |
+| `107-flor-pd-aurora-e-itens-fundador.md` | Flor da PD em 2 opções (traço × cartoon) e abertura de ~6 s; Aurora simplificada; nome/placar do Fundador sem selo; correções de miniatura, prévia e manilha do Fundador |
+| `108-nome-fundador-flor-b-aurora.md` | Nome do Fundador em 3 opções (pena × placa × estrelas) com lacre novo; placar da mão de 11 e lapela sem selo; flor B da PD sem buraco no miolo; Aurora meio-termo |
+| `109-nome-a-e-aurora-meio-termo.md` | Escolhas: nome do Fundador A (assinatura à pena) e Mesa dos Lendários = Aurora meio-termo; publicar |
+| `110-exclusivos-de-outros-e-nome-escrita.md` | Bugs: itens exclusivos de outro jogador viravam padrão (partida online e perfil); nome da PD na plaquinha escrevendo pela metade e sumindo |
+| `111-kits-bots-nome-pd-escrita-fundador.md` | Sai a opção de esconder kits dos bots; bots com itens pela dificuldade (nunca exclusivos); nome da PD sumindo na plaquinha; escrita letra por letra do nome do Fundador |
+| `112-nomes-listas-enfeites.md` | Nome do Fundador menor nas listas; coroa do Coroa de Fogo e outros enfeites de nome sem corte |
+| `113-constelacao-e-coracao-placar.md` | Constelação da Noite da Fundação centrada no feltro; coração do placar da PD (e coroa da Lenda) sobre o Vale |
+| `114-historico-de-sinais-posicoes.md` | Histórico de sinais por posição na mesa (lado livre), ~5 s com fade, tocar no avatar repete (ramo) |
+| `115-floreio-por-letra-e-fundadores-caligrafia.md` | Floreio desenhado por letra — descartado no 117 |
+| `116-janela-truco-sinais-e-cartas.md` | Janela de truco com os sinais do(s) parceiro(s) junto do voto; minhas cartas nítidas acima do borrado |
+| `117-fontes-assinatura-e-fundadores.md` | 3 fontes de assinatura com floreios próprios (folha); "Fundadores" encorpado |
+| `118-estonia-waterfall-e-janela-truco.md` | Fundador na Estonia (nome e "Fundadores"); PD na Waterfall em ouro rosé; janela de truco sem a linha "Você" |
+| `119-nome-fundador-listas-e-sinais-bolinha.md` | Nome do Fundador do tamanho dos outros nas listas; sinais em bolinha empilhada (5 s); legenda da ordem das manilhas |
+| `120-nomes-assinatura-falso-negrito.md` | Nomes do Fundador/PD mais encorpados (falso negrito na cor das letras) |
+| `121-ordem-aberturas-placar-pausa.md` | Aberturas em sequência com chefão; "Fundadores" cabendo no placar; Pausa com abas e Ajustes em seções |
+| `122-sinal-so-simbolo-e-backlog.md` | Bolinha do sinal só com o símbolo; backlog do colecionável "Sinais" |
+| `123-tela-inicial-letreiro-presentes.md` | Letreiro de eventos no lugar da barra; barra de presentes só com presente; histórico no perfil; "Paulista" |
+| `124-ajustes-e-pausa-clean.md` | Ajustes e Pausa no estilo clean (painéis, controles grandes, pouco texto) |
+| `125-nome-do-time-por-lado.md` | Nome do time por lado da mesa: Casal 20 > Primeira Dama > Fundadores > equipado |
+| `126-letreiro-ponta-a-ponta.md` | Letreiro como rodapé de TV, de ponta a ponta |
+| `127-home-sem-painel-varal.md` | Home sem painel, bloco centralizado, varal de luzes de ponta a ponta |
+| `128-aprovacoes-e-fontes.md` | Aprovação de sinais/negrito/Ajustes/Home com ajustes; limpeza de ramos; folha de 4 famílias de fonte |
+| `129-calibrar-bots.md` | Auditoria de informação oculta, simulação bot x bot e jogadores de referência; metas de vitória por nível |
+| `130-fontes-placar-barra.md` | Oswald + Barlow na interface; quadros do placar com a mesma altura; barra de cima da home maior |
+| `131-varal-tachinha.md` | Varal da home preso por prego na plaquinha; espaço entre avatar e nome |
+| `132-area-segura-colecao-cantos.md` | Fundo cobrindo a área segura do iPhone; folha de navegação da Coleção (grade x botão) e cantos menos arredondados |
+| `133-naipes-plaquinha.md` | Plaquinha dos naipes na ordem ♦ ♠ ♥ ♣ e com tamanhos iguais |
+| `135-decoracao-home.md` | Decoração da home por evento (Natal: neve, boneco, montinhos, gorro; Ano Novo; Carnaval) |
+| `136-inteligencia-bots.md` | Regra fixa (bot nunca rouba; deixar os de cima mais inteligentes) e inteligência por nível |
+| `137-colecao-a-natal.md` | Coleção opção A com ajustes (Manilhas, ícones, cabeçalho da categoria) e Natal na home refeito |
+| `138-iniciante-realista.md` | Jogador de referência Iniciante realista; Fácil "manso" só se preciso |
+| `139-quatro-niveis.md` | Mapa dos níveis e redução para 4 (Lenda vira jeito dos chefões; Mundo 5 Mestre agressivo) |
+| `140-pendencias.md` | Listar e retomar tudo que ficou parado, ramo por ramo |
+| `141-colecao-grade-3x6.md` | Coleção: grade de categorias 3×6 sem contagem, ícone e nome legíveis |
+| `142-faixa-escura-iphone.md` | Faixa escura no pé da tela no app da tela de início (diagnóstico vermelho/azul e correção na origem) |
+| `143-pendencias-extras.md` | Placar, nome cortado na barra, plaquinha, fontes e backlog antigo |
+| `144-natal-ajustes.md` | Natal na home: espaço para a neve, avisos por cima, boneco maior |
+| `145-bugs-partida-jornada.md` | Placar com quadros iguais, sinais do parceiro, bolinhas sem emoji, carta por cima da mão, mesa sem pulo, "x" solto, ícone de presente |
+| `146-fundadores-fonte-placar.md` | "Fundadores" na fonte de assinatura em qualquer placar |
+| `147-topo-home-duas-linhas.md` | Topo da home em 2 linhas, nome sem quebra no meio, barra logo abaixo da área segura |
+| `148-ordenar-mostrar-mao.md` | "Ordenar" e "Mostrar a mão" dividem o lugar à direita da plaquinha |
+| `149-topo-ajustes.md` | Topo em 2 linhas: foguinho de volta, ícones maiores distribuídos na largura |
+| `150-deixa-com-parceiro.md` | Janela de truco: "Deixa com [parceiro]" no lugar de "Decide você"; regra de quem decide |
+| `151-home-bloco-central.md` | Home: bloco central entre a faixa do evento e o boneco; nada cobre o boneco |
+| `152-amigos-sumiram.md` | Amigos/duelos sumiram: login anônimo das salas trocava o login da conta; aviso e reconexão |
+| `153-conta-cai-ao-abrir.md` | Login da conta caía a cada abertura no iPhone: localStorage primeiro + reentrada automática |
+| `154-topo-sem-caixa-faixa-baixo.md` | Topo: linha 2 sem caixa; neve/fundo até a borda de baixo no app do iPhone |
+| `155-assinaturas-fundador.md` | Nome do Fundador em ciclo (contorno junto, lacre carimba depois); grade estática; verso escreve e carimba |
+| `156-verso-fundador-marca-carimbo.md` | Verso do Fundador: marca redonda do selo; "Edição Beta" vertical à direita |
+| `157-verso-fundador-marca-simples.md` | Verso: marca = círculo fino com "S"; fitas entram com o selo; "Edição Beta" em cima à direita |
+| `158-jornada-deixadas-para-tras.md` | Jornada: possíveis até aqui e deixadas para trás (toque destaca e leva às fases com menos de 3) |
+| `159-jornada-cabecalho-uma-linha.md` | Jornada: "Fase N · ★ X de Y · Z para trás" numa linha; sem totais da Jornada |
+| `160-mostrar-mao-por-cima.md` | "Mostrar a mão": cartas mostradas acima das jogadas |
+| `161-bots-jogo-em-dupla.md` | Bots: publicar 4 níveis; jogo em dupla do Mestre; Sem-Nome nova mania; metas ajustadas |
+| `162-carta-aberta-visual.md` | Carta aberta: separada, inteira, borda dourada + olho; sem retângulo azul |
+| `163-carta-aberta-distribuicao.md` | Carta aberta chega fechada e vira no fim da distribuição |
+| `164-topo-volta-caixa.md` | Topo: volta a caixa da linha 2; moedas sem pílula própria |
+| `165-letreiro-fluido.md` | Letreiro da home fluido (translate3d, loop duplicado, sem re-render) |
+| `166-publicar-bots.md` | Publicar bots prontos; dupla do Mestre em ramo separado |
+| `167-carta-aberta-virada.md` | Cartas abertas viram juntas (rv-flip) no fim da distribuição |
+| `168-loja-valor-pago.md` | Loja: valor pago/origem no lugar de "Comprado"; histórico de compras |
+| `169-painel-dev-convite-conta.md` | Painel do Desenvolvedor (estatísticas, só souza) + convite para criar conta com baú |
+| `170-backup-diario.md` | Backup diário criptografado para repositório privado + restauração |
+| `171-recuperacao-conta.md` | Recuperação de conta: código, Esqueci minha senha via Actions, e-mail opcional |
+| `172-bots-dupla-continuacao.md` | Bots: dupla do Mestre (continuação), Rei 15–25%, mania nova do Sem-Nome |
+| `173-regras-sala-online.md` | Sala online: regras opcionais (modificadores da Jornada) |
+| `174-bugs-regras-letreiro.md` | Bugs: toque nos botões de Regras da sala; letreiro tremendo |
+| `175-mesa-travada-sinais-mao4.md` | Aviso de mesa travada falso; limite de sinais na Mão de 4 |
+| `176-carimbo-fundador-sinais-vira.md` | Carimbo/faixas da manilha Fundador por cima; sinais com vira escondida/giratória |
+| `177-rodada-decisiva-mao4.md` | Bot: na rodada que decide a mão, joga a carta que vence garantido (Mão de 4 = melhor de 3) |
+| `178-verso-fundador-mao-ferro.md` | Verso do Fundador animado (ciclo normal) nas cartas viradas da mão (Mão de Ferro) |
+| `179-duas-viras-ferro-mostrar.md` | Duas Viras: 2ª vira depois da 1ª; Mão de Ferro: ver as próprias cartas no fim e Mostrar a mão |
+| `180-ferro-sempre-truco.md` | Mão de Ferro Sempre com truco; com 11 vale a mão de 11 (vale 3, sem truco) |
+| `181-layout-mesa-faixa.md` | Mesa sem redimensionar (Mão de 4 → 3), plaquinha fixa à esquerda, etiqueta em 2 linhas, nome com prioridade |
+| `182-ferro-cartas-viram-na-mao.md` | Mão de Ferro: sem painel; as cartas que sobraram viram para cima na própria mão (só você vê) |
+| `183-versos-mini-maos-aurora.md` | Versos animados também nas mãos dos outros; scanner do Aurora Boreal sem emenda |
+| `184-decreto-fundador-frente.md` | Decreto do Clube (zap Fundador) inteiro na camada da frente |
+| `185-selo-fundador-frentes.md` | Selo de lacre do Fundador/PD no avatar (publicado); frentes das cartas revisadas (folha antes x depois) |
+| `186-conjuntos-frente-naipe-manilha.md` | Conjuntos por tema (frente + naipe + manilha); amostra de 3 temas no ramo pedido-186-conjuntos |
+| `187-lendario-superior-parado.md` | Lendário+ com moldura iridescente, textura holográfica fixa e cantos fortes (v1.58.8) |
+| `188-aba-cartas.md` | Aba Cartas (Frente \| Naipe por tema) no lugar de Frentes e Naipes (v1.58.9) |
+| `189-figuras-holograficas.md` | Holográfica: figuras Imperador/Estrela/Cometa com acabamento iridescente (v1.58.10) |
+| `190-cartas-cabecalho-fixo.md` | Aba Cartas: cabeçalho fixo de ponta a ponta cobrindo até o topo (v1.58.11) |
+| `191-cartas-filtro-ordem.md` | Aba Cartas: filtro por raridade e ordens (raridade, nome, tenho primeiro) (v1.58.11) |
+| `192-leva-grande.md` | Leva grande: bugs, Natal→Ano Novo por data, trava de exclusivos nas regras, Sinais, avatares fase 3, versos/mesas, bots |
+| `193-ano-novo-capricho-telas-baixas.md` | Respostas da 192; Ano Novo no nível do Natal (varal dourado, taças + cartas 2027, botões dourados, contador, fogos); fileira de botões inteira em tela baixa |
+| `194-publicar-ano-novo-aviso-bau.md` | Publicar Ano Novo e telas baixas; aviso do baú no topo, perto do baú, sem cobrir botões |
+| `195-sinais-ajustes.md` | Sinais: ícone do cabeçalho, card centralizado, grade centralizada, menu de sinal no estilo equipado; parceiro vê o estilo |
+| `196-menu-sinal-estilo.md` | Menu de sinal: cartinhas de volta; fundo/borda/moldura/realce/contador seguem o estilo equipado |
+| `197-sinais-escada-raridade.md` | Escada de raridade no menu e na bolinha de sinal; sinal mítico Constelação; Lacre da Ata (Fundador) e Sinal da Rosa (Primeira Dama) |
+| `198-perfil-publico-regravar.md` | Perfil público regravado ao abrir e ao mudar equipado/coleção/título; erros de gravação no Painel do Desenvolvedor |
+| `199-relogin-sem-perder-progresso.md` | Relogin após sessão perdida: junção sem base (maior valor + união), cópia do save local antes |
+| `200-sinais-publicar-presente.md` | Publica a escada dos Sinais; símbolos com folga na bolinha; código de presente com todos os sinais (sem exclusivos) |
+| `201-versos-mesas-sem-graca.md` | Versos Rio de Lava, Aurora, Cofre de Ouro, Galáxia e mesas Porão Secreto, Cassino Real, Salão Real, Clareira da Lua, Natal refeitos |
+| `202-fundador-acabamento.md` | Publica versos/mesas; acabamento do verso Ata de Fundação e da mesa Noite da Fundação; proposta Primeira Dama em ramo |
+| `203-sinais-exclusivos-acima-mitico.md` | Lacre da Ata e Sinal da Rosa animados acima do mítico (bolinha, coleção, menu); regra: itens dos kits exclusivos sempre acima do mítico |
+| `204-fundador-reforco.md` | Ata: título dourado legível, margem azul larga com filigrana, lacre maior, pontas de metal; mesa: tinteiro, castiçal, fita com lacre; otimizar pacote |
+| `205-fundador-ajustes-e-nome-dama.md` | Ata com título em tinta azul e lacre no tamanho anterior; mesa sem castiçal/tinteiro; coração SVG rose gold no nome da Primeira Dama; nenhum emoji |
+| `206-exclusivos-na-partida.md` | Casal 20 só entre parceiros; mesa/abertura: Primeira Dama > Fundador > própria; fantasma leva exclusivos; pétalas aleatórias e translúcidas |
+| `207-pacote-cache-offline.md` | Baralho clássico num pedaço separado (2,12 → 1,68 MB), todos os pedaços no cache do PWA; proposta nova da Primeira Dama cancelada |
+| `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.

@@ -5,12 +5,13 @@
 import { rankedState, rankLabel } from '../../state/ranked';
 import { ArrowClockwise, Club, Diamond, Globe, Heart, LockSimple, MapTrifold, Robot, Spade, Cards, PokerChip, Medal } from '@phosphor-icons/react';
 import type { CSSProperties, ReactNode } from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { Level } from '../../bots/ai';
 import { BETS, NORMAL_DAILY_CAP, NORMAL_REWARD, normalRemaining, type ModeKey, type SaveData } from '../../state/store';
 import { Header, LEVEL_LABEL } from '../App';
 import { Coins } from '../common';
 import { ChipStack, FloatingDecor, Stars } from '../design';
+import { RoomRulesPicker, rulesText } from './RoomRules';
 
 const MODES: ModeKey[] = ['1x1', '2x2', '3x3'];
 const MODE_DESC: Record<ModeKey, string> = {
@@ -28,16 +29,17 @@ const SEATS: Record<number, [number, number][]> = {
 
 /** Mesa vista de cima: você em destaque, parceiros na cor do time, adversários na deles. */
 export function MiniTable({ players }: { players: 2 | 4 | 6 }) {
+  const uid = useId().replace(/:/g, '');
   return (
     <svg viewBox="0 0 100 100" className="mini-table" aria-hidden>
       <defs>
-        <radialGradient id="mt-felt" cx="0.5" cy="0.45" r="0.6">
+        <radialGradient id={`mt-felt${uid}`} cx="0.5" cy="0.45" r="0.6">
           <stop offset="0" stopColor="#1f7a4d" />
           <stop offset="1" stopColor="#0b3a26" />
         </radialGradient>
       </defs>
       <rect x="14" y="16" width="72" height="68" rx="20" fill="#4a2511" />
-      <rect x="18" y="20" width="64" height="60" rx="17" fill="url(#mt-felt)" stroke="rgba(243,217,139,.55)" strokeWidth="0.8" />
+      <rect x="18" y="20" width="64" height="60" rx="17" fill={`url(#mt-felt${uid})`} stroke="rgba(243,217,139,.55)" strokeWidth="0.8" />
       <g>
         {[-7, 0, 7].map((dx, i) => (
           <rect key={i} x={45 + dx} y={44 + Math.abs(dx) * 0.2} width="9" height="13" rx="1.6" fill="#f5ebd7" stroke="#8a6a25" strokeWidth="0.5" transform={`rotate(${dx * 2.2} ${49.5 + dx} 50)`} />
@@ -59,13 +61,14 @@ export function MiniTable({ players }: { players: 2 | 4 | 6 }) {
   );
 }
 
-function SelectShell({ title, onBack, top, children, grid }: { title: string; onBack: () => void; top?: ReactNode; children: ReactNode; grid?: boolean }) {
+function SelectShell({ title, onBack, top, bottom, children, grid }: { title: string; onBack: () => void; top?: ReactNode; bottom?: ReactNode; children: ReactNode; grid?: boolean }) {
   return (
     <div className="screen select menu">
       <FloatingDecor />
       <Header title={title} onBack={onBack} />
       {top}
       <div className={`choice-list fill ${grid ? 'grid2' : ''} n${Array.isArray(children) ? children.length : 1}`}>{children}</div>
+      {bottom && <div className="select-bottom">{bottom}</div>}
     </div>
   );
 }
@@ -134,11 +137,11 @@ const LEVEL_DESC: Record<Level, string> = {
   medio: 'Jogo razoável, blefe raro',
   dificil: 'Simulam a mão e desconfiam de blefe',
   mestre: 'Calculam tudo e leem seu estilo',
-  lenda: 'Mestre sem nenhum erro (Mundo 5 da Jornada)',
 };
 
-export function DifficultySelect({ save, mode, onBack, onPick, online }: { save: SaveData; mode: ModeKey; onBack: () => void; onPick: (l: Level) => void; online?: boolean }) {
+export function DifficultySelect({ save, mode, onBack, onPick, online, mods = [], onMods }: { save: SaveData; mode: ModeKey; onBack: () => void; onPick: (l: Level) => void; online?: boolean; mods?: string[]; onMods?: (m: string[]) => void }) {
   const left = normalRemaining(save);
+  const [rulesOpen, setRulesOpen] = useState(false);
   return (
     <SelectShell
       title={online ? `Sala ${mode} · Nível dos bots` : `${mode} · Dificuldade`}
@@ -153,6 +156,17 @@ export function DifficultySelect({ save, mode, onBack, onPick, online }: { save:
             'Limite diário do modo Normal atingido · volte amanhã para ganhar mais'
           )}
         </p>
+      }
+      bottom={
+        onMods ? (
+          <>
+            {/* pedido 173: as mesmas regras da sala online, na partida normal contra bots */}
+            <button className={`btn online-rules-btn ${mods.length ? 'gold' : ''}`} onClick={() => setRulesOpen(true)}>
+              Regras da sala{mods.length ? ` (${mods.length}): ${rulesText(mods)}` : ': nenhuma'}
+            </button>
+            {rulesOpen && <RoomRulesPicker value={mods} onChange={onMods} onClose={() => setRulesOpen(false)} />}
+          </>
+        ) : undefined
       }
     >
       {(['facil', 'medio', 'dificil', 'mestre'] as Level[]).map((l, i) => {

@@ -6,7 +6,7 @@ import { makeRng } from '../engine/rng';
 import avatarData from '../generated/avatars.json';
 
 export type Rarity = 'comum' | 'incomum' | 'raro' | 'epico' | 'lendario' | 'mitico' | 'fundador' | 'dama';
-export type ItemKind = 'avatar' | 'frame' | 'name' | 'back' | 'front' | 'suits' | 'table' | 'team' | 'phrases' | 'kit' | 'title' | 'shout' | 'board';
+export type ItemKind = 'avatar' | 'frame' | 'name' | 'back' | 'front' | 'suits' | 'table' | 'team' | 'phrases' | 'kit' | 'title' | 'shout' | 'board' | 'signal';
 
 export const RARITY: Record<Rarity, { label: string; color: string; min: number; max: number }> = {
   comum: { label: 'Comum', color: '#9aa0a6', min: 50, max: 150 },
@@ -19,7 +19,7 @@ export const RARITY: Record<Rarity, { label: string; color: string; min: number;
   // pedido 70: raridade exclusiva e invisível para quem não tem (só pelo código Primeira Dama)
   dama: { label: 'Primeira Dama', color: '#ff8fbf', min: 0, max: 0 },
   // pedido 82: kit dos fundadores (souza, camara, nineiva); abaixo só da Primeira Dama, invisível para quem não tem
-  fundador: { label: 'Fundador', color: '#2fbf7f', min: 0, max: 0 },
+  fundador: { label: 'Fundador', color: '#d6b25e', min: 0, max: 0 },
 };
 /** Raridades da loja, dos baús e dos filtros (o Mítico fica de fora: só Jornada e conquistas). */
 export type ShopRarity = Exclude<Rarity, 'mitico' | 'dama' | 'fundador'>;
@@ -48,6 +48,7 @@ export const CATEGORIES: { kind: ItemKind; label: string }[] = [
   { kind: 'kit', label: 'Kits de manilha' },
   { kind: 'shout', label: 'Gritos de truco' },
   { kind: 'board', label: 'Placares' },
+  { kind: 'signal', label: 'Sinais' },
 ];
 
 export interface ShopItem {
@@ -251,7 +252,7 @@ const FRONTS: ShopItem[] = [
   { id: 'front:lobisomem', kind: 'front', name: 'Alcateia', rarity: 'raro', price: 780, set: 'lobisomem', desc: 'Papel cinza-lua e figuras da alcateia: Rei Alfa, Dama Lua, Valete Caçador.' },
   { id: 'front:pirata', kind: 'front', name: 'Mapa do Tesouro', rarity: 'raro', price: 760, set: 'pirata', desc: 'Pergaminho de mapa e a tripulação: Rei Capitão, Dama Imediata, Valete Grumete.' },
   { id: 'front:realeza', kind: 'front', name: 'Corte do Cassino', rarity: 'raro', price: 820, set: 'realeza', desc: 'Marfim com filete de ouro e a corte: Rei coroado, Rainha, Valete do diamante.' },
-  { id: 'front:deco', kind: 'front', name: 'Art Déco', rarity: 'epico', price: 1250, desc: 'Cantoneiras geométricas douradas.' },
+  { id: 'front:deco', kind: 'front', name: 'Art Déco', rarity: 'epico', price: 1250, set: 'deco', desc: 'Cantoneiras geométricas douradas.' },
   { id: 'front:holo', kind: 'front', name: 'Holográfica', rarity: 'lendario', price: 3000, animated: true, fx: 'holo', desc: 'Reflexo de arco-íris que corre pela carta.' },
 ];
 
@@ -266,7 +267,7 @@ const SUITS: ShopItem[] = [
   { id: 'suits:pirata', kind: 'suits', name: 'Dobrões', rarity: 'incomum', price: 300, set: 'pirata', desc: 'Naipes com filete de ouro: vermelho-vela e madeira escura.' },
   { id: 'suits:realeza', kind: 'suits', name: 'Joias da Coroa', rarity: 'incomum', price: 340, set: 'realeza', desc: 'Rubi e ônix lapidados com aro de ouro.' },
   { id: 'suits:geometricos', kind: 'suits', name: 'Geométricos', rarity: 'raro', price: 560 },
-  { id: 'suits:deco', kind: 'suits', name: 'Filete de Ouro', rarity: 'epico', price: 1150 },
+  { id: 'suits:deco', kind: 'suits', name: 'Filete de Ouro', rarity: 'epico', price: 1150, set: 'deco' },
   { id: 'suits:neon', kind: 'suits', name: 'Neon', rarity: 'epico', price: 1600, animated: true },
 ];
 
@@ -278,7 +279,7 @@ export const TABLES: ShopItem[] = [
   { id: 'table:couro', kind: 'table', name: 'Couro Curtido', rarity: 'incomum', price: 280, css: 'radial-gradient(ellipse at center,#8a4b2a 0%,#6b3518 60%,#4a230e 100%)' },
   { id: 'table:bar', kind: 'table', name: 'Balcão de Bar', rarity: 'incomum', price: 380, css: 'repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 2px,transparent 2px 22px),radial-gradient(ellipse at center,#a0703f 0%,#7b5128 65%,#553517 100%)' },
   { id: 'table:esmeralda', kind: 'table', name: 'Esmeralda Imperial', rarity: 'raro', price: 650, css: 'radial-gradient(ellipse at center,#2fbf7a 0%,#1f7a4d 50%,#0b3a24 100%)' },
-  { id: 'table:veludo', kind: 'table', name: 'Veludo Noturno', rarity: 'raro', price: 880, css: 'radial-gradient(ellipse at center,#26324f 0%,#151c30 60%,#0a0e1a 100%)' },
+  { id: 'table:veludo', kind: 'table', name: 'Veludo Noturno', rarity: 'raro', price: 880, fx: 'tb-porao', css: 'radial-gradient(circle at 50% 50%,rgba(255,190,110,.07),transparent 55%),radial-gradient(circle at 0 0,rgba(0,0,0,.45) 0 2px,transparent 2.5px) 0 0/28px 28px,radial-gradient(circle at 14px 14px,rgba(140,160,220,.16) 0 1.5px,transparent 2px) 0 0/28px 28px,repeating-linear-gradient(45deg,rgba(0,0,0,.16) 0 1px,transparent 1px 20px),repeating-linear-gradient(-45deg,rgba(0,0,0,.16) 0 1px,transparent 1px 20px),radial-gradient(ellipse at center,#2a3658 0%,#151c30 60%,#0a0e1a 100%)' },
   { id: 'table:marmore', kind: 'table', name: 'Mármore Carrara', rarity: 'epico', price: 1400, css: 'linear-gradient(115deg,transparent 40%,rgba(120,120,130,.25) 41%,transparent 43%),linear-gradient(35deg,transparent 60%,rgba(120,120,130,.2) 61%,transparent 62%),radial-gradient(ellipse at center,#f4f1ec 0%,#d9d4cc 70%,#b9b2a7 100%)' },
   { id: 'table:cassino', kind: 'table', name: 'Cassino Real', rarity: 'lendario', price: 2800, fx: 'tb-cassino', animated: true, css: 'radial-gradient(ellipse at center,#1a5a40 0%,#0f3d2e 55%,#0a2a20 100%)' },
   { id: 'table:viking', kind: 'table', name: 'Salão de Valhalla', rarity: 'lendario', price: 3300, fx: 'tb-viking', animated: true, set: 'viking', css: 'radial-gradient(ellipse at 50% 45%,rgba(255,170,80,.22),transparent 60%),repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 2px,transparent 2px 46px),repeating-linear-gradient(90deg,#5a3a22 0 23px,#4d311c 23px 46px)', desc: 'Mesa de tábuas do salão dos deuses, luz de fogueira e um anel de runas girando.' },
@@ -381,6 +382,18 @@ export const SHOUTS: ShopItem[] = [
 // ------------------------------------------------------------- placares (pedido 63)
 /** Visual do placar de cima (fundo, números, moldura) e animação ao pontuar. Os nomes vêm dos Times. */
 export const BOARDS: ShopItem[] = [
+  // pedido 192: estilos da bolinha de sinal (o parceiro vê o estilo de quem fez o sinal)
+  { id: 'signal:classico', kind: 'signal', name: 'Bolinha Clássica', rarity: 'comum', price: 0, fx: 'sgs-classico', desc: 'A bolinha creme de sempre, com borda dourada.' },
+  { id: 'signal:ficha-verde', kind: 'signal', name: 'Ficha Verde', rarity: 'comum', price: 120, fx: 'sgs-ficha-verde', desc: 'Ficha de cassino verde com listras na borda.' },
+  { id: 'signal:giz', kind: 'signal', name: 'Lousa de Giz', rarity: 'comum', price: 140, fx: 'sgs-giz', desc: 'Bolinha de lousa com o contorno riscado a giz.' },
+  { id: 'signal:ficha-vermelha', kind: 'signal', name: 'Ficha de Pôquer', rarity: 'incomum', price: 260, fx: 'sgs-ficha-vermelha', desc: 'Ficha vermelha de pôquer com faixas brancas.' },
+  { id: 'signal:tampinha', kind: 'signal', name: 'Tampinha de Boteco', rarity: 'incomum', price: 280, fx: 'sgs-tampinha', desc: 'Tampinha de garrafa com a borda serrilhada.' },
+  { id: 'signal:prata', kind: 'signal', name: 'Moeda de Prata', rarity: 'raro', price: 560, fx: 'sgs-prata', desc: 'Moeda de prata com a borda serrilhada e brilho frio.' },
+  { id: 'signal:neon', kind: 'signal', name: 'Néon do Bar', rarity: 'raro', price: 620, fx: 'sgs-neon', desc: 'Anel de néon rosa que acende em volta do sinal.' },
+  { id: 'signal:ouro', kind: 'signal', name: 'Moeda de Ouro', rarity: 'epico', price: 1400, animated: true, fx: 'sgs-ouro', desc: 'Moeda de ouro com um reflexo que gira na borda.' },
+  { id: 'signal:safira', kind: 'signal', name: 'Safira Lapidada', rarity: 'epico', price: 1500, animated: true, fx: 'sgs-safira', desc: 'Pedra azul lapidada que cintila em volta do sinal.' },
+  { id: 'signal:holo', kind: 'signal', name: 'Holográfica', rarity: 'lendario', price: 3600, animated: true, fx: 'sgs-holo', desc: 'Anel iridescente que gira com as cores do arco-íris.' },
+  { id: 'signal:brasa', kind: 'signal', name: 'Brasa', rarity: 'lendario', price: 3700, animated: true, fx: 'sgs-brasa', desc: 'Bolinha em brasa, com um calor que pulsa em volta.' },
   { id: 'board:madeira', kind: 'board', name: 'Letreiro de Madeira', rarity: 'comum', price: 0, fx: 'bd-madeira', desc: 'O letreiro de madeira com números dourados de sempre.' },
   { id: 'board:lousa', kind: 'board', name: 'Lousa de Giz de Boteco', rarity: 'incomum', price: 240, fx: 'bd-lousa', desc: 'Quadro-negro com moldura de madeira e números a giz.' },
   { id: 'board:metal', kind: 'board', name: 'Placa de Metal', rarity: 'incomum', price: 300, fx: 'bd-metal', desc: 'Chapa escovada com rebites e números estampados.' },
@@ -436,6 +449,7 @@ export const MYTHIC_NEW: ShopItem[] = [
   { id: 'table:galeria-lendas', kind: 'table', name: 'Galeria das Lendas', ...MYTH('mitico-colecionador'), fx: 'tb-galeria', exclusive: 'Conquista mítica Colecionador Supremo', css: 'radial-gradient(ellipse at 50% 0%,rgba(255,236,190,.10),transparent 55%),radial-gradient(ellipse at 30% 70%,rgba(60,52,44,.35),transparent 60%),radial-gradient(ellipse at 75% 30%,rgba(48,42,36,.4),transparent 55%),linear-gradient(160deg,#16130f,#0a0908 55%,#030303)', desc: 'Mármore negro com veios de ouro, moldura dourada com friso de naipes, brasão da Lenda apagado no centro e facho de luz de cima.' },
   { id: 'back:panteao-rivais', kind: 'back', name: 'Panteão dos Rivais', ...MYTH('mitico-rivais'), fx: 'bk-panteao', exclusive: 'Conquista mítica Senhor dos Rivais', desc: 'Os 10 rivais derrotados em medalhões girando em volta de uma coroa de louros.' },
   { id: 'board:lenda', kind: 'board', name: 'Placar da Lenda', rarity: 'mitico', price: 0, animated: true, fx: 'bd-lenda', collection: 'lenda', desc: 'Mármore negro e ouro, louros em volta e coroa acesa na vitória.' },
+  { id: 'signal:constelacao', kind: 'signal', name: 'Constelação', ...MYTH('mitico-dupla'), animated: true, fx: 'sgs-constelacao', exclusive: 'Conquista mítica Dupla Afinada', desc: 'Céu de veludo com estrelas em órbita e uma moldura que gira devagar.' },
   { id: 'shout:rei', kind: 'shout', name: 'Grito do Rei', ...MYTH('mitico-rei-doze'), sfx: 'king', exclusive: 'Conquista mítica Rei do Doze', desc: 'Trono de ouro, coroa carmim e o salão inteiro se curvando no doze.' },
   { id: 'avatar:mitico-disciplinado', kind: 'avatar', name: 'O Disciplinado', ...MYTH('mitico-disciplina'), avatar: 'mitico-disciplinado', exclusive: 'Conquista mítica Disciplina de Ferro', desc: 'Faixa carmim na testa, quimono negro e faixa dourada de quem nunca falta.' },
 ];
@@ -474,7 +488,7 @@ export const EVENT_ITEMS: ShopItem[] = [
   { id: 'back:natal', kind: 'back', name: 'Noite Feliz', rarity: 'lendario', price: 0, fx: 'bk-natal', animated: true, set: 'natal', event: 'natal', exclusive: 'Evento de Natal · Trilha de Natal, 21 biscoitos', desc: 'Pinheiro iluminado, presentes e neve caindo sem parar.' },
   { id: 'front:natal', kind: 'front', name: 'Cartão de Natal', rarity: 'raro', price: 0, set: 'natal', event: 'natal', exclusive: EV_NATAL, desc: 'Papel de cartão com faixa de bastão doce: Rei Noel, Dama Mamãe Noel e Valete Duende.' },
   { id: 'suits:natal', kind: 'suits', name: 'Naipes de Bala', rarity: 'incomum', price: 0, set: 'natal', event: 'natal', exclusive: EV_NATAL, desc: 'Vermelho-bala e verde-pinheiro com filete dourado.' },
-  { id: 'table:natal', kind: 'table', name: 'Mesa de Natal', rarity: 'lendario', price: 0, fx: 'tb-natal', animated: true, set: 'natal', event: 'natal', exclusive: 'Evento de Natal · Trilha de Natal, 15 biscoitos', css: 'radial-gradient(ellipse at 50% 45%,rgba(255,220,140,.2),transparent 60%),repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 2px,transparent 2px 26px),repeating-linear-gradient(-45deg,rgba(200,30,40,.18) 0 10px,transparent 10px 52px),linear-gradient(160deg,#1f5a34,#0f3420)', desc: 'Toalha xadrez verde e vermelha, luz de vela e neve caindo sobre a mesa.' },
+  { id: 'table:natal', kind: 'table', name: 'Mesa de Natal', rarity: 'lendario', price: 0, fx: 'tb-natal', animated: true, set: 'natal', event: 'natal', exclusive: 'Evento de Natal · Trilha de Natal, 15 biscoitos', css: 'radial-gradient(ellipse at 50% 45%,rgba(255,220,140,.2),transparent 60%),repeating-linear-gradient(0deg,transparent 0 22px,rgba(243,201,105,.22) 22px 23px,transparent 23px 34px,rgba(200,20,40,.35) 34px 44px,transparent 44px 56px),repeating-linear-gradient(90deg,transparent 0 22px,rgba(243,201,105,.22) 22px 23px,transparent 23px 34px,rgba(200,20,40,.35) 34px 44px,transparent 44px 56px),linear-gradient(160deg,#1f5a34,#0f3420)', desc: 'Toalha xadrez verde e vermelha, luz de vela e neve caindo sobre a mesa.' },
   { id: 'team:duendes', kind: 'team', name: 'Duendes', rarity: 'raro', price: 0, icon: 'elf-helmet', set: 'natal', event: 'natal', exclusive: EV_NATAL },
   { id: 'phrases:natal', kind: 'phrases', name: 'Feliz Natal', rarity: 'comum', price: 0, set: 'natal', event: 'natal', exclusive: EV_NATAL, desc: '"Ho ho ho!", "Presente pra mim?"…' },
   { id: 'shout:natal', kind: 'shout', name: 'Sino de Natal', rarity: 'lendario', price: 0, animated: true, sfx: 'sleigh', collection: 'natal', event: 'natal', exclusive: 'Evento de Natal · Trilha de Natal, 15 biscoitos', desc: 'Sinos, neve e o trenó do Noel cruzando o céu no doze.' },
@@ -594,19 +608,20 @@ const DAMA = { rarity: 'dama' as const, price: 0, exclusive: 'Presente exclusivo
  * não aparece na coleção, na loja, nos baús, em outros códigos, nos pacotes nem nos bots.
  */
 export const DAMA_ITEMS: ShopItem[] = [
-  { id: 'avatar:primeira-dama', kind: 'avatar', name: 'Primeira Dama', ...DAMA, avatar: 'primeira-dama', desc: 'Cabelo preto ondulado, olhos castanhos, vestido vinho com detalhes dourados e tiara delicada.' },
-  { id: 'frame:dama', kind: 'frame', name: 'Laço de Corações', ...DAMA, fx: 'fr-dama', animated: true, desc: 'Corações e pétalas girando devagar, com um laço dourado.' },
-  { id: 'name:dama', kind: 'name', name: 'Chuva de Pétalas', ...DAMA, fx: 'nfx-dama', animated: true, desc: 'Pétalas de rosa caindo sobre o nome, com brilho rosé.' },
+  { id: 'avatar:primeira-dama', kind: 'avatar', name: 'Primeira Dama', ...DAMA, avatar: 'primeira-dama', desc: 'Cabelo preto ondulado, olhos castanhos, vestido vinho com detalhes em ouro rosé e tiara delicada.' },
+  { id: 'frame:dama', kind: 'frame', name: 'Laço de Corações', ...DAMA, fx: 'fr-dama', animated: true, desc: 'Aro de ouro rosé com filigrana de corações, colar de pérolas, tiara de diamantes, pingente de rubi e corações girando.' },
+  { id: 'name:dama', kind: 'name', name: 'Chuva de Pétalas', ...DAMA, fx: 'nfx-dama', animated: true, desc: 'Nome em ouro rosé com brilho correndo, coração de rubi e pétalas de rosa caindo.' },
   { id: 'title:primeira-dama', kind: 'title', name: 'Primeira Dama', ...DAMA, fx: 'tt-dama', animated: true },
-  { id: 'back:dama', kind: 'back', name: 'Corações Entrelaçados', ...DAMA, fx: 'bk-dama', animated: true, desc: 'Corações dourados entrelaçados sobre vinho, com brilho passando.' },
+  { id: 'back:dama', kind: 'back', name: 'Corações Entrelaçados', ...DAMA, fx: 'bk-dama', animated: true, desc: 'Veludo vinho adamascado com borda de pérolas e rosas; medalhão com corações entrelaçados em ouro rosé e tiara de rubi.' },
   { id: 'front:dama', kind: 'front', name: 'Corte dos Namorados', ...DAMA, desc: 'Rei, Dama e Valete apaixonados: a realeza do casal.' },
-  { id: 'suits:dama', kind: 'suits', name: 'Naipes Apaixonados', ...DAMA, desc: 'Copas em destaque com brilho rosé e filete dourado.' },
+  { id: 'suits:dama', kind: 'suits', name: 'Naipes Apaixonados', ...DAMA, desc: 'Copas em destaque com brilho rosé e filete de ouro rosé.' },
   { id: 'table:dama', kind: 'table', name: 'Jantar à Luz de Velas', ...DAMA, fx: 'tb-dama', animated: true, css: 'radial-gradient(ellipse at 50% 50%,rgba(255,200,170,.16),transparent 58%),radial-gradient(ellipse at 50% 120%,rgba(255,150,120,.22),transparent 55%),linear-gradient(160deg,#5a1730,#3a0d1f 55%,#22060f)', desc: 'Luz de velas, pétalas na borda e o centro livre para as cartas.' },
-  { id: 'kit:dama', kind: 'kit', name: 'Flecha do Cupido', ...DAMA, animated: true, designs: ['cupidon-arrow', 'heart-wings', 'love-letter', 'rose', 'heart-key', 'diamond-ring'], theme: { bg: 'linear-gradient(160deg,#fff0f5,#f6c6d8)', ring: '#8a1538' }, desc: 'Zap: flechada do cupido e chuva de corações.' },
-  { id: 'shout:dama', kind: 'shout', name: 'Grito Apaixonado', ...DAMA, animated: true, sfx: 'party', desc: 'Corações que crescem do truco ao doze.' },
-  { id: 'board:dama', kind: 'board', name: 'Placar de Corações', ...DAMA, animated: true, fx: 'bd-dama', desc: 'Moldura de corações com os números em dourado.' },
+  { id: 'kit:dama', kind: 'kit', name: 'Flecha do Cupido', ...DAMA, animated: true, designs: ['cupidon-arrow', 'heart-wings', 'love-letter', 'rose', 'heart-key', 'diamond-ring'], theme: { bg: 'linear-gradient(160deg,#fff0f5,#f6c6d8)', ring: '#8a1538' }, desc: 'Manilha: a flecha crava no coração e a tiara aparece. Zap: três flechas, coração gigante, colar de diamantes, coroação e fogos de corações.' },
+  { id: 'shout:dama', kind: 'shout', name: 'Grito Apaixonado', ...DAMA, animated: true, sfx: 'party', desc: 'Truco: a flecha do cupido. Seis: a cortina de veludo. Nove: a coroação no espelho. Doze: o grande baile.' },
+  { id: 'board:dama', kind: 'board', name: 'Placar de Corações', ...DAMA, animated: true, fx: 'bd-dama', desc: 'Veludo vinho com pérolas, rosas e brasão de rubi; números em ouro rosé.' },
   { id: 'team:casal-20', kind: 'team', name: 'Casal 20', ...DAMA, icon: 'hearts' },
   { id: 'phrases:dama', kind: 'phrases', name: 'Coração na Mesa', ...DAMA, desc: '"Tá comigo, amor", "Fofinha não corre"…' },
+  { id: 'signal:dama', kind: 'signal', name: 'Sinal da Rosa', ...DAMA, animated: true, fx: 'sgs-dama', desc: 'Bolinha em rose gold com uma rosa no topo e pétalas que caem devagar.' },
 ];
 AVATAR_GENDER['primeira-dama'] = 'f';
 
@@ -614,19 +629,20 @@ AVATAR_GENDER['primeira-dama'] = 'f';
 const FUND = { rarity: 'fundador' as const, price: 0, exclusive: 'Kit Fundador · edição beta' };
 /** Kit Fundador: fora de ALL_ITEMS, como a Primeira Dama. Entregue uma vez às contas fundadoras (state/founders.ts). */
 export const FUNDADOR_ITEMS: ShopItem[] = [
-  { id: 'avatar:fundador', kind: 'avatar', name: 'Sócio Fundador', ...FUND, avatar: 'fundador', desc: 'Paletó esmeralda de lapela dourada e o selo de cera do clube na lapela.' },
-  { id: 'frame:fundador', kind: 'frame', name: 'Selo de Fundação', ...FUND, fx: 'fr-fundador', animated: true, desc: 'Aro esmeralda com filete dourado, marcas de "edição beta" girando e o selo de cera embaixo.' },
-  { id: 'name:fundador', kind: 'name', name: 'Tinta de Ata', ...FUND, fx: 'nfx-fundador', animated: true, desc: 'Dourado de pena antiga com um brilho esmeralda passando.' },
+  { id: 'avatar:fundador', kind: 'avatar', name: 'Sócio Fundador', ...FUND, avatar: 'fundador', desc: 'Paletó azul-meia-noite de lapela dourada.' },
+  { id: 'frame:fundador', kind: 'frame', name: 'Selo de Fundação', ...FUND, fx: 'fr-fundador', animated: true, desc: 'Aro de ouro ornamentado com filete gravado, folhagem dourada, brilho passando e o selo de cera embaixo.' },
+  { id: 'name:fundador', kind: 'name', name: 'Tinta de Ata', ...FUND, fx: 'nfx-fundador', animated: true, desc: 'Escrito à pena em tinta dourada, com gota de lacre no fim e brilho correndo pelas letras.' },
   { id: 'title:fundador', kind: 'title', name: 'Fundador', ...FUND, fx: 'tt-fundador', animated: true },
-  { id: 'back:fundador', kind: 'back', name: 'Ata de Fundação', ...FUND, fx: 'bk-fundador', animated: true, desc: 'Papel antigo com moldura esmeralda, selo de cera e o carimbo "edição beta".' },
-  { id: 'front:fundador', kind: 'front', name: 'Clube dos Fundadores', ...FUND, desc: 'Papel de ata e a diretoria do clube: Rei Presidente, Dama Madrinha, Valete Sócio.' },
-  { id: 'suits:fundador', kind: 'suits', name: 'Naipes do Estatuto', ...FUND, desc: 'Naipes esmeralda e vinho com filete dourado.' },
-  { id: 'table:fundador', kind: 'table', name: 'Salão do Clube', ...FUND, fx: 'tb-fundador', animated: true, css: 'radial-gradient(ellipse at 50% 50%,rgba(120,255,190,.10),transparent 60%),linear-gradient(160deg,#0d4a33,#073424 55%,#03180f)', desc: 'Feltro esmeralda, moldura dourada gravada e selos de cera nos cantos.' },
-  { id: 'kit:fundador', kind: 'kit', name: 'Selo do Clube', ...FUND, animated: true, designs: ['wax-seal', 'quill-ink', 'scroll-unfurled', 'skeleton-key', 'emerald', 'ancient-columns'], theme: { bg: 'linear-gradient(160deg,#fbf3dc,#e6d3a0)', ring: '#0f5a3e' }, desc: 'Zap: o selo de cera desce e carimba a mesa.' },
-  { id: 'shout:fundador', kind: 'shout', name: 'Brado do Fundador', ...FUND, animated: true, sfx: 'royal', desc: 'A ata se desenrola e o selo de cera carimba o pedido.' },
-  { id: 'board:fundador', kind: 'board', name: 'Placar da Ata', ...FUND, animated: true, fx: 'bd-fundador', desc: 'Pergaminho com moldura esmeralda e números em dourado.' },
+  { id: 'back:fundador', kind: 'back', name: 'Ata de Fundação', ...FUND, fx: 'bk-fundador', animated: true, desc: 'Ata envelhecida em capa azul-meia-noite: guilhoché de ouro, louros, roseta girando atrás do selo, assinaturas se desenhando e poeira de ouro.' },
+  { id: 'front:fundador', kind: 'front', name: 'Clube dos Fundadores', ...FUND, desc: 'Papel de ata e a diretoria do clube: Presidente (faixa com medalha), Madrinha (taças de brinde), Sócio (aperto de mão).' },
+  { id: 'suits:fundador', kind: 'suits', name: 'Naipes do Estatuto', ...FUND, desc: 'Naipes de sempre com filete dourado, leve relevo e uma gota de lacre.' },
+  { id: 'table:fundador', kind: 'table', name: 'Noite da Fundação', ...FUND, fx: 'tb-fundador', animated: true, css: 'radial-gradient(ellipse at 50% 42%,rgba(255,220,150,.10),transparent 62%),linear-gradient(160deg,#1c2954,#0f1834 55%,#070b1a)', desc: 'Noite da fundação: céu de meia-noite onde o selo do clube se traça em constelação — Presidente, Madrinha e Sócio nomeados e a estrela principal em lacre — numa moldura de ébano com estrelas e fases da lua em ouro.' },
+  { id: 'kit:fundador', kind: 'kit', name: 'Selo do Clube', ...FUND, animated: true, designs: ['gavel', 'shaking-hands', 'star-medal', 'glass-celebration', 'laurels-trophy', 'top-hat'], theme: { bg: 'linear-gradient(160deg,#1c2954,#070b1a)', ring: '#d1aa55' }, desc: 'Manilha: as fitas se cruzam e o lacre carimba a carta. Zap: o decreto se abre, quatro selos e o selo gigante carimbam a mesa.' },
+  { id: 'shout:fundador', kind: 'shout', name: 'Brado do Fundador', ...FUND, animated: true, sfx: 'royal', desc: 'Truco: a ata se desenrola. Seis: a pena escreve. Nove: a medalha gira. Doze: o selo gigante carimba a tela.' },
+  { id: 'board:fundador', kind: 'board', name: 'Placar da Ata', ...FUND, animated: true, fx: 'bd-fundador', desc: 'Pergaminho com moldura azul-meia-noite e números em dourado.' },
   { id: 'team:fundadores', kind: 'team', name: 'Fundadores', ...FUND, icon: 'wax-seal' },
   { id: 'phrases:fundador', kind: 'phrases', name: 'Ata do Clube', ...FUND, desc: '"Eu tava aqui na beta", "Assina a ata e desce"…' },
+  { id: 'signal:fundador', kind: 'signal', name: 'Lacre da Ata', ...FUND, animated: true, fx: 'sgs-fundador', desc: 'Lacre de cera vermelho com coroa e borda de ouro, como o selo do kit.' },
 ];
 /** Título exclusivo do souza (mesma raridade do Fundador). */
 export const DEV_TITLE: ShopItem = { id: 'title:desenvolvedor', kind: 'title', name: 'Desenvolvedor', ...FUND, exclusive: 'Exclusivo · quem fez o jogo', fx: 'tt-fundador tt-dev', animated: true };
@@ -676,7 +692,9 @@ export function collectionProgress(owned: string[]) {
 /** Nome do time no placar ("Nós x Eles" é o padrão gratuito). */
 export function teamName(id: string, fallback: string): string {
   const it = itemById(id);
-  return it && it.kind === 'team' ? it.name.toUpperCase() : fallback;
+  if (!it || it.kind !== 'team') return fallback;
+  // pedido 119: nomes em fonte de assinatura (Fundador, Primeira Dama) ficam com a grafia original — em maiúsculas a cursiva fica ilegível
+  return it.rarity === 'fundador' || it.rarity === 'dama' ? it.name : it.name.toUpperCase();
 }
 
 /** Montagem padrão de um kit: desenhos 0–3 em ♦ ♠ ♥ ♣. */
@@ -770,4 +788,34 @@ export function shopAvailability(id: string, now = new Date()): { kind: ShopRota
   if (rotatingShop('dia', now).some((i) => i.id === id)) return { kind: 'dia', ends: nextRotation('dia', now) };
   if (rotatingShop('semana', now).some((i) => i.id === id) || weeklyThemeOffer(now)?.items.some((i) => i.id === id)) return { kind: 'semana', ends: nextRotation('semana', now) };
   return null;
+}
+
+/** Pedido 186: conjuntos de cartas por tema — frente, naipe e (quando existe) kit de manilha, com raridades independentes. */
+export interface CardSet {
+  id: string;
+  name: string;
+  front: string;
+  suits: string;
+  kit?: string;
+}
+export const CARD_SETS: CardSet[] = [
+  { id: 'viking', name: 'Saga Nórdica', front: 'front:viking', suits: 'suits:viking', kit: 'kit:viking' },
+  { id: 'ninja', name: 'Clã das Sombras', front: 'front:ninja', suits: 'suits:ninja', kit: 'kit:ninja' },
+  { id: 'deco', name: 'Art Déco', front: 'front:deco', suits: 'suits:deco' },
+  { id: 'lobisomem', name: 'Alcateia', front: 'front:lobisomem', suits: 'suits:lobisomem', kit: 'kit:lobisomem' },
+  { id: 'pirata', name: 'Mapa do Tesouro', front: 'front:pirata', suits: 'suits:pirata', kit: 'kit:pirata' },
+  { id: 'realeza', name: 'Corte do Cassino', front: 'front:realeza', suits: 'suits:realeza', kit: 'kit:realeza' },
+  { id: 'natal', name: 'Cartão de Natal', front: 'front:natal', suits: 'suits:natal', kit: 'kit:natal' },
+  { id: 'dama', name: 'Corte dos Namorados', front: 'front:dama', suits: 'suits:dama', kit: 'kit:dama' },
+  { id: 'fundador', name: 'Clube dos Fundadores', front: 'front:fundador', suits: 'suits:fundador', kit: 'kit:fundador' },
+];
+
+/** Peças de um conjunto visíveis para o jogador: exclusivos (Fundador/Primeira Dama) só aparecem se ele tiver. */
+export function cardSetPieces(set: CardSet, owned: string[]): { item: ShopItem; own: boolean }[] {
+  return [set.front, set.suits, set.kit]
+    .filter((id): id is string => !!id)
+    .map((id) => itemById(id))
+    .filter((it): it is ShopItem => !!it)
+    .map((item) => ({ item, own: isOwned(owned, item.id) }))
+    .filter((p) => p.own || !SECRET_ITEMS.includes(p.item));
 }

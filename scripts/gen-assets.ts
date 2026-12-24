@@ -309,15 +309,15 @@ const NOEL_GEAR = `
 const DAMA_GEAR = `
 <g id="dama-gear">
   <path d="M190 990 C210 900 300 850 410 838 C470 880 530 900 588 900 C646 900 706 880 766 838 C876 850 950 900 970 990 Z" fill="#7a1035" stroke="#3a0618" stroke-width="10" stroke-linejoin="round"/>
-  <path d="M410 838 C470 880 530 900 588 900 C646 900 706 880 766 838" fill="none" stroke="#e8b84a" stroke-width="14" stroke-linecap="round"/>
-  <path d="M300 900 C330 930 350 960 360 990 M876 900 C846 930 826 960 816 990" fill="none" stroke="#e8b84a" stroke-width="8" stroke-linecap="round" opacity=".8"/>
-  <path d="M588 918 C572 902 552 912 560 932 L588 958 L616 932 C624 912 604 902 588 918 Z" fill="#ffd76a" stroke="#9a6a1a" stroke-width="5"/>
+  <path d="M410 838 C470 880 530 900 588 900 C646 900 706 880 766 838" fill="none" stroke="#cf7b63" stroke-width="14" stroke-linecap="round"/>
+  <path d="M300 900 C330 930 350 960 360 990 M876 900 C846 930 826 960 816 990" fill="none" stroke="#cf7b63" stroke-width="8" stroke-linecap="round" opacity=".8"/>
+  <path d="M588 918 C572 902 552 912 560 932 L588 958 L616 932 C624 912 604 902 588 918 Z" fill="#e79882" stroke="#86432e" stroke-width="5"/>
   <circle cx="588" cy="852" r="0" fill="none"/>
   <g transform="translate(565 255) rotate(-4)">
-    <path d="M-150 34 C-80 6 80 6 150 34" fill="none" stroke="#e8b84a" stroke-width="14" stroke-linecap="round"/>
-    <path d="M-120 24 L-104 -10 L-88 18 M-58 12 L-40 -28 L-22 8 M22 8 L40 -28 L58 12 M88 18 L104 -10 L120 24" fill="none" stroke="#f3d07a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
-    <path d="M0 8 C-14 -10 -36 -4 -30 16 L0 44 L30 16 C36 -4 14 -10 0 8 Z" transform="translate(0 -38)" fill="#ff5a8a" stroke="#e8b84a" stroke-width="7"/>
-    <circle cx="-104" cy="-14" r="8" fill="#fff4d0"/><circle cx="104" cy="-14" r="8" fill="#fff4d0"/>
+    <path d="M-150 34 C-80 6 80 6 150 34" fill="none" stroke="#cf7b63" stroke-width="14" stroke-linecap="round"/>
+    <path d="M-120 24 L-104 -10 L-88 18 M-58 12 L-40 -28 L-22 8 M22 8 L40 -28 L58 12 M88 18 L104 -10 L120 24" fill="none" stroke="#e09f8d" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M0 8 C-14 -10 -36 -4 -30 16 L0 44 L30 16 C36 -4 14 -10 0 8 Z" transform="translate(0 -38)" fill="#ff5a8a" stroke="#cf7b63" stroke-width="7"/>
+    <circle cx="-104" cy="-14" r="8" fill="#f7ded8"/><circle cx="104" cy="-14" r="8" fill="#f7ded8"/>
     <circle cx="-40" cy="-32" r="9" fill="#ffc0d6"/><circle cx="40" cy="-32" r="9" fill="#ffc0d6"/>
   </g>
   <circle cx="440" cy="620" r="28" fill="#ff7a9a" opacity=".35"/><circle cx="690" cy="640" r="24" fill="#ff7a9a" opacity=".3"/>
@@ -325,16 +325,15 @@ const DAMA_GEAR = `
 // pedido 82: Fundador — paletó esmeralda de lapela dourada, lenço dourado e selo de cera na lapela
 const FUNDADOR_GEAR = `
 <g id="fundador-gear">
-  <path d="M190 990 C205 900 290 852 410 836 L588 960 L766 836 C886 852 960 900 975 990 Z" fill="#0f5a3e" stroke="#062a1c" stroke-width="10" stroke-linejoin="round"/>
-  <path d="M470 846 L588 990 L706 846 C660 872 620 880 588 880 C556 880 516 872 470 846 Z" fill="#f6efd9" stroke="#062a1c" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M190 990 C205 900 290 852 410 836 L588 960 L766 836 C886 852 960 900 975 990 Z" fill="#1a2547" stroke="#070b1a" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M470 846 L588 990 L706 846 C660 872 620 880 588 880 C556 880 516 872 470 846 Z" fill="#f6efd9" stroke="#070b1a" stroke-width="8" stroke-linejoin="round"/>
   <path d="M560 900 L588 880 L616 900 L600 990 L576 990 Z" fill="#c99a2e" stroke="#6a4a0c" stroke-width="6" stroke-linejoin="round"/>
-  <path d="M410 836 L470 846 L540 940 L470 990 L430 990 L452 930 Z M766 836 L706 846 L636 940 L706 990 L746 990 L724 930 Z" fill="#1c7a55" stroke="#e2bd5a" stroke-width="9" stroke-linejoin="round"/>
-  <g transform="translate(408 930)"><path d="M0 -40 C22 -44 40 -26 40 -4 C44 18 26 40 4 40 C-18 44 -40 26 -40 4 C-44 -18 -26 -40 0 -40 Z" fill="#b3122c" stroke="#5a0614" stroke-width="6"/><circle r="22" fill="none" stroke="#e8a0a8" stroke-width="4" opacity=".7"/><path d="M-9 -12 L9 -12 M-9 -12 L-9 14 M-9 0 L6 0" stroke="#ffe0e4" stroke-width="7" stroke-linecap="round" fill="none"/></g>
-  <path d="M310 900 L322 990 M866 900 L854 990" stroke="#e2bd5a" stroke-width="6" stroke-linecap="round" opacity=".6"/>
+  <path d="M410 836 L470 846 L540 940 L470 990 L430 990 L452 930 Z M766 836 L706 846 L636 940 L706 990 L746 990 L724 930 Z" fill="#24346a" stroke="#d1aa55" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M310 900 L322 990 M866 900 L854 990" stroke="#d1aa55" stroke-width="6" stroke-linecap="round" opacity=".6"/>
 </g>`;
 const EVENT_AVATARS: { id: string; seed: string; opts: Record<string, unknown>; overlay: string }[] = [
-  { id: 'primeira-dama', seed: 'dama', opts: { hair: ['variant35'], hairColor: ['0b0b0d'], mouthColor: ['b02a55'], eyesColor: ['5a3214'], beardProbability: 0, glassesProbability: 0, earringsProbability: 100, earringsColor: ['e8b84a'], hairAccessoriesProbability: 0, frecklesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: ['5a0d28', 'e07aa0'] }, overlay: DAMA_GEAR },
-  { id: 'fundador', seed: 'fundador', opts: { hair: ['variant12'], mouth: ['happy03'], hairColor: ['2c1b12'], eyesColor: ['3b2416'], beardProbability: 0, glassesProbability: 0, earringsProbability: 0, hairAccessoriesProbability: 0, frecklesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: ['062a1c', '1f8a5e'] }, overlay: FUNDADOR_GEAR },
+  { id: 'primeira-dama', seed: 'dama', opts: { hair: ['variant35'], hairColor: ['0b0b0d'], mouthColor: ['b02a55'], eyesColor: ['5a3214'], beardProbability: 0, glassesProbability: 0, earringsProbability: 100, earringsColor: ['cf7b63'], hairAccessoriesProbability: 0, frecklesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: ['5a0d28', 'e07aa0'] }, overlay: DAMA_GEAR },
+  { id: 'fundador', seed: 'fundador', opts: { hair: ['variant12'], mouth: ['happy03'], hairColor: ['2c1b12'], eyesColor: ['3b2416'], beardProbability: 0, glassesProbability: 0, earringsProbability: 0, hairAccessoriesProbability: 0, frecklesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: ['070b1a', '2a3a6e'] }, overlay: FUNDADOR_GEAR },
   { id: 'natal-gorro', seed: 'natal', opts: { hair: ['variant21'], beardProbability: 0, glassesProbability: 0, earringsProbability: 0, hairAccessoriesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: ['0f3420', '3a8a50'] }, overlay: NATAL_GEAR },
   { id: 'evento-noel', seed: 'noel', opts: { hair: ['variant04'], beardProbability: 0, mouth: ['happy03'], glassesProbability: 0, earringsProbability: 0, hairAccessoriesProbability: 0, backgroundType: ['gradientLinear'], backgroundColor: ['5a0a0e', 'e0424a'] }, overlay: NOEL_GEAR },
 ];
@@ -496,7 +495,8 @@ const credits = { lorelei: { title: meta.title, creator: meta.creator, source: m
 writeFileSync(join(root, 'src', 'generated', 'avatars.json'), JSON.stringify({ avatars: list, credits }, null, 2));
 
 // ---------------------------------------------------------------- ícones
-const ICONS = `wolf-head bear-head owl fox-head snake tiger-head
+const ICONS = `banging-gavel gavel star-medal glass-celebration laurels-trophy top-hat ribbon-medal
+wolf-head bear-head owl fox-head snake tiger-head
 horned-helm viking-helmet battle-axe drakkar rune-stone thor-hammer
 octopus shark-fin sea-turtle jellyfish seahorse anchor
 crossed-swords castle crown black-knight-helm dragon-head shield

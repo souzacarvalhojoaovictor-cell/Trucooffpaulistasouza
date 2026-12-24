@@ -3,6 +3,7 @@
  * Só saem pela Jornada (fase 100 e 300 estrelas) e por 6 conquistas míticas; nunca na loja,
  * em baús, em pacotes ou em códigos de presente. Contam partidas offline e online juntas.
  */
+import { noteAcq } from './acq';
 import type { Level } from '../bots/ai';
 import { collectionProgress, isOwned, itemById, TITLES, themeItems } from './catalog';
 import { totalStars } from './journey';
@@ -143,6 +144,16 @@ export const MYTHICS: MythicDef[] = [
     unit: 'mãos de 12 vencidas',
     reward: 3000,
   },
+  {
+    id: 'mitico-dupla',
+    name: 'Dupla Afinada',
+    desc: 'Vença 200 partidas em dupla (2x2)',
+    source: 'conquista',
+    items: ['signal:constelacao'],
+    goal: (s) => [Math.min(200, s.stats?.['2x2']?.wins ?? 0), 200],
+    unit: 'vitórias em dupla',
+    reward: 3000,
+  },
 ];
 
 export const mythicById = (id: string) => MYTHICS.find((m) => m.id === id);
@@ -152,10 +163,11 @@ export function mythicDone(s: SaveData, m: MythicDef): boolean {
   return t > 0 && have >= t;
 }
 
-/** Progresso para mostrar (completo se já foi desbloqueado). */
+/** Progresso para mostrar: sempre o progresso real (pedido 192: quem ganhou os itens por presente/teste
+ *  via "100/100 fases" sem ter jogado; agora a barra mostra o que foi feito de verdade). */
 export function mythicProgress(s: SaveData, m: MythicDef): [number, number] {
   const [have, t] = m.goal(s);
-  return mythicUnlocked(s, m) ? [t, t] : [Math.min(have, t), t];
+  return [Math.min(have, t), t];
 }
 
 export const mythicUnlocked = (s: SaveData, m: MythicDef) => m.items.every((id) => isOwned(s.owned, id));
@@ -191,7 +203,7 @@ export function syncMythic(s: SaveData, now = new Date()): { save: SaveData; unl
     if (t.rarity !== 'mitico' && t.from && s.achievements[t.from] && !s.owned.includes(t.id)) add.add(t.id);
   }
   if (!add.size && !changed) return { save: s, unlocked };
-  return { save: { ...s, owned: [...s.owned, ...add], achievements }, unlocked };
+  return { save: { ...noteAcq(s, [...add], 'conquista'), owned: [...s.owned, ...add], achievements }, unlocked };
 }
 
 /** Conquistas míticas ainda não mostradas na cena de desbloqueio. */
@@ -207,7 +219,7 @@ export function countMythic(s: SaveData, ctx: { level: Level; stake: number | nu
   const next: MythicSave = { ...m };
   if (win && ctx.stake === 1000) next.bets1000 += 1;
   if (ctx.doze12 && !ctx.aborted) next.doze12 = (m.doze12 ?? 0) + ctx.doze12;
-  if (ctx.level === 'mestre' || ctx.level === 'lenda') {
+  if (ctx.level === 'mestre') {
     next.mestreStreak = win ? m.mestreStreak + 1 : 0;
     next.mestreBest = Math.max(m.mestreBest, next.mestreStreak);
   }

@@ -3,12 +3,13 @@
  * pilhas de fichas, estrelas de dificuldade e o fundo com cartas e fichas flutuando.
  */
 import { Star } from '@phosphor-icons/react';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import { SuitShape } from './cardArt';
 
 /** Ficha de cassino dourada (SVG próprio). */
 export function ChipIcon({ size = 18, tone = 'gold' }: { size?: number; tone?: 'gold' | 'wine' | 'emerald' }) {
   const c = tone === 'wine' ? ['#7A1F2B', '#4a0f18'] : tone === 'emerald' ? ['#1F7A4D', '#0f3d2e'] : ['#C9A04A', '#8A6A25'];
-  const id = `chip-${tone}`;
+  const id = `chip-${tone}${useId().replace(/:/g, '')}`;
   return (
     <svg className="chip-ico" width={size} height={size} viewBox="0 0 40 40" aria-hidden>
       <defs>
@@ -57,15 +58,21 @@ export function Logo({ small }: { small?: boolean }) {
   return (
     <div className={`logo-gold ${small ? 'small' : ''}`}>
       <span className="logo-suits" aria-hidden>
-        <i className="s-black">♣</i>
-        <i className="s-red">♥</i>
-        <i className="s-black">♠</i>
-        <i className="s-red">♦</i>
+        {/* pedido 133: da mais fraca para a mais forte (♦ ♠ ♥ ♣), todas com o mesmo tamanho visual */}
+        {(['o', 'e', 'c', 'p'] as const).map((su) => (
+          <i key={su} className={su === 'o' || su === 'c' ? 's-red' : 's-black'}>
+            <svg viewBox="-50 -50 100 100" width="1em" height="1em" style={{ display: 'block' }}>
+              {/* ♣: preenche o miolo entre as três bolas */}
+              {su === 'p' && <circle cx="0" cy="2" r="16" fill="currentColor" />}
+              <SuitShape suit={su} />
+            </svg>
+          </i>
+        ))}
       </span>
       <h1 className="gold-engrave" data-text="TRUCO">
         TRUCO
       </h1>
-      <p className="logo-sub">Paulista · Offline</p>
+      <p className="logo-sub">Paulista</p>
     </div>
   );
 }

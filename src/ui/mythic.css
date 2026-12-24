@@ -243,7 +243,7 @@
 .title-badge.tt-magnata .tt-text::before { content: '$ '; -webkit-text-fill-color: #ffd76a; }
 .title-badge.tt-invicto { box-shadow: 0 0 10px rgba(255, 59, 92, 0.85); }
 .title-badge.tt-ranqueado .tt-text::before { content: '♛ '; -webkit-text-fill-color: #ff7a1a; }
-.title-badge.tt-rivais .tt-text::before { content: '⚔ '; -webkit-text-fill-color: #ffd76a; }
+.title-badge.tt-rivais .tt-text::before { content: '\2694\FE0E '; -webkit-text-fill-color: #ffd76a; }
 .title-badge.tt-rei-doze .tt-text::before { content: '12 '; -webkit-text-fill-color: #ffd76a; }
 .title-badge.tt-natal { background: linear-gradient(90deg, #b3141e, #1f6a3a); color: #fff; }
 .title-badge.tt-natal .tt-text::before { content: '★ '; -webkit-text-fill-color: #ffd76a; }
@@ -972,3 +972,16 @@
 .reduced-fx .gl2-dust { display: none; }
 .inventory .shelf-preview .gl2-dust,
 .inventory .shelf-preview .gl2-sweep { display: none; }
+
+/* Pedido 112: enfeites acima/abaixo das letras (coroa de fogo, chamas, pétalas, floreio) não podem ser cortados
+   pela caixa do nome; nas listas o nome ganha espaço em cima para o enfeite caber dentro do cartão. */
+.pname:has(.fire-crown, .lenda-flames, .dama-petals, .nf-swash) { overflow: visible; }
+.pname:has(.fire-crown) { padding-top: 14px; }
+.pname:has(.lenda-flames) { padding-top: 0.4em; }
+.pname:has(.fire-crown, .lenda-flames) .pname-text { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+.fr-name .pname:has(.fire-crown, .lenda-flames, .nf-swash) { align-self: flex-start; }
+/* Fundador (assinatura à pena) nas listas de amigos/ranking/global: menor, com folga até a borda do cartão */
+.fr-name .pname.nm-fund { font-size: 0.82em; padding: 0.12em 0 0.22em; }
+.fr-name .pname.nm-fund .pname-text.nfx-fundador { font-size: 1.25em; line-height: 1.1; }
+.pname:has(.fire-crown) .fire-crown { bottom: auto; top: 0; }
+.fr-name .pname.nm-fund { font-size: 0.9em; }

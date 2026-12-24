@@ -5,7 +5,7 @@
  *  ?p=grito&e=fundador|dama&lvl=3  → um grito parado (o print congela os quadros)
  *  ?p=revelar           → revelação do Kit Fundador
  */
-import { DEV_TITLE, FUNDADOR_ITEMS } from '../../state/catalog';
+import { DAMA_ITEMS, DEV_TITLE, FUNDADOR_ITEMS } from '../../state/catalog';
 import type { PendingPresent } from '../../state/founders';
 import type { SaveData } from '../../state/store';
 import { DamaPetalRain, FundadorEntrance } from '../damaPetals';
@@ -13,12 +13,36 @@ import { ManilhaFx, manilhaFxFor, ZapScene } from '../manilhaFx';
 import { DamaShout, FundadorShout } from '../ShoutSpecial';
 import { GiftList, GiftReveal, GiftStrip } from './GiftBar';
 import { PreviewTable } from './ItemPreview';
+import { DamaGift } from './DamaGift';
 import { ShelfItem } from './Shop';
+import { Scoreboard } from '../Scoreboard';
+import { Avatar, PlayerName } from '../common';
+import { useEffect, useState } from 'react';
 
 export function FundadorSheet({ save }: { save: SaveData }) {
   const q = new URLSearchParams(location.search);
   const p = q.get('p') ?? 'itens';
-  const all = [...FUNDADOR_ITEMS, DEV_TITLE];
+  const all = q.get('e') === 'dama' ? DAMA_ITEMS : [...FUNDADOR_ITEMS, DEV_TITLE];
+  if (p === 'placar') return <PlacarDemo />;
+  // pedido 108: folha do nome do Fundador (plaquinha da mesa e cartão grande)
+  if (p === 'nome111') return <Nome111 />;
+  if (p === 'nomes112') return <Nomes112 />;
+  if (p === 'nome108') {
+    const v = q.get('v') ?? 'A';
+    const it = all.find((x) => x.id === 'name:fundador')!;
+    return (
+      <div className={`screen game n108-${v}`} style={{ padding: 16, display: 'grid', gap: 16, justifyItems: 'center', background: 'radial-gradient(ellipse at 50% 30%, #1a2a5a, #070b1a)' }}>
+        <div className="me-area" style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span className="me-avatar"><Avatar id="fundador" size={40} frame="frame:fundador" team="us" /></span>
+          <span className="team-plate us"><span className="plate-name"><PlayerName name="Souza" fx="name:fundador" /></span></span>
+        </div>
+        <div className="shelf nm-big" style={{ display: 'block', width: 170 }}>
+          <ShelfItem it={it} save={save} onOpen={() => undefined} footer={<small>Tinta de Ata</small>} />
+        </div>
+        <div className="nm-big" style={{ fontSize: 34 }}><PlayerName name="Souza" fx="name:fundador" /></div>
+      </div>
+    );
+  }
   if (p === 'barra') {
     const list: PendingPresent[] = [
       { key: 'k', source: 'kit', title: 'Kit Fundador', sub: 'Kit completo + título Desenvolvedor' },
@@ -31,7 +55,7 @@ export function FundadorSheet({ save }: { save: SaveData }) {
         <GiftStrip count={1} onClick={() => undefined} />
         <small style={{ opacity: 0.7, marginTop: 10 }}>3 presentes</small>
         <GiftStrip count={3} onClick={() => undefined} />
-        <GiftList list={list} onClaim={() => undefined} onClose={() => undefined} />
+        <GiftList list={[...list.map((e) => ({ ...e, claimed: false })), ...list.slice(1).map((e) => ({ ...e, key: e.key + 'x', claimed: true }))]} onClaim={() => undefined} onClose={() => undefined} />
       </div>
     );
   }
@@ -47,6 +71,8 @@ export function FundadorSheet({ save }: { save: SaveData }) {
       </div>
     );
   }
+  if (p === 'presente')
+    return <DamaGift items={DAMA_ITEMS} message="Para a dona do meu coração." save={save} onEquipAll={() => undefined} onClose={() => undefined} />;
   if (p === 'entrada')
     return (
       <div className="game" style={{ position: 'fixed', inset: 0, background: 'radial-gradient(ellipse at 50% 45%, #1f6b45, #0b2a1c)' }}>
@@ -54,10 +80,10 @@ export function FundadorSheet({ save }: { save: SaveData }) {
       </div>
     );
   if (p === 'zap') {
-    const fx = manilhaFxFor('kit:fundador', q.get('z') !== '0', 'o');
+    const fx = manilhaFxFor(q.get('e') === 'dama' ? 'kit:dama' : 'kit:fundador', q.get('z') !== '0', (q.get('s') ?? 'o') as 'o' | 'e' | 'c');
     return (
       <div className="game" style={{ position: 'fixed', inset: 0, background: 'radial-gradient(ellipse at 50% 45%, #1f6b45, #0b2a1c)' }}>
-        {q.get('z') !== '0' ? <ZapScene fx={fx} x={innerWidth / 2} y={innerHeight / 2} reduced={false} /> : <div style={{ position: 'absolute', left: '50%', top: '50%' }}><ManilhaFx fx={fx} reduced={false} /></div>}
+        {fx.scene ? <ZapScene fx={fx} x={innerWidth / 2} y={innerHeight / 2} reduced={false} /> : <div style={{ position: 'absolute', left: '50%', top: '50%' }}><ManilhaFx fx={fx} reduced={false} /></div>}
       </div>
     );
   }
@@ -75,6 +101,81 @@ export function FundadorSheet({ save }: { save: SaveData }) {
             <PreviewTable it={it} save={save} />
           </div>
         </div>
+      ))}
+    </div>
+  );
+}
+
+/** Pedido 94 (2.5): placar da Ata — marca um ponto depois de 600 ms (us) e põe a mão de 11 no outro lado. */
+function PlacarDemo() {
+  const [us, setUs] = useState(Number(new URLSearchParams(location.search).get('us') ?? 4));
+  useEffect(() => {
+    const t = window.setTimeout(() => setUs((x) => x + 1), 600);
+    return () => window.clearTimeout(t);
+  }, []);
+  return (
+    <div className="screen game" style={{ padding: 16 }}>
+      <Scoreboard
+        board={new URLSearchParams(location.search).get('b') ?? 'board:fundador'}
+        us={us}
+        them={11}
+        usName={location.search.includes("dama") ? "Casal Real" : "Fundadores"}
+        themName="Eles"
+        usCls={location.search.includes("dama") ? "team-dama" : "team-fundador"}
+        mid={
+          <>
+            <div className="hand-value v1">Vale 1</div>
+            <div className="round-dots" aria-label="Rodadas">
+              <i className="dot won" />
+              <i className="dot" />
+              <i className="dot" />
+            </div>
+          </>
+        }
+      >
+        <button className="btn icon pause-btn" aria-label="Pausa">II</button>
+      </Scoreboard>
+    </div>
+  );
+}
+
+/** Pedido 111.3: folha da escrita letra por letra (monta depois que a fonte carregou). */
+function Nome111() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setOn(true), 1500);
+    return () => window.clearTimeout(t);
+  }, []);
+  if (!on) return <div className="screen game" style={{ background: '#0b1226' }} />;
+  return (
+    <div className="screen game" style={{ padding: 16, display: 'grid', gap: 18, justifyItems: 'center', alignContent: 'start', background: 'radial-gradient(ellipse at 50% 30%, #1d3a2a, #0b1a12)' }}>
+      <div className="me-area" style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 8 }}>
+        <span className="me-avatar"><Avatar id="fundador" size={40} frame="frame:fundador" team="us" /></span>
+        <span className="team-plate us"><span className="plate-name"><PlayerName name="Souza" fx="name:fundador" /></span></span>
+      </div>
+      <div className="nm-big" style={{ fontSize: 40 }}><PlayerName name="Fundador" fx="name:fundador" /></div>
+    </div>
+  );
+}
+
+/** Pedido 112: nomes com enfeite nas linhas de lista e no perfil. */
+function Nomes112() {
+  const rows: [string, string][] = [['Souza', 'name:fundador'], ['camara', 'name:coroa-fogo'], ['Lenda', 'name:fogo'], ['nineiva', 'name:dama'], ['Joana', 'name:neon']];
+  return (
+    <div className="screen" style={{ padding: 12, display: 'grid', gap: 6, alignContent: 'start', background: '#0b1a12' }}>
+      <ol className="fr-list" style={{ margin: 0, padding: 0 }}>
+        {rows.map(([n, fx], i) => (
+          <li key={n} style={{ listStyle: 'none', marginBottom: 6 }}>
+            <button className="fr-row">
+              <span className={`fr-pos p${i + 1}`}>{i + 1}</span>
+              <Avatar id="av02" size={44} />
+              <span className="fr-name"><PlayerName name={n} fx={fx} /><small>@{n.toLowerCase()}</small></span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      {rows.slice(0, 3).map(([n, fx]) => (
+        <div key={n} className="pvs-id"><h3><PlayerName name={n} fx={fx} /></h3></div>
       ))}
     </div>
   );

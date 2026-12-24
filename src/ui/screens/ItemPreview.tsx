@@ -1,9 +1,9 @@
 import { FitText } from '../FitText';
 import type React from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { PHRASES } from '../../bots/phrases';
 import type { Card, Suit } from '../../engine/cards';
-import { DEFAULT_KIT_MAP, itemById, teamName, type ShopItem } from '../../state/catalog';
+import { DEFAULT_KIT_MAP, itemById, shoutStructure, teamName, type ShopItem } from '../../state/catalog';
 import type { Equipped, SaveData } from '../../state/store';
 import { CardBack, CardView } from '../CardView';
 import { ICONS, KitIcon } from '../cardArt';
@@ -12,6 +12,8 @@ import { TableFx } from '../themeArt';
 import { TrucoBanner } from '../TrucoBanner';
 import { shoutCls } from '../ShoutBanner';
 import { Scoreboard } from '../Scoreboard';
+import { KitAnimButton } from './KitAnimPreview';
+import { SignalBubbles } from '../SignalIcon';
 
 const C = (rank: Card['rank'], suit: Suit): Card => ({ rank, suit });
 /** Vira J → manilhas são os Reis. */
@@ -39,6 +41,8 @@ export function withItem(eq: Equipped, it: ShopItem): Equipped {
       return { ...eq, shout: it.id };
     case 'board':
       return { ...eq, board: it.id };
+    case 'signal':
+      return { ...eq, signal: it.id };
     default:
       return eq;
   }
@@ -57,7 +61,7 @@ export function ItemThumb({ it, save }: { it: ShopItem; save: SaveData }) {
       return (
         // fonte ajustada ao tamanho do nome para ele caber inteiro na prateleira (sem "Sou…")
         <span className="name-thumb" style={{ fontSize: `${Math.min(13, 118 / Math.max(1, (save.profile?.name ?? 'Você').length))}px` }}>
-          <PlayerName name={save.profile?.name ?? 'Você'} fx={it.id} />
+          <PlayerName name={save.profile?.name ?? 'Você'} fx={it.id} still />
         </span>
       );
     case 'back':
@@ -95,7 +99,8 @@ export function ItemThumb({ it, save }: { it: ShopItem; save: SaveData }) {
         <span className={`team-thumb2 r-${it.rarity}`}>
           <TeamEmblem it={it} size={40} />
           <span className="tt-plate">
-            <span className={teamCls(it.id)}>{teamName(it.id, 'NÓS')}</span>
+            {/* pedido 83: auto-fit do nome (não corta em miniaturas estreitas, como na revelação) */}
+            <FitText min={6} className={teamCls(it.id)}>{teamName(it.id, 'NÓS')}</FitText>
             <b>7x5</b>
           </span>
         </span>
@@ -112,6 +117,8 @@ export function ItemThumb({ it, save }: { it: ShopItem; save: SaveData }) {
           <Scoreboard board={it.id} us={7} them={5} usName={teamName(eq.teamUs, 'NÓS')} themName={teamName(eq.teamThem, 'ELES')} mid={<div className="hand-value v3">Vale 3</div>} />
         </span>
       );
+    case 'signal':
+      return <SignalBubbles id={it.id} types={['zap', '3']} size={30} />;
     case 'shout':
       return <ShoutThumb id={it.id} />;
     case 'kit':
@@ -153,18 +160,33 @@ function BoardPreview({ id, us, them }: { id: string; us: string; them: string }
 /** Prévia do grito: toca truco → seis → nove → doze, em ciclo. */
 function ShoutPreview({ id, reduced }: { id: string; reduced: boolean }) {
   const [step, setStep] = useState(0);
+  const [run, setRun] = useState(0);
+  const extra = SHOUT_EXTRA[shoutStructure(itemById(id))];
   useEffect(() => {
-    const t = window.setTimeout(() => setStep((s) => (s + 1) % SHOUT_STEPS.length), SHOUT_STEPS[step][2]);
+    const t = window.setTimeout(() => setStep((s) => (s + 1) % SHOUT_STEPS.length), SHOUT_STEPS[step][2] + extra);
     return () => window.clearTimeout(t);
-  }, [step]);
+  }, [step, run, extra]);
   const [value, text] = SHOUT_STEPS[step];
+  // pedido 86: tocar em qualquer lugar da prévia recomeça a animação inteira (truco → doze)
   return (
-    <div className="pv-shout">
+    <div
+      className="pv-shout"
+      role="button"
+      aria-label="Tocar a animação do grito de novo"
+      onClick={(e) => {
+        e.stopPropagation();
+        setStep(0);
+        setRun((r) => r + 1);
+      }}
+    >
       <small className="pv-level">{step + 1}/4</small>
-      <TrucoBanner key={`${id}-${step}`} value={value} text={text} who="Você" ours reduced={reduced} shout={id} />
+      <TrucoBanner key={`${id}-${step}-${run}`} value={value} text={text} who="Você" ours reduced={reduced} shout={id} />
     </div>
   );
 }
+
+/** Tempo a mais das estruturas próprias (igual ao da mesa). */
+const SHOUT_EXTRA = { padrao: 0, fundador: 250, dama: 450 } as const;
 
 /**
  * Prévia do item: mostra só o que ele muda, sobre a mesa equipada (ou a mesa do item).
@@ -173,7 +195,8 @@ function ShoutPreview({ id, reduced }: { id: string; reduced: boolean }) {
  */
 export function PreviewTable({ it, save }: { it: ShopItem; save: SaveData }) {
   const eq = withItem(save.equipped, it);
-  const table = itemById(eq.table);
+  // pedido 192: verso é visto sobre a mesa neutra (o feltro verde padrão), não sobre a mesa equipada
+  const table = itemById(it.kind === 'back' ? 'table:verde' : eq.table);
   const avatar = it.kind === 'avatar' ? it.avatar! : (save.profile?.avatar ?? 'av01');
   const kitMap = save.kitMaps[eq.kit] ?? DEFAULT_KIT_MAP;
   const name = save.profile?.name ?? 'Você';
@@ -200,11 +223,15 @@ export function PreviewTable({ it, save }: { it: ShopItem; save: SaveData }) {
       break;
     case 'kit':
       body = (
-        <div className="pv-row">
+        <>
+          <div className="pv-row">
           {SUIT_ORDER.map((st) => (
             <CardView key={st} card={C('K', st)} vira={VIRA} highlight front={eq.front} suits={eq.suits} kit={{ kit: it.id, map: kitMap }} />
           ))}
-        </div>
+          </div>
+          {/* pedido 94: a animação de manilha/zap não roda sozinha; o botão mostra as duas cenas */}
+          {it.designs && <KitAnimButton kitId={it.id} front={eq.front} suits={eq.suits} />}
+        </>
       );
       break;
     case 'table':
@@ -223,15 +250,25 @@ export function PreviewTable({ it, save }: { it: ShopItem; save: SaveData }) {
       break;
     case 'team':
       body = (
-        <div className="pv-score big">
-          <span className={teamCls(eq.teamUs)}>{teamName(eq.teamUs, 'NÓS')}</span>
-          <b>7 x 5</b>
-          <span>{teamName(eq.teamThem === it.id ? 'team:eles' : eq.teamThem, 'ELES')}</span>
+        // pedido 86: plaquinha numa linha só; os nomes se ajustam (auto-fit) sem cortar
+        <div className="pv-score big one-line">
+          <FitText min={8} className={teamCls(eq.teamUs)}>{teamName(eq.teamUs, 'NÓS')}</FitText>
+          <b>7&nbsp;x&nbsp;5</b>
+          <FitText min={8}>{teamName(eq.teamThem === it.id ? 'team:eles' : eq.teamThem, 'ELES')}</FitText>
         </div>
       );
       break;
     case 'board':
       body = <BoardPreview id={it.id} us={teamName(eq.teamUs, 'NÓS')} them={teamName(eq.teamThem, 'ELES')} />;
+      break;
+    case 'signal':
+      // pedido 192: o parceiro vê os sinais neste estilo, ao lado do seu avatar
+      body = (
+        <div className="pv-hero pv-signal">
+          <Avatar id={avatar} size={64} frame={eq.frame} />
+          <SignalBubbles id={it.id} types={['zap', 'copas', '3', 'nada']} size={34} />
+        </div>
+      );
       break;
     case 'shout':
       body = <ShoutPreview id={it.id} reduced={!!save.settings.reducedEffects} />;
@@ -314,23 +351,9 @@ export function KitBuilder({ kitId, save, onSave, onClose }: { kitId: string; sa
 
 /** Pedido 73: tocar na miniatura do grito toca a animação ali mesmo. */
 function ShoutThumb({ id }: { id: string }) {
-  const [play, setPlay] = useState(0);
-  useEffect(() => {
-    if (!play) return;
-    const t = window.setTimeout(() => setPlay(0), 1300);
-    return () => window.clearTimeout(t);
-  }, [play]);
+  // pedido 86: tocar na miniatura abre a prévia (o toque sobe até a prateleira), que toca a animação inteira
   return (
-    <span
-      className={`shout-thumb ${shoutCls(id) || 'classic'} ${play ? 'playing' : ''}`}
-      role="button"
-      aria-label="Tocar a animação do grito"
-      onClick={(e) => {
-        e.stopPropagation();
-        setPlay(Date.now());
-      }}
-    >
-      {play ? <span key={play} className="st-burst" /> : null}
+    <span className={`shout-thumb ${shoutCls(id) || 'classic'}`} aria-label="Ver a animação do grito">
       <FitText className="tb-word" min={9}>
         TRUCO!
       </FitText>
@@ -359,7 +382,7 @@ export function TeamEmblem({ it, size = 40 }: { it: ShopItem; size?: number }) {
   const hue = h % 360;
   const hue2 = (hue + 40 + ((h >> 9) % 80)) % 360;
   const ring = it.rarity === 'mitico' ? '#ff3b5c' : it.rarity === 'lendario' ? '#ffd76a' : it.rarity === 'epico' ? '#c48bff' : it.rarity === 'raro' ? '#7ab8ff' : '#e8dcc0';
-  const gid = `te-${it.id.replace(/[^a-z0-9]/gi, '')}`;
+  const gid = `te-${it.id.replace(/[^a-z0-9]/gi, '')}${useId().replace(/:/g, '')}`;
   return (
     <svg className="team-emblem" width={size} height={size} viewBox="0 0 100 100" aria-hidden>
       <defs>

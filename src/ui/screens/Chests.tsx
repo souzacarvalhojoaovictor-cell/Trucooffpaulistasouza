@@ -7,7 +7,9 @@ import { applyChestResult, CHEST_COINS, CHEST_COLOR, CHEST_LABEL, CHEST_ODDS, ro
 import type { SaveData } from '../../state/store';
 import { equipItems } from '../../state/themes';
 import { ChestArt } from '../chestArt';
-import { Coins } from '../common';
+import { Coins, TopBar } from '../common';
+import { Header } from '../App';
+import { FloatingDecor } from '../design';
 import { ItemThumb } from './ItemPreview';
 
 export function MyChests({ save, update }: { save: SaveData; update: (fn: (s: SaveData) => SaveData) => void }) {
@@ -66,12 +68,34 @@ interface BulkItem {
 export function RepeatedItem({ it, coins, save, small }: { it: ShopItem; coins: number; save: SaveData; small?: boolean }) {
   return (
     <div className={`cr-item repeated ${small ? 'small' : ''}`}>
-      <span className="rep-thumb">
+      <span className="rep-thumb cr-thumb shelf-preview">
         <ItemThumb it={it} save={save} />
         <i className="rep-stamp">REPETIDO</i>
       </span>
       <b>{it.name}</b>
       <small className="rep-coins">Repetido: +{coins} moedas</small>
+    </div>
+  );
+}
+
+/** Pedido 94 (4b): o item é o centro da cena — o baú abre embaixo e o item sobe, grande, com o brilho atrás. Igual para novo e repetido. */
+function RevealStage({ tier, color, it, repeated, save, rank = 0, reduced }: { tier: OwnedChest['tier']; color: string; it?: ShopItem; repeated?: boolean; save: SaveData; rank?: number; reduced?: boolean }) {
+  return (
+    <div className="cr-stage">
+      <div className="chest-aura big" />
+      {rank === 4 && !reduced && <div className="chest-burst" />}
+      {!reduced && <div className="cr-light" aria-hidden />}
+      <span className="cr-chest">
+        <ChestArt tier={tier} size={78} open glow={color} />
+      </span>
+      {it && (
+        <span className={`cr-rise r-${it.rarity}`}>
+          <span className={`cr-big shelf-preview ${repeated ? 'rep' : ''}`}>
+            <ItemThumb it={it} save={save} />
+            {repeated && <i className="rep-stamp corner">REPETIDO</i>}
+          </span>
+        </span>
+      )}
     </div>
   );
 }
@@ -96,22 +120,17 @@ function BulkOpener({ items, save, onClose }: { items: BulkItem[]; save: SaveDat
     <div className="modal-backdrop chest-backdrop">
       <div className="modal chest-modal bulk-open" style={{ ['--glow' as string]: CHEST_COLOR[cur.res.rarity] } as CSSProperties}>
         {!done ? (
-          <div className="chest-reveal" key={i}>
+          <div className="chest-reveal v94" key={i}>
             <small className="muted tabnum">
               Baú {i + 1} de {items.length}
             </small>
-            <div className="chest-aura big" />
-            <ChestArt tier={cur.chest.tier} size={90} open glow={CHEST_COLOR[cur.res.rarity]} />
-            {curItem &&
-              (cur.res.item ? (
-                <div className={`cr-item r-${curItem.rarity}`}>
-                  <ItemThumb it={curItem} save={save} />
-                  <b>{curItem.name}</b>
-                  <small style={{ color: CHEST_COLOR[curItem.rarity] }}>{RARITY[curItem.rarity].label} · novo!</small>
-                </div>
-              ) : (
-                <RepeatedItem it={curItem} coins={cur.res.repeatedCoins} save={save} />
-              ))}
+            <RevealStage tier={cur.chest.tier} color={CHEST_COLOR[cur.res.rarity]} it={curItem} repeated={!cur.res.item} save={save} reduced={save.settings.reducedEffects} />
+            {curItem && (
+              <div className="cr-caption">
+                <b>{curItem.name}</b>
+                {cur.res.item ? <small style={{ color: CHEST_COLOR[curItem.rarity] }}>{RARITY[curItem.rarity].label} · novo!</small> : <small className="rep-coins">Repetido: +{cur.res.repeatedCoins} moedas</small>}
+              </div>
+            )}
             <p className="end-coins ok">+{cur.res.coins} moedas do baú</p>
             <div className="modal-actions">
               <button className="btn" onClick={() => setI(items.length)}>
@@ -248,20 +267,14 @@ function ChestOpener({ chest, save, update, onClose }: { chest: OwnedChest; save
           </div>
         )}
         {stage === 'reveal' && res && (
-          <div className="chest-reveal">
-            <div className="chest-aura big" />
-            {rank === 4 && !reduced && <div className="chest-burst" />}
-            {!reduced && <div className="cr-light" aria-hidden />}
+          <div className="chest-reveal v94">
             {!reduced && rank >= 3 && <div className="cr-flash" aria-hidden />}
-            <ChestArt tier={chest.tier} size={90 + rank * 10} open glow={color} />
-            {item ? (
-              <div className={`cr-item r-${item.rarity}`}>
-                <ItemThumb it={item} save={save} />
-                <b>{item.name}</b>
-                <small style={{ color }}>{RARITY[item.rarity].label} · novo!</small>
+            <RevealStage tier={chest.tier} color={color} it={item ?? rep ?? undefined} repeated={!item} save={save} rank={rank} reduced={reduced} />
+            {(item ?? rep) && (
+              <div className="cr-caption">
+                <b>{(item ?? rep)!.name}</b>
+                {item ? <small style={{ color }}>{RARITY[item.rarity].label} · novo!</small> : <small className="rep-coins">Repetido</small>}
               </div>
-            ) : (
-              rep && <RepeatedItem it={rep} coins={res.repeatedCoins} save={save} />
             )}
             <p className="end-coins ok">
               +{res.coins} moedas do baú{res.repeatedCoins ? ` · +${res.repeatedCoins} do repetido` : ''}
@@ -279,6 +292,20 @@ function ChestOpener({ chest, save, update, onClose }: { chest: OwnedChest; save
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Pedido 84: tela própria de Baús (aberta pelo baú do topo do menu). */
+export function ChestsScreen({ save, update, onBack }: { save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onBack: () => void }) {
+  return (
+    <div className="screen missions chests-screen decor">
+      <FloatingDecor />
+      <TopBar save={save} />
+      <Header title="Baús" onBack={onBack} />
+      <section className="mission-sec grow">
+        <MyChests save={save} update={update} />
+      </section>
     </div>
   );
 }

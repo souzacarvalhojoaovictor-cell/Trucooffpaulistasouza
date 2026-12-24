@@ -6,6 +6,7 @@
  * Os bots ficam mais fortes conforme a divisão. Temporada mensal: no fim do mês, prêmio pela
  * maior divisão alcançada (moldura exclusiva + baú) e reset parcial.
  */
+import { noteAcq } from './acq';
 import type { Level } from '../bots/ai';
 import type { MatchSummary } from './controller';
 import { grantChest, type ChestTier } from './chests';
@@ -151,6 +152,6 @@ export function settleSeason(s: SaveData, now = new Date()): { save: SaveData; p
   if (claimed(s, id) || r.games === 0) return { save: next };
   const division = divisionOf(r.best);
   next = grantChest(next, division.chest, `Ranqueado: temporada de ${SEASON_LABEL(r.season)} (${division.name})`);
-  if (!next.owned.includes(division.frame)) next = { ...next, owned: [...next.owned, division.frame] };
+  if (!next.owned.includes(division.frame)) next = noteAcq({ ...next, owned: [...next.owned, division.frame] }, [division.frame], 'ranque');
   return { save: record(next, id), prize: { season: r.season, division } };
 }

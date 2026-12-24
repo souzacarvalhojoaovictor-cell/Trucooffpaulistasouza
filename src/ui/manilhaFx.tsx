@@ -6,6 +6,7 @@
  *   em cada kit (e no baralho padrão). Ver `ZapScene`.
  * - Intensidade cresce com a raridade do kit. Efeitos reduzidos: versão curta.
  */
+import { WaxSeal } from './fundadorArt';
 import type { CSSProperties, ReactNode } from 'react';
 import type { Sfx } from '../audio/sound';
 import { itemById } from '../state/catalog';
@@ -33,6 +34,8 @@ export type ZapSceneId =
   | 'natal'
   | 'dama'
   | 'fundador'
+  | 'dama-m'
+  | 'fundador-m'
   | 'olimpo'
   | 'cofre';
 
@@ -65,7 +68,7 @@ export const KIT_FX: Record<string, KitFx> = {
   'kit:natal': { kind: 'gems', icon: 'santa-hat', color: '#ff5a64', scene: 'natal', zapText: 'HO HO HO!', zapSound: 'sleigh', shake: 1 },
   'kit:dama': { kind: 'gems', icon: 'cupidon-arrow', color: '#ff7aa8', scene: 'dama', zapText: 'FLECHADA!', zapSound: 'royal', shake: 1 },
   // pedido 82: Fundador — o selo de cera desce e carimba a mesa
-  'kit:fundador': { kind: 'gems', icon: 'wax-seal', color: '#3fe0a0', scene: 'fundador', zapText: 'SELADO!', zapSound: 'royal', shake: 1 },
+  'kit:fundador': { kind: 'gems', icon: 'wax-seal', color: '#f0d98c', scene: 'fundador', zapText: 'SELADO!', zapSound: 'royal', shake: 1 },
   'kit:fichas': { kind: 'chips', icon: 'poker-hand', color: '#7dffb0', scene: 'fichas', zapText: 'ALL-IN!', zapSound: 'allin', shake: 1 },
 };
 
@@ -89,12 +92,22 @@ export interface ManilhaFxDef {
   /** Só no Zap: a cena exclusiva. */
   scene?: ZapSceneId;
   shake: 0 | 1 | 2;
+  suit?: ManilhaSuit;
 }
+
+/** Kits exclusivos (Fundador/Primeira Dama): a manilha também ganha cena de mesa inteira. */
+const SPECIAL: Record<string, { zap: number; man: number }> = { fundador: { zap: 3.4, man: 2.3 }, dama: { zap: 3.7, man: 2.5 } };
 
 /** Qual efeito tocar. Manilhas comuns têm efeito por naipe; o Zap tem cena própria. */
 export function manilhaFxFor(kitId: string | undefined, zap: boolean, suit: ManilhaSuit = 'o'): ManilhaFxDef {
   const fx = (kitId && KIT_FX[kitId]) || PADRAO;
   const tier = kitId && KIT_FX[kitId] ? (TIER[itemById(kitId)?.rarity ?? 'incomum'] ?? 1) : 1;
+  const sp = SPECIAL[fx.scene];
+  if (sp) {
+    return zap
+      ? { kind: fx.kind, tier: 6, color: fx.color, sound: fx.zapSound, variant: 'zap', dur: sp.zap, icon: fx.icon, text: fx.zapText, scene: fx.scene, shake: 2, suit }
+      : { kind: fx.kind, tier: 5, color: fx.color, sound: 'legend', variant: 'manilha', dur: sp.man, icon: fx.icon, text: 'MANILHA!', scene: `${fx.scene}-m` as ZapSceneId, shake: 1, suit };
+  }
   if (zap) {
     return {
       kind: fx.kind,
@@ -154,6 +167,17 @@ const icon = (name: string, cls: string, style?: CSSProperties, key?: number | s
   <span key={key} className={cls} style={style} dangerouslySetInnerHTML={{ __html: `<svg viewBox="0 0 512 512">${ICONS[name] ?? ''}</svg>` }} />
 );
 
+/** Flecha do cupido (SVG). */
+function CupidArrow() {
+  return (
+    <svg viewBox="0 0 200 24" aria-hidden>
+      <path d="M0 12 L170 12" stroke="#e79882" strokeWidth="4" strokeLinecap="round" />
+      <path d="M4 12 L-8 2 M4 12 L-8 22 M18 12 L6 2 M18 12 L6 22" stroke="#ff9ec4" strokeWidth="4" strokeLinecap="round" transform="translate(10 0)" />
+      <path d="M170 2 C162 -6 150 2 160 12 C150 22 162 30 170 22 L198 12 Z" fill="#e0245e" stroke="#e79882" strokeWidth="2" />
+    </svg>
+  );
+}
+
 /** n partículas com posição/atraso determinísticos. */
 const many = (n: number, f: (i: number) => ReactNode) => Array.from({ length: n }, (_, i) => f(i));
 const pct = (i: number, k: number, off = 0) => ((i * k + off) % 100) + '%';
@@ -166,7 +190,7 @@ export function ZapScene({ fx, x, y, reduced, card }: { fx: ManilhaFxDef; x: num
   const scene = fx.scene ?? 'padrao';
   const dur = reduced ? 0.9 : fx.dur;
   const style = { ['--fx' as string]: fx.color, ['--zd' as string]: `${dur}s`, ['--cx' as string]: `${x}px`, ['--cy' as string]: `${y}px` } as CSSProperties;
-  const text = <b className="zs-text">{fx.text}</b>;
+  const text = scene === 'fundador' ? null : <b className="zs-text">{fx.text}</b>;
   if (reduced) {
     return (
       <div className={`zap-scene zs-${scene} short`} style={style} aria-hidden data-scene={scene}>
@@ -396,38 +420,127 @@ export function ZapScene({ fx, x, y, reduced, card }: { fx: ManilhaFxDef; x: num
         </>
       );
       break;
-    case 'dama':
-      back = <i className="zs-spot dama" />;
+    case 'fundador':
+      back = (
+        <>
+          <i className="zf-night" />
+          <i className="zs-rays fund" />
+        </>
+      );
       front = (
         <>
-          <svg className="zs-cupid-arrow" viewBox="0 0 200 24" aria-hidden>
-            <path d="M0 12 L170 12" stroke="#ffd76a" strokeWidth="4" strokeLinecap="round" />
-            <path d="M4 12 L-8 2 M4 12 L-8 22 M18 12 L6 2 M18 12 L6 22" stroke="#ff9ec4" strokeWidth="4" strokeLinecap="round" transform="translate(10 0)" />
-            <path d="M170 2 C162 -6 150 2 160 12 C150 22 162 30 170 22 L198 12 Z" fill="#e0245e" stroke="#ffd76a" strokeWidth="2" />
-          </svg>
-          <i className="zs-shock" />
-          <i className="zs-shock d2" />
-          {many(26, (i) => (
-            <b key={i} className={`zs-heart h${i % 3}`} style={{ left: pct(i, 37, 3), animationDelay: `${0.45 + (i % 8) * 0.11}s`, ['--s' as string]: `${0.7 + (i % 4) * 0.25}` } as CSSProperties}>
-              ♥
-            </b>
+          {/* pedido 184: o decreto inteiro (pergaminho, texto, varas) na camada da frente, junto com faixas e selo */}
+          <div className="zf-decree">
+            <i className="zf-paper" />
+            <svg className="zf-writing" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden>
+              <text x="200" y="22" textAnchor="middle" fontSize="15" fontWeight="900" fill="#1a2547" fontFamily="Georgia, serif" letterSpacing="3">DECRETO DO CLUBE</text>
+              <path d="M150 30 H250" stroke="#b08a34" strokeWidth="1.5" />
+              <g fill="none" stroke="#1d2a58" strokeWidth="1.6" strokeLinecap="round">
+                {many(4, (i) => (
+                  <path key={'l' + i} className="zf-line" pathLength={100} style={{ animationDelay: `${0.35 + i * 0.12}s` } as CSSProperties} d={`M34 ${48 + i * 16} q8 -4 16 0 t16 0 t16 -1 t16 1 t16 0 t16 -1 t16 0 ${i === 3 ? '' : 't16 0'}`} />
+                ))}
+                {many(4, (i) => (
+                  <path key={'r' + i} className="zf-line" pathLength={100} style={{ animationDelay: `${0.4 + i * 0.12}s` } as CSSProperties} d={`M246 ${48 + i * 16} q8 -4 16 0 t16 0 t16 -1 t16 1 t16 0 t16 -1 t16 0 ${i === 3 ? '' : 't16 0'}`} />
+                ))}
+                <path className="zf-line sig" pathLength={100} d="M290 110 c6 -12 10 -12 8 0 c-2 8 6 -12 12 -8 c4 2 -2 10 4 8 c6 -2 8 -10 12 -6 c2 4 0 6 6 2" />
+              </g>
+            </svg>
+            <i className="zf-rod l" />
+            <i className="zf-rod r" />
+          </div>
+          {many(4, (i) => (
+            <i key={'k' + i} className={`zf-corner k${i}`}>
+              <WaxSeal size={60} />
+            </i>
           ))}
-          {many(10, (i) => <b key={'b' + i} className="zs-heart-burst" style={{ ['--a' as string]: `${i * 36}deg`, animationDelay: `${0.5 + (i % 3) * 0.05}s` } as CSSProperties}>♥</b>)}
-          {icon('heart-wings', 'zs-emblem dama')}
+          <i className="zs-seal-drop zf-on-card">
+            <WaxSeal size={120} />
+          </i>
+          <i className="zs-shock fund" />
+          <i className="zs-shock fund d2" />
+          <i className="zs-shock fund d3" />
+          {many(24, (i) => (
+            <i key={i} className={`zs-fund-flake zf-at c${i % 3}`} style={{ ['--a' as string]: `${i * 15}deg`, animationDelay: `${1.05 + (i % 4) * 0.04}s` } as CSSProperties} />
+          ))}
+          {many(18, (i) => <i key={'g' + i} className="zf-coin" style={{ left: pct(i, 41, 4), animationDelay: `${1.3 + (i % 6) * 0.12}s`, ['--d' as string]: `${1.3 + (i % 4) * 0.25}s` } as CSSProperties} />)}
+          <i className="zf-glint" />
+          <i className="zs-beta-stamp">EDIÇÃO BETA</i>
+          <b className="zf-title">SELADO!</b>
         </>
       );
       break;
-    case 'fundador':
-      back = <i className="zs-spot fundador" />;
+    case 'fundador-m':
+      back = (
+        <>
+          <i className="zs-spot fundador" />
+          <i className="zs-rays fund m" />
+        </>
+      );
+      // pedido 176: faixas e lacre sempre POR CIMA da carta (qualquer regra e número de cartas)
       front = (
         <>
-          <i className="zs-seal-drop" />
-          <i className="zs-shock fund" />
-          <i className="zs-shock fund d2" />
-          {many(18, (i) => (
-            <i key={i} className={`zs-fund-flake c${i % 3}`} style={{ ['--a' as string]: `${i * 20}deg`, animationDelay: `${0.55 + (i % 4) * 0.04}s` } as CSSProperties} />
+          <i className={`zf-ribbon h s-${fx.suit ?? 'o'}`} />
+          <i className={`zf-ribbon v s-${fx.suit ?? 'o'}`} />
+          <i className="zf-lacre">
+            <WaxSeal size={90} />
+          </i>
+          <i className="zs-shock fund m" />
+          {many(12, (i) => (
+            <i key={i} className={`zs-fund-flake zf-at m c${i % 3}`} style={{ ['--a' as string]: `${i * 30}deg`, animationDelay: `${0.62 + (i % 3) * 0.04}s` } as CSSProperties} />
           ))}
-          <i className="zs-beta-stamp">EDIÇÃO BETA</i>
+        </>
+      );
+      break;
+    case 'dama':
+      back = (
+        <>
+          <i className="zd-night" />
+          <div className="zd-beams">{many(10, (i) => <i key={i} style={{ ['--a' as string]: `${i * 36}deg` } as CSSProperties} />)}</div>
+          <i className="zd-bigheart" />
+          <i className="zd-oval" />
+        </>
+      );
+      front = (
+        <>
+          {['l', 'r', 't'].map((k) => (
+            <i key={k} className={`zd-arrow-wrap ${k}`}>
+              <CupidArrow />
+            </i>
+          ))}
+          <i className="zs-shock dama" />
+          <i className="zs-shock dama d2" />
+          <div className="zd-gems">{many(12, (i) => <i key={i} className="zd-gem" style={{ ['--a' as string]: `${i * 30}deg` } as CSSProperties} />)}</div>
+          {icon('tiara', 'zd-crown')}
+          {many(10, (i) => <b key={'b' + i} className="zs-heart-burst zd-at" style={{ ['--a' as string]: `${i * 36}deg`, animationDelay: `${0.5 + (i % 3) * 0.05}s` } as CSSProperties}>♥</b>)}
+          {many(28, (i) => (
+            <b key={i} className={`zs-heart h${i % 3}`} style={{ left: pct(i, 37, 3), animationDelay: `${0.9 + (i % 8) * 0.12}s`, ['--s' as string]: `${0.7 + (i % 4) * 0.25}` } as CSSProperties}>
+              ♥
+            </b>
+          ))}
+          {many(3, (k) => (
+            <div key={'f' + k} className="zd-fw" style={{ left: `${20 + k * 30}%`, top: `${18 + (k % 2) * 10}%`, ['--d' as string]: `${1.5 + k * 0.25}s` } as CSSProperties}>
+              {many(10, (i) => <b key={i} style={{ ['--a' as string]: `${i * 36}deg` } as CSSProperties} />)}
+            </div>
+          ))}
+        </>
+      );
+      break;
+    case 'dama-m':
+      back = (
+        <>
+          <i className="zs-spot dama" />
+          <i className="zd-heart-m" />
+        </>
+      );
+      front = (
+        <>
+          <i className={`zd-arrow-wrap m ${fx.suit === 'e' ? 'r' : fx.suit === 'c' ? 't' : 'l'}`}>
+            <CupidArrow />
+          </i>
+          <i className="zs-shock dama m" />
+          {many(10, (i) => <b key={'b' + i} className="zs-heart-burst zd-at" style={{ ['--a' as string]: `${i * 36}deg`, animationDelay: `${0.42 + (i % 3) * 0.05}s` } as CSSProperties}>♥</b>)}
+          {many(14, (i) => <i key={i} className="zd-petal" style={{ ['--a' as string]: `${i * 26}deg`, animationDelay: `${0.45 + (i % 4) * 0.06}s` } as CSSProperties} />)}
+          {icon('tiara', 'zd-crown m')}
         </>
       );
       break;

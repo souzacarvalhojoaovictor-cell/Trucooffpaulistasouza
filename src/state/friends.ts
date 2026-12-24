@@ -5,10 +5,11 @@
  */
 import { ACHIEVEMENTS } from './achievements';
 import { ghostStyle, type GhostStyle } from './ghost';
-import { collectionProgress, itemById, isSecret, ALL_ITEMS, isOwned, isMythic } from './catalog';
+import { collectionProgress, isSecret, ALL_ITEMS, isOwned, isMythic } from './catalog';
 import { isLegend, totalStars } from './journey';
 import { rankedState, rankLabel, divisionOf } from './ranked';
 import type { SaveData } from './store';
+import { exclusivesOf } from './damaShared';
 import { MYTHICS, mythicUnlocked } from './mythic';
 
 /** 'on' = amigo; 'off' = removido (texto, para a junção da nuvem não ressuscitar). */
@@ -21,6 +22,8 @@ export interface PublicSummary {
   frame: string;
   nameFx: string;
   title?: string;
+  /** Pedido 206: exclusivos (dev/dama/fund) para o fantasma usar a mesa e o nome de time certos. */
+  exc?: ('dev' | 'dama' | 'fund')[];
   /** Míticos liberados e o mais recente dos últimos 7 dias (aviso no ranking). */
   mythics?: number;
   mythicNews?: { name: string; at: string } | null;
@@ -85,53 +88,6 @@ export function collectionByRarity(owned: string[]): Record<string, { have: numb
   return out;
 }
 
-const DAMA_FALLBACK: Record<string, string> = {
-  frame: 'frame:nenhuma',
-  nameFx: 'name:padrao',
-  title: 'title:nenhum',
-  back: 'back:classico',
-  front: 'front:classica',
-  suits: 'suits:classicos',
-  table: 'table:verde',
-  kit: 'kit:classico',
-  shout: 'shout:classico',
-  board: 'board:madeira',
-  team: 'team:nos',
-};
-
-/**
- * Pedido 73 (regra rígida da Primeira Dama; pedido 82: vale igual para o Fundador): para quem vê de fora (Amigos, ranking, duelo),
- * nada da Primeira Dama aparece; cada peça vira o padrão gratuito. Só some quando a dona
- * não está presente (na mesa/sala online os cosméticos dela chegam pela própria partida).
- */
-export function stripDama(p: PublicSummary): PublicSummary {
-  const d = (id: string | undefined, slot: string) => (id && isSecret(itemById(id)) ? DAMA_FALLBACK[slot] : id);
-  const out: PublicSummary = {
-    ...p,
-    avatar: p.avatar === 'primeira-dama' || p.avatar === 'fundador' ? 'av01' : p.avatar,
-    frame: d(p.frame, 'frame')!,
-    nameFx: d(p.nameFx, 'nameFx')!,
-    title: d(p.title, 'title'),
-    kit: d(p.kit, 'kit'),
-    back: d(p.back, 'back'),
-    team: d(p.team, 'team'),
-  };
-  if (p.showcase) {
-    const sc = p.showcase;
-    out.showcase = {
-      ...sc,
-      table: d(sc.table, 'table')!,
-      back: d(sc.back, 'back')!,
-      shout: d(sc.shout, 'shout')!,
-      board: d(sc.board, 'board')!,
-      suits: d(sc.suits, 'suits')!,
-      team: d(sc.team, 'team')!,
-      front: d(sc.front, 'front')!,
-    };
-  }
-  return out;
-}
-
 export const friendNames = (s: SaveData) => Object.entries(s.friends ?? {}).filter(([, v]) => v === 'on').map(([k]) => k);
 
 export function addFriend(s: SaveData, username: string): SaveData {
@@ -154,6 +110,7 @@ export function summarize(username: string, sv: SaveData, today: string): Public
     frame: sv.equipped?.frame ?? 'frame:nenhuma',
     nameFx: sv.equipped?.nameFx ?? 'name:padrao',
     title: sv.equipped?.title ?? 'title:nenhum',
+    exc: exclusivesOf(sv.owned ?? []),
     mythics: MYTHICS.filter((m) => mythicUnlocked(sv, m)).length,
     mythicNews: mythicNews(sv, today),
     games,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { defaultSave, type SaveData } from '../src/state/store';
-import { collectionByRarity, stripDama, summarize } from '../src/state/friends';
+import { collectionByRarity, summarize } from '../src/state/friends';
 import { DAMA_ITEMS } from '../src/state/catalog';
 import { lookGlowClass, mythicGlowClass } from '../src/ui/mythicShowcase';
 import { shareCardData } from '../src/ui/shareVictory';
@@ -16,11 +16,9 @@ const nicole = (): SaveData => {
 };
 
 describe('vitrine (v1.27) e Primeira Dama', () => {
-  it('perfil visto por outros não leva nenhuma peça da Primeira Dama', () => {
-    const p = stripDama(summarize('Nicole', nicole(), '2026-12-01'));
-    const txt = JSON.stringify(p);
-    for (const it of DAMA_ITEMS) expect(txt).not.toContain(it.id);
-    expect(txt).not.toContain('primeira-dama');
+  it('pedido 110: perfil visto por outros mostra o que ela equipou (exclusivos inclusive)', () => {
+    const p = summarize('Nicole', nicole(), '2026-12-01');
+    expect(JSON.stringify(p)).toContain('primeira-dama');
   });
 
   it('coleção por raridade não conta Primeira Dama (ninguém fica "incompleto" por ela)', () => {

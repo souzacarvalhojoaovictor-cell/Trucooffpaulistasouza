@@ -46,7 +46,7 @@ export interface Variant {
   noSignals?: boolean;
   /** SEM_TRUCO */
   noTruco?: boolean;
-  /** TRUCO_DOBRADO: [1, 6, 12]. Padrão [1, 3, 6, 9, 12]. */
+  /** TRUCO_DOBRADO: [1, 6, 12, 18, 24]. Padrão [1, 3, 6, 9, 12]. */
   trucoLadder?: number[];
   /** MAO_DE_FERRO_SEMPRE */
   ferroAlways?: boolean;
@@ -226,6 +226,8 @@ export interface PlayerView {
   variant: Variant;
   /** Placar absoluto: [time 0, time 1]. */
   scores: [number, number];
+  /** Pedido 84: placar real sem teto (lavada: 22 x 0). Opcional para visões antigas do online. */
+  realScores?: [number, number];
   handNo: number;
   dealer: Seat;
   vira: Card;
@@ -240,6 +242,8 @@ export interface PlayerView {
   mao11Team: TeamId | null;
   mao11Decider: Seat | null;
   ferro: boolean;
+  /** Fim de uma mão às cegas: as cartas que sobraram na mão deste jogador, na ordem de `hand` (pedido 182). */
+  ferroMine?: Card[];
   /** Cartas dos parceiros (somente na mão de 11 para o time que está com 11). */
   partnerHands: { seat: Seat; cards: Card[] }[];
   /** Sinais do próprio time (inclui os seus) na mão atual. */
@@ -286,6 +290,12 @@ export function teamOf(seat: Seat): TeamId {
 export function nextValue(v: number, ladder: number[] = DEFAULT_LADDER): number | null {
   const i = ladder.indexOf(v);
   return i >= 0 && i < ladder.length - 1 ? ladder[i + 1] : null;
+}
+
+/** Degrau do pedido na escada padrão (3/6/9/12), para escolher animação/som: no dobrado, o TRUCO (6) é degrau 3. */
+export function stepValue(v: number, ladder: number[] = DEFAULT_LADDER): number {
+  const i = ladder.indexOf(v);
+  return i >= 1 ? DEFAULT_LADDER[Math.min(i, DEFAULT_LADDER.length - 1)] : v;
 }
 
 /** Nome do pedido. No truco dobrado: TRUCO vale 6 e SEIS vale 12. */

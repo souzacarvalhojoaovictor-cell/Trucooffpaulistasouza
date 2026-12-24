@@ -43,7 +43,7 @@ export class RemoteEngine {
   }
   signalsLeft(seat: Seat): number {
     if (this.view.variant?.noSignals) return 0;
-    return 3 - this.view.signals.filter((s) => s.seat === seat && s.handNo === this.view.handNo).length;
+    return (this.view.variant?.handSize ?? 3) - this.view.signals.filter((s) => s.seat === seat && s.handNo === this.view.handNo).length;
   }
   // escrita: quem joga é o dono da sala
   startNextHand(): void {}

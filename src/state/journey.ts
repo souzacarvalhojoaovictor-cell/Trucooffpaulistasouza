@@ -3,7 +3,8 @@
  * Para criar fases novas basta editar o arquivo de fases: os modificadores
  * viram configuração do motor (Variant) e da partida (pontos, placar, tempo).
  */
-import type { Level } from '../bots/ai';
+import { noteAcq } from './acq';
+import type { BotStyle, Level } from '../bots/ai';
 import type { Rank } from '../engine/cards';
 import type { Variant } from '../engine/types';
 import data from '../data/journey/levels.json';
@@ -79,6 +80,8 @@ export interface JourneyLevel {
   boss?: string;
   /** Nível do time do chefão (um degrau acima do mundo). */
   bossLevel?: Level;
+  /** Pedido 139: bots no modo agressivo (Mundo 5). */
+  aggressive?: boolean;
   intro?: string;
 }
 
@@ -94,6 +97,9 @@ export interface BossDef {
   taunt?: string;
   /** Entrada épica (chefão final). */
   epic?: boolean;
+  /** Pedido 139: mania do chefão (ajuste de truco/blefe/aceite) e a descrição dela. */
+  style?: BotStyle;
+  mania?: string;
 }
 
 /** Marco de estrelas no mapa: ao somar as estrelas pedidas, entrega um baú (e às vezes um item exclusivo). */
@@ -159,8 +165,8 @@ export const MODIFIERS: Record<ModifierId, { label: string; short: (m: ModifierR
   PARTIDA_CURTA: { label: 'Partida curta', short: (m) => `Vence quem fizer ${m.points ?? 6} pontos.`, icon: 'timer' },
   PARCEIRO_MUDO: { label: 'Parceiro mudo', short: () => 'Sem sinais nesta fase: confie no seu parceiro.', icon: 'speaker-slash' },
   SEM_TRUCO: { label: 'Sem truco', short: () => 'Ninguém pode pedir truco.', icon: 'hand-palm' },
-  TRUCO_DOBRADO: { label: 'Truco dobrado', short: () => 'Truco vale 6 e seis vale 12. A mão vale no máximo 12.', icon: 'arrows-out' },
-  MAO_DE_FERRO_SEMPRE: { label: 'Mão de ferro', short: () => 'Todas as mãos são jogadas às cegas.', icon: 'eye-slash' },
+  TRUCO_DOBRADO: { label: 'Truco dobrado', short: () => 'Tudo vale o dobro: truco 6, seis 12, nove 18, doze 24.', icon: 'arrows-out' },
+  MAO_DE_FERRO_SEMPRE: { label: 'Mão de ferro', short: () => 'Todas as mãos às cegas: ninguém vê as próprias cartas. Truco liberado normalmente; com 11 pontos vale a mão de 11 (sem truco, vale 3). No fim da mão você vê as cartas que tinha.', icon: 'eye-slash' },
   TEMPO_CURTO: { label: 'Tempo curto', short: (m) => `Só ${m.seconds ?? 8} s por jogada.`, icon: 'hourglass' },
   DUAS_VIRAS: { label: 'Duas viras', short: () => 'Duas viras: 8 manilhas. O grupo da carta mais forte fica acima; dentro do grupo vale o naipe.', icon: 'copy' },
   CARTA_ABERTA: { label: 'Carta aberta', short: () => 'Cada jogador tem 1 carta virada para cima, visível para todos.', icon: 'eye' },
@@ -189,7 +195,7 @@ export function matchRules(l: JourneyLevel): { variant: Variant; targetScore: nu
   if (fixa) variant.fixedManilha = fixa.rank ?? '4';
   if (has(l, 'PARCEIRO_MUDO')) variant.noSignals = true;
   if (has(l, 'SEM_TRUCO')) variant.noTruco = true;
-  if (has(l, 'TRUCO_DOBRADO')) variant.trucoLadder = [1, 6, 12];
+  if (has(l, 'TRUCO_DOBRADO')) variant.trucoLadder = [1, 6, 12, 18, 24];
   if (has(l, 'MAO_DE_FERRO_SEMPRE')) variant.ferroAlways = true;
   if (has(l, 'DUAS_VIRAS')) variant.twoViras = true;
   if (has(l, 'CARTA_ABERTA')) variant.openCard = true;
@@ -261,7 +267,6 @@ const KING_CLASH: [ModifierId, ModifierId][] = [
   ['MAO_DE_FERRO_SEMPRE', 'PRIMEIRA_SURPRESA'],
   ['MAO_DE_FERRO_SEMPRE', 'CARTA_ABERTA'],
   ['MAO_DE_FERRO_SEMPRE', 'MINHA_CARTA_ABERTA'],
-  ['MAO_DE_FERRO_SEMPRE', 'SEM_CORRER'],
 ];
 
 export function kingClash(a: ModifierId, b: ModifierId): boolean {
@@ -473,7 +478,7 @@ export function claimMilestone(save: SaveData, m: MilestoneDef): SaveData {
   if (milestoneState(save, m) !== 'ready') return save;
   const item = m.item && !save.owned.includes(m.item) ? [m.item] : [];
   const s = grantChest(save, m.chest, `Marco de ${m.stars} estrelas`);
-  return record({ ...s, owned: [...s.owned, ...item], journeyChests: [...s.journeyChests, m.stars] }, rid.milestone(m.stars));
+  return record({ ...noteAcq(s, item, 'jornada'), owned: [...s.owned, ...item], journeyChests: [...s.journeyChests, m.stars] }, rid.milestone(m.stars));
 }
 
 export { CHEST_LABEL };

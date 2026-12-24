@@ -33,6 +33,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
         navigateFallback: 'index.html',
+        // pedido 202: o pacote principal passou de 2 MiB; sem isso o jogo deixava de abrir offline
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         cleanupOutdatedCaches: true,
         // telas de abertura do iOS só são lidas na instalação: fora do cache offline
         globIgnores: ['**/splash/**'],

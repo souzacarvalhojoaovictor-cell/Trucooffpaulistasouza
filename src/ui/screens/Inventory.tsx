@@ -1,8 +1,9 @@
 import { eventPhase } from '../../state/event';
-import { CheckCircle, Clock, Funnel, LockSimple, Sparkle, Star, Storefront } from '@phosphor-icons/react';
-import { activeFilters, applyFilter, DEFAULT_FILTER, filterRarities, GROUPS, SORTS, type InvFilter } from '../../state/invFilter';
+import { Eye, Cards, CardsThree, ChatCircleText, CheckCircle, Club, Clock, Crown, FrameCorners, Funnel, LockSimple, Medal, Megaphone, ShieldStar, Sparkle, SquaresFour, Stack, Star, Storefront, TextAa, UserCircle, UsersThree } from '@phosphor-icons/react';
+import type { ReactNode } from 'react';
+import { activeFilters, applyCardFilter, applyFilter, CARD_SORTS, DEFAULT_CARD_FILTER, DEFAULT_FILTER, filterRarities, GROUPS, SORTS, type CardRow, type InvFilter } from '../../state/invFilter';
 import { useEffect, useRef, useState } from 'react';
-import { shopAvailability, collectionProgress, isMythic, ownedSecret, hasFundador, isOwned, itemById, itemsOf, RARITY, THEMES, TITLES, type ItemKind, type Rarity, type ShopItem } from '../../state/catalog';
+import { CARD_SETS, cardSetPieces, shopAvailability, collectionProgress, isMythic, ownedSecret, hasFundador, isOwned, itemById, itemsOf, RARITY, THEMES, TITLES, type ItemKind, type Rarity, type ShopItem } from '../../state/catalog';
 import { MYTHICS, mythicOfItem, mythicProgress, mythicUnlocked, type MythicDef } from '../../state/mythic';
 import { activeSetBonus, equipTheme, isEquipped, themeProgress } from '../../state/themes';
 import { KitIcon } from '../cardArt';
@@ -10,6 +11,7 @@ import type { SaveData } from '../../state/store';
 import { Header } from '../App';
 import { Coins, Modal, RarityTag, TitleBadge } from '../common';
 import { KitBuilder, PreviewTable } from './ItemPreview';
+import { applyEquip } from '../../state/equip';
 import { countdown, ShelfItem } from './Shop';
 
 interface Props {
@@ -22,7 +24,7 @@ interface Props {
 }
 
 export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Props) {
-  const [tab, setTab] = useState<ItemKind | 'colecoes' | 'miticos'>('avatar');
+  const [tab, setTab] = useState<ItemKind | 'colecoes' | 'miticos' | 'cartas'>('avatar');
   const [open, setOpen] = useState<ShopItem | null>(null);
   const [builder, setBuilder] = useState<string | null>(null);
   const eq = save.equipped;
@@ -40,8 +42,10 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
   };
   // míticos que você não tem ficam só na aba Míticos (com o requisito)
   // pedido 70: itens Primeira Dama só aparecem para quem os tem (e não contam na coleção)
-  const allOfKind = tab === 'colecoes' || tab === 'miticos' || tab === 'title' ? [] : [...ownedSecret(save.owned, tab), ...itemsOf(tab).filter((i) => !isMythic(i) || has(i))];
-  const grid = tab !== 'colecoes' && tab !== 'miticos' && tab !== 'title';
+  const allOfKind = tab === 'colecoes' || tab === 'miticos' || tab === 'title' || tab === 'cartas' ? [] : [...ownedSecret(save.owned, tab), ...itemsOf(tab).filter((i) => !isMythic(i) || has(i))];
+  // pedido 86: exclusivos (Fundador/Primeira Dama) aparecem à parte no contador, e só para quem os tem
+  const secretN = tab === 'colecoes' || tab === 'miticos' || tab === 'title' || tab === 'cartas' ? 0 : ownedSecret(save.owned, tab).length;
+  const grid = tab !== 'colecoes' && tab !== 'miticos' && tab !== 'title' && tab !== 'cartas';
   const items = applyFilter(allOfKind, filter, has);
   const nActive = activeFilters(filter);
   const prog = collectionProgress(save.owned);
@@ -73,16 +77,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
   usePauseOffscreen(rootRef);
 
   const equip = (it: ShopItem, side?: 'us' | 'them') => {
-    update((s) => {
-      const e = { ...s.equipped };
-      if (it.kind === 'avatar') return { ...s, profile: s.profile ? { ...s.profile, avatar: it.avatar! } : s.profile };
-      if (it.kind === 'name') e.nameFx = it.id;
-      else if (it.kind === 'team') {
-        if (side === 'them') e.teamThem = it.id;
-        else e.teamUs = it.id;
-      } else if (it.kind !== 'phrases') (e as unknown as Record<string, string>)[it.kind] = it.id;
-      return { ...s, equipped: e };
-    });
+    update((s) => applyEquip(s, it, side));
     flash(`Equipado: ${it.name}`);
     setOpen(null);
   };
@@ -102,23 +97,37 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
           <i style={{ width: pct(prog.have, prog.total) }} />
         </div>
       </div>
-      <div className="cat-chips" role="tablist">
-        <button role="tab" aria-selected={tab === 'miticos'} className={`chip myth-chip ${tab === 'miticos' ? 'on' : ''}`} onClick={() => setTab('miticos')}>
-          Míticos <small className="tabnum">{MYTHICS.filter((m) => mythicUnlocked(save, m)).length}/{MYTHICS.length}</small>
-        </button>
-        <button role="tab" aria-selected={tab === 'colecoes'} className={`chip theme-chip ${tab === 'colecoes' ? 'on' : ''}`} onClick={() => setTab('colecoes')}>
-          Coleções <small className="tabnum">{THEMES.length}</small>
-        </button>
-        {prog.byKind.map((c) => (
-          <button key={c.kind} role="tab" aria-selected={tab === c.kind} className={`chip ${tab === c.kind ? 'on' : ''} ${c.have === c.total ? 'done' : ''}`} onClick={() => setTab(c.kind)}>
-            {c.label} <small className="tabnum">{c.have}/{c.total}</small>
-          </button>
-        ))}
-        <button role="tab" aria-selected={tab === 'title'} className={`chip ${tab === 'title' ? 'on' : ''}`} onClick={() => setTab('title')}>
-          Títulos <small className="tabnum">{TITLES.filter((t) => has(t)).length}/{TITLES.length}</small>
-        </button>
-      </div>
+      {/* pedido 132/137: grade de categorias sempre visível no topo (2 linhas) */}
+      {(() => {
+        const cats: { id: typeof tab; label: string; count: string; done?: boolean; myth?: boolean }[] = [
+          { id: 'miticos', label: 'Míticos', count: `${MYTHICS.filter((m) => mythicUnlocked(save, m)).length}/${MYTHICS.length}`, myth: true },
+          { id: 'colecoes', label: 'Coleções', count: `${THEMES.length}` },
+          ...prog.byKind.flatMap((c) => {
+            // pedido 188: Frentes e Naipes viram um botão só, "Cartas" (contador soma os dois)
+            if (c.kind === 'suits') return [];
+            if (c.kind === 'front') {
+              const su = prog.byKind.find((k) => k.kind === 'suits') ?? { have: 0, total: 0 };
+              const h = c.have + su.have, t = c.total + su.total;
+              return [{ id: 'cartas' as typeof tab, label: 'Cartas', count: `${h}/${t}`, done: h === t }];
+            }
+            return [{ id: c.kind as typeof tab, label: CAT_SHORT[c.kind] ?? c.label, count: `${c.have}/${c.total}`, done: c.have === c.total }];
+          }),
+          { id: 'title', label: 'Títulos', count: `${TITLES.filter((t) => has(t)).length}/${TITLES.length}` },
+        ];
+        const grid = () => (
+          <div className="cat-grid" role="tablist">
+            {cats.map((c) => (
+              <button key={c.id} role="tab" aria-selected={tab === c.id} className={`cat-cell ${tab === c.id ? 'on' : ''} ${c.done ? 'done' : ''} ${c.myth ? 'myth' : ''}`} onClick={() => setTab(c.id)}>
+                {CAT_ICON[c.id] ?? <SquaresFour size={20} weight="duotone" />}
+                <span className="cc-label">{c.label}</span>
+              </button>
+            ))}
+          </div>
+        );
+        return grid();
+      })()}
       {tab === 'miticos' && <MythicTab save={save} onOpen={setOpen} />}
+      {tab === 'cartas' && <CardsTable save={save} isEq={isEq} onOpen={setOpen} onEquip={equip} prog={prog} />}
       {tab === 'title' && (
         <div className="title-list">
           <p className="small muted center">O título aparece embaixo do seu nome na mesa, no perfil e para os amigos.</p>
@@ -193,15 +202,19 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
           })}
         </div>
       )}
-      {grid && <div className="coll-line small">
-        <span>
-          {cur.label} {cur.have}/{cur.total}
-        </span>
-        <div className="coll-bar thin">
-          <i style={{ width: pct(cur.have, cur.total) }} />
+      {/* pedido 137: cabeçalho da categoria aberta (ícone, nome em fonte de título, contagem destacada e barra caprichada) */}
+      {grid && <div className="cat-head">
+        <span className="ch-icon">{CAT_ICON[tab]}</span>
+        <div className="ch-main">
+          <div className="ch-top">
+            <h3 className="ch-name">{CAT_SHORT[tab] ?? cur.label}</h3>
+            <b className="ch-count tabnum">{cur.have}<small>/{cur.total}</small></b>
+            {secretN > 0 && <small className="ch-excl">+{secretN} exclusivo{secretN > 1 ? 's' : ''}</small>}
+          </div>
+          <div className="ch-bar"><i style={{ width: pct(cur.have, cur.total) }} /></div>
         </div>
-        <button className={`btn small filter-btn ${nActive ? 'on' : ''}`} onClick={() => setFiltersOpen(true)}>
-          <Funnel size={16} weight={nActive ? 'fill' : 'bold'} /> Filtros{nActive ? <span className="filter-count">{nActive}</span> : null}
+        <button className={`btn small filter-btn ${nActive ? 'on' : ''}`} onClick={() => setFiltersOpen(true)} aria-label="Filtros">
+          <Funnel size={18} weight={nActive ? 'fill' : 'bold'} />{nActive ? <span className="filter-count">{nActive}</span> : null}
         </button>
       </div>}
       {grid && nActive > 0 && (
@@ -214,6 +227,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
       )}
       {grid && items.length === 0 && <p className="muted center">Nenhum item com esses filtros.</p>}
       {filtersOpen && <FilterSheet value={filter} hasDama={ownedSecret(save.owned).some((i) => i.rarity === 'dama')} hasFundador={hasFundador(save.owned)} onChange={setF} onClose={() => setFiltersOpen(false)} />}
+      {tab === 'kit' && nActive === 0 && <CardSets save={save} onOpen={setOpen} />}
       <div className="shelf grid">
         {items.map((it) => {
           if (!has(it))
@@ -249,6 +263,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
             <RarityTag rarity={open.rarity} />
           </div>
           <PreviewTable it={open} save={save} />
+          {!has(open) && <p className="li-locked"><LockSimple size={14} weight="bold" /> Bloqueado</p>}
           {!has(open) && (isMythic(open) || open.kind === 'title') ? <MythicLocked it={open} save={save} /> : !has(open) && open.event ? <EventLocked it={open} /> : !has(open) && open.journey ? <JourneyLocked it={open} onGo={() => onJourney(open.journey!.level)} /> : !has(open) && <LockedInfo it={open} save={save} onShop={() => onShop(open.id)} onWish={() => {
             const on = save.wishlist.includes(open.id);
             update((s) => ({ ...s, wishlist: on ? s.wishlist.filter((x) => x !== open.id) : [...s.wishlist, open.id] }));
@@ -303,6 +318,48 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
     </div>
   );
 }
+
+/** Pedido 132: nome curto e ícone de cada categoria na grade da Coleção. */
+const CAT_SHORT: Partial<Record<string, string>> = { kit: 'Manilhas', shout: 'Gritos', board: 'Placar' };
+/** Ícones próprios: placar ("0 x 0" numa plaquinha) e mesa vista de cima (feltro com moldura). */
+function BoardIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <rect x="2" y="6" width="20" height="12" rx="2.5" fill="currentColor" fillOpacity="0.15" />
+      <text x="12" y="15.2" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="currentColor" stroke="none" fontFamily="system-ui, sans-serif">0x0</text>
+      <path d="M8 6 L9.5 3.5 H14.5 L16 6" strokeLinejoin="round" />
+    </svg>
+  );
+}
+function TableIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <rect x="2.5" y="4.5" width="19" height="15" rx="5" />
+      <rect x="5.5" y="7.5" width="13" height="9" rx="3" fill="currentColor" fillOpacity="0.28" strokeWidth="1.1" />
+      <rect x="10" y="9.6" width="4" height="4.8" rx="0.8" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+const ic = (el: ReactNode) => el;
+const CAT_ICON: Record<string, ReactNode> = {
+  miticos: ic(<Crown size={20} weight="duotone" />),
+  colecoes: ic(<Stack size={20} weight="duotone" />),
+  avatar: ic(<UserCircle size={20} weight="duotone" />),
+  frame: ic(<FrameCorners size={20} weight="duotone" />),
+  name: ic(<TextAa size={20} weight="duotone" />),
+  back: ic(<Cards size={20} weight="duotone" />),
+  front: ic(<CardsThree size={20} weight="duotone" />),
+  cartas: ic(<CardsThree size={20} weight="duotone" />),
+  suits: ic(<Club size={20} weight="duotone" />),
+  table: ic(<TableIcon />),
+  team: ic(<UsersThree size={20} weight="duotone" />),
+  phrases: ic(<ChatCircleText size={20} weight="duotone" />),
+  kit: ic(<ShieldStar size={20} weight="duotone" />),
+  shout: ic(<Megaphone size={20} weight="duotone" />),
+  board: ic(<BoardIcon />),
+  signal: ic(<Eye size={20} weight="duotone" />),
+  title: ic(<Medal size={20} weight="duotone" />),
+};
 
 /** Aba Míticos (pedido 55): todas as recompensas míticas, com requisito e barra de progresso. */
 function MythicTab({ save, onOpen }: { save: SaveData; onOpen: (it: ShopItem) => void }) {
@@ -403,7 +460,7 @@ function loadFilter(): InvFilter {
 }
 
 /** Painel de filtros: Raridade (quais aparecem), Ordenar e Grupo. */
-function FilterSheet({ value, hasDama, hasFundador, onChange, onClose }: { value: InvFilter; hasDama: boolean; hasFundador: boolean; onChange: (f: InvFilter) => void; onClose: () => void }) {
+function FilterSheet({ value, hasDama, hasFundador, onChange, onClose, sorts = SORTS, noGroup, reset = DEFAULT_FILTER, rarityHint = 'Escolha quais raridades aparecem.' }: { value: InvFilter; hasDama: boolean; hasFundador: boolean; onChange: (f: InvFilter) => void; onClose: () => void; sorts?: typeof SORTS; noGroup?: boolean; reset?: InvFilter; rarityHint?: string }) {
   const [sec, setSec] = useState<'raridade' | 'ordenar' | 'grupo'>('raridade');
   // Mítico sempre; Primeira Dama só para quem tem algum item dela (pedido 77)
   const opts = filterRarities(hasDama, hasFundador);
@@ -423,7 +480,7 @@ function FilterSheet({ value, hasDama, hasFundador, onChange, onClose }: { value
             ['ordenar', 'Ordenar'],
             ['grupo', 'Grupo'],
           ] as const
-        ).map(([id, label]) => (
+        ).filter(([id]) => !(noGroup && id === 'grupo')).map(([id, label]) => (
           <button key={id} role="tab" aria-selected={sec === id} className={`btn ${sec === id ? 'gold' : ''}`} onClick={() => setSec(id)}>
             {label}
           </button>
@@ -431,7 +488,7 @@ function FilterSheet({ value, hasDama, hasFundador, onChange, onClose }: { value
       </div>
       {sec === 'raridade' && (
         <div className="filter-opts">
-          <p className="small muted">Escolha quais raridades aparecem.</p>
+          <p className="small muted">{rarityHint}</p>
           {opts.map((r) => {
             const on = all || value.rarities.includes(r);
             return (
@@ -447,7 +504,7 @@ function FilterSheet({ value, hasDama, hasFundador, onChange, onClose }: { value
       )}
       {sec === 'ordenar' && (
         <div className="filter-opts">
-          {SORTS.map((o) => (
+          {sorts.map((o) => (
             <button key={o.id} className={`filter-opt radio ${value.sort === o.id ? 'on' : ''}`} onClick={() => onChange({ ...value, sort: o.id })} aria-pressed={value.sort === o.id}>
               <i className="fo-check">{value.sort === o.id ? '●' : ''}</i> {o.label}
             </button>
@@ -464,7 +521,7 @@ function FilterSheet({ value, hasDama, hasFundador, onChange, onClose }: { value
         </div>
       )}
       <div className="modal-actions">
-        <button className="btn" onClick={() => onChange(DEFAULT_FILTER)}>
+        <button className="btn" onClick={() => onChange(reset)}>
           Limpar
         </button>
         <button className="btn primary" onClick={onClose}>
@@ -576,4 +633,167 @@ function usePauseOffscreen(root: { current: HTMLElement | null }) {
       io.current!.observe(c);
     });
   });
+}
+
+/** Pedido 186: o tema como conjunto — frente, naipe e manilha juntos, com o que você tem e o que falta. */
+function CardSets({ save, onOpen }: { save: SaveData; onOpen: (it: ShopItem) => void }) {
+  const LABEL: Record<string, string> = { front: 'Frente', suits: 'Naipe', kit: 'Manilha' };
+  const sets = CARD_SETS.map((s) => ({ s, pieces: cardSetPieces(s, save.owned) })).filter((x) => x.pieces.length >= 2);
+  return (
+    <section className="card-sets">
+      <h3 className="cs-title">Conjuntos de cartas</h3>
+      <div className="cs-list">
+        {sets.map(({ s, pieces }) => {
+          const have = pieces.filter((p) => p.own).length;
+          const done = have === pieces.length;
+          return (
+            <div key={s.id} className={`cs-set ${done ? 'done' : ''}`}>
+              <div className="cs-head">
+                <b>{s.name}</b>
+                <span className="cs-count">{done ? '✓ completo' : `${have}/${pieces.length}`}</span>
+              </div>
+              <div className="cs-pieces">
+                {pieces.map(({ item, own }) => (
+                  <div key={item.id} className={`cs-piece ${own ? 'own' : 'missing'}`}>
+                    <span className="cs-kind">{LABEL[item.kind] ?? item.kind}</span>
+                    <ShelfItem
+                      it={item}
+                      save={save}
+                      locked={!own}
+                      onOpen={() => onOpen(item)}
+                      footer={own ? <span className="small cs-own">✓ Tenho</span> : <span className="small muted"><LockSimple size={12} weight="bold" /> Falta</span>}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+const CARD_FILTER_KEY = 'truco:inv-cartas-filtro';
+
+/** Pedido 188: aba "Cartas" — tabela Frente | Naipe, uma linha por tema; cada coluna equipa separado. */
+function CardsTable({ save, isEq, onOpen, onEquip, prog }: { save: SaveData; isEq: (it: ShopItem) => boolean; onOpen: (it: ShopItem) => void; onEquip: (it: ShopItem) => void; prog: ReturnType<typeof collectionProgress> }) {
+  const has = (it: ShopItem) => isOwned(save.owned, it.id);
+  // mesma regra das outras abas: míticos só se tiver; exclusivos (Fundador/Primeira Dama) só se tiver
+  const visible = (kind: ItemKind) => [...ownedSecret(save.owned, kind), ...itemsOf(kind).filter((i) => !isMythic(i) || has(i))];
+  const fronts = visible('front');
+  const suits = visible('suits');
+  const byId = new Map([...fronts, ...suits].map((i) => [i.id, i]));
+  const used = new Set<string>();
+  const all: CardRow[] = [];
+  const rows = all;
+  for (const cs of CARD_SETS) {
+    const f = byId.get(cs.front), n = byId.get(cs.suits);
+    if (!f && !n) continue;
+    rows.push({ name: cs.name, front: f, suits: n });
+    used.add(cs.front).add(cs.suits);
+  }
+  for (const f of fronts) if (!used.has(f.id)) rows.push({ name: f.name, front: f });
+  for (const n of suits) if (!used.has(n.id)) rows.push({ name: n.name, suits: n });
+  // pedido 191: filtro e ordem próprios da aba (raridade por linha, ordem por peça mais rara)
+  const [cf, setCf] = useState<InvFilter>(() => {
+    try {
+      return { ...DEFAULT_CARD_FILTER, ...JSON.parse(sessionStorage.getItem(CARD_FILTER_KEY) ?? '{}') };
+    } catch {
+      return DEFAULT_CARD_FILTER;
+    }
+  });
+  const [sheet, setSheet] = useState(false);
+  const setF = (f: InvFilter) => {
+    setCf(f);
+    try {
+      sessionStorage.setItem(CARD_FILTER_KEY, JSON.stringify(f));
+    } catch {
+      /* sem armazenamento */
+    }
+  };
+  const shown = applyCardFilter(all, cf, has);
+  const nOn = Number(cf.rarities.length > 0) + Number(cf.sort !== 'tema');
+  const sortLabel = CARD_SORTS.find((o) => o.id === cf.sort)?.label ?? '';
+  const fr = prog.byKind.find((k) => k.kind === 'front') ?? { have: 0, total: 0 };
+  const su = prog.byKind.find((k) => k.kind === 'suits') ?? { have: 0, total: 0 };
+  // pedido 190: quando o cabeçalho gruda no topo, vira um bloco sólido que cobre tudo acima dele
+  const headRef = useRef<HTMLDivElement>(null);
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    const h = headRef.current;
+    const sc = h?.closest('.screen');
+    if (!h || !sc) return;
+    const check = () => {
+      // o sticky conta a partir do conteúdo da tela (depois do padding-top)
+      const top = (parseFloat(getComputedStyle(h).top) || 0) + (parseFloat(getComputedStyle(sc).paddingTop) || 0);
+      setStuck(h.getBoundingClientRect().top - sc.getBoundingClientRect().top <= top + 0.5 && sc.scrollTop > 0);
+    };
+    check();
+    sc.addEventListener('scroll', check, { passive: true });
+    return () => sc.removeEventListener('scroll', check);
+  }, []);
+  const cell = (it?: ShopItem) => {
+    if (!it) return <div className="ct-cell empty" aria-hidden />;
+    const own = has(it);
+    const eq = own && isEq(it);
+    return (
+      <div className={`ct-cell ${own ? '' : 'locked'} ${eq ? 'eq' : ''}`}>
+        <ShelfItem
+          it={it}
+          save={save}
+          locked={!own}
+          equipped={eq}
+          wish={!own && save.wishlist.includes(it.id)}
+          onOpen={() => (own && !eq ? onEquip(it) : onOpen(it))}
+          footer={eq ? <span className="small ct-on">✓ Equipado</span> : own ? <span className="small muted">Tocar para usar</span> : <span className="small muted"><LockSimple size={12} weight="bold" /> Não tem</span>}
+        />
+      </div>
+    );
+  };
+  return (
+    <section className="cards-table">
+      <div className="ct-tools">
+        <p className="ct-active small">
+          {cf.rarities.length ? <>Raridade: <b>{cf.rarities.map((r) => RARITY[r].label).join(', ')}</b> · </> : <>Todas as raridades · </>}
+          Ordem: <b>{sortLabel.replace(' (padrão)', '')}</b>
+          {nOn > 0 && (
+            <>
+              {' '}· <button className="btn link" onClick={() => setF(DEFAULT_CARD_FILTER)}>Limpar</button>
+            </>
+          )}
+        </p>
+        <button className={`btn small filter-btn ${nOn ? 'on' : ''}`} onClick={() => setSheet(true)} aria-label="Filtros">
+          <Funnel size={18} weight={nOn ? 'fill' : 'bold'} />{nOn ? <span className="filter-count">{nOn}</span> : null}
+        </button>
+      </div>
+      {sheet && (
+        <FilterSheet
+          value={cf}
+          hasDama={ownedSecret(save.owned).some((i) => i.rarity === 'dama')}
+          hasFundador={hasFundador(save.owned)}
+          onChange={setF}
+          onClose={() => setSheet(false)}
+          sorts={CARD_SORTS}
+          noGroup
+          reset={DEFAULT_CARD_FILTER}
+          rarityHint="Mostra os conjuntos com ao menos uma peça das raridades marcadas."
+        />
+      )}
+      <div ref={headRef} className={`ct-head ${stuck ? 'stuck' : ''}`}>
+        <span>Frente <b className="tabnum">{fr.have}/{fr.total}</b></span>
+        <span>Naipe <b className="tabnum">{su.have}/{su.total}</b></span>
+      </div>
+      {shown.length === 0 && <p className="muted center">Nenhum conjunto com esses filtros.</p>}
+      {shown.map((r) => (
+        <div key={(r.front?.id ?? '') + (r.suits?.id ?? '')} className="ct-row">
+          <div className="ct-name">{r.name}</div>
+          <div className="ct-cells">
+            {cell(r.front)}
+            {cell(r.suits)}
+          </div>
+        </div>
+      ))}
+    </section>
+  );
 }

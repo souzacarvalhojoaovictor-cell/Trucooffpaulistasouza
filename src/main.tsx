@@ -8,8 +8,22 @@ import './ui/mythic-lenda.css';
 import './ui/shouts.css';
 import './ui/boards.css';
 import './ui/dama.css';
+import './ui/dama25.css';
 import './ui/fundador.css';
 import './ui/v127.css';
+import './ui/art201.css';
+import './ui/fonts130.css';
+import './ui/safearea132.css';
+import './ui/radius132.css';
+import './ui/decor135.css';
+import { installViewportFix } from './ui/viewportFix';
+
+installViewportFix();
+
+// pedido 110: a caligrafia do nome do Fundador já carrega no início (com "swap" o nome não fica invisível nem troca de largura no meio da partida)
+if (typeof document !== 'undefined' && document.fonts) void Promise.all(['400 16px "Fundador Script"', '400 16px "Dama Script"'].map((f) => document.fonts.load(f))).catch(() => undefined);
+// pedido 111.3: contorno das letras do nome do Fundador pronto antes de a plaquinha aparecer
+void import('./ui/inkWrite').then((m) => m.preloadInkFont());
 
 createRoot(document.getElementById('root')!).render(<App />);
 

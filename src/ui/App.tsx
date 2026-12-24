@@ -1,4 +1,4 @@
-import { teamName } from '../state/catalog';
+import { DAMA_ITEMS, teamName, type ShopItem } from '../state/catalog';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { sound } from '../audio/sound';
 import type { Level } from '../bots/ai';
@@ -23,7 +23,6 @@ import {
   Backpack,
   Cards,
   UsersThree,
-  Gift,
   Globe,
   ShoppingBagOpen,
   Trophy,
@@ -41,13 +40,14 @@ import { shareCardData, shareVictory } from './shareVictory';
 import { FloatingDecor, Logo } from './design';
 import { StyleGuide } from './screens/StyleGuide';
 import { requestPersistentStorage, saveRepository } from '../state/repository';
-import { fetchSummary, getSession, listGifts, mergeSaves, saveDuelResult, sync as cloudSync } from '../state/cloud';
+import { fetchSummary, getSession, listGifts, mergeSaves, publishMine, saveDuelResult, sync as cloudSync } from '../state/cloud';
 import { type Gift as Present } from '../state/presents';
-import { claimPresent, pendingPresents, type PendingPresent } from '../state/founders';
-import { GiftList, GiftReveal, GiftStrip, type Reveal } from './screens/GiftBar';
+import { claimPresent, deleteInbox, founderItems, inboxPresents, pendingPresents, replayPresents, type PendingPresent, type ReplayPresent } from '../state/founders';
+import { GiftList, GiftReveal, type Reveal } from './screens/GiftBar';
 import { FundadorSheet } from './screens/FundadorSheet';
-import { equipAll } from './screens/DamaGift';
+import { DamaGift, damaNote, equipAll } from './screens/DamaGift';
 import { AccountPanel } from './screens/Account';
+import { RecoveryWatcher } from './screens/Recovery';
 import { Credits } from './screens/Credits';
 import { EndScreen } from './screens/EndScreen';
 import { Onboarding } from './screens/Onboarding';
@@ -67,9 +67,13 @@ import { applyRival, pickRival, rivalById, rivalRecord } from '../state/rivals';
 import { applyRanked, rankedLevel, rankedState, settleSeason, type RankedResult } from '../state/ranked';
 import { activeSetBonus, equipItems } from '../state/themes';
 import { JourneyCredits, JourneyEnd, JourneyMap, ModifierBadges } from './screens/Journey';
+import { ChestsScreen } from './screens/Chests';
 import { MissionsScreen } from './screens/Missions';
-import { EventScreen, EventSlide, LogoLights, Snow } from './screens/Event';
-import { applyEventMatch, applyTrail, claimableEvent, EVENT_BOSS_ID, eventEnds, eventPhase } from '../state/event';
+import { EventScreen, EventSlide, LogoLights } from './screens/Event';
+import { decorFor, HomeDecor, NewYearBanner } from './HomeDecor';
+import { applyEventMatch, applyTrail, claimableEvent, EVENT_BOSS_ID, eventNews, eventPhase } from '../state/event';
+import { NewsTicker } from './NewsTicker';
+import { dismissInvite, shouldInvite } from '../state/accountInvite';
 import { isEventLevel } from '../state/journey';
 import { applyDaily, dailyChallenge, DAILY_ID, type DailyResult } from '../state/daily';
 import { DailyEnd, DailySlide } from './screens/Daily';
@@ -88,6 +92,8 @@ export type GameSetup = {
   aggressive: boolean;
   stake: number | null;
   tutorial?: boolean;
+  /** Pedido 173: regras da sala (partida normal offline contra bots). */
+  mods?: string[];
   /** Fase da Jornada. */
   journey?: number;
   /** Desafio diário: data e semente das cartas (pedido 32.2). */
@@ -127,6 +133,7 @@ type Screen =
   | { id: 'end'; duelInfo?: { score: number; vs: string; status: string }; setup: GameSetup; summary: MatchSummary; coinsDelta: number; unlocked: string[]; normal?: NormalInfo; trailStars?: [boolean, boolean, boolean]; ranked?: RankedResult }
   | { id: 'ranked' }
   | { id: 'missions' }
+  | { id: 'chests' }
   | { id: 'event' }
   | { id: 'shop'; focus?: string }
   | { id: 'inventory'; from: 'menu' | 'shop' }
@@ -141,13 +148,16 @@ type Screen =
 /** Moedas do modo Normal nesta partida e quanto ainda dá para ganhar hoje. */
 export type NormalInfo = { gained: number; remaining: number; capped: boolean };
 
-export const LEVEL_LABEL: Record<Level, string> = { facil: 'Fácil', medio: 'Médio', dificil: 'Difícil', mestre: 'Mestre', lenda: 'LENDA' };
+// 'lenda' só para dados antigos (histórico/salas de versões anteriores): hoje é Mestre
+export const LEVEL_LABEL = { facil: 'Fácil', medio: 'Médio', dificil: 'Difícil', mestre: 'Mestre', lenda: 'Mestre' } as Record<Level, string>;
 
 export function App() {
   const [save, setSave] = useState<SaveData>(() => saveRepository.load());
   const teamNames: [string, string] = [teamName(save.equipped.teamUs, 'NÓS'), teamName(save.equipped.teamThem, 'ELES')];
   const [screen, setScreen] = useState<Screen>(() => (save.profile ? { id: 'menu' } : { id: 'onboarding' }));
   const [toast, setToast] = useState<string | null>(null);
+  // pedido 194: aviso do baú no topo, perto do baú (não cobre os botões)
+  const [chestTip, setChestTip] = useState<{ top: number; x: number } | null>(null);
 
   const update = useCallback((fn: (s: SaveData) => SaveData) => {
     setSave((prev) => {
@@ -161,12 +171,19 @@ export function App() {
   const syncing = useRef(false);
   const saveRef = useRef(save);
   saveRef.current = save;
+  // pedido 169: convite para criar conta — aparece nesta abertura e só volta depois de 3 dias
+  const [invite, setInvite] = useState(() => {
+    const on = shouldInvite(save, !!getSession());
+    if (on) dismissInvite();
+    return on;
+  });
   const syncNow = useCallback(async () => {
     if (syncing.current || !getSession() || !navigator.onLine) return;
     syncing.current = true;
     const snapshot = saveRef.current;
     try {
       const merged = await cloudSync(snapshot);
+      void import('../social/devStats').then(({ markSeen }) => markSeen(getSession()?.username));
       setSave((cur) => {
         // o que mudou aqui durante a sincronização não se perde
         const next = cur === snapshot ? merged : mergeSaves(snapshot, cur, merged);
@@ -195,6 +212,13 @@ export function App() {
     const t = window.setTimeout(() => void syncNow(), 6000);
     return () => window.clearTimeout(t);
   }, [save.coins, save.owned.length, save.stats, save.journey, syncNow]);
+  // pedido 198: perfil público regravado ao abrir e sempre que muda o equipado, a coleção ou o título (sem esperar a sincronização inteira)
+  const pubKey = JSON.stringify([save.equipped, save.owned.length, save.profile?.name, save.profile?.avatar, Object.keys(save.achievements ?? {}).length]);
+  useEffect(() => {
+    if (!getSession() || !navigator.onLine) return;
+    const t = window.setTimeout(() => void publishMine(saveRef.current), 2500);
+    return () => window.clearTimeout(t);
+  }, [pubKey]);
 
   useEffect(() => {
     sound.configure(save.settings);
@@ -232,6 +256,21 @@ export function App() {
     setToast(t);
     window.setTimeout(() => setToast(null), 2600);
   };
+  // pedido 84: ganhou baú → aviso curto apontando para o baú do topo
+  const chestCount = useRef(save.chests.length);
+  useEffect(() => {
+    const n = save.chests.length;
+    if (n > chestCount.current && screen.id !== 'chests') {
+      window.setTimeout(() => {
+        const el = document.querySelector('.mt-chests') as HTMLElement | null;
+        const r = el?.getBoundingClientRect();
+        setChestTip(r && r.width ? { top: r.bottom + 10, x: r.left + r.width / 2 } : { top: 86, x: window.innerWidth / 2 });
+        window.setTimeout(() => setChestTip(null), 3600);
+      }, 900);
+    }
+    chestCount.current = n;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [save.chests.length]);
 
   const unlockedRef = useRef<string[]>([]);
 
@@ -328,12 +367,14 @@ export function App() {
   // ------------------------------------------------------------------ online (pedido 54.4)
   const [onlineBusy, setOnlineBusy] = useState(false);
   const onlineErr = (e: unknown) => flash(e instanceof RoomError ? e.message : 'Sem conexão com o servidor. Tente de novo.');
+  // pedido 173: regras escolhidas antes de criar a sala normal
+  const [roomMods, setRoomMods] = useState<string[]>([]);
   const createOnline = async (o: { mode: ModeKey; level: Level; aggressive: boolean; stake: number | null }, invite?: string) => {
     if (onlineBusy) return;
     setOnlineBusy(true);
     try {
       const db = await connectOnline();
-      const ses = await createRoom(db, onlineMe(saveRef.current), { ...o, kind: o.stake !== null ? 'apostado' : 'normal' });
+      const ses = await createRoom(db, onlineMe(saveRef.current), { ...o, kind: o.stake !== null ? 'apostado' : 'normal', mods: o.stake === null && !invite ? roomMods : [] });
       if (invite) await ses.invite(invite).catch(() => flash(`Não deu para convidar @${invite}; mande o código`));
       setScreen({ id: 'lobby', session: ses });
     } catch (e) {
@@ -590,7 +631,7 @@ export function App() {
         st.wins += 1;
         st.streak += 1;
         st.bestStreak = Math.max(st.bestStreak, st.streak);
-        if (setup.level === 'mestre' || setup.level === 'lenda') st.mestreWins += 1;
+        if (setup.level === 'mestre') st.mestreWins += 1;
         if (setup.stake !== null) st.apostadoWins += 1;
       } else st.streak = 0;
       for (const k of ['trucosAsked', 'trucosAskedWon', 'trucosAccepted', 'trucosRan', 'zapWins', 'mao11Played', 'mao11Won'] as const) {
@@ -676,6 +717,16 @@ export function App() {
   const giftMe = import.meta.env.DEV && location.search.includes('amigosdemo') ? 'joana' : getSession()?.username ?? '';
   // pedido 82: fila única de presentes (Kit Fundador, amigos…) mostrada pela barra do menu
   const presents = pendingPresents(save, giftMe, gifts);
+  const replays = replayPresents(save, giftMe);
+  const inbox = inboxPresents(save, giftMe, gifts);
+  const claimedInbox = inbox.length - presents.length;
+  const [damaReplay, setDamaReplay] = useState(false);
+  const replay = (r: ReplayPresent) => {
+    setGiftListOpen(false);
+    sound.play('legend');
+    if (r.key === 'kit') setReveal({ title: 'Kit Fundador', sub: 'Obrigado por estar aqui desde a versão beta.', kit: true, items: founderItems(giftMe).filter((i) => saveRef.current.owned.includes(i.id)), coins: 0, chests: 0 });
+    else setDamaReplay(true);
+  };
   const giftsWaiting = presents.filter((p) => p.source === 'amigo');
   const [giftListOpen, setGiftListOpen] = useState(false);
   const [reveal, setReveal] = useState<Reveal | null>(null);
@@ -684,6 +735,25 @@ export function App() {
     update((s) => claimPresent(s, giftMe, p).save);
     sound.play(p.source === 'kit' ? 'legend' : 'coins');
     setReveal({ title: p.title, sub: p.source === 'kit' ? 'Obrigado por estar aqui desde a versão beta.' : p.sub, kit: p.source === 'kit', items: r.items, coins: r.coins, chests: r.chests });
+  };
+  // pedido 94: resgate de vários de uma vez (uma revelação só, somando tudo)
+  const openPresents = (ps: PendingPresent[]) => {
+    if (ps.length === 1) return openPresent(ps[0]);
+    let cur = saveRef.current;
+    const items: ShopItem[] = [];
+    let coins = 0;
+    let chests = 0;
+    for (const p of ps) {
+      const r = claimPresent(cur, giftMe, p);
+      cur = r.save;
+      items.push(...r.items);
+      coins += r.coins;
+      chests += r.chests;
+    }
+    update((s) => ps.reduce((acc, p) => claimPresent(acc, giftMe, p).save, s));
+    const kit = ps.some((p) => p.source === 'kit');
+    sound.play(kit ? 'legend' : 'coins');
+    setReveal({ title: `${ps.length} presentes`, sub: kit ? 'Obrigado por estar aqui desde a versão beta.' : 'Tudo resgatado!', kit, items, coins, chests });
   };
   const daily = dailyAvailable(save);
   // v1.27 (3.2): sequência de dias — aparece sozinha 1x por dia ao abrir (no menu)
@@ -719,7 +789,7 @@ export function App() {
     update((s) => touchStreak(s));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const toClaim = claimableMissions(save) + claimableAchievements(save).length + save.chests.length;
+  const toClaim = claimableMissions(save) + claimableAchievements(save).length;
   const evPhase = eventPhase();
 
   const body = useMemo(() => {
@@ -749,31 +819,31 @@ export function App() {
           />
         );
       case 'menu': {
-        const evEnd = evPhase === 'natal' ? eventEnds().natal : eventEnds().fim;
-        const evDays = Math.max(1, Math.ceil((evEnd.getTime() - Date.now()) / 86400000));
+        const decor = decorFor(evPhase, new Date());
+        // folha de comparação: ?decor=lite mostra só neve caindo + boneco
+        const decorLite = typeof location !== 'undefined' && location.search.includes('decor=lite');
         return (
-          <div className={`screen menu menu-clean ${evPhase !== 'fora' ? `ev-${evPhase}` : ''}`}>
+          <div className={`screen menu menu-clean ${evPhase !== 'fora' ? `ev-${evPhase}` : ''} ${decor === 'natal' && !decorLite ? 'decor-natal-full' : ''} ${decor === 'natal' ? 'decor-natal decor-fest' : ''} ${decor === 'anonovo' || decor === 'feliz' ? `decor-ny decor-fest ${decorLite ? '' : 'decor-ny-full'}` : ''}`}>
             <FloatingDecor />
-            {evPhase !== 'fora' && <Snow />}
+            {/* pedido 135: decoração por evento (sem evento: home limpa) */}
+            {decor && <HomeDecor kind={decor} lite={decorLite} />}
             <MenuTop
               save={save}
               streakDay={!streak.available && save.loginStreak?.last === localDate() ? save.loginStreak!.day : null}
               onProfile={() => setScreen({ id: 'profile' })}
               onStreak={() => setStreakView(true)}
               onSettings={() => setScreen({ id: 'settings' })}
+              onChests={() => setScreen({ id: 'chests' })}
+              // pedido 128: moedas diárias = "+100" pulsando na pílula; presentes = ícone com aviso na barra de cima
+              dailyReady={daily}
+              onDaily={() => {
+                update((s) => claimDaily(s));
+                sound.play('coins');
+                flash('+100 moedas! Volte amanhã para mais.');
+              }}
+              gifts={presents.length}
+              onGifts={() => (presents.length === 1 && replays.length + claimedInbox === 0 ? openPresent(presents[0]) : setGiftListOpen(true))}
             />
-            {daily && (
-              <button
-                className="daily-banner"
-                onClick={() => {
-                  update((s) => claimDaily(s));
-                  sound.play('coins');
-                  flash('+100 moedas! Volte amanhã para mais.');
-                }}
-              >
-                <Gift size={20} weight="duotone" /> Moedas diárias disponíveis! <b>Resgatar +100</b>
-              </button>
-            )}
             {resumeCode && (
               <button className="daily-banner online-banner" disabled={onlineBusy} onClick={() => void resumeOnline()}>
                 <Globe size={20} weight="duotone" /> Partida online em andamento (sala {resumeCode}) <b>Voltar para a partida</b>
@@ -784,14 +854,25 @@ export function App() {
                 <Globe size={20} weight="duotone" /> {i.fromName} te chamou para jogar {i.mode} online <b>Entrar</b>
               </button>
             ))}
-            <GiftStrip count={presents.length} onClick={() => (presents.length === 1 ? openPresent(presents[0]) : setGiftListOpen(true))} />
+            {damaReplay && (
+              <DamaGift
+                items={DAMA_ITEMS.filter((i) => save.owned.includes(i.id))}
+                message={damaNote()}
+                save={save}
+                onEquipAll={() => { update((s) => equipAll(s, DAMA_ITEMS.filter((i) => s.owned.includes(i.id)))); setDamaReplay(false); }}
+                onClose={() => setDamaReplay(false)}
+              />
+            )}
             {giftListOpen && (
               <GiftList
-                list={presents}
-                onClaim={(p) => {
-                  openPresent(p);
-                  if (presents.length <= 1) setGiftListOpen(false);
+                replays={replays}
+                onReplay={replay}
+                list={inbox}
+                onClaim={(ps) => {
+                  openPresents(ps);
+                  setGiftListOpen(false);
                 }}
+                onDelete={(ps) => update((s) => deleteInbox(s, ps))}
                 onClose={() => setGiftListOpen(false)}
               />
             )}
@@ -803,15 +884,26 @@ export function App() {
                 onClose={() => setReveal(null)}
               />
             )}
-            {evPhase !== 'fora' && (
-              <button className="event-strip" onClick={() => setScreen({ id: 'event' })}>
-                <b>{evPhase === 'reveillon' ? 'Réveillon no Boteco' : 'Natal no Boteco'}</b> · {evDays}d
-                {claimableEvent(save) > 0 && <span className="dot-new" aria-label="Prêmio do evento para resgatar" />}
-              </button>
+            {/* pedido 123: letreiro de notícias (evento atual/próximo); some sem eventos; tocar abre o evento */}
+            <NewsTicker items={eventNews()} badge={claimableEvent(save) > 0} reduced={save.settings.reducedEffects} onOpen={() => setScreen({ id: 'event' })} />
+            {/* pedido 169: convite discreto para criar conta (sem conta, no máx. a cada 3 dias) */}
+            {invite && (
+              <div className="acct-invite">
+                <button className="ai-main" onClick={() => { dismissInvite(); setInvite(false); setScreen({ id: 'profile' }); }}>
+                  <b>Crie sua conta e ganhe um baú</b>
+                  <small>Seu progresso fica salvo e dá para jogar em outros aparelhos.</small>
+                </button>
+                <button className="ai-x" aria-label="Agora não" onClick={() => { dismissInvite(); setInvite(false); }}>✕</button>
+              </div>
             )}
             <div className="menu-panel">
+              {/* pedido 127: varal de ponta a ponta (fora do logo, que é escalado) */}
+              {/* pedido 192: varal de luzes só no Natal (até 25/12); depois, faixa do Ano Novo */}
+              {(decor === 'anonovo' || decor === 'feliz') && <NewYearBanner kind={decor} />}
+              {decor === 'natal' && <LogoLights phase="natal" />}
+              {/* pedido 193: no Ano Novo, o varal fica de luzes douradas */}
+              {(decor === 'anonovo' || decor === 'feliz') && <LogoLights phase="reveillon" />}
               <div className="logo-wrap">
-                {evPhase !== 'fora' && <LogoLights />}
                 <Logo />
               </div>
               <div className="menu-buttons">
@@ -858,7 +950,7 @@ export function App() {
                   if (r.coins || r.chest) {
                     update((s) => claimStreak(s).save);
                     sound.play('coins');
-                    flash(r.chest ? 'Dia 7: Baú Épico! Abra em Missões › Baús' : `Dia ${r.day}: +${r.coins} moedas!`);
+                    flash(r.chest ? 'Dia 7: Baú Épico! Toque no baú lá em cima para abrir.' : `Dia ${r.day}: +${r.coins} moedas!`);
                   }
                   setStreakHidden(true);
                   setStreakView(false);
@@ -993,8 +1085,10 @@ export function App() {
             onPick={(l) => {
               update((s) => ({ ...s, lastDifficulty: l }));
               if (screen.online) void createOnline({ mode: screen.mode, level: l, aggressive: false, stake: null });
-              else startGame({ mode: screen.mode, level: l, aggressive: false, stake: null });
+              else startGame({ mode: screen.mode, level: l, aggressive: false, stake: null, mods: roomMods.length ? roomMods : undefined });
             }}
+            mods={screen.online ? undefined : roomMods}
+            onMods={screen.online ? undefined : setRoomMods}
           />
         );
       case 'bet':
@@ -1020,6 +1114,8 @@ export function App() {
             onBack={() => setScreen({ id: 'mode', apostado: screen.apostado })}
             onCreate={() => setScreen(screen.apostado ? { id: 'bet', mode: screen.mode, online: true } : { id: 'difficulty', mode: screen.mode, online: true })}
             onJoined={(ses) => setScreen({ id: 'lobby', session: ses })}
+            mods={roomMods}
+            onMods={setRoomMods}
           />
         );
       case 'lobby':
@@ -1072,7 +1168,7 @@ export function App() {
         return <Inventory save={save} update={update} onBack={() => setScreen(from === 'shop' ? { id: 'shop' } : { id: 'menu' })} onShop={(focus) => setScreen({ id: 'shop', focus })} onJourney={(focus) => setScreen({ id: 'journey', focus })} flash={flash} />;
       }
       case 'ranked':
-        return <RankedScreen save={save} onBack={() => setScreen({ id: 'play' })} onPlay={startRanked} />;
+        return <RankedScreen save={save} onBack={() => setScreen({ id: 'play' })} onPlay={startRanked} meName={getSession()?.username ?? ''} flash={flash} />;
       case 'dailyEnd':
         return (
           <DailyEnd
@@ -1088,6 +1184,8 @@ export function App() {
         );
       case 'event':
         return <EventScreen save={save} update={update} flash={flash} onBack={() => setScreen({ id: 'menu' })} onPlay={(id) => startJourney(id)} />;
+      case 'chests':
+        return <ChestsScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} />;
       case 'missions':
         return <MissionsScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} />;
       case 'friends':
@@ -1104,14 +1202,48 @@ export function App() {
           />
         );
       case 'profile':
-        return <ProfileScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} syncNow={syncNow} flash={flash} onStats={() => setScreen({ id: 'stats' })} />;
+        return (
+          <>
+            <ProfileScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} syncNow={syncNow} flash={flash} onStats={() => setScreen({ id: 'stats' })} onGiftHistory={replays.length + claimedInbox > 0 ? () => setGiftListOpen(true) : undefined} />
+            {giftListOpen && (
+              <GiftList
+                replays={replays}
+                onReplay={(r) => { setScreen({ id: 'menu' }); replay(r); }}
+                list={inbox}
+                onClaim={(ps) => {
+                  openPresents(ps);
+                  setGiftListOpen(false);
+                }}
+                onDelete={(ps) => update((s) => deleteInbox(s, ps))}
+                onClose={() => setGiftListOpen(false)}
+              />
+            )}
+          </>
+        );
       case 'settings':
-        return <SettingsScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} flash={flash} onReset={() => setScreen({ id: 'onboarding' })} syncNow={syncNow} onCredits={() => setScreen({ id: 'credits' })} onTutorial={() => setScreen({ id: 'tutorial' })} />;
+        return (
+          <>
+            <SettingsScreen onGiftHistory={replays.length + claimedInbox > 0 ? () => setGiftListOpen(true) : undefined} save={save} update={update} onBack={() => setScreen({ id: 'menu' })} flash={flash} onReset={() => setScreen({ id: 'onboarding' })} syncNow={syncNow} onCredits={() => setScreen({ id: 'credits' })} onTutorial={() => setScreen({ id: 'tutorial' })} />
+            {giftListOpen && (
+              <GiftList
+                replays={replays}
+                onReplay={(r) => { setScreen({ id: 'menu' }); replay(r); }}
+                list={inbox}
+                onClaim={(ps) => {
+                  openPresents(ps);
+                  setGiftListOpen(false);
+                }}
+                onDelete={(ps) => update((s) => deleteInbox(s, ps))}
+                onClose={() => setGiftListOpen(false)}
+              />
+            )}
+          </>
+        );
       case 'credits':
         return <Credits onBack={() => setScreen({ id: 'menu' })} />;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [screen, save, daily, toClaim, gifts, giftMe, playOnline, onlineBusy, invites, resumeCode, streakHidden, streakView, friendReqs]);
+  }, [screen, save, daily, toClaim, gifts, giftMe, playOnline, onlineBusy, invites, resumeCode, streakHidden, streakView, friendReqs, reveal, giftListOpen, damaReplay]);
 
   // cena de desbloqueio mítico: nunca no meio da partida
   const mythScene = screen.id === 'game' || screen.id === 'lobby' || screen.id === 'onboarding' || screen.id === 'tutorial' ? null : (pendingMythicScenes(save)[0] ?? null);
@@ -1131,7 +1263,13 @@ export function App() {
           }}
         />
       )}
-      {toast && <div className="app-toast">{toast}</div>}
+      <RecoveryWatcher flash={flash} />
+      {toast && <div className={`app-toast ${screen.id === 'menu' ? 'at-top' : ''}`}>{toast}</div>}
+      {chestTip && (
+        <div className="chest-tip" role="status" style={{ top: chestTip.top, ['--ax' as string]: `${chestTip.x}px` } as React.CSSProperties}>
+          Baú guardado. Toque no baú para abrir.
+        </div>
+      )}
     </div>
   );
 }

@@ -40,3 +40,7 @@ não é segredo; quem protege os dados são as regras do `database.rules.json`).
 ## Regras
 Sempre que `database.rules.json` mudar: Firebase Console → Realtime Database → Regras → apagar tudo,
 colar o arquivo inteiro → Publicar.
+
+## Estatísticas (pedido 169)
+- `stats/seen/<uid>` (último acesso de conta), `stats/anon/<uid>` `{f,l}` (aparelho sem conta no online), `stats/matches/<id>` (fim de partida online).
+- Só a conta `souza` lê `stats` (regra: `root.child('names/souza').val() === auth.uid`). Depois de mudar as regras, colar o `database.rules.json` no console.

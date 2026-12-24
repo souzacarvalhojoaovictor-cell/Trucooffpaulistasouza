@@ -87,7 +87,7 @@ describe('evento de Natal e Réveillon', () => {
     expect(l.bossLevel).toBe('dificil');
     const r = matchRules(l);
     expect(r.variant.allZap).toBe(true);
-    expect(r.variant.trucoLadder).toEqual([1, 6, 12]);
+    expect(r.variant.trucoLadder).toEqual([1, 6, 12, 18, 24]);
     expect(BOSSES[l.boss!].name).toBe('Noel do Zap');
     expect(totalStars(defaultSave())).toBe(0);
     // vencer o chefão entrega o kit; perder não

@@ -23,6 +23,7 @@ export function StatsScreen({ save, onBack, onRivals, onProfile }: { save: SaveD
   const pct = s.games ? Math.round((s.wins / s.games) * 100) : 0;
   const rows: [string, string | number][] = [
     ['Maior sequência', s.bestStreak],
+    ...(tab === 'total' && save.bestLavada ? ([['Maior lavada', `${save.bestLavada[0]} x ${save.bestLavada[1]}`]] as [string, string][]) : []),
     ['Trucos pedidos', s.trucosAsked],
     ['…e mãos ganhas', s.trucosAskedWon],
     ['Trucos aceitos', s.trucosAccepted],

@@ -1,0 +1,45 @@
+# Pedido 171: recuperação de conta ("Esqueci minha senha") e e-mail opcional, com a credencial de serviço.
+# Mesmos Secrets do backup: FIREBASE_SERVICE_ACCOUNT, FIREBASE_DATABASE_URL, BACKUP_PASSWORD.
+# Opcional (e-mail): SMTP_USER, SMTP_PASS (e SMTP_HOST/SMTP_PORT/SMTP_FROM se não for Gmail). Sem eles, só o código funciona.
+# O GitHub roda agendamentos de 5 em 5 minutos "no melhor esforço": a troca pode levar alguns minutos.
+name: Recuperação de conta
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: recovery
+  cancel-in-progress: false
+
+jobs:
+  recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/backup
+            scripts/recovery
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Processar pedidos
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_DATABASE_URL: ${{ secrets.FIREBASE_DATABASE_URL }}
+          BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ] || [ -z "$BACKUP_PASSWORD" ]; then echo "Secrets do backup ainda não configurados: nada a fazer."; exit 0; fi
+          node scripts/recovery/run.mjs

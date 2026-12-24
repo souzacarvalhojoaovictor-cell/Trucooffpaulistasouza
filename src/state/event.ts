@@ -6,6 +6,7 @@
  * Depois do evento, quem ganhou fica com as peças; as que faltaram aparecem no inventário
  * como "Evento passado".
  */
+import { noteAcq } from './acq';
 import { evaluateStars, type JourneyLevel } from './journey';
 import type { MatchSummary } from './controller';
 import type { ChestTier } from './chests';
@@ -55,6 +56,26 @@ export function eventPhase(now = new Date()): EventPhase {
   if (m === 11 && d <= 30) return 'natal';
   if ((m === 11 && d === 31) || (m === 0 && d <= 6)) return 'reveillon';
   return 'fora';
+}
+
+/** Pedido 123: letreiro da tela inicial — evento atual e o próximo (vazio sem eventos). Natal 01/12–30/12; Réveillon 31/12–06/01;
+ *  o Natal aparece como "próximo" a partir de 20/11. */
+export interface EventNews { phase: 'natal' | 'reveillon'; text: string; current: boolean }
+export function eventNews(now = new Date()): EventNews[] {
+  const m = now.getMonth();
+  const d = now.getDate();
+  const natal = 'Evento de Natal no Boteco';
+  const rev = 'Evento de Ano Novo no Boteco';
+  // pedido 193: a partir de 26/12 a home já é de Ano Novo — o letreiro não mostra mais o Natal
+  if (m === 11 && d >= 26 && d <= 30) return [{ phase: 'reveillon', text: `${rev} de 31/12 a 06/01`, current: false }];
+  if (m === 11 && d <= 30)
+    return [
+      { phase: 'natal', text: `${natal} até 30/12`, current: true },
+      { phase: 'reveillon', text: `${rev} de 31/12 a 06/01`, current: false },
+    ];
+  if ((m === 11 && d === 31) || (m === 0 && d <= 6)) return [{ phase: 'reveillon', text: `${rev} até 06/01`, current: true }];
+  if (m === 10 && d >= 20) return [{ phase: 'natal', text: `${natal} de 01/12 a 30/12`, current: false }];
+  return [];
 }
 
 /** Ano do evento em curso (dezembro): o de janeiro pertence ao do ano anterior. */
@@ -299,7 +320,7 @@ export function claimTrailPrize(s: SaveData, n: number, now = new Date()): { sav
   let next: SaveData = { ...s, event: { ...st, claimed: [...st.claimed, prizeKey(n)] } };
   if (p.item) {
     if (next.owned.includes(p.item)) coins += 200;
-    else next = { ...next, owned: [...next.owned, p.item] };
+    else next = noteAcq({ ...next, owned: [...next.owned, p.item] }, [p.item], 'evento');
   }
   if (p.chest) next = grantChest(next, p.chest, `Trilha de Natal: ${n} biscoitos`);
   next = record({ ...next, coins: next.coins + coins }, rid.event(st.year, prizeKey(n)), coins);

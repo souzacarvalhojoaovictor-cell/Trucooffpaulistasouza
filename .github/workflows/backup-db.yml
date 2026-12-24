@@ -1,0 +1,64 @@
+# Pedido 170: backup diário do Realtime Database → repositório PRIVADO separado (criptografado).
+# Secrets (Settings → Secrets and variables → Actions):
+#   FIREBASE_SERVICE_ACCOUNT  JSON da chave da conta de serviço do Firebase
+#   FIREBASE_DATABASE_URL     https://<projeto>-default-rtdb.firebaseio.com
+#   BACKUP_PASSWORD           senha da criptografia (12+ caracteres; guarde fora do GitHub também)
+#   BACKUP_REPO               dono/repositório privado (ex.: souzacarvalhojoaovictor-cell/truco-backups)
+#   BACKUP_REPO_TOKEN         token fine-grained com "Contents: read and write" SÓ no repositório de backup
+# Falha → o GitHub manda e-mail (notificação padrão de workflow agendado que falhou).
+name: Backup do banco
+
+on:
+  schedule:
+    - cron: '17 6 * * *' # 03:17 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-db
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/backup
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Exportar e criptografar
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_DATABASE_URL: ${{ secrets.FIREBASE_DATABASE_URL }}
+          BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+        run: node scripts/backup/export.mjs "$RUNNER_TEMP/novo"
+
+      - name: Enviar ao repositório privado (mantém 30 dias)
+        env:
+          GH_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+          REPO: ${{ secrets.BACKUP_REPO }}
+        run: |
+          set -euo pipefail
+          test -n "$REPO" && test -n "$GH_TOKEN"
+          # o destino tem de ser privado: nunca grava num repositório público
+          vis=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$REPO" | jq -r .private)
+          if [ "$vis" != "true" ]; then echo "::error::$REPO não é privado (ou o token não tem acesso). Backup NÃO enviado."; exit 1; fi
+          git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" dest 2>/dev/null || { mkdir dest; git -C dest init -q -b main; }
+          cd dest
+          mkdir -p backups
+          cp "$RUNNER_TEMP"/novo/*.trb backups/
+          # 30 mais recentes (um por dia); os mais antigos saem
+          ls -1 backups/*.trb | sort -r | tail -n +31 | xargs -r rm -f
+          printf '# Backups do Truco Paulista\n\nArquivos criptografados (AES-256-GCM). Restaurar: veja docs/backup.md no repositório do jogo.\n' > README.md
+          # histórico de um commit só: o que foi apagado some de verdade
+          git checkout -q --orphan novo
+          git add -A
+          git -c user.name="backup-bot" -c user.email="backup-bot@users.noreply.github.com" commit -qm "backup $(ls -1 backups | sort | tail -1)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" novo:main
+          echo "ok: $(ls -1 backups | wc -l) backups guardados"

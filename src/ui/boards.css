@@ -199,3 +199,6 @@
 .pv-board .scorebar { margin: 0; }
 .reduced-fx .bd-fx,
 .reduced-fx .bd-win { display: none; }
+
+/* Pedido 113: coroa centrada sobre o "Vale", não no meio da barra */
+.bd-lenda .score-mid { position: relative; align-self: stretch; justify-content: center; }

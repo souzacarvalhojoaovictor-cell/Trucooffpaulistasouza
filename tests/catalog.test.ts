@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { makeRng } from '../src/engine/rng';
 import { ALL_ITEMS, AVATARS, CATEGORIES, nextRotation, rotatingShop, itemById, KITS, RARITY } from '../src/state/catalog';
-import { botCosmetics, lobbyRarities } from '../src/state/cosmetics';
+import { botCosmetics, lobbyRarities, levelRarities } from '../src/state/cosmetics';
 
 describe('catálogo da loja', () => {
   it('10 categorias, todas com itens à venda', () => {
-    expect(CATEGORIES.length).toBe(12);
+    expect(CATEGORIES.length).toBe(13);
     for (const c of CATEGORIES) expect(ALL_ITEMS.some((i) => i.kind === c.kind && i.price > 0)).toBe(true);
   });
   it('preços dentro da faixa da raridade e nomes próprios únicos', () => {
@@ -107,7 +107,7 @@ describe('coleção Viking', () => {
     const { themeItems, CATEGORIES, packPrice, itemById } = await import('../src/state/catalog');
     const items = themeItems('viking');
     expect(items).toHaveLength(10);
-    expect(new Set(items.map((i) => i.kind)).size).toBe(CATEGORIES.filter((c) => c.kind !== 'shout' && c.kind !== 'board').length);
+    expect(new Set(items.map((i) => i.kind)).size).toBe(CATEGORIES.filter((c) => c.kind !== 'shout' && c.kind !== 'board' && c.kind !== 'signal').length);
     expect(items.filter((i) => i.rarity === 'lendario').length).toBeGreaterThanOrEqual(2);
     expect(itemById('kit:viking')?.rarity).toBe('raro');
     // pacote: ~20% de desconto, e o que já tem sai do preço
@@ -147,7 +147,7 @@ describe('coleções Ninja, Lobisomem, Pirata e Cassino Real', () => {
     for (const t of shop) {
       const items = themeItems(t.id);
       expect(items, t.id).toHaveLength(10);
-      expect(new Set(items.map((i) => i.kind)).size).toBe(CATEGORIES.filter((c) => c.kind !== 'shout' && c.kind !== 'board').length);
+      expect(new Set(items.map((i) => i.kind)).size).toBe(CATEGORIES.filter((c) => c.kind !== 'shout' && c.kind !== 'board' && c.kind !== 'signal').length);
       expect(items.filter((i) => i.rarity === 'lendario').length).toBeGreaterThanOrEqual(2);
       const s = equipTheme({ ...defaultSave(), profile: { name: 'A', avatar: 'av01', createdAt: '' }, owned: items.map((i) => i.id) }, t.id);
       expect(activeSetBonus(s)?.id).toBe(t.id);
@@ -210,5 +210,28 @@ describe('prêmios exclusivos da Jornada (pedido 27)', () => {
     for (let i = 0; i < 30; i++) for (const it of rollCategoryGift([])) expect(ids.has(it.id)).toBe(false);
     const lenda = JOURNEY_PRIZES.filter((p) => p.set === 'lenda').map((p) => itemById(p.id)!.kind).sort();
     expect(lenda).toEqual(['avatar', 'back', 'frame', 'front', 'kit', 'name', 'phrases', 'suits', 'table', 'team']);
+  });
+});
+
+describe('pedido 111: itens dos bots', () => {
+  it('escalam com a dificuldade e nunca usam exclusivos (Fundador / Primeira Dama)', async () => {
+    const { itemById, isSecret } = await import('../src/state/catalog');
+    const { makeRng } = await import('../src/engine/rng');
+    expect(levelRarities('facil')).toEqual([['comum', 1]]);
+    expect(levelRarities('lenda').map((x) => x[0])).toContain('mitico');
+    const rar = (lvl: 'facil' | 'mestre' | 'lenda') => {
+      const out: string[] = [];
+      for (let i = 0; i < 200; i++) {
+        const l = botCosmetics(null, makeRng(i + 1), new Set(), 'u', lvl);
+        for (const id of [l.frame, l.nameFx, l.kit, l.back ?? '', l.shout ?? '']) {
+          const it = itemById(id);
+          if (it) { expect(isSecret(it)).toBe(false); if (it.rarity === 'mitico') expect(!!it.from && !it.journey).toBe(false); out.push(it.rarity); }
+        }
+      }
+      return out;
+    };
+    expect(rar('facil').every((r) => r === 'comum')).toBe(true);
+    expect(rar('mestre').some((r) => r === 'lendario')).toBe(true);
+    expect(rar('lenda').some((r) => r === 'mitico')).toBe(true);
   });
 });

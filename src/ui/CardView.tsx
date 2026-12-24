@@ -1,9 +1,4 @@
-import {
-  C2, C3, C4, C5, C6, C7, Ca, Cj, Ck, Cq,
-  D2, D3, D4, D5, D6, D7, Da, Dj, Dk, Dq,
-  H2, H3, H4, H5, H6, H7, Ha, Hj, Hk, Hq,
-  S2, S3, S4, S5, S6, S7, Sj, Sk, Sq,
-} from '@letele/playing-cards';
+import { useId, useSyncExternalStore } from 'react';
 import { THEME_BACKS } from './themeArt';
 import { CleanAceOfSpades } from './AceOfSpades';
 import type { ComponentType, CSSProperties } from 'react';
@@ -13,13 +8,17 @@ import { CustomFace, needsCustomFace, SUIT_INDEX } from './cardArt';
 import { KitFace, kitStyleOf, MythicKitFx } from './kitArt';
 
 type Svg = ComponentType<{ style?: CSSProperties; title?: string }>;
-const FACES: Record<string, Svg> = {
-  C2, C3, C4, C5, C6, C7, Ca, Cj, Ck, Cq,
-  D2, D3, D4, D5, D6, D7, Da, Dj, Dk, Dq,
-  H2, H3, H4, H5, H6, H7, Ha, Hj, Hk, Hq,
-  // o Ás de espadas original traz QR code e endereço: usamos uma versão limpa
-  S2, S3, S4, S5, S6, S7, Sa: CleanAceOfSpades, Sj, Sk, Sq,
-} as Record<string, Svg>;
+// pedido 207: o desenho do baralho clássico (~480 KB) vem num pedaço separado, carregado logo na abertura;
+// até chegar (frações de segundo, e só na primeira vez sem cache) a carta usa o desenho próprio do jogo.
+let FACES: Record<string, Svg> | null = null;
+const facesSubs = new Set<() => void>();
+const facesReady = import('@letele/playing-cards').then((m) => {
+  const { Sa: _ignored, ...rest } = m as unknown as Record<string, Svg>;
+  FACES = { ...rest, Sa: CleanAceOfSpades } as Record<string, Svg>;
+  facesSubs.forEach((f) => f());
+});
+void facesReady;
+const useFaces = () => useSyncExternalStore((f) => (facesSubs.add(f), () => facesSubs.delete(f)), () => FACES, () => FACES);
 
 const SUIT_LETTER = { o: 'D', e: 'S', c: 'H', p: 'C' } as const;
 const RANK_LETTER: Record<string, string> = { A: 'a', J: 'j', Q: 'q', K: 'k' };
@@ -53,7 +52,7 @@ interface Props {
 
 /** Verso clássico (desenho próprio, SVG): moldura branca, treliça e ornamento central. */
 function ClassicBack({ color, dark }: { color: string; dark: string }) {
-  const id = `p${color.replace('#', '')}`;
+  const id = `p${color.replace('#', '')}${useId().replace(/:/g, '')}`;
   return (
     <svg viewBox="0 0 250 350" width="100%" height="100%" style={{ display: 'block' }} aria-hidden>
       <defs>
@@ -78,19 +77,20 @@ function ClassicBack({ color, dark }: { color: string; dark: string }) {
 
 /** Verso fixo da casa: só o monte da mesa usa (não é item da loja). */
 function HouseBack() {
+  const uid = useId().replace(/:/g, '');
   return (
     <svg viewBox="0 0 60 84" width="100%" height="100%" preserveAspectRatio="none" aria-hidden>
       <defs>
-        <radialGradient id="hb-felt" cx="50%" cy="45%" r="70%">
+        <radialGradient id={`hb-felt${uid}`} cx="50%" cy="45%" r="70%">
           <stop offset="0" stopColor="#1d6b4a" />
           <stop offset="1" stopColor="#0b3324" />
         </radialGradient>
-        <pattern id="hb-grid" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <pattern id={`hb-grid${uid}`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <path d="M0 3h6" stroke="#d9b45a" strokeOpacity=".14" strokeWidth=".8" />
         </pattern>
       </defs>
-      <rect x="0" y="0" width="60" height="84" rx="5" fill="url(#hb-felt)" />
-      <rect x="0" y="0" width="60" height="84" rx="5" fill="url(#hb-grid)" />
+      <rect x="0" y="0" width="60" height="84" rx="5" fill={`url(#hb-felt${uid})`} />
+      <rect x="0" y="0" width="60" height="84" rx="5" fill={`url(#hb-grid${uid})`} />
       <rect x="3" y="3" width="54" height="78" rx="3.5" fill="none" stroke="#d9b45a" strokeWidth="1.2" />
       <rect x="5.5" y="5.5" width="49" height="73" rx="2.5" fill="none" stroke="#d9b45a" strokeOpacity=".5" strokeWidth=".6" />
       <circle cx="30" cy="42" r="13" fill="#7a1a24" stroke="#e8c66a" strokeWidth="1.4" />
@@ -176,7 +176,8 @@ export function CardView({ card, vira, highlight, back, className = '', style, o
       </button>
     );
   }
-  const Face = FACES[SUIT_LETTER[card.suit] + (RANK_LETTER[card.rank] ?? card.rank)];
+  const faces = useFaces();
+  const Face = faces?.[SUIT_LETTER[card.suit] + (RANK_LETTER[card.rank] ?? card.rank)];
   const man = !!vira && isManilha(card, vira);
   const zap = !!vira && isZap(card, vira);
   const s = vira ? strength(card, vira) : 0;
@@ -187,7 +188,7 @@ export function CardView({ card, vira, highlight, back, className = '', style, o
   const showKit = man && !!kit && kit.kit !== 'kit:classico';
   const inner = (
     <div className={`${cls} ${front === 'front:holo' ? 'holo' : ''}`}>
-      {needsCustomFace(front, suits) ? <CustomFace card={card} front={front} suits={suits} /> : <Face style={{ width: '100%', height: '100%', display: 'block' }} />}
+      {needsCustomFace(front, suits) || !Face ? <CustomFace card={card} front={front} suits={suits} /> : <Face style={{ width: '100%', height: '100%', display: 'block' }} />}
       {showKit && <KitLayer card={card} kit={kit!} front={front} suits={suits} zap={zap} still={still} />}
     </div>
   );

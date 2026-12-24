@@ -5,7 +5,7 @@
  * Bots e UI só recebem PlayerView (engine.getViewFor).
  */
 import { personaOf, revealChance, RevealMemory } from '../bots/reveal';
-import { basicPlay, blindView, canMakeRound, isTop, bestSignals, botVote, openingSignals, quickStrength, readPlays, type BotDecision, type Level } from '../bots/ai';
+import { basicPlay, blindView, canMakeRound, isTop, bestSignals, botVote, openingSignals, quickStrength, readPlays, resignals, type BotDecision, type BotStyle, type Level } from '../bots/ai';
 import { botClient } from '../bots/client';
 import { PHRASE_BY_ID, phraseText } from '../bots/phrases';
 import { sound } from '../audio/sound';
@@ -15,6 +15,7 @@ import { makeRng, pick, randomSeed, type Rng } from '../engine/rng';
 import {
   teamOf,
   valueName,
+  stepValue,
   type Action,
   type ChatEvent,
   type GameConfig,
@@ -28,7 +29,7 @@ import {
   type Variant,
 } from '../engine/types';
 import { RemoteEngine } from '../online/remoteEngine';
-import { botCosmetics, type BotLook } from './cosmetics';
+import { botCosmetics, type BotLook, type LookTier } from './cosmetics';
 import { itemById, shoutStructure } from './catalog';
 import { drawBotNames, type Gender } from './names';
 import type { Ghost } from './ghost';
@@ -74,6 +75,8 @@ export interface RemoteSnap {
   away: Seat[];
   /** Há quanto tempo começou a distribuição desta mão (ms). */
   dealAge: number;
+  /** Pedido 103: quanto falta da abertura da mesa (ms); as cartas só são dadas depois. */
+  opening?: number;
 }
 
 export type RemoteMsg =
@@ -127,7 +130,10 @@ export interface Hint {
 
 export interface MatchSummary {
   won: boolean;
+  /** Placar com o teto de 12 (regras, missões, duelos). */
   scores: [number, number];
+  /** Pedido 84: placar real para mostrar (10 + 12 = 22 x 0). */
+  realScores?: [number, number];
   highlights: string[];
   stats: Partial<ModeStats>;
   aborted: boolean;
@@ -200,6 +206,8 @@ export interface UiState {
   /** Mesa parada há muito tempo: mostra o botão "Destravar partida" (pedido 67). */
   stuck?: boolean;
   online: boolean;
+  /** Pedido 102/103: abertura da mesa antes da 1ª distribuição; hora (relógio local) em que termina. 0 = sem abertura. */
+  openingEnd: number;
 }
 
 export interface MatchConfig {
@@ -225,15 +233,20 @@ export interface MatchConfig {
   targetScore?: number;
   variant?: Variant;
   turnSeconds?: number;
-  boss?: { name: string; avatar: string; frame: string; nameFx: string; gender: Gender; taunt?: string; epic?: boolean };
+  boss?: { name: string; avatar: string; frame: string; nameFx: string; gender: Gender; taunt?: string; epic?: boolean; style?: BotStyle };
   /** Rival fixo na cadeira 1 (pedido 32.5). */
   rival?: Rival;
   /** Nível do time adversário quando há chefão (um degrau acima do mundo). */
   bossLevel?: Level;
+  /** Visual dos bots (Mundo 5: 'lenda'), independente da força. */
+  lookTier?: LookTier;
   /** Duelo da mesma mão (pedido 53): o adversário principal (cadeira 1) imita este amigo. */
   ghost?: Ghost;
   /** Modo online: dono da sala (roda o motor) ou convidado (espelho). */
   online?: OnlineCfg;
+  /** Pedido 103: espera de abertura (ms) antes de dar as cartas da 1ª mão, decidida com os jogadores já sentados.
+   *  No online só o dono da sala decide; os convidados seguem a espera que ele publica. */
+  openingMs?: (players: PlayerInfo[]) => number;
   onAchievement?: (id: string) => void;
   onProfile?: (p: OpponentProfile) => void;
   onFinish?: (s: MatchSummary) => void;
@@ -264,6 +277,8 @@ export const VIRA_MS = 600;
 /** depois da vira: todos olham a mão antes da primeira jogada */
 export const LOOK_MS = 1500;
 /** pausa depois de cada carta jogada */
+/** Pedido 84: tempo mínimo de cada sinal na tela quando vários chegam seguidos. */
+export const SIG_MIN_MS = 1500;
 const AFTER_PLAY_MS = 500;
 /** Duração da apresentação do chefão. */
 export const BOSS_INTRO_MS = 2800;
@@ -291,6 +306,9 @@ const HAND_END_MS = ROUND_END_MS + 1600;
 const REVEAL_EXTRA_MS = 2300;
 const revealMemory = new RevealMemory();
 
+/** Pedido 175: o aviso de mesa parada só aparece depois de 8 s sem nenhuma mudança de estado. */
+const STUCK_QUIET_MS = 8000;
+
 export class MatchController {
   readonly engine: EngineLike;
   /** Cadeira de quem está neste aparelho (0 offline e no dono da sala). */
@@ -305,11 +323,15 @@ export class MatchController {
   private rng: Rng;
   private listeners = new Set<(s: UiState) => void>();
   private bubbles: Bubble[] = [];
+  /** Pedido 84: quando o próximo sinal de cada cadeira pode aparecer (fila de sinais). */
+  private sigQueueAt = new Map<Seat, number>();
   private banner: Banner | null = null;
   private thinking: Seat | null = null;
   private hint: Hint | null = null;
   private holdRound: number | null = null;
   private holdUntil = 0;
+  /** Pedido 103: abertura da mesa em curso até esta hora (ninguém age; cartas ainda não dadas). */
+  private openingUntil = 0;
   private deal: DealAnim | null = null;
   private turn: TurnClock | null = null;
   private paused = false;
@@ -408,7 +430,8 @@ export class MatchController {
         const look: BotLook = { avatar: r.avatar, frame: r.frame, nameFx: r.nameFx, kit: 'kit:classico', kitMap: null };
         return { seat, name: r.name, gender: r.gender, avatar: r.avatar, human: false, team: teamOf(seat), look, rival: r.id };
       }
-      const look = botCosmetics(cfg.stake, this.rng, used, names[seat - 1].gender);
+      // Mundo 5 (fases 81–100): bots com o visual "lendário" (a força é Mestre agressivo)
+      const look = botCosmetics(cfg.stake, this.rng, used, names[seat - 1].gender, cfg.lookTier ?? (cfg.bossLevel && teamOf(seat) === 1 ? cfg.bossLevel : cfg.level));
       used.add(look.avatar);
       return { seat, name: names[seat - 1].name, gender: names[seat - 1].gender, avatar: look.avatar, human: false, team: teamOf(seat), look };
     });
@@ -421,7 +444,7 @@ export class MatchController {
         avatar: g.avatar,
         human: false,
         team: teamOf(1),
-        look: { avatar: g.avatar, frame: g.frame, nameFx: g.nameFx, kit: g.kit, kitMap: g.kitMap, back: g.back },
+        look: { avatar: g.avatar, frame: g.frame, nameFx: g.nameFx, kit: g.kit, kitMap: g.kitMap, back: g.back, title: g.title, table: g.table, team: g.team, exc: g.exc },
         ghost: g.name,
         rankPoints: g.rankPoints,
       };
@@ -454,6 +477,8 @@ export class MatchController {
 
   /** Estilo próprio da cadeira (rival fixo ou fantasma do duelo). */
   private styleOf(seat: Seat) {
+    // pedido 139: chefões com mania própria (Sem-Nome, Rei) jogam com o estilo deles
+    if (seat === 1 && this.cfg.boss?.style) return this.cfg.boss.style;
     if (seat !== 1 || this.cfg.boss) return undefined;
     if (this.cfg.ghost) {
       const st = this.cfg.ghost.style;
@@ -480,10 +505,27 @@ export class MatchController {
     }
     // rival: cumprimento com a fala dele
     if (this.cfg.rival && !this.cfg.boss && !this.cfg.tutorial) this.rivalSay('hello', 900);
+    if (!this.cfg.tutorial) this.watchdog = setInterval(() => this.watch(), 1000);
+    // pedido 103: abertura da mesa ANTES da primeira distribuição (mesmo tempo para todos, decidido pelo dono)
+    // pedido 119: com chefão a abertura conta a apresentação dele (openingMs já inclui esse tempo)
+    const opening = this.cfg.tutorial ? 0 : Math.max(0, this.cfg.openingMs?.(this.players) ?? 0);
+    if (opening > 0) {
+      this.openingUntil = Date.now() + opening;
+      this.later(opening, () => {
+        this.openingUntil = 0;
+        this.firstDeal();
+      });
+      this.emit();
+      return;
+    }
+    this.firstDeal();
+  }
+
+  private firstDeal() {
+    if (this.disposed || this.summary) return;
     this.onHandStart();
     this.processLog();
     this.pump();
-    if (!this.cfg.tutorial) this.watchdog = setInterval(() => this.watch(), 1000);
   }
 
   // ------------------------------------------------------------- vigia (pedido 67)
@@ -510,6 +552,32 @@ export class MatchController {
     }
   }
 
+  private pulseSig = '';
+  private pulseAt = 0;
+  /** Assinatura larga do estado: tudo que mostra que a mesa está andando (inclui votos, falas e sinais). */
+  private pulseKey(now: number): string {
+    try {
+      const v = this.engine.getViewFor(this.me);
+      const last = v.log.length ? v.log[v.log.length - 1].seq : 0;
+      const signals = v.signals.length;
+      return `${last}|${v.log.length}|${v.chat.length}|${signals}|${this.thinking}|${this.turn?.key ?? ''}|${this.banner ? 1 : 0}|${this.deal && now < this.deal.end ? 1 : 0}`;
+    } catch {
+      return 'erro';
+    }
+  }
+  /** Animação ou espera legítima em curso (distribuição, grito/abertura, fim de mão, voto do humano pendente). */
+  private animating(now: number): boolean {
+    if (this.deal && now < this.deal.end) return true;
+    if (this.holdUntil > now || this.openingUntil > now) return true;
+    try {
+      const v = this.engine.getViewFor(this.me);
+      if (v.legal.canVote) return true; // o bot que decide espera o voto do humano com o próprio limite
+    } catch {
+      /* segue */
+    }
+    return false;
+  }
+
   /** Quanto tempo a mesa pode ficar parada sem ser travamento (vez do humano com tempo correndo). */
   private allowedIdle(now: number): number {
     const actor = this.engine.actor();
@@ -517,6 +585,7 @@ export class MatchController {
     const humanTurn = actor !== null && (actor === this.me || this.isRemoteHuman(actor));
     if (humanTurn && this.turn) allowed = Math.max(allowed, this.turn.start + this.turn.duration + 4000 - this.progressAt);
     if (this.holdUntil > now) allowed = Math.max(allowed, this.holdUntil + 4000 - this.progressAt);
+    if (this.openingUntil > now) allowed = Math.max(allowed, this.openingUntil + 6000 - this.progressAt);
     if (this.engine.phase === 'handEnd') allowed = Math.max(allowed, HAND_END_MS + 6000);
     return allowed;
   }
@@ -527,6 +596,21 @@ export class MatchController {
     if (this.paused) {
       this.progressAt = now;
       return;
+    }
+    // pedido 175: qualquer mudança de estado (votos, falas, sinais, quem pensa, vez) e animações em curso
+    // contam como mesa viva; o aviso só aparece com a mesa de fato parada
+    const pulse = this.pulseKey(now);
+    if (pulse !== this.pulseSig) {
+      this.pulseSig = pulse;
+      this.pulseAt = now;
+      if (this.stuck) {
+        this.stuck = false;
+        this.emit();
+      }
+    }
+    if (this.animating(now)) {
+      this.pulseAt = now;
+      this.progressAt = Math.max(this.progressAt, now - 1000);
     }
     const sig = this.progressKey();
     if (sig !== this.progressSig) {
@@ -560,7 +644,8 @@ export class MatchController {
       this.resumeTurn();
       return;
     }
-    if (idle >= this.allowedIdle(now) + 5000 && !this.stuck) {
+    // aviso só com ≥ 8 s sem NENHUMA mudança (nem fala, voto, sinal ou animação) depois de já ter tentado retomar
+    if (idle >= this.allowedIdle(now) + 5000 && now - this.pulseAt >= STUCK_QUIET_MS && !this.stuck) {
       this.stuck = true;
       this.logError('a mesa continuou parada: botão Destravar partida');
       this.emit();
@@ -715,6 +800,7 @@ export class MatchController {
       waitingHost: this.waitingHost,
       stuck: this.stuck,
       online: this.role !== 'local',
+      openingEnd: this.openingUntil > Date.now() ? this.openingUntil : 0,
     };
   }
 
@@ -785,6 +871,10 @@ export class MatchController {
 
   private pump() {
     if (this.disposed) return;
+    if (this.role !== 'client' && this.openingUntil > Date.now()) {
+      this.emit();
+      return;
+    }
     if (this.role === 'client') {
       this.emit();
       return;
@@ -1030,7 +1120,8 @@ export class MatchController {
     const shuffleMs = fast ? 0 : SHUFFLE_MS;
     const perCardMs = fast ? 0 : DEAL_MS / order.length;
     const viraAt = now + shuffleMs + perCardMs * order.length;
-    const end = viraAt + (fast ? 0 : VIRA_MS + LOOK_MS);
+    const two = !!v.vira.rule?.second; // pedido 179: a 2ª vira vira depois da 1ª
+    const end = viraAt + (fast ? 0 : VIRA_MS + LOOK_MS + (two ? 550 : 0));
     this.deal = { handNo: v.handNo, start: now, shuffleMs, perCardMs, order, viraAt, end };
     this.holdUntil = end;
     if (!fast) {
@@ -1038,6 +1129,7 @@ export class MatchController {
       this.later(shuffleMs * 0.5, () => sound.play('shuffle'));
       order.forEach((_, k) => this.later(shuffleMs + k * perCardMs, () => sound.play('deal')));
       this.later(viraAt - now, () => sound.play('card'));
+      if (two) this.later(viraAt - now + 550, () => sound.play('card'));
       // kit lendário: som próprio quando a manilha chega na mão
       if (this.legendKit(this.me) && v.hand.some((c) => c && isManilha(c, v.vira))) this.later(viraAt - now + 350, () => sound.play('legend'));
     }
@@ -1157,7 +1249,7 @@ export class MatchController {
   }
 
   humanAct(action: Action) {
-    if (this.disposed || this.paused || this.engine.actor() !== this.me) return;
+    if (this.disposed || this.paused || this.openingUntil > Date.now() || this.engine.actor() !== this.me) return;
     if (this.deal && Date.now() < this.deal.end) return;
     if (this.role === 'client') {
       this.send({ t: 'act', action });
@@ -1179,6 +1271,7 @@ export class MatchController {
 
   /** Voto do humano no truco (quando quem decide é um bot do time). */
   humanVote(vote: TrucoVote) {
+    if (this.openingUntil > Date.now()) return;
     const v = this.engine.getViewFor(this.me);
     if (!v.legal.canVote) return;
     if (this.role === 'client') {
@@ -1401,10 +1494,23 @@ export class MatchController {
       this.lastSignalT = Math.max(this.lastSignalT, s.t);
       const count = v.signals.filter((x) => x.seat === s.seat && x.type === s.type && x.handNo === s.handNo && x.t <= s.t).length;
       const combo = s.type === 'nada' && v.signals.some((x) => x.seat === s.seat && x.handNo === s.handNo && x.type !== 'nada');
-      if (s.seat !== this.me) {
-        this.bubble(s.seat, combo ? 'Carta fraca' : SIGNAL_LABEL[s.type], 'signal', 3000, s.type, count);
-        sound.play('signal');
-      } else this.bubble(s.seat, combo ? 'Carta fraca' : SIGNAL_LABEL[s.type], 'signal', 1800, s.type, count);
+      // pedido 84: sinais em fila — cada um fica pelo menos SIG_MIN_MS na tela antes do próximo
+      const label = combo ? 'Carta fraca' : SIGNAL_LABEL[s.type];
+      const show = () => {
+        if (s.seat !== this.me) {
+          this.bubble(s.seat, label, 'signal', 3000, s.type, count);
+          sound.play('signal');
+        } else this.bubble(s.seat, label, 'signal', 1800, s.type, count);
+      };
+      const now = Date.now();
+      const at = Math.max(now, this.sigQueueAt.get(s.seat) ?? 0);
+      this.sigQueueAt.set(s.seat, at + SIG_MIN_MS);
+      if (at <= now) show();
+      else
+        this.later(at - now, () => {
+          show();
+          this.emit();
+        });
     }
     for (const c of newChat) {
       this.lastChatT = Math.max(this.lastChatT, c.t);
@@ -1415,8 +1521,31 @@ export class MatchController {
 
   // ------------------------------------------------------------- eventos
 
+  /** Pedido 176: a vira apareceu ou mudou → bots parceiros podem sinalizar de novo com a informação nova. */
+  private viraSig = '';
+  private checkViraChange(v: PlayerView) {
+    if (this.numPlayers === 2 || v.ferro || this.role === 'client' || v.variant?.noSignals) return;
+    if (!v.variant?.hiddenVira && !v.variant?.rotatingVira) return;
+    const sig = `${v.handNo}|${v.viraHidden ? 'x' : `${v.vira.rank}${v.vira.suit}`}`;
+    const prev = this.viraSig;
+    this.viraSig = sig;
+    if (!prev || prev === sig || !prev.startsWith(`${v.handNo}|`) || v.viraHidden || v.phase === 'handEnd') return;
+    const hand = v.handNo;
+    for (const p of this.players) {
+      if (!this.isBot(p.seat)) continue;
+      if (this.cfg.level === 'facil' && this.rng() < 0.5) continue;
+      this.later(700 + this.rng() * 900, () => {
+        if (this.engine.handNo !== hand || this.engine.phase === 'handEnd' || !this.isBot(p.seat)) return;
+        for (const sg of resignals(this.engine.getViewFor(p.seat))) if (this.engine.signalsLeft(p.seat) > 0) this.engine.signal(p.seat, sg);
+        this.processSocial();
+        this.emit();
+      });
+    }
+  }
+
   private processLog() {
     const v = this.engine.getViewFor(this.me);
+    this.checkViraChange(v);
     const fresh = v.log.filter((l) => l.seq > this.lastSeq);
     for (const le of fresh) {
       this.lastSeq = le.seq;
@@ -1438,23 +1567,25 @@ export class MatchController {
       case 'raise': {
         if (ev.seat === 1 && this.cfg.rival) this.rivalSay('truco', 400, 0.5);
         const word = valueName(ev.value, v.variant.trucoLadder);
+        // pedido 84: a animação/som seguem o pedido (TRUCO, SEIS…), não o valor da fase
+        const step = stepValue(ev.value, v.variant.trucoLadder);
         // a animação toca primeiro, sozinha; só depois corre o tempo e aparece a resposta
         const reduced = this.cfg.settings.reducedEffects;
         const shout = this.players[ev.seat]?.look?.shout ?? 'shout:classico';
         // pedido 82: Fundador e Primeira Dama têm coreografia mais longa
         const extra = reduced ? 0 : { padrao: 0, fundador: 250, dama: 450 }[shoutStructure(itemById(shout))];
-        const dur = (reduced ? 1000 : ev.value >= 12 ? 2500 : ev.value >= 9 ? 2100 : ev.value >= 6 ? 1900 : 1500) + extra;
-        this.banner = { id: ++this.idc, value: ev.value, text: `${word}!`, seat: ev.seat, until: Date.now() + dur, shout };
+        const dur = (reduced ? 1000 : step >= 12 ? 2500 : step >= 9 ? 2100 : step >= 6 ? 1900 : 1500) + extra;
+        this.banner = { id: ++this.idc, value: step, text: `${word}!`, seat: ev.seat, until: Date.now() + dur, shout };
         this.holdUntil = Math.max(this.holdUntil, Date.now() + dur);
-        sound.shout(word, ev.value, itemById(shout)?.sfx);
-        const vib = ev.value >= 12 ? [0, 1350, 80, 60, 80, 60, 300] : ev.value >= 9 ? [200, 80, 300] : ev.value >= 6 ? [120, 60, 120] : [0, 340, 70];
+        sound.shout(word, step, itemById(shout)?.sfx);
+        const vib = step >= 12 ? [0, 1350, 80, 60, 80, 60, 300] : step >= 9 ? [200, 80, 300] : step >= 6 ? [120, 60, 120] : [0, 340, 70];
         sound.vibrate(vib);
         if (ev.seat === this.me) {
           s.trucosAsked++;
           this.handFlags.humanAsked = true;
           this.profile.trucoCalls++;
         }
-        if (this.players[ev.seat]?.human && !this.isBot(ev.seat)) this.reactToHumanTruco(ev.value, ev.seat);
+        if (this.players[ev.seat]?.human && !this.isBot(ev.seat)) this.reactToHumanTruco(step, ev.seat);
         if (teamOf(ev.seat) !== this.myTeam) this.profile.trucoFaced++;
         this.later(dur + 50, () => this.emit());
         break;
@@ -1514,12 +1645,12 @@ export class MatchController {
         const res = ev.result;
         const humanWon = res.winnerTeam === this.myTeam;
         this.holdRound = v.rounds.length - 1;
-        let text: string;
+        let text = '';
+        // pedido 145: quem correu/foi ao baralho não ganha aviso (o placar já mostra)
         if (res.winnerTeam === null) text = 'Empate! Ninguém pontua';
-        else if (res.reason === 'run' || res.reason === 'mao11run' || res.reason === 'fold')
-          text = `${humanWon ? 'Nós' : 'Eles'} +${res.points} (${res.reason === 'fold' ? 'foram ao baralho' : 'correram'})`;
-        else text = `${humanWon ? 'Ganhamos' : 'Perdemos'} a mão: ${humanWon ? '+' : ''}${res.points} ${humanWon ? 'pra nós' : 'pra eles'}`;
-        this.showToast(text);
+        else if (res.reason !== 'run' && res.reason !== 'mao11run' && res.reason !== 'fold')
+          text = `${humanWon ? 'Ganhamos' : 'Perdemos'} a mão: ${humanWon ? '+' : ''}${res.points} ${humanWon ? 'pra nós' : 'pra eles'}`;
+        if (text) this.showToast(text);
         this.ev.lastHand = v.handNo;
         {
           const sc = this.engine.getViewFor(this.me).scores;
@@ -1637,6 +1768,7 @@ export class MatchController {
         notice: this.notice,
         away,
         dealAge: this.deal ? now - this.deal.start : 99999,
+        opening: this.openingUntil > now ? this.openingUntil - now : 0,
       };
       on.publish(p.seat, snap);
     }
@@ -1647,6 +1779,8 @@ export class MatchController {
     if (this.role !== 'host' || this.disposed || this.summary) return;
     const p = this.players[seat];
     if (!p?.remote || p.gone) return;
+    // pedido 103: durante a abertura da mesa ninguém joga nem pede truco
+    if (this.openingUntil > Date.now() && (m.t === 'act' || m.t === 'vote')) return;
     switch (m.t) {
       case 'act':
         if (p.away) return;
@@ -1736,6 +1870,15 @@ export class MatchController {
     }
     re.setView(snap.v);
     this.remoteSnap = snap;
+    // pedido 103: abertura da mesa do dono — as cartas ainda não foram dadas; espera junto com ele
+    if (first && (snap.opening ?? 0) > 0) {
+      this.openingUntil = Date.now() + snap.opening!;
+      this.notice = snap.notice;
+      this.waitingHost = snap.hostAway;
+      this.emit();
+      return;
+    }
+    this.openingUntil = 0;
     for (const p of this.players) if (p.remote !== undefined || p.human) p.away = snap.away.includes(p.seat);
     this.notice = snap.notice;
     this.waitingHost = snap.hostAway;
@@ -1778,6 +1921,8 @@ export class MatchController {
     const won = !aborted && v.winnerTeam === this.myTeam;
     // placar sempre [nós, eles]
     const scores: [number, number] = this.myTeam === 0 ? v.scores : [v.scores[1], v.scores[0]];
+    const rs = v.realScores ?? v.scores;
+    const realScores: [number, number] = this.myTeam === 0 ? [rs[0], rs[1]] : [rs[1], rs[0]];
     const s = this.st as Required<typeof this.st>;
     const highlights: string[] = [];
     // pedido 73: destaques da partida primeiro
@@ -1789,7 +1934,7 @@ export class MatchController {
     if (s.trucosRan) highlights.push(`Correu ${s.trucosRan} ${s.trucosRan === 1 ? 'vez' : 'vezes'}`);
     if (s.zapWins) highlights.push(`Ganhou ${s.zapWins} rodada${s.zapWins > 1 ? 's' : ''} com o Zap`);
     if (s.mao11Played) highlights.push(`Mãos de 11: jogou ${s.mao11Played}, venceu ${s.mao11Won}`);
-    this.summary = { won, scores, highlights, stats: { ...this.st }, aborted, events: { ...this.ev }, ...(technical ? { technical: true } : {}), ...(this.role !== 'local' ? { online: { technical } } : {}) };
+    this.summary = { won, scores, realScores, highlights, stats: { ...this.st }, aborted, events: { ...this.ev }, ...(technical ? { technical: true } : {}), ...(this.role !== 'local' ? { online: { technical } } : {}) };
     if (!aborted) {
       sound.play(won ? 'win' : 'lose');
       sound.vibrate(won ? [80, 60, 80] : 200);

@@ -10,7 +10,7 @@
  *   unfriended/<para>/<de> = nome          aviso para tirar da lista antiga do save
  *   ranking/<temporada>/<uid> = linha do ranking     rankHist/<temporada>/<pontos> = quantos
  */
-import { stripDama, type PublicSummary } from '../state/friends';
+import type { PublicSummary } from '../state/friends';
 import { divisionOf, seasonOf, LOSS_PR, STREAK_BONUS, WIN_PR } from '../state/ranked';
 import { SERVER_TS, type SocialDb } from './socialDb';
 
@@ -54,13 +54,13 @@ export async function register(db: SocialDb, username: string): Promise<void> {
 export const uidOf = async (db: SocialDb, username: string) => (await db.get(`names/${username.trim().toLowerCase()}`)) as string | null;
 
 export async function publishProfile(db: SocialDb, p: PublicSummary): Promise<void> {
-  const clean = JSON.parse(JSON.stringify({ ...stripDama(p), me: null })) as PublicSummary;
+  const clean = JSON.parse(JSON.stringify({ ...p, me: null })) as PublicSummary;
   await db.update({ [`profiles/${db.uid}`]: clean });
 }
 
 export async function profileOf(db: SocialDb, uid: string): Promise<PublicSummary | null> {
   const p = (await db.get(`profiles/${uid}`)) as PublicSummary | null;
-  return p ? stripDama(p) : null;
+  return p;
 }
 
 export type SendResult = 'sent' | 'friends' | 'self' | 'notfound' | 'already' | 'isFriend';
@@ -145,13 +145,13 @@ export interface Look {
   title: string;
 }
 
-/** Publica a linha do jogador (itens da Primeira Dama nunca vão para o ranking). */
+/** Publica a linha do jogador (pedido 110: com o visual que ele equipou, exclusivos inclusive). */
 export async function publishRanking(db: SocialDb, look: Look, local: { points: number; wins: number }, now = new Date()): Promise<RankRowG | null> {
   const season = seasonOf(now);
   const path = `ranking/${season}/${db.uid}`;
   const prev = (await db.get(path)) as RankRowG | null;
   const nx = nextPoints(prev, local);
-  const clean = stripDama({ avatar: look.avatar, frame: look.frame, title: look.title } as PublicSummary);
+  const clean = { avatar: look.avatar, frame: look.frame, title: look.title };
   const row = { name: look.name, avatar: clean.avatar, frame: clean.frame ?? '', title: clean.title ?? '', pts: nx.pts, wins: nx.wins, since: prev?.since ?? SERVER_TS, at: SERVER_TS };
   if (prev && prev.pts === row.pts && prev.wins === row.wins && prev.avatar === row.avatar && prev.frame === row.frame && prev.title === row.title) return prev;
   try {
@@ -189,6 +189,15 @@ export async function myPosition(db: SocialDb, top: RankRowG[], now = new Date()
   const hist = val<Record<string, number>>(await db.get(`rankHist/${season}`), {});
   const above = Object.entries(hist).reduce((a, [p, c]) => (Number(p) > row.pts ? a + Number(c) : a), 0);
   return { pos: above + 1, row: { ...row, uid: db.uid } };
+}
+
+/** Pedido 84: ranking só dos amigos (+ você), lendo a linha de cada um. */
+export async function friendsRanking(db: SocialDb, now = new Date()): Promise<RankRowG[]> {
+  const season = seasonOf(now);
+  const fr = await friendsOf(db);
+  const uids = [db.uid, ...fr.map((f) => f.uid)];
+  const rows = await Promise.all(uids.map(async (uid) => ({ uid, row: (await db.get(`ranking/${season}/${uid}`).catch(() => null)) as RankRowG | null })));
+  return rows.filter((x) => x.row).map((x) => ({ ...(x.row as RankRowG), uid: x.uid })).sort(rankSort);
 }
 
 export const divisionName = (pts: number) => divisionOf(pts).name;

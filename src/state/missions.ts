@@ -151,8 +151,8 @@ export function matchEvents({ mode, level, stake, summary, journey }: MatchConte
     signals: ev.signals,
     handWin: ev.handsWon,
     hand9: ev.bestHandWon >= 9 ? 1 : 0,
-    winMestre: level === 'mestre' || level === 'lenda' ? won : 0,
-    winHard: level === 'mestre' || level === 'lenda' || level === 'dificil' ? won : 0,
+    winMestre: level === 'mestre' ? won : 0,
+    winHard: level === 'mestre' || level === 'dificil' ? won : 0,
     mao11: summary.stats.mao11Won ?? 0,
     trucoPedido: summary.stats.trucosAskedWon ?? 0,
     jornadaWin: journey?.won ? 1 : 0,
@@ -170,11 +170,20 @@ function advance(set: MissionSet, ev: Record<MissionEvent, number>): MissionSet 
   return { ...set, progress };
 }
 
+/** Pedido 84: guarda a vitória com maior diferença no placar real ("Maior lavada"). */
+export function nextBestLavada(best: [number, number] | undefined, summary: MatchContext['summary']): [number, number] | null {
+  if (!summary.won || summary.aborted || summary.technical) return null;
+  const r = summary.realScores ?? summary.scores;
+  if (best && r[0] - r[1] <= best[0] - best[1]) return null;
+  return [r[0], r[1]];
+}
+
 /** Soma a partida no progresso das missões do período atual. */
 export function applyMatch(s: SaveData, ctx: MatchContext, now = new Date()): SaveData {
   const r = countMythic(refreshMissions(s, now), { level: ctx.level, stake: ctx.stake, won: ctx.summary.won, aborted: ctx.summary.aborted, doze12: ctx.summary.events?.doze12Won ?? 0 });
   const ev = matchEvents(ctx);
-  return { ...r, missions: { daily: advance(r.missions.daily, ev), weekly: advance(r.missions.weekly, ev) } };
+  const lav = nextBestLavada(r.bestLavada, ctx.summary);
+  return { ...r, ...(lav ? { bestLavada: lav } : {}), missions: { daily: advance(r.missions.daily, ev), weekly: advance(r.missions.weekly, ev) } };
 }
 
 export function isComplete(set: MissionSet, i: number): boolean {

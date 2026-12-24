@@ -21,34 +21,54 @@ import { dailyChallenge, DAILY_ID } from '../state/daily';
 import { isTrailLevel } from '../state/event';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { PHRASES } from '../bots/phrases';
-import { autoDecision } from '../bots/ai';
+import { autoDecision, normalizeLevel } from '../bots/ai';
 import { isManilha, isZap, manilhaRank, manilhaRanks, strength, type Card } from '../engine/cards';
 import { sound } from '../audio/sound';
 import { DEFAULT_LADDER, nextValue, teamOf, valueName, type OpponentProfile, type Seat, type SignalType, type TrucoVote } from '../engine/types';
 import { isMythic, itemById, teamName } from '../state/catalog';
-import { BOSS_INTRO_MS, EPIC_INTRO_MS, MatchController, SIGNAL_LABEL, signalHandText, type MatchSummary, type OnlineCfg, type PlayerInfo, type UiState } from '../state/controller';
+import { BOSS_INTRO_MS, EPIC_INTRO_MS, MatchController, SIGNAL_LABEL, type MatchSummary, type OnlineCfg, type PlayerInfo, type UiState } from '../state/controller';
 import type { SaveData, Settings } from '../state/store';
 import { isComplete, missionDef } from '../state/missions';
 import type { GameSetup } from './App';
 import { LEVEL_LABEL } from './App';
 import { CardBack, CardView } from './CardView';
+import { TeamSeal } from './fundadorArt';
 import { DozeEdges, TrucoBanner } from './TrucoBanner';
 import { Scoreboard } from './Scoreboard';
-import { SignalChip, SignalIcon } from './SignalIcon';
+import { SignalChip, SignalGlyph, SignalIcon, SigExtras, signalFx, SignalMenuFx, signalTierCls } from './SignalIcon';
 import { tableLayout } from './tableLayout';
+import { SKY_INTRO_MS } from './fundadorSky';
+
 import { styleText } from '../state/ghost';
 import { ChipIcon } from './design';
 import { Avatar, Modal, PlayerName, RankBadge, teamCls, TitleBadge } from './common';
 import { rankedState } from '../state/ranked';
-import { SettingsPanel } from './screens/Settings';
+import { QuickSettings } from './screens/Settings';
 import { tutorialDeck } from './screens/Tutorial';
 import { ModifierBadges } from './screens/Journey';
 import { TableFx } from './themeArt';
 import { KitIcon } from './cardArt';
 import { ManilhaFx, manilhaFxFor, ZapScene, type ManilhaFxDef, type ManilhaSuit } from './manilhaFx';
 import { activeSetBonus } from '../state/themes';
-import { BOSSES, isSeries, levelById, matchRules, starText, withDrawn } from '../state/journey';
-import { matchTable, matchEntrance } from '../state/damaShared';
+import { BOSSES, isSeries, levelById, matchRules, starText, withDrawn, type ModifierId } from '../state/journey';
+import { roomMatchRules } from '../state/roomRules';
+import { RulesBadge } from './screens/RoomRules';
+import { matchTable, matchEntrance, matchBoard, exclusivesOf, sideTeam, FUNDADOR_TABLE, DAMA_TABLE } from '../state/damaShared';
+import { DAMA_INTRO_MS } from './damaBloom';
+
+/** a constelação começa logo depois do carimbo do selo do Fundador */
+/** pedidos 102–104: abertura da mesa antes da 1ª distribuição — atraso (ms) e duração por mesa da partida.
+ *  Mesa da Primeira Dama: só a rosa (a entrada do Fundador não roda junto). */
+// pedido 119: uma abertura espera a outra — chefão/fase (bossMs) → carimbo do Fundador → constelação/rosa → cartas.
+// Com chefão a constelação/rosa é encurtada para o total não ficar longo.
+const STAMP_MS = 3000;
+const openingPlan = (table: string, entrance: string | null, bossMs = 0) => {
+  const stamp = entrance === 'fundador' && table !== DAMA_TABLE ? STAMP_MS : 0;
+  if (table === DAMA_TABLE) return { lead: bossMs + 200, ms: bossMs ? 3600 : DAMA_INTRO_MS };
+  if (table === FUNDADOR_TABLE) return { lead: bossMs + (stamp || 300), ms: bossMs ? 2800 : SKY_INTRO_MS };
+  // outras mesas: só com chefão o carimbo precisa esperar (e as cartas esperam o carimbo)
+  return bossMs && stamp ? { lead: bossMs, ms: stamp - 400 } : null;
+};
 import { DamaPetalRain, FundadorEntrance, useMatchEntrance } from './damaPetals';
 
 interface Props {
@@ -103,6 +123,21 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const [cover, setCover] = useState(false);
   const [panel, setPanel] = useState<null | 'signal' | 'chat' | 'pause' | 'fold' | 'quit' | 'log'>(null);
   const [peek, setPeek] = useState<Seat | null>(null);
+  const [pauseTab, setPauseTab] = useState<'goals' | 'quick'>('goals');
+  // pedido 114: histórico de sinais — cada sinal fica ~5 s (some do mais antigo para o mais novo);
+  // tocar no avatar mostra de novo os sinais da mão daquele jogador
+  const sigSeen = useRef(new Map<string, number>());
+  // atraso da animação fixado na 1ª vez que a bolinha aparece (mudar a cada render adiantaria o fade)
+  const sigDelay = useRef(new Map<string, number>());
+  const [sigReplay, setSigReplay] = useState<Partial<Record<Seat, number>>>({});
+  const [, setSigTick] = useState(0);
+  const sigActive = !!ui?.view.signals.some((x) => x.handNo === ui.view.handNo);
+  useEffect(() => {
+    // re-renderiza só enquanto a mão tem sinais, para tirar os que passaram de 5 s
+    if (!sigActive) return;
+    const t = window.setInterval(() => setSigTick((x) => x + 1), 500);
+    return () => window.clearInterval(t);
+  }, [sigActive]);
   const [coachSeen, setCoachSeen] = useState<Set<string>>(new Set());
   /** mão (handNo) que o jogador mandou ordenar */
   const [sortedHand, setSortedHand] = useState(-1);
@@ -147,6 +182,9 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const ctrlRef = useRef<MatchController | null>(null);
   const dozeShout = useRef<string | undefined>(undefined);
   const dealMount = useRef<{ handNo: number; t: number }>({ handNo: -1, t: 0 });
+  // pedido 167: momento (atraso desde a montagem) em que as cartas abertas viram, juntas, no fim da distribuição
+  const openFlip = useRef<{ handNo: number; delay: number } | null>(null);
+  const seenDeal = useRef(-1);
   const cbRef = useRef({ onAchievement, onProfile, onFinish });
   cbRef.current = { onAchievement, onProfile, onFinish };
 
@@ -155,9 +193,12 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const jLevel = jBase ? withDrawn(jBase, setup.series?.mods) : undefined;
   const setBonus = activeSetBonus(save);
   const bossDef = jLevel?.boss ? BOSSES[jLevel.boss] : undefined;
+  // pedido 173: regras da sala (online: do dono; offline normal: escolhidas antes da partida). Na Jornada nada muda.
+  const roomMods = jLevel ? undefined : setup.online ? setup.online.meta.mods : setup.stake === null && !setup.tutorial ? setup.mods : undefined;
   // série MELHOR_DE_3: a apresentação do chefão só na 1ª partida
   const seriesWins = setup.series?.wins;
   const [bossIntro, setBossIntro] = useState(!!bossDef && (!seriesWins || !!bossDef.epic));
+  const bossLeadMs = bossDef && (!seriesWins || bossDef.epic) ? (bossDef.epic ? EPIC_INTRO_MS : BOSS_INTRO_MS) : 0;
   useEffect(() => {
     if (!bossIntro) return;
     const t = window.setTimeout(() => setBossIntro(false), bossDef?.epic ? EPIC_INTRO_MS : BOSS_INTRO_MS);
@@ -168,16 +209,19 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const [connErr, setConnErr] = useState<string | null>(null);
   useEffect(() => {
     const kit = save.equipped.kit;
-    const rules = jLevel ? matchRules(jLevel) : undefined;
+    // pedido 173: sala online normal com regras escolhidas pelo dono
+    const rules = jLevel ? matchRules(jLevel) : roomMods?.length ? roomMatchRules(roomMods as ModifierId[]) : undefined;
     const boss = jLevel?.boss ? BOSSES[jLevel.boss] : undefined;
     const make = (online?: OnlineCfg) => new MatchController({
       mode: setup.mode,
-      level: setup.level,
-      aggressive: setup.aggressive,
+      level: normalizeLevel(setup.level),
+      // pedido 139: Mundo 5 = Mestre no modo agressivo (o mesmo das mesas de 500/1000)
+      aggressive: setup.aggressive || !!jLevel?.aggressive,
+      lookTier: jLevel && jLevel.id >= 81 && jLevel.id <= 100 ? 'lenda' : undefined,
       stake: setup.stake,
       playerName: save.profile?.name ?? 'Você',
       playerAvatar: save.profile?.avatar ?? 'av01',
-      playerLook: { frame: save.equipped.frame, nameFx: save.equipped.nameFx, title: save.equipped.title, shout: save.equipped.shout, kit, kitMap: save.kitMaps[kit] ?? null },
+      playerLook: { team: save.equipped.teamUs, exc: exclusivesOf(save.owned), frame: save.equipped.frame, nameFx: save.equipped.nameFx, title: save.equipped.title, shout: save.equipped.shout, signal: save.equipped.signal, table: save.equipped.table, back: save.equipped.back, front: save.equipped.front, suits: save.equipped.suits, kit, kitMap: save.kitMaps[kit] ?? null },
       settings: { ...save.settings, hints: save.settings.hints && setup.stake === null },
       humanProfile: save.humanProfile,
       seed: setup.seed,
@@ -197,6 +241,13 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       onProfile: (p) => cbRef.current.onProfile(p),
       onFinish: (s) => cbRef.current.onFinish(s),
       online,
+      // pedido 103: abertura da Noite da Fundação antes da 1ª distribuição (offline com efeitos reduzidos: pula)
+      openingMs: (players) => {
+        const looks = players.map((p) => p.look);
+        const plan = openingPlan(matchTable(save.equipped.table, [...looks, { exc: exclusivesOf(save.owned) }]), matchEntrance(save.equipped.title, [...looks, { exc: exclusivesOf(save.owned) }]), bossLeadMs);
+        if (!plan || (!online && save.settings.reducedEffects)) return 0;
+        return plan.lead + plan.ms;
+      },
     });
     let dead = false;
     let cleanup = () => {};
@@ -234,7 +285,14 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     if (c) c.cfg.settings = { ...save.settings, rules: c.cfg.settings.rules, hints: save.settings.hints && setup.stake === null };
   }, [save.settings, setup.stake]);
 
-  // pausa o jogo enquanto o menu de pausa está aberto
+  // pedido 102: abertura da Noite da Fundação (uma vez por partida): mesa livre enquanto a constelação se desenha
+  const [skyIntro, setSkyIntro] = useState<'off' | 'run' | 'reveal'>('off');
+  const [skyLead, setSkyLead] = useState(0);
+  const skyStarted = useRef(false);
+  const skyTimers = useRef<number[]>([]);
+  useEffect(() => () => skyTimers.current.forEach((t) => clearTimeout(t)), []);
+
+  // pausa o jogo enquanto o menu de pausa está aberto (e durante a abertura da mesa do Fundador)
   useEffect(() => {
     ctrlRef.current?.setPaused(panel === 'pause' || panel === 'quit');
   }, [panel]);
@@ -248,10 +306,23 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   }, [ui]);
 
   // pedido 79: a mesa Primeira Dama de quem estiver na partida aparece para todos (só durante a partida)
-  const tableItem = itemById(matchTable(save.equipped.table, (ui?.players ?? []).map((p) => p.look)));
+  const tableItem = itemById(matchTable(save.equipped.table, [...(ui?.players ?? []).map((p) => p.look), { exc: exclusivesOf(save.owned) }]));
   // pedido 82: entrada da partida — Primeira Dama (pétalas) > Fundador (selo)
-  const entranceKind = matchEntrance(save.equipped.title, (ui?.players ?? []).map((p) => p.look));
-  const matchFx = useMatchEntrance(entranceKind);
+  const entranceKind = matchEntrance(save.equipped.title, [...(ui?.players ?? []).map((p) => p.look), { exc: exclusivesOf(save.owned) }]);
+  const matchFx = useMatchEntrance(entranceKind, bossLeadMs);
+  // pedido 103: a abertura vem do controlador (no online, do dono da sala): as cartas só são dadas quando ela acaba
+  const openingEnd = ui?.openingEnd ?? 0;
+  useEffect(() => {
+    if (skyStarted.current || !openingEnd) return;
+    skyStarted.current = true;
+    const now = Date.now();
+    const plan = openingPlan(tableItem?.id ?? '', entranceKind, bossLeadMs) ?? { lead: 0, ms: 0 };
+    // convidado que chegou no meio: a animação começa adiantada (atraso negativo)
+    setSkyLead(plan.lead - (now - (openingEnd - plan.lead - plan.ms)));
+    setSkyIntro('run');
+    skyTimers.current.push(window.setTimeout(() => setSkyIntro('reveal'), Math.max(0, openingEnd - now)));
+    skyTimers.current.push(window.setTimeout(() => setSkyIntro('off'), Math.max(0, openingEnd - now) + 800));
+  }, [openingEnd, entranceKind]);
   const tableBg = tableItem?.css;
   const style = useMemo(() => ({ ['--table-bg' as string]: tableBg }) as CSSProperties, [tableBg]);
 
@@ -296,11 +367,49 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     );
   const ctrl = ctrlRef.current!;
   const { view, players } = ui;
+  /** Pedido 116: todos os sinais da mão de um jogador do meu time (para a janela de truco). */
+  const teamSigs = (seat: Seat) => {
+    const hs = view.signals.filter((x) => x.seat === seat && x.handNo === view.handNo);
+    return hs.length ? (
+      <span className="tv-sigs" aria-label={`Sinais: ${hs.length}`}>
+        {hs.map((x, i) => <SignalIcon key={i} type={x.type} size={14} />)}
+      </span>
+    ) : null;
+  };
+  const SIG_MS = 5000;
+  const sigItems = (seat: Seat) => {
+    const now = Date.now();
+    const rp = sigReplay[seat] ?? 0;
+    const hs = view.signals.filter((s) => s.seat === seat && s.handNo === view.handNo).slice(-6);
+    return hs
+      .map((s, i) => {
+        const k = `${s.handNo}:${s.seat}:${s.t}`;
+        if (!sigSeen.current.has(k)) sigSeen.current.set(k, now);
+        const start = Math.max(sigSeen.current.get(k)!, rp ? rp + i * 350 : 0);
+        return { s, key: `${k}:${rp}`, start, age: now - start };
+      })
+      .filter((x) => x.age < SIG_MS);
+  };
+  const replaySigs = (seat: Seat) => setSigReplay((r) => ({ ...r, [seat]: Date.now() }));
+  const sigHistory = (seat: Seat, cls: string) => {
+    const items = sigItems(seat);
+    return items.length > 0 ? (
+      <span className={`sig-history ${cls}`} aria-label={`Sinais desta mão: ${items.length}`}>
+        {items.map((x) => (
+          <span key={x.key} className={`sig-h-item ${signalFx(players.find((pl) => pl.seat === seat)?.look?.signal)} ${signalFx(players.find((pl) => pl.seat === seat)?.look?.signal)}-g ${signalTierCls(players.find((pl) => pl.seat === seat)?.look?.signal)}`} style={{ animationDelay: `${sigDelay.current.get(x.key) ?? (sigDelay.current.set(x.key, -x.age), -x.age)}ms` } as CSSProperties}>
+            <SignalGlyph type={x.s.type} />
+            <SigExtras id={players.find((pl) => pl.seat === seat)?.look?.signal} />
+          </span>
+        ))}
+      </span>
+    ) : null;
+  };
   const LADDER = view.variant?.trucoLadder ?? DEFAULT_LADDER;
   const n = view.numPlayers;
   // online: cada aparelho se vê embaixo; as caixas da mesa giram para a cadeira de quem está vendo
   const me: Seat = view.seat;
-  const lay0 = tableLayout(feltSize.w, feltSize.h, n);
+  // pedido 101: a madeira da Noite da Fundação é desenhada dentro do feltro (20px): o layout desconta essa faixa
+  const lay0 = tableLayout(feltSize.w, feltSize.h, n, tableItem?.fx === 'tb-fundador' ? 20 : 0);
   const rot = <T,>(a: T[]) => a.map((_, s) => a[(s - me + n) % n]);
   const lay = me === 0 ? lay0 : { ...lay0, seats: rot(lay0.seats), side: rot(lay0.side), played: rot(lay0.played) };
   // centro de cada lugar em % do feltro (para as cartas voando na distribuição)
@@ -319,6 +428,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const dealing = ui.dealing;
   const myTurn = view.legal.canPlay && !dealing && !ui.paused;
   const mySignals = view.signals.filter((s) => s.seat === me && s.handNo === view.handNo).map((s) => s.type);
+  const sigMax = view.variant?.handSize ?? 3; // pedido 175: Mão de 4 → 4 sinais
   // frases recomendadas para o momento (topo do chat)
   const suggested = (() => {
     const ids: string[] = [];
@@ -358,26 +468,51 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const backOf = (seat: Seat) => (seat === me ? back : players[seat]?.look?.back ?? 'back:classico');
   const kitFor = (seat: Seat) => {
     const p = players[seat];
-    if (!p.human && !save.settings.showBotKits) return undefined;
     return p.look.kit !== 'kit:classico' ? { kit: p.look.kit, map: p.look.kitMap } : undefined;
   };
   const myKit = kitFor(me);
+  const ferroUp = !!view.ferroMine && view.ferroMine.length === view.hand.length && view.hand.length > 0;
+  // pedido 110: a manilha com kit de outro jogador aparece como ele vê (o baralho e os naipes dele dão o fundo do kit)
+  const kitLook = (seat: Seat) => (seat === me ? { front, suits } : { front: players[seat]?.look?.front ?? front, suits: players[seat]?.look?.suits ?? suits });
   // duelo: o time adversário usa a plaquinha do amigo (pedido 53)
   const theirTeam = setup.ghost && setup.ghost.team !== 'team:nos' ? setup.ghost.team : save.equipped.teamThem;
   /** Selo fixo do time junto ao avatar (não depende da moldura). */
-  const teamBadge = (t: 'us' | 'them') => (
-    <span className={`team-badge ${t} ${teamCls(t === 'us' ? save.equipped.teamUs : theirTeam)}`} aria-hidden>
-      <KitIcon name={itemById(t === 'us' ? save.equipped.teamUs : theirTeam)?.icon ?? 'person'} size={11} color="#fff" />
-    </span>
-  );
+  const teamBadge = (t: 'us' | 'them') => {
+    const tid = t === 'us' ? save.equipped.teamUs : theirTeam;
+    const cls = teamCls(tid);
+    // pedido 185: Fundador e Primeira Dama têm selo de lacre próprio (coroa + borda dourada / ouro rosé)
+    if (cls === 'team-fundador' || cls === 'team-dama')
+      return (
+        <span className={`team-badge seal ${t} ${cls}`} aria-hidden>
+          <TeamSeal kind={cls === 'team-dama' ? 'dama' : 'fundador'} size={22} />
+        </span>
+      );
+    return (
+      <span className={`team-badge ${t} ${cls}`} aria-hidden>
+        <KitIcon name={itemById(tid)?.icon ?? 'person'} size={11} color="#fff" />
+      </span>
+    );
+  };
   const banner = ui.banner;
   const bannerOn = !!banner;
   const teach = !!setup.tutorial; // explicações só no tutorial e na mão guiada
   const shake = banner && !reduced ? `shake-${banner.value >= 12 ? 4 : banner.value >= 9 ? 3 : banner.value >= 6 ? 2 : 1}` : '';
   const doze = view.truco.value === 12 || view.truco.pending?.value === 12;
   if (banner && banner.value >= 12) dozeShout.current = banner.shout;
-  const ourName = teamName(save.equipped.teamUs, 'NÓS');
-  const theirName = setup.ghost ? teamName(theirTeam, setup.ghost.name.toUpperCase().slice(0, 10)) : teamName(save.equipped.teamThem, 'ELES');
+  // pedido 125: nome por LADO da mesa, o mesmo para todos (Casal 20 > Primeira Dama > Fundadores > nome equipado do lado)
+  const sideLooks = (team: number) => players.filter((p) => teamOf(p.seat) === team).map((p) => (p.seat === me ? { team: save.equipped.teamUs, exc: exclusivesOf(save.owned) } : p.look));
+  const sideName = (team: number, fbId: string, fbText: string): { name: string; cls: string } => {
+    const st = sideTeam(sideLooks(team));
+    if (st.special === 'casal') return { name: 'Casal 20', cls: 'team-dama' };
+    if (st.special === 'dama') return { name: 'Primeira Dama', cls: 'team-dama' };
+    if (st.special === 'fund') return { name: 'Fundadores', cls: 'team-fundador' };
+    const id = (st.special === null ? st.team : null) ?? fbId;
+    return { name: teamName(id, fbText), cls: teamCls(id) };
+  };
+  const usSide = sideName(view.team, save.equipped.teamUs, 'NÓS');
+  const themSide = sideName(1 - view.team, setup.ghost ? theirTeam : save.equipped.teamThem, setup.ghost ? setup.ghost.name.toUpperCase().slice(0, 10) : 'ELES');
+  const ourName = usSide.name;
+  const theirName = themSide.name;
 
   // tempos da distribuição, fixos por mão (não mudam entre renders)
   const deal = ui.deal;
@@ -389,6 +524,14 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     return deal.shuffleMs + k * deal.perCardMs;
   };
   const showDealAnim = !!deal && dealing && deal.perCardMs > 0;
+  if (deal && deal.perCardMs > 0 && deal.handNo === view.handNo && !reduced && openFlip.current?.handNo !== deal.handNo) {
+    const endAt = deal.shuffleMs + (deal.order.length - 1) * deal.perCardMs + 380 + 450;
+    if (Date.now() < deal.start + endAt) openFlip.current = { handNo: deal.handNo, delay: dealDelay(endAt) };
+  }
+  const flipDelay = openFlip.current && openFlip.current.handNo === view.handNo ? openFlip.current.delay : null;
+  // a etiqueta "ABERTA" da minha mão só aparece depois que a mão foi dada (nunca antes da distribuição)
+  if (deal && deal.handNo === view.handNo) seenDeal.current = view.handNo;
+  const handDealt = seenDeal.current === view.handNo || view.rounds.some((r) => r.plays.length > 0);
 
   // ordenar: da mais fraca (esquerda) para a mais forte (direita), Zap na ponta; só muda a exibição
   // só depois da distribuição: reordenar no meio da animação de virar reinicia a animação
@@ -475,8 +618,11 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   /** Ranqueado: selo da divisão ao lado do nome (bots com pontuação parecida). */
   const rankPts = setup.ranked ? rankedState(save).points : null;
   const myVote = view.votes.find((v) => v.seat === me);
-  /** "Decide você": a decisão vai para a cabeça do bot (mesmas regras de bom senso). */
+  /** "Deixa com [parceiro]": a decisão vai para a cabeça do bot parceiro (mesmas regras de bom senso). */
   const teamDecide = showDecideForMe(n);
+  // pedido 150: o botão passa a decisão para o parceiro ("Deixa com Vanessa"); com 2 parceiros, "Deixa com o time"
+  const mates = players.filter((p) => p.seat !== me && teamOf(p.seat) === view.team);
+  const leaveTo = mates.length === 1 ? `Deixa com ${mates[0].name.split(' ')[0]}` : 'Deixa com o time';
   const decideForMe = () => {
     if (!teamDecide) return;
     const a = autoDecision(view);
@@ -502,7 +648,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
 
   return (
     <div
-      className={`game n${n} ${wide ? 'wide' : ''} ${shake} ${reduced ? 'reduced' : ''} ${doze ? 'is-doze' : ''}`}
+      className={`game n${n} ${skyIntro === 'run' ? 'sky-intro' : skyIntro === 'reveal' ? 'sky-reveal' : ''} ${wide ? 'wide' : ''} ${shake} ${reduced ? 'reduced' : ''} ${doze ? 'is-doze' : ''}`}
       style={style}
       data-phase={view.phase}
       onClick={(e) => {
@@ -559,14 +705,20 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           <ModifierBadges mods={jLevel.modifiers} compact />
         </div>
       )}
+      {/* pedido 173: regras da sala online (selo discreto; toque mostra as explicações) */}
+      {!jLevel && roomMods?.length ? (
+        <div className="mod-strip online-rules">
+          <RulesBadge mods={roomMods} />
+        </div>
+      ) : null}
       <Scoreboard
-        board={save.equipped.board}
+        board={matchBoard(save.equipped.board, save.equipped.table, [...(ui?.players ?? []).map((p) => p.look), { exc: exclusivesOf(save.owned) }])}
         us={view.scores[view.team]}
         them={view.scores[1 - view.team]}
         usName={ourName}
         themName={theirName}
-        usCls={teamCls(save.equipped.teamUs)}
-        themCls={teamCls(theirTeam)}
+        usCls={usSide.cls}
+        themCls={themSide.cls}
         won={!!ui.summary?.won}
         mid={
           <>
@@ -583,9 +735,17 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       {/* mesa */}
       <div ref={feltRef} className={`felt ${feltShake ? `mfx-shake-${feltShake}` : ''} ${tableItem?.fx ?? ''} ${lay.compact ? 'compact' : ''}`}>
         <div className="felt-light" aria-hidden />
-        <TableFx fx={tableItem?.fx} />
-        {matchFx === 'dama' && <DamaPetalRain />}
-        {matchFx === 'fundador' && <FundadorEntrance />}
+        {/* pedido 119: meus sinais dentro do feltro, logo acima da borda de baixo (não cobrem moldura nem plaquinha) */}
+        {sigHistory(me, 'sh-me')}
+        {/* pedido 119: legenda discreta da ordem das manilhas (Configurações) */}
+        {save.settings.showManilhaOrder && (
+          <div className="manilha-order" aria-label="Ordem das manilhas: ouros, espadas, copas, zap">
+            <span className="mo-s mo-d">♦</span><i>&lt;</i><span className="mo-s">♠</span><i>&lt;</i><span className="mo-s mo-h">♥</span><i>&lt;</i><span className="mo-s">♣</span>
+          </div>
+        )}
+        <TableFx fx={tableItem?.fx} skyLead={skyIntro !== 'off' && !reduced ? skyLead : undefined} />
+        {matchFx === 'dama' && tableItem?.fx !== 'tb-dama' && <DamaPetalRain />}
+        {matchFx === 'fundador' && tableItem?.fx !== 'tb-dama' && <FundadorEntrance />}
         {players.map((p) => {
           if (p.seat === me) return null;
           const partner = p.team === view.team;
@@ -599,7 +759,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               className={`seat ${partner ? 'partner' : 'opp'} ${actor === p.seat ? 'turn' : ''} side-${side}`}
               style={{ left: box.x + box.w / 2, top: box.y, width: box.w }}
             >
-              <button className={`seat-avatar ${enterCls(lookOf(p).frame)}`} onClick={() => setPeek(peek === p.seat ? null : p.seat)} aria-label={`${p.name}${partner ? ', parceiro' : ', adversário'}`}>
+              <button className={`seat-avatar ${enterCls(lookOf(p).frame)}`} onClick={() => { setPeek(peek === p.seat ? null : p.seat); replaySigs(p.seat); }} aria-label={`${p.name}${partner ? ', parceiro' : ', adversário'}`}>
                 <Avatar id={p.avatar} size={avatarSize} frame={lookOf(p).frame} team={partner ? 'us' : 'them'} className={lookGlowClass(lookOf(p), p.avatar)} />
                 {damaBurst(lookOf(p).frame)}
                 {ringFor(p.seat, avatarSize + 14)}
@@ -620,21 +780,43 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               <div className={`mini-hand ${ph ? '' : 'fanned'}`} aria-label={`${view.handSizes[p.seat]} cartas`}>
                 {ph
                   ? ph.cards.map((c, i) => <CardView key={i} card={c} vira={view.vira} highlight={highlight} front={front} suits={suits} className="mini face" />)
-                  : Array.from({ length: view.handSizes[p.seat] }, (_, i) => i === 0 && view.openCards?.[p.seat] ? (
-                      <CardView key={`open-${view.handNo}`} card={view.openCards[p.seat]!} vira={view.vira} highlight={highlight} front={front} suits={suits} className="mini face open-card" label="Carta aberta" />
-                    ) : (
-                      <CardBack
-                        key={`${view.handNo}-${i}`}
-                        back={backOf(p.seat)}
-                        light
-                        className={`mini fan ${showDealAnim ? 'deal-arrive' : ''}`}
-                        style={{ ['--fan' as string]: `${(i - (view.handSizes[p.seat] - 1) / 2) * 14}deg`, ...(showDealAnim ? { animationDelay: `${dealDelay(arrivalOf(p.seat, i) + 380)}ms` } : {}) } as CSSProperties}
-                      />
-                    ))}
+                  : (() => {
+                      // pedido 162: a carta aberta fica separada e inteira, na frente das fechadas (lado do centro da mesa)
+                      const open = view.openCards?.[p.seat] ?? null;
+                      const closed = view.handSizes[p.seat] - (open ? 1 : 0);
+                      return (
+                        <>
+                          {Array.from({ length: Math.max(0, closed) }, (_, i) => (
+                            <CardBack
+                              key={`${view.handNo}-${i}`}
+                              back={backOf(p.seat)}
+                              className={`mini fan ${showDealAnim ? 'deal-arrive' : ''}`}
+                              style={{ ['--fan' as string]: `${(i - (closed - 1) / 2) * 14}deg`, ...(showDealAnim ? { animationDelay: `${dealDelay(arrivalOf(p.seat, i) + 380)}ms` } : {}) } as CSSProperties}
+                            />
+                          ))}
+                          {open && (
+                            // pedido 167: chega fechada e vira (mesma virada do "Mostrar a mão") quando todos receberam; efeitos reduzidos: já aberta
+                            <span className={`open-out ${flipDelay !== null ? 'oflip' : ''}`} key={`open-${view.handNo}`} style={flipDelay !== null ? ({ ['--open-at' as string]: `${flipDelay}ms`, ['--arr' as string]: `${dealDelay(arrivalOf(p.seat, view.handSizes[p.seat] - 1) + 380)}ms` } as CSSProperties) : undefined}>
+                              {flipDelay !== null ? (
+                                <span className="rc-inner">
+                                  <span className="rc-back"><CardBack back={backOf(p.seat)} className="mini" /></span>
+                                  <span className="rc-front"><CardView card={open} vira={view.vira} highlight={highlight} front={front} suits={suits} className="mini face open-card" label="Carta aberta" /></span>
+                                </span>
+                              ) : (
+                                <CardView card={open} vira={view.vira} highlight={highlight} front={front} suits={suits} className="mini face open-card" label="Carta aberta" />
+                              )}
+                              <i className="open-eye" aria-hidden><Eye size={9} weight="bold" /></i>
+                            </span>
+                          )}
+                        </>
+                      );
+                    })()}
               </div>
               {voteChip(p.seat)}
+              {/* pedido 114: cresce para o lado livre (em cima: à direita; laterais: acima) */}
+              {sigHistory(p.seat, `sh-${side}`)}
               <div className="bubble-stack">
-                {bubblesFor(p.seat).map((b) => (
+                {bubblesFor(p.seat).filter((b) => !b.sig).map((b) => (
                   <div key={b.id} className={`bubble ${b.kind}`}>
                     {b.sig ? (
                       <>
@@ -681,10 +863,9 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                       {/* histórico agrupado: o mesmo sinal repetido aparece como quantidade (A ×2) */}
                       <span className="sig-row">
                         {[...new Set(view.signals.filter((s) => s.seat === p.seat).map((s) => s.type))].map((t) => (
-                          <SignalChip key={t} type={t} size={22} count={view.signals.filter((s) => s.seat === p.seat && s.type === t).length} />
+                          <SignalIcon key={t} type={t} size={22} />
                         ))}
                       </span>
-                      {view.signals.some((s) => s.seat === p.seat) && <span className="small sig-text">{signalHandText(view.signals.filter((s) => s.seat === p.seat).map((s) => s.type))}</span>}
                     </>
                   )}
                 </div>
@@ -715,6 +896,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                 front={front}
                 suits={suits}
                 className={`vira vira2 ${showDealAnim ? 'vira-in' : ''}`}
+                // pedido 179: embaralha, distribui, vira a 1ª e só depois a 2ª (mesmo flip)
+                style={showDealAnim ? ({ animationDelay: `${dealDelay(deal!.viraAt - deal!.start) + 550}ms` } as CSSProperties) : undefined}
                 label={`Segunda vira: ${view.vira.rule.second.rank}`}
               />
             )}
@@ -767,7 +950,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             !pl.covered && view.vira && pl.card && isManilha(pl.card, view.vira)
               ? manilhaFxFor(kitFor(pl.seat)?.kit, isZap(pl.card, view.vira), (pl.card.suit === 'p' ? 'o' : pl.card.suit) as ManilhaSuit)
               : null;
-          const cardNode = pl.covered || pl.hidden || !pl.card ? <CardBack back={backOf(pl.seat)} /> : <CardView card={pl.card} vira={view.vira} highlight={highlight} front={front} suits={suits} kit={kitFor(pl.seat)} />;
+          const cardNode = pl.covered || pl.hidden || !pl.card ? <CardBack back={backOf(pl.seat)} /> : <CardView card={pl.card} vira={view.vira} highlight={highlight} {...(kitFor(pl.seat) && view.vira && isManilha(pl.card, view.vira) ? kitLook(pl.seat) : { front, suits })} kit={kitFor(pl.seat)} />;
           if (mfx && !fxSeen.current.has(fxKey)) {
             fxSeen.current.add(fxKey);
             queueMicrotask(() => {
@@ -796,7 +979,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                 top: y,
                 width: lay.cardW,
                 // pedido 75: enquanto a animação da manilha roda, a carta fica por cima de avatares e placar
-                zIndex: mfx ? 62 + i : 10 + i,
+                zIndex: mfx ? 72 + i : 66 + i, // pedido 145: nunca por baixo das mãos (cadeira com balão fica em 64)
                 ['--from-x' as string]: `${(pp.x / 100) * feltSize.w - x}px`,
                 ['--from-y' as string]: `${(pp.y / 100) * feltSize.h - y}px`,
               }}
@@ -839,27 +1022,42 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       <div className="me-area">
         <div className="status-line">
           <div className={`me-tag ${actor === me ? 'turn' : ''}`}>
-            <span className={`me-avatar ${enterCls(save.equipped.frame)}`}>
+            <span className={`me-avatar ${enterCls(save.equipped.frame)}`} onClick={() => replaySigs(me)}>
               <Avatar id={players[me].avatar} size={40} frame={save.equipped.frame} team="us" className={`${setBonus ? `set-bonus set-${setBonus.id}` : ''} ${lookGlowClass(save.equipped, players[me].avatar)}`} />
               {damaBurst(save.equipped.frame)}
               {ringFor(me, 54)}
               {teamBadge('us')}
+              {/* pedido 101: "Pé" encaixado no avatar (não solto no fim da plaquinha) */}
+              {view.dealer === me && <span className="dealer-chip">Pé</span>}
             </span>
             <span className="team-plate us">
-              <PlayerName name={players[me].name} fx={save.equipped.nameFx} />
+              <FitText min={7} className="plate-name"><PlayerName name={players[me].name} fx={save.equipped.nameFx} /></FitText>
               {rankPts !== null && <RankBadge points={rankPts} size={16} />}
               <TitleBadge id={save.equipped.title} small />
             </span>
-            {view.dealer === me && <span className="dealer-chip static">Pé</span>}
             {voteChip(me)}
             <div className="bubble-stack mine">
-              {bubblesFor(me).map((b) => (
+              {bubblesFor(me).filter((b) => !b.sig).map((b) => (
                 <div key={b.id} className={`bubble ${b.kind}`}>
                   {b.sig ? <SignalChip type={b.sig} size={26} count={b.sigCount} /> : b.text}
                 </div>
               ))}
             </div>
           </div>
+          {/* pedido 148: "Ordenar" e "Mostrar a mão" dividem o mesmo lugar, à direita da plaquinha (nunca os dois juntos) */}
+          {ui.revealWindow ? (
+            !bannerOn && (
+              <button className="btn reveal-btn" onClick={() => ctrl.revealHand()}>
+                <Eye size={16} weight="bold" /> Mostrar a mão
+              </button>
+            )
+          ) : (
+            canSort && !save.settings.autoSortHand && (
+              <button className="btn sort-btn" disabled={sorted} onClick={sortHand} aria-label="Ordenar">
+                <SortAscending size={16} weight="bold" /> Ordenar
+              </button>
+            )
+          )}
           {/* avisos ficam nesta faixa, fora da mesa, para não cobrir as cartas jogadas */}
           {ui.notice ? (
             <span key={ui.notice} className="table-toast online-notice">
@@ -872,11 +1070,6 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           ) : view.ferro && !dealing ? (
             <span className="ferro-tag">MÃO DE FERRO</span>
           ) : null}
-          {ui.revealWindow && !bannerOn && (
-            <button className="btn reveal-btn" onClick={() => ctrl.revealHand()}>
-              <Eye size={16} weight="bold" /> Mostrar a mão
-            </button>
-          )}
           {setup.stake !== null && !ui.toast && !ui.revealWindow && (
             <span className="stake-chip" title={`Aposta de ${setup.stake} moedas, nível ${LEVEL_LABEL[setup.level]}`}>
               <ChipIcon size={14} /> {setup.stake} · {LEVEL_LABEL[setup.level]}
@@ -889,23 +1082,22 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           ) : teach && myTurn ? (
             <span className="your-turn">{selected !== null ? 'Toque de novo para jogar' : 'Sua vez: toque numa carta'}</span>
           ) : null}
-          {canSort && !save.settings.autoSortHand && !ui.toast && !ui.revealWindow && (
-            <button className="btn sort-btn" disabled={sorted} onClick={sortHand} aria-label="Ordenar">
-              <SortAscending size={16} weight="bold" /> Ordenar
-            </button>
-          )}
         </div>
-        <div ref={handRef} className={`hand ${view.hand.length > 3 ? "four" : ""} ${myTurn ? 'active' : ''} ${cover ? 'covering' : ''}`}>
+        <div ref={handRef} className={`hand ${(view.variant?.handSize ?? 3) > 3 || view.hand.length > 3 ? "four" : ""} ${myTurn ? 'active' : ''} ${cover ? 'covering' : ''} ${ferroUp ? 'ferro-up' : ''}`}>
           {handOrder.map((i) => {
-            const c = view.hand[i];
+            // pedido 182: fim de mão às cegas → as cartas que sobraram viram para cima ali mesmo (só você vê)
+            const c = ferroUp ? view.ferroMine![i] : view.hand[i];
             const arrive = showDealAnim ? dealDelay(arrivalOf(me, i) + 380) : 0;
             return (
               <div
                 key={`${view.handNo}-${c ? c.rank + c.suit : 'x' + i}`}
                 data-key={`${view.handNo}-${c ? c.rank + c.suit : 'x' + i}`}
-                className={`hand-slot ${selected === i ? 'is-selected' : ''} ${showDealAnim ? 'deal-flip' : ''} ${c && view.openCards?.[me] && c.rank === view.openCards[me]!.rank && c.suit === view.openCards[me]!.suit ? 'open-card' : ''}`}
-                style={{ ['--i' as string]: handOrder.indexOf(i), ['--n' as string]: view.hand.length, ['--arrive' as string]: `${arrive}ms` } as CSSProperties}
+                className={`hand-slot ${selected === i ? 'is-selected' : ''} ${showDealAnim ? 'deal-flip' : ''} ${ferroUp ? 'ferro-flip' : ''} ${c && handDealt && view.openCards?.[me] && c.rank === view.openCards[me]!.rank && c.suit === view.openCards[me]!.suit ? 'open-card' : ''}`}
+                style={{ ['--i' as string]: handOrder.indexOf(i), ['--n' as string]: view.hand.length, ['--arrive' as string]: `${arrive}ms`, ['--open-at' as string]: `${flipDelay ?? 0}ms` } as CSSProperties}
               >
+                {c && handDealt && view.openCards?.[me] && c.rank === view.openCards[me]!.rank && c.suit === view.openCards[me]!.suit && (
+                  <i key={`ot-${flipDelay ?? 'x'}`} className={`open-tag ${flipDelay !== null ? 'late' : ''}`} aria-hidden>ABERTA</i>
+                )}
                 {ui.hint?.index === i && myTurn && <HandPointing className="hint-arrow" size={22} weight="fill" />}
                 <CardView
                   card={c}
@@ -959,12 +1151,12 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
         <aside className="side-panel" aria-label="Placar e chat">
           <div className="sp-score">
             <div className="us">
-              <small className={teamCls(save.equipped.teamUs)}>{ourName}</small>
+              <small className={usSide.cls}>{ourName}</small>
               <b>{view.scores[view.team]}</b>
             </div>
             <span>x</span>
             <div className="them">
-              <small className={teamCls(theirTeam)}>{theirName}</small>
+              <small className={themSide.cls}>{theirName}</small>
               <b>{view.scores[1 - view.team]}</b>
             </div>
           </div>
@@ -1027,7 +1219,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             )}
             <button className="btn vote auto" onClick={decideForMe}>
               <MagicWand size={18} weight="duotone" />
-              Decide você
+              {leaveTo}
             </button>
           </div>
         </div>
@@ -1035,7 +1227,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
 
       {/* resposta de truco (o humano decide pelo time) */}
       {view.legal.mustRespond && pending && !ui.paused && !bannerOn && (
-        <Modal className="truco-modal">
+        <Modal inline className="truco-modal">
           <div className="truco-ask">
             <Avatar id={players[pending.bySeat].avatar} size={56} frame={players[pending.bySeat].look.frame} />
             <h2>
@@ -1047,6 +1239,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               </p>
             )}
             {ui.turn && <TimeBar start={ui.turn.start} duration={ui.turn.duration} key={ui.turn.key} />}
+            {/* pedido 116: sinais do(s) parceiro(s) nesta mão, junto com o voto (os meus não aparecem aqui) */}
             {n > 2 && (
               <div className="team-votes">
                 <b className="small">Votos do seu time</b>
@@ -1057,7 +1250,8 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                     return (
                       <span key={p.seat} className="team-vote-row">
                         <Avatar id={p.avatar} size={24} />
-                        {shortName(p.name, 14)}:{' '}
+                        {shortName(p.name, 14)}
+                        {teamSigs(p.seat)}:{' '}
                         {v ? (
                           <span className={`vote-chip inline ${v.vote}`}>
                             <VoteIcon v={v.vote} size={13} /> {v.vote === 'raise' ? valueName(nextValue(pending.value, LADDER) ?? 12, LADDER) : VOTE_LABEL[v.vote]}
@@ -1094,7 +1288,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           {/* pedido 54: no 1x1 não há votação nem "Decide você" */}
           {teamDecide && (
             <button className="btn decide-auto" onClick={decideForMe}>
-              <MagicWand size={18} weight="duotone" /> Decide você
+              <MagicWand size={18} weight="duotone" /> {leaveTo}
             </button>
           )}
         </Modal>
@@ -1102,7 +1296,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
 
       {/* mão de 11 */}
       {view.legal.mao11Decision && !dealing && !ui.paused && (
-        <Modal className="mao11-modal">
+        <Modal inline className="mao11-modal">
           <h2>Mão de 11!</h2>
           {teach && <p className="muted">Jogar vale 3 pontos (sem truco). Correr dá 1 ponto ao adversário.</p>}
           {ui.turn && <TimeBar start={ui.turn.start} duration={ui.turn.duration} key={ui.turn.key} />}
@@ -1146,7 +1340,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           {teamDecide && (
             <div className="modal-actions">
               <button className="btn decide-auto" onClick={decideForMe}>
-                <MagicWand size={18} weight="duotone" /> Decide você
+                <MagicWand size={18} weight="duotone" /> {leaveTo}
               </button>
             </div>
           )}
@@ -1155,10 +1349,11 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
 
       {/* painéis */}
       {panel === 'signal' && (
-        <Modal onClose={() => setPanel(null)} className="sheet">
+        <Modal onClose={() => setPanel(null)} className={`sheet ${signalFx(save.equipped.signal) !== 'sgs-classico' ? `sg-styled ${signalFx(save.equipped.signal)}-g ${signalTierCls(save.equipped.signal)}` : ''}`}>
+          <SignalMenuFx id={save.equipped.signal} />
           <h3>Sinal para o parceiro</h3>
           <p className="small muted sig-left">
-            Repita o sinal para dizer quantas tem (2× A = dois Ases). Restam <b>{3 - mySignals.length}</b> de 3 nesta mão.
+            Repita o sinal para dizer quantas tem (2× A = dois Ases). Restam <b>{sigMax - mySignals.length}</b> de {sigMax} nesta mão.
           </p>
           {teach && <p className="small muted">Só o seu time vê. Os adversários não sabem nem que você sinalizou.</p>}
           <div className="signal-grid">
@@ -1166,11 +1361,11 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               <button
                 key={s}
                 className={`signal-btn ${s === 'zap' ? 'zap' : ''}`}
-                disabled={mySignals.length >= 3}
+                disabled={mySignals.length >= sigMax}
                 onClick={() => {
                   // o painel fica aberto para repetir o sinal (quantidade); fecha sozinho no 3º
                   ctrl.sendSignal(s);
-                  if (mySignals.length + 1 >= 3) setPanel(null);
+                  if (mySignals.length + 1 >= sigMax) setPanel(null);
                 }}
               >
                 <SignalIcon type={s} size={52} />
@@ -1260,25 +1455,37 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
         </Modal>
       )}
       {panel === 'pause' && (
-        <Modal onClose={() => setPanel(null)} className="sheet">
+        <Modal onClose={() => setPanel(null)} className="sheet pause-sheet">
           <h3>Pausa</h3>
-          {setup.online && <p className="small muted">Partida online: a mesa continua andando enquanto este menu está aberto.</p>}
-          {jLevel && (
-            <div className="pause-goals">
-              <b>{jLevel.id === DAILY_ID ? 'Objetivos do desafio do dia' : isTrailLevel(jLevel.id) ? 'Biscoitos desta fase' : jLevel.boss === 'champanhe' ? 'Objetivos (cada um libera uma peça de Ano Novo)' : 'Estrelas desta fase'}</b>
-              <ul>
-                {jLevel.stars.map((g, k) => (
-                  <li key={k}>
-                    <span className="pg-n">{k + 1}</span> {starText(g)}
-                    {jLevel.id === DAILY_ID && k > 0 && <em className="muted"> +150 pts</em>}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          <PauseMissions save={save} />
-          <SettingsPanel settings={save.settings} onChange={onSettings} inGame />
-          <div className="modal-actions">
+          {setup.online && <p className="small muted">A mesa continua andando enquanto a pausa está aberta.</p>}
+          {/* pedido 124: duas abas; Sair/Voltar fixos no rodapé */}
+          <div className="pause-tabs" role="tablist">
+            <button role="tab" aria-selected={pauseTab === 'goals'} className={pauseTab === 'goals' ? 'on' : ''} onClick={() => setPauseTab('goals')}>Objetivos</button>
+            <button role="tab" aria-selected={pauseTab === 'quick'} className={pauseTab === 'quick' ? 'on' : ''} onClick={() => setPauseTab('quick')}>Ajustes rápidos</button>
+          </div>
+          <div className="pause-body">
+            {pauseTab === 'goals' ? (
+              <>
+              {jLevel && (
+                <div className="pause-goals">
+                  <b>{jLevel.id === DAILY_ID ? 'Objetivos do desafio do dia' : isTrailLevel(jLevel.id) ? 'Biscoitos desta fase' : jLevel.boss === 'champanhe' ? 'Objetivos (cada um libera uma peça de Ano Novo)' : 'Estrelas desta fase'}</b>
+                  <ul>
+                    {jLevel.stars.map((g, k) => (
+                      <li key={k}>
+                        <span className="pg-n">{k + 1}</span> {starText(g)}
+                        {jLevel.id === DAILY_ID && k > 0 && <em className="muted"> +150 pts</em>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <PauseMissions save={save} />
+              </>
+            ) : (
+              <QuickSettings settings={save.settings} onChange={onSettings} />
+            )}
+          </div>
+          <div className="modal-actions pause-foot">
             <button className="btn danger" onClick={() => setPanel('quit')}>
               Sair da partida
             </button>
@@ -1405,7 +1612,6 @@ function debugScores(): [number, number] | undefined {
 }
 
 export type { Card };
-void teamOf;
 
 /** Nome que cabe: inteiro, ou primeiro nome + inicial ("Breno B."), ou primeiro nome. */
 export function shortName(name: string, max: number): string {

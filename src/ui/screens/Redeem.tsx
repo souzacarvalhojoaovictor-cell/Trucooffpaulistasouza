@@ -7,7 +7,7 @@ import { claimGlobalCode, cloudConfigured, getSession } from '../../state/cloud'
 import type { SaveData } from '../../state/store';
 import { Modal, RarityTag } from '../common';
 import { ItemThumb } from './ItemPreview';
-import { DamaGift, equipAll } from './DamaGift';
+import { DamaGift, equipAll, keepDamaNote } from './DamaGift';
 
 /** "Resgatar código": campo do código e, se válido, o presente abrindo com os itens. */
 export function RedeemModal({ save, update, onClose }: { save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onClose: () => void }) {
@@ -40,6 +40,7 @@ export function RedeemModal({ save, update, onClose }: { save: SaveData; update:
     update((s) => applyGift(s, r));
     if (r.dama) {
       setDama({ items: r.items, message: r.message ?? '' });
+      keepDamaNote(r.message ?? '');
       return;
     }
     setItems(r.items);

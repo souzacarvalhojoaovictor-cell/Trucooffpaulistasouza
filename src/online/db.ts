@@ -242,6 +242,15 @@ function localUid() {
 // ---------------------------------------------------------------- Firebase
 
 const env = import.meta.env as Record<string, string | undefined>;
+/** Há conta logada neste aparelho? (lê a sessão salva, sem importar a camada da conta) */
+function hasAccountSession(): boolean {
+  try {
+    return !!(localStorage.getItem('truco-offline:conta') || sessionStorage.getItem('truco-offline:conta'));
+  } catch {
+    return false;
+  }
+}
+
 export const firebaseConfig = {
   apiKey: env.VITE_FIREBASE_API_KEY,
   authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -268,10 +277,18 @@ export function connectOnline(): Promise<OnlineDb> {
 
 async function firebaseDb(): Promise<OnlineDb> {
   const [{ initializeApp, getApps }, auth, d] = await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/database')]);
-  const app = getApps()[0] ?? initializeApp(firebaseConfig);
+  // pedido 152: só o app padrão. Antes pegava o primeiro app aberto, que podia ser o da conta ("social"),
+  // e o login anônimo das salas substituía o login da conta neste aparelho (amigos e duelos sumiam).
+  const app = getApps().find((x) => x.name === '[DEFAULT]') ?? initializeApp(firebaseConfig);
   const a = auth.getAuth(app);
+  if (typeof a.authStateReady === 'function') await a.authStateReady();
   const cred = a.currentUser ? { user: a.currentUser } : await auth.signInAnonymously(a);
   const db = d.getDatabase(app);
+  // pedido 169: aparelho sem conta que jogou online entra na contagem de anônimos (só uid e horários)
+  if (cred.user.isAnonymous && !hasAccountSession())
+    void import('../social/devStats').then(({ markAnon }) =>
+      markAnon({ uid: cred.user.uid, get: async (p) => (await d.get(d.ref(db, p))).val(), update: (p, v) => d.update(d.ref(db, p), v) }),
+    );
   const r = (p: string) => d.ref(db, p);
   const unsubs = new Set<() => void>();
   return {

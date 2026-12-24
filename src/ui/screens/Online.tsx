@@ -1,3 +1,5 @@
+import { RoomRulesPicker, RulesBadge, rulesText } from './RoomRules';
+import { exclusivesOf } from '../../state/damaShared';
 /**
  * Modo online (pedido 54.4): criar sala, entrar com código ou convite e a sala de espera.
  * A partida em si usa a mesma mesa do offline (Table) com o controlador em modo host/convidado.
@@ -25,7 +27,7 @@ export function onlineMe(save: SaveData): OnlineMe {
     user: devName ? `teste-${devName.toLowerCase()}` : user,
     name: devName ?? save.profile?.name ?? user,
     avatar: save.profile?.avatar ?? 'av01',
-    look: { avatar: save.profile?.avatar ?? 'av01', frame: save.equipped.frame, nameFx: save.equipped.nameFx, title: save.equipped.title, shout: save.equipped.shout, table: save.equipped.table, kit, kitMap: save.kitMaps[kit] ?? null },
+    look: { team: save.equipped.teamUs, exc: exclusivesOf(save.owned), avatar: save.profile?.avatar ?? 'av01', frame: save.equipped.frame, nameFx: save.equipped.nameFx, title: save.equipped.title, shout: save.equipped.shout, signal: save.equipped.signal, table: save.equipped.table, back: save.equipped.back, front: save.equipped.front, suits: save.equipped.suits, kit, kitMap: save.kitMaps[kit] ?? null },
     coins: save.coins,
   };
 }
@@ -69,6 +71,8 @@ export function OnlineHome({
   onBack,
   onCreate,
   onJoined,
+  mods = [],
+  onMods,
 }: {
   save: SaveData;
   apostado: boolean;
@@ -76,7 +80,10 @@ export function OnlineHome({
   onBack: () => void;
   onCreate: () => void;
   onJoined: (s: RoomSession) => void;
+  mods?: string[];
+  onMods?: (m: string[]) => void;
 }) {
+  const [rulesOpen, setRulesOpen] = useState(false);
   const [code, setCode] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
@@ -108,6 +115,13 @@ export function OnlineHome({
             </span>
           </span>
         </button>
+        {/* pedido 173: regras opcionais da sala (só sala normal) */}
+        {!apostado && onMods && (
+          <button className={`btn online-rules-btn ${mods.length ? 'gold' : ''}`} onClick={() => setRulesOpen(true)}>
+            Regras da sala{mods.length ? ` (${mods.length}): ${rulesText(mods)}` : ': nenhuma'}
+          </button>
+        )}
+        {rulesOpen && onMods && <RoomRulesPicker value={mods} onChange={onMods} onClose={() => setRulesOpen(false)} />}
         <div className="online-join">
           <b className="online-join-title">
             <SignIn size={20} weight="bold" /> ENTRAR NA SALA
@@ -137,6 +151,7 @@ export function OnlineHome({
               <button key={i.code} className="btn online-invite" disabled={busy} onClick={() => void join(i.code)}>
                 <span>
                   <b>{i.fromName}</b> te chamou · {kindText(i)}
+                  {i.mods?.length ? <small className="online-invite-rules"> · Regras: {rulesText(i.mods)}</small> : null}
                 </span>
                 <span className="online-invite-go">Entrar</span>
               </button>
@@ -151,6 +166,7 @@ export function OnlineHome({
 
 export function Lobby({ session, save, onLeave, onStart, flash }: { session: RoomSession; save: SaveData; onLeave: () => void; onStart: (s: RoomSession) => void; flash: (t: string) => void }) {
   const [st, setSt] = useState<LobbyState>(() => session.state());
+  const [rulesOpen, setRulesOpen] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [invited, setInvited] = useState<Set<string>>(new Set());
   const started = useRef(false);
@@ -273,6 +289,14 @@ export function Lobby({ session, save, onLeave, onStart, flash }: { session: Roo
           <span className="lobby-info">
             {m.mode} · {m.kind === 'apostado' ? <>Apostado <Coins n={m.stake ?? 0} animate={false} /></> : <>Normal · bots {LEVEL_LABEL[m.level]}</>}
           </span>
+          {/* pedido 173: regras da sala, visíveis para todos antes de começar; o dono pode trocar */}
+          {m.kind === 'normal' && (m.mods?.length || st.isHost) ? (
+            <div className="lobby-rules">
+              {m.mods?.length ? <RulesBadge mods={m.mods} /> : <span className="small muted">Sem regras extras</span>}
+              {st.isHost && <button className="btn small" onClick={() => setRulesOpen(true)}>Regras da sala</button>}
+            </div>
+          ) : null}
+          {rulesOpen && st.isHost && <RoomRulesPicker value={m.mods ?? []} onChange={(x) => void session.setMods(x)} onClose={() => setRulesOpen(false)} />}
         </div>
         <div className={`lobby-teams n${n}`}>
           {[0, 1].map((t) => (

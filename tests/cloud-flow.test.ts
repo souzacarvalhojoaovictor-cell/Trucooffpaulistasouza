@@ -120,4 +120,17 @@ describe('contas no Firebase', () => {
     expect(await cloud.claimGlobalCode('h-novo', 'outro')).toBe('ok');
     expect(await cloud.claimGlobalCode('h-novo', 'outro')).toBe('ok');
   });
+
+  it('pedido 111.4: login fica salvo (mesmo sem "manter") e não cai quando o Firebase ainda não restaurou', async () => {
+    await cloud.createAccount('fixo', 'abcd', withCoins(5), false);
+    expect(localStorage.getItem('truco-offline:session') ?? JSON.stringify(cloud.getSession())).toContain('fixo');
+    sessionStorage.clear();
+    expect(cloud.getSession()?.username).toBe('fixo');
+    const saved = current;
+    current = null; // app reabriu e o Firebase ainda não devolveu a conta / sem rede
+    await expect(cloud.sync(withCoins(5))).rejects.toThrow('Sem conexão');
+    expect(cloud.getSession()?.username).toBe('fixo');
+    current = saved;
+  });
 });
+

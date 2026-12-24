@@ -60,9 +60,9 @@ export const KIT_STYLES: Record<string, KitStyle> = {
   'kit:lobisomem': { tier: 'lendario', ink: '#0b0e22', accent: '#c9d2ff', fill: ['#f4f6ff', '#6a76b0'], scene: 'moon' },
   'kit:realeza': { tier: 'lendario', ink: '#2a0610', accent: '#ffd98a', fill: ['#fff6d8', '#c0405a'], scene: 'velvet' },
   'kit:fichas': { tier: 'epico', ink: '#0b2a1c', accent: '#ffd76a', fill: ['#f2fff6', '#1f7a4a'], scene: 'velvet' },
-  'kit:dama': { tier: 'lendario', ink: '#3a0d1f', accent: '#ffd76a', fill: ['#fff0f5', '#d0124f'], scene: 'velvet', mythic: true },
+  'kit:dama': { tier: 'lendario', ink: '#3a0d1f', accent: '#f4bfac', fill: ['#fff0f5', '#d0124f'], scene: 'velvet', mythic: true },
   // pedido 82: papel de ata com moldura esmeralda (sem o arco-íris do mítico)
-  'kit:fundador': { tier: 'lendario', ink: '#062a1c', accent: '#e2bd5a', fill: ['#3fe0a0', '#0f5a3e'], scene: 'ata' },
+  'kit:fundador': { tier: 'lendario', ink: '#070b1a', accent: '#d1aa55', fill: ['#fff2c4', '#b08a34'], scene: 'ata' },
   'kit:natal': { tier: 'lendario', ink: '#3a0a0e', accent: '#ffd76a', fill: ['#fff6f2', '#c8141e'], scene: 'snow' },
   'kit:mitologia': { tier: 'lendario', ink: '#2a1606', accent: '#f3d98b', fill: ['#fff0b0', '#b0761a'], scene: 'olympus', mythic: true, bolts: true },
   // pedido 55
@@ -92,7 +92,12 @@ export function indexBox(front?: string, suits?: string): { x: number; y: number
   const corner = f.index > 60 ? 44 : 32;
   const half = f.index * 0.4 + 8;
   const bottom = 18 + f.index * 0.8 + 26 + (f.index > 60 ? 0.42 : 0.3) * 46 + 6;
-  return { x: corner - half, y: 8, w: half * 2, h: bottom - 8 };
+  // pedido 95: a janela não pode pegar os filetes da carta de baixo (borda dupla em x/y 10 e o painel das figuras em x 56),
+  // senão uma linha vaza pela plaquinha; o índice (sem 10 no truco) cabe folgado entre eles.
+  const x0 = corner === 32 ? Math.max(corner - half, 12) : corner - half;
+  const x1 = corner === 32 ? Math.min(corner + half, 54) : corner + half;
+  const y0 = corner === 32 ? 12 : 8;
+  return { x: x0, y: y0, w: x1 - x0, h: bottom - y0 };
 }
 
 export function paperOf(front?: string): string {
@@ -144,7 +149,8 @@ export function KitFace({ card, design, style: k, front, suits, zap, animate = t
     { x: ib.x, y: ib.y, w: ib.w, h: ib.h },
     { x: 250 - ib.x - ib.w, y: 350 - ib.y - ib.h, w: ib.w, h: ib.h },
   ];
-  const iconSize = full ? 158 : k.tier === 'raro' ? 128 : 150;
+  // pedido 86: no Fundador o ícone fica um pouco menor (o malhete encostava na borda)
+  const iconSize = k.scene === 'ata' ? 138 : full ? 158 : k.tier === 'raro' ? 128 : 150;
   const cx = 125;
   const cy = full ? 168 : k.tier === 'raro' ? 168 : 165;
   const ix = cx - iconSize / 2;
@@ -193,14 +199,19 @@ export function KitFace({ card, design, style: k, front, suits, zap, animate = t
             <rect className="kf-sheen" x={-60} y={iy - 20} width={70} height={iconSize + 40} fill={`url(#${id('sheen')})`} />
           </g>
         </g>
-        {k.tier === 'lendario' && <Legendary k={k} id={id} />}
-        <rect x="0" y="0" width="250" height="350" fill={`url(#${id('foil')})`} className="kf-foil" style={{ mixBlendMode: 'overlay' }} />
+        {k.tier === 'lendario' && <Legendary k={k} id={id} band={k.scene === 'ata'} />}
+        {k.scene === 'ata' ? (
+          // pedido 86: brilho = faixa diagonal que atravessa a carta por dentro (entra e sai fora da borda)
+          <rect className="kf-band" x="-90" y="-140" width="56" height="630" fill={`url(#${id('band')})`} transform="rotate(24 125 175)" style={{ mixBlendMode: 'screen' }} />
+        ) : (
+          <rect x="0" y="0" width="250" height="350" fill={`url(#${id('foil')})`} className="kf-foil" style={{ mixBlendMode: 'overlay' }} />
+        )}
         {k.mythic && (
           <g className="kf-mythic" aria-hidden>
             <defs>
               <linearGradient id={id('myth')} x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0" stopColor="#ff3b5c" />
-                <stop offset="0.25" stopColor="#ffd76a" />
+                <stop offset="0.25" stopColor={k.accent} />
                 <stop offset="0.5" stopColor="#7ae0ff" />
                 <stop offset="0.75" stopColor="#c08aff" />
                 <stop offset="1" stopColor="#ff3b5c" />
@@ -208,7 +219,7 @@ export function KitFace({ card, design, style: k, front, suits, zap, animate = t
             </defs>
             {/* pedido 60: o brilho, os raios e as faíscas ficam em camadas HTML (MythicKitFx), animadas só com transform/opacity */}
             <rect x="9" y="9" width="232" height="332" rx="16" fill="none" stroke={`url(#${id('myth')})`} strokeWidth="7" className="kf-myth-edge" />
-            <rect x="17" y="17" width="216" height="316" rx="11" fill="none" stroke="#ffd76a" strokeOpacity="0.7" strokeWidth="2" />
+            <rect x="17" y="17" width="216" height="316" rx="11" fill="none" stroke={k.accent} strokeOpacity="0.7" strokeWidth="2" />
           </g>
         )}
       </g>
@@ -253,6 +264,13 @@ export function KitFace({ card, design, style: k, front, suits, zap, animate = t
           <stop offset="0" stopColor={k.accent} stopOpacity="0.55" />
           <stop offset="1" stopColor={k.accent} stopOpacity="0" />
         </radialGradient>
+        <linearGradient id={id('band')} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#fff2c4" stopOpacity="0" />
+          <stop offset="0.35" stopColor="#fff2c4" stopOpacity="0.18" />
+          <stop offset="0.5" stopColor="#fffaf0" stopOpacity="0.55" />
+          <stop offset="0.65" stopColor="#fff2c4" stopOpacity="0.18" />
+          <stop offset="1" stopColor="#fff2c4" stopOpacity="0" />
+        </linearGradient>
         <linearGradient id={id('foil')} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#ff6ad5" stopOpacity="0" />
           <stop offset="0.35" stopColor="#ff9de2" stopOpacity="0.35" />
@@ -273,7 +291,7 @@ export function KitFace({ card, design, style: k, front, suits, zap, animate = t
           <g key={i}>
             {/* plaquinha marfim: o índice original aparece por baixo, tingido de marfim */}
             <rect x={h.x} y={h.y} width={h.w} height={h.h} rx="6" fill="#f3e6c4" style={{ mixBlendMode: 'multiply' }} />
-            <rect x={h.x - 1.5} y={h.y - 1.5} width={h.w + 3} height={h.h + 3} rx="7" fill="none" stroke={zap ? '#f3d98b' : k.accent} strokeWidth="2.5" />
+            <rect x={h.x - 0.75} y={h.y - 0.75} width={h.w + 1.5} height={h.h + 1.5} rx="6.5" fill="none" stroke={zap ? '#f3d98b' : k.accent} strokeWidth="3" />
           </g>
         ))}
       {k.tier === 'lendario' && <circle className="kf-burst" cx="125" cy="170" r="40" fill="none" stroke="#fff8d8" strokeWidth="10" />}
@@ -556,30 +574,41 @@ function Scene({ k, id }: { k: KitStyle; id: (s: string) => string }) {
       </g>
     );
   if (k.scene === 'ata')
+    // pedido 83: Salão do Clube — veludo azul-meia-noite, guilhoché dourado, cantos de filigrana e o selo de cera
     return (
       <g>
         <defs>
           <radialGradient id={id('ata')} cx="0.5" cy="0.45" r="0.8">
-            <stop offset="0" stopColor="#fbf3dc" />
-            <stop offset="0.7" stopColor="#ecdcae" />
-            <stop offset="1" stopColor="#c9ad6a" />
+            <stop offset="0" stopColor="#24356e" />
+            <stop offset="0.6" stopColor="#111a3a" />
+            <stop offset="1" stopColor="#060914" />
           </radialGradient>
+          <linearGradient id={id('atag')} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#f6e2a4" />
+            <stop offset="0.5" stopColor="#d1aa55" />
+            <stop offset="1" stopColor="#7a5a1e" />
+          </linearGradient>
         </defs>
         <rect width="250" height="350" fill={`url(#${id('ata')})`} />
-        <g stroke="#6a5328" strokeOpacity="0.22" strokeWidth="1.2">
-          {Array.from({ length: 18 }, (_, i) => (
-            <path key={i} d={`M30 ${40 + i * 16} H220`} />
+        {/* guilhoché: anéis finos em volta da ilustração */}
+        <g fill="none" stroke="#d1aa55" strokeOpacity="0.22" strokeWidth="1">
+          {Array.from({ length: 12 }, (_, i) => (
+            <ellipse key={i} cx="125" cy="168" rx={60 + i * 9} ry={52 + i * 11} transform={`rotate(${i * 15} 125 168)`} />
           ))}
         </g>
-        <rect x="9" y="9" width="232" height="332" rx="14" fill="none" stroke="#0f5a3e" strokeWidth="8" />
-        <rect x="19" y="19" width="212" height="312" rx="9" fill="none" stroke="#e2bd5a" strokeWidth="2.4" />
-        <g transform="translate(196 300) rotate(-10)" opacity="0.9">
-          <circle r="17" fill="#a3122c" stroke="#5a0614" strokeWidth="2" />
-          <path d="M-4 -7 L5 -7 M-4 -7 L-4 7 M-4 0 L3 0" stroke="#ffe0e4" strokeWidth="3" strokeLinecap="round" fill="none" />
-        </g>
-        <text x="62" y="316" textAnchor="middle" fontSize="11" fontWeight="900" letterSpacing="2" fill="#0f5a3e" opacity="0.8" fontFamily="Georgia, serif">
-          BETA
-        </text>
+        <rect x="9" y="9" width="232" height="332" rx="14" fill="none" stroke={`url(#${id('atag')})`} strokeWidth="6" />
+        <rect x="18" y="18" width="214" height="314" rx="9" fill="none" stroke="#d1aa55" strokeWidth="1.4" strokeDasharray="3 4" />
+        {[
+          [24, 24, 1, 1],
+          [226, 24, -1, 1],
+          [24, 326, 1, -1],
+          [226, 326, -1, -1],
+        ].map(([x, y, sx, sy], i) => (
+          <g key={i} transform={`translate(${x} ${y}) scale(${sx} ${sy})`} fill="none" stroke={`url(#${id('atag')})`} strokeWidth="3" strokeLinecap="round">
+            <path d="M0 34 C0 14 14 0 34 0 M8 34 C8 20 20 8 34 8 M4 22 C12 22 22 12 22 4" />
+          </g>
+        ))}
+        <path d="M70 286 H180" stroke={`url(#${id('atag')})`} strokeWidth="1.6" />
       </g>
     );
   if (k.scene === 'velvet')
@@ -624,7 +653,7 @@ function Scene({ k, id }: { k: KitStyle; id: (s: string) => string }) {
 }
 
 /** Raios, holográfico e faíscas (lendário). */
-function Legendary({ k, id }: { k: KitStyle; id: (s: string) => string }) {
+function Legendary({ k, id, band }: { k: KitStyle; id: (s: string) => string; band?: boolean }) {
   return (
     <g>
       <defs>
@@ -652,7 +681,7 @@ function Legendary({ k, id }: { k: KitStyle; id: (s: string) => string }) {
           style={{ animationDelay: `${-s.d * 4}s`, animationDuration: `${3 + s.r * 2}s` }}
         />
       ))}
-      <rect x="0" y="0" width="250" height="350" fill={`url(#${id('holo')})`} className="kf-holo" style={{ mixBlendMode: 'color-dodge' }} />
+      {!band && <rect x="0" y="0" width="250" height="350" fill={`url(#${id('holo')})`} className="kf-holo" style={{ mixBlendMode: 'color-dodge' }} />}
     </g>
   );
 }

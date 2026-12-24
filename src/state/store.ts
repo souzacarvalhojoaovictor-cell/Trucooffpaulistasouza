@@ -39,7 +39,10 @@ export interface Settings {
   reducedEffects: boolean;
   highlightManilhas: boolean;
   /** Manilhas jogadas por bots aparecem com o kit deles. */
+  /** Pedido 111: sem uso (a opção saiu; kits dos bots sempre aparecem). Mantido para não mexer nos saves. */
   showBotKits: boolean;
+  /** Pedido 119: legenda da ordem das manilhas no canto da mesa (padrão desligada). */
+  showManilhaOrder: boolean;
   hints: boolean;
   /** Ordena a mão da mais fraca para a mais forte ao receber as cartas. */
   autoSortHand: boolean;
@@ -101,10 +104,14 @@ export interface SaveData {
   duelStats?: import('./duel').DuelStats;
   /** Presentes enviados hoje/nesta semana (pedido 32.9). */
   giftLog?: import('./presents').GiftLog;
+  /** Pedido 168: origem de cada item ("fonte|preço|data"), gravada na compra/ganho. */
+  acq?: Record<string, string>;
   /** Contadores das conquistas míticas (pedido 55; contam a partir da v1.18). */
   mythic?: import('./mythic').MythicSave;
   /** Conquistas míticas já mostradas na cena de desbloqueio. */
   mythicSeen?: string[];
+  /** Pedido 84: maior lavada (vitória com maior diferença no placar real), [nós, eles]. */
+  bestLavada?: [number, number];
   /** Pedido 75: itens da Coleção já vistos (bolinha de item novo). */
   collectionSeen?: string[];
   /** Marca de cada envio para a nuvem: confirma se o último envio chegou mesmo sem resposta. */
@@ -145,6 +152,8 @@ export interface Equipped {
   shout: string;
   /** Placar de cima (pedido 63). */
   board: string;
+  /** Estilo da bolinha de sinal (pedido 192); saves antigos ficam com a clássica. */
+  signal?: string;
 }
 
 export const DEFAULT_EQUIPPED: Equipped = {
@@ -160,6 +169,7 @@ export const DEFAULT_EQUIPPED: Equipped = {
   title: 'title:nenhum',
   shout: 'shout:classico',
   board: 'board:madeira',
+  signal: 'signal:classico',
 };
 
 export function emptyStats(): ModeStats {
@@ -178,6 +188,7 @@ export const DEFAULT_SETTINGS: Settings = {
   reducedEffects: false,
   highlightManilhas: true,
   showBotKits: true,
+  showManilhaOrder: false,
   hints: false,
   autoSortHand: false,
   turnTimer: 12,
@@ -256,6 +267,12 @@ export function migrate(raw: unknown): SaveData {
   const stats = { ...base.stats };
   for (const m of ['1x1', '2x2', '3x3'] as ModeKey[]) stats[m] = { ...emptyStats(), ...(r.stats?.[m] ?? {}) };
   // pedido 75: save sem o campo → o que já tinha conta como visto
+  // pedido 197: quem já tem o kit Fundador / Primeira Dama ganha o sinal exclusivo do kit (só acrescenta)
+  // (qualquer peça do kit conta: kits antigos foram desmontados em peças)
+  const FUND_IDS = ['kit:fundador', 'title:fundador', 'avatar:fundador', 'frame:fundador', 'back:fundador', 'front:fundador', 'table:fundador', 'team:fundadores'];
+  const DAMA_IDS = ['kit:dama', 'avatar:primeira-dama', 'title:primeira-dama', 'frame:dama', 'back:dama', 'front:dama', 'table:dama', 'team:casal-20'];
+  if (r.owned?.some((o) => FUND_IDS.includes(o)) && !r.owned.includes('signal:fundador')) r.owned = [...r.owned, 'signal:fundador'];
+  if (r.owned?.some((o) => DAMA_IDS.includes(o)) && !r.owned.includes('signal:dama')) r.owned = [...r.owned, 'signal:dama'];
   if (!Array.isArray(r.collectionSeen)) r.collectionSeen = [...(r.owned ?? [])];
   return reconcile({
     ...base,
@@ -338,7 +355,7 @@ export function settleBet(s: SaveData, stake: number, won: boolean): SaveData {
 }
 
 /** Vitória no modo Normal: moedas por dificuldade, com limite diário. */
-export const NORMAL_REWARD: Record<Level, number> = { facil: 5, medio: 10, dificil: 15, mestre: 25, lenda: 40 };
+export const NORMAL_REWARD = { facil: 5, medio: 10, dificil: 15, mestre: 25, lenda: 25 } as Record<Level, number>;
 export const NORMAL_DAILY_CAP = 100;
 
 export function normalEarnedToday(s: SaveData, today = localDate()): number {

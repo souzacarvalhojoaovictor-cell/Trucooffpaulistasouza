@@ -1,0 +1,40 @@
+/* Pedidos 132/142: o feltro cobre a tela inteira, inclusive a área segura de baixo (app na tela de início do iPhone).
+   Causa da faixa: html/body/#root com 100dvh ficavam mais baixos que a tela no modo tela de início, e o fundo do html
+   (gradiente, que se repete) recomeçava na sobra, mostrando a borda escura do próximo ladrilho.
+   Correção: altura = janela real (--app-h, recalculada no resize/orientação); fundo sem repetir e numa camada fixa
+   que passa da área segura de baixo. */
+html {
+  min-height: 100%;
+  background-color: #0b2a1e;
+}
+html::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  top: calc(-1 * env(safe-area-inset-top, 0px));
+  bottom: calc(-1 * env(safe-area-inset-bottom, 0px) - 40px);
+  pointer-events: none;
+  background:
+    var(--noise),
+    radial-gradient(ellipse 80% 55% at 50% 30%, rgba(255, 214, 140, 0.13), transparent 70%),
+    radial-gradient(ellipse at center, #14503a 0%, var(--feltro) 50%, #061a12 100%);
+  background-repeat: repeat, no-repeat, no-repeat;
+  background-size: auto, 100% 100%, 100% 100%;
+}
+body, #root { background: transparent; }
+html, body, #root { height: 100%; }
+@supports (height: 100dvh) { html, body, #root { height: 100dvh; } }
+@media (display-mode: standalone) { html, body, #root { height: 100lvh; } }
+html[style*='--app-h'], html[style*='--app-h'] body, html[style*='--app-h'] #root { height: var(--app-h); }
+.app { min-height: 100%; }
+/* diagnóstico temporário (5 toques na versão em Ajustes) */
+html.diag-bg { background: #e00000 !important; }
+html.diag-bg::before { display: none; }
+html.diag-bg body { background: #0050ff !important; }
+html.diag-bg #root { background: transparent !important; }
+.diag-box { position: fixed; z-index: 99999; left: 6px; right: 6px; top: calc(env(safe-area-inset-top, 0px) + 60px); margin: 0; padding: 8px; font: 12px/1.35 ui-monospace, monospace;
+  color: #fff; background: rgba(0, 0, 0, 0.78); border-radius: 8px; white-space: pre-wrap; pointer-events: none; }
+/* pedido 155: no app da tela de início a camada do feltro tem no mínimo a altura da tela grande (100lvh) */
+@media (display-mode: standalone) { html::before { bottom: auto; height: calc(max(100lvh, var(--app-h, 100vh)) + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) + 40px); } }

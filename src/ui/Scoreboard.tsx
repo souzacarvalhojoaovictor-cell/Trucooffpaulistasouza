@@ -1,10 +1,13 @@
+import { FitText } from './FitText';
 /**
  * Placar de cima com o item da categoria Placar (pedido 63): fundo, números e moldura do item,
  * animação ao pontuar (raro+), na mão de 11 (épico+), efeito contínuo e cena de vitória (lendário+).
  * Os nomes continuam vindo dos Times. Só transform/opacity nas animações.
  */
+import { FundadorBoardFx, FundadorCrest } from './fundadorArt';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { itemById } from '../state/catalog';
+import { DamaBoardFx , DamaCrest } from './damaArt';
 
 interface Props {
   board?: string;
@@ -44,9 +47,11 @@ export function Scoreboard({ board = 'board:madeira', us, them, usName, themName
   }, [us, them, lvl]);
   const at11 = lvl >= 3 && (us === 11 || them === 11);
   const cell = (side: 'us' | 'them', name: ReactNode, cls: string, v: number) => (
-    <div className={`score ${side} ${pop?.side === side ? 'scored' : ''}`}>
+    <div className={`score ${side} ${pop?.side === side ? 'scored' : ''} ${v === 11 ? 'on11' : ''}`}>
       {lvl >= 2 && <i className="bd-deco" aria-hidden />}
-      <small className={cls}>{name}</small>
+      <small className={cls}>
+        <FitText min={7}>{name}</FitText>
+      </small>
       <b key={pop?.side === side ? `p${pop.n}` : 'v'} className={pop?.side === side ? 'pop' : ''}>
         {v}
       </b>
@@ -55,8 +60,14 @@ export function Scoreboard({ board = 'board:madeira', us, them, usName, themName
   return (
     <div className={`scorebar ${fx} bd-l${lvl} ${at11 ? 'at11' : ''} ${won && lvl >= 4 ? 'won' : ''}`}>
       {lvl >= 4 && <i className="bd-fx" aria-hidden />}
+      {fx === 'bd-dama' && <DamaBoardFx />}
+      {fx === 'bd-fundador' && <FundadorBoardFx />}
       {cell('us', usName, usCls, us)}
-      <div className="score-mid">{mid}</div>
+      <div className="score-mid">
+        {fx === 'bd-fundador' && <FundadorCrest />}
+        {fx === 'bd-dama' && <DamaCrest />}
+        {mid}
+      </div>
       {cell('them', themName, themCls, them)}
       {children}
       {won && lvl >= 4 && (

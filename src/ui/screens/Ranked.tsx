@@ -13,8 +13,10 @@ import { Header, LEVEL_LABEL } from '../App';
 import { countdown } from './Shop';
 import { ItemThumb } from './ItemPreview';
 import { MiniTable } from './Select';
+import { RankedRanking } from './SocialTabs';
+import { socialConfigured } from '../../social/socialDb';
 
-export function RankedScreen({ save, onBack, onPlay }: { save: SaveData; onBack: () => void; onPlay: (m: ModeKey) => void }) {
+export function RankedScreen({ save, onBack, onPlay, meName = '', flash = () => undefined }: { save: SaveData; onBack: () => void; onPlay: (m: ModeKey) => void; meName?: string; flash?: (t: string) => void }) {
   const now = new Date();
   const r = rankedState(save, now);
   const d = divisionOf(r.points);
@@ -71,6 +73,7 @@ export function RankedScreen({ save, onBack, onPlay }: { save: SaveData; onBack:
           </button>
         ))}
       </div>
+      {socialConfigured() && <RankedRanking save={save} meName={meName} flash={flash} />}
       <details className="rk-more">
         <summary>Ver mais: regras e prêmios</summary>
         <ul className="rk-rule-list">

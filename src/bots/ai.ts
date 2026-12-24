@@ -14,17 +14,25 @@ import {
 import { makeRng, type Rng } from '../engine/rng';
 import type { Action, OpponentProfile, PlayerView, RoundResult, Seat, SignalType, TeamId } from '../engine/types';
 
-export type Level = 'facil' | 'medio' | 'dificil' | 'mestre' | 'lenda';
+/** Pedido 139: 4 níveis. O antigo Lenda virou o jeito dos chefões (Mestre + personalidade) e o Mundo 5 (Mestre agressivo). */
+export type Level = 'facil' | 'medio' | 'dificil' | 'mestre';
+/** Nível vindo de save/sala antigos: 'lenda' (ou desconhecido) vira Mestre. */
+export function normalizeLevel(l: string | undefined): Level {
+  return l === 'facil' || l === 'medio' || l === 'dificil' || l === 'mestre' ? l : 'mestre';
+}
 /** Mestre ou LENDA (o LENDA é o Mestre sem erro proposital e com a leitura de jogo no máximo). */
-export const isTop = (l: Level | undefined): boolean => l === 'mestre' || l === 'lenda';
+export const isTop = (l: Level | undefined): boolean => l === 'mestre';
 
 export interface BotParams {
   level: Level;
   /** Mestre agressivo (apostas altas): blefa melhor e pressiona mais. */
   aggressive?: boolean;
   /** Personalidade de rival fixo: só desloca limiares (o bom senso vem antes). */
-  style?: { truco: number; bluff: number; accept: number };
+  style?: BotStyle;
 }
+/** Pedido 172: `duo` = a mania no 2x2 (em dupla o estilo solto atrapalha o time; o chefão joga mais contido). */
+export type BotStyle = { truco: number; bluff: number; accept: number; duo?: { truco: number; bluff: number; accept: number } };
+const styleOf = (input: BotInput) => (input.params.style && duoOf(input) ? input.params.style.duo ?? input.params.style : input.params.style);
 
 export interface BotInput {
   view: PlayerView;
@@ -58,6 +66,8 @@ interface LevelCfg {
   infer: number;
   useSignals: number;
   trucoThr: number;
+  /** Pedido 136: decide truco/aceite/mão de 11 pela chance de ganhar a PARTIDA (placar), não só a mão. 0 = desligado; 1 = total. */
+  equity?: number;
   acceptMargin: number;
   raiseThr: number;
 }
@@ -66,12 +76,19 @@ export const LEVEL_CFG: Record<Level, LevelCfg> = {
   facil: { sims: 0, forget: 0.35, err: 0.25, bluff: 0.02, credibility: 1, infer: 0, useSignals: 0.5, trucoThr: 0.8, acceptMargin: 0.15, raiseThr: 0.9 },
   medio: { sims: 50, forget: 0, err: 0.1, bluff: 0.05, credibility: 0.6, infer: 0.4, useSignals: 1, trucoThr: 0.7, acceptMargin: 0.08, raiseThr: 0.82 },
   dificil: { sims: 300, forget: 0, err: 0.03, bluff: 0.1, credibility: 0.3, infer: 0.7, useSignals: 1, trucoThr: 0.66, acceptMargin: 0.04, raiseThr: 0.78 },
-  mestre: { sims: 1000, forget: 0, err: 0.005, bluff: 0.13, credibility: 0.3, infer: 0.85, useSignals: 1, trucoThr: 0.63, acceptMargin: 0.02, raiseThr: 0.75 },
-  // LENDA (Mundo 5): nenhum erro proposital, leitura de jogo no máximo, mais simulações
-  lenda: { sims: 1600, forget: 0, err: 0, bluff: 0.13, credibility: 0.25, infer: 1, useSignals: 1, trucoThr: 0.62, acceptMargin: 0.015, raiseThr: 0.74 },
+  // pedido 139: blefe calculado mais alto (com o filtro de quem corre muito do perfil), sem mudar os outros níveis
+  mestre: { sims: 1000, forget: 0, err: 0.005, bluff: 0.2, credibility: 0.3, infer: 0.85, useSignals: 1, trucoThr: 0.63, acceptMargin: 0.02, raiseThr: 0.75 },
 };
 
 const teamOf = (s: Seat) => (s % 2) as TeamId;
+/** Modo agressivo (mesas de 500/1000 e Mundo 5): quanto cada decisão se solta. Exportado para a simulação calibrar. */
+// pedido 139: agressivo = pressão com blefe (testado na simulação); aceitar/pedir mais solto só perdia pontos
+export const AGG = { truco: 0, bluff: 1.8, accept: 0, raise: 0.03, press: 0.06 };
+/** Pedido 161: jogo em dupla — ajustes do Mestre no 2x2 (dois adversários: blefe rende menos). */
+// pedido 172: no 2x2 a conta de truco do Mestre/Lenda superestima a mão do time → pede e aumenta com mais folga e não força o 'press'
+export const DUO = { bluff: 1, truco: 0.2, accept: 0.05, raise: 0.08, press: 0 };
+/** Mestre no 2x2/3x3: decisões de truco calibradas para dupla (a chance da mão sozinho superestima o time). */
+const duoOf = (input: BotInput) => isTop(input.params.level) && input.view.numPlayers > 2;
 
 // ------------------------------------------------------------------ conhecimento
 
@@ -235,6 +252,8 @@ function buildKnowledge(input: BotInput, rng: Rng): Knowledge {
         constraints.push({ c: { seat: Number(seatS), kind: 'weakCount', count }, prob: 1 });
         continue;
       }
+      // pedido 176: vira giratória — naipe de manilha só vale se foi sinalizado com a vira desta rodada
+      if (view.variant?.rotatingVira && SUIT_SIGNALS.has(type) && !view.signals.some((s) => `${s.seat}:${s.type}` === key && s.handNo === view.handNo && s.round === view.currentRound)) continue;
       const c = signalConstraint(Number(seatS), type as SignalType, view.vira);
       constraints.push({ c: c.kind === 'rank' ? { ...c, count } : c, prob: 1 });
     }
@@ -539,7 +558,7 @@ export function handScore(cards: Card[], vira: Card): number {
 // ------------------------------------------------------------------ leitura pelo descarte
 
 /** Peso da dedução pelo descarte por nível (Fácil não deduz). */
-const DEDUCE_WEIGHT: Record<Level, number> = { facil: 0, medio: 0.6, dificil: 0.85, mestre: 0.9, lenda: 1 };
+const DEDUCE_WEIGHT: Record<Level, number> = { facil: 0, medio: 0.6, dificil: 0.85, mestre: 0.9 };
 
 /** Com que frequência o humano "queima alto para blefar" (histórico público). */
 export function burnBluffRate(profile?: OpponentProfile): number {
@@ -643,9 +662,25 @@ export function sensiblePlays(view: PlayerView): number[] {
   const idxs = view.hand.map((_, i) => i);
   if (view.ferro || view.hand.some((c) => !c) || idxs.length <= 1) return idxs;
   const cur = view.rounds[view.rounds.length - 1];
-  if (cur.plays.length === 0) return idxs; // abre a rodada: decisão de leitura
   const ss = (view.hand as Card[]).map((c) => strength(c, view.vira));
   const asc = idxs.slice().sort((a, b) => ss[a] - ss[b]);
+  // pedido 177 (regra fixa, todos os níveis): na rodada que DECIDE a mão (ganhar esta = ganhar a mão; vale com
+  // 3 ou 4 cartas, a mão é sempre melhor de 3), se tenho carta que vence garantido — maior que tudo na mesa e que
+  // qualquer carta ainda não vista —, jogo a menor delas. Exceção: o parceiro já ganha garantido.
+  const prevR: RoundResult[] = [];
+  for (const r of view.rounds) if (r.result !== null) prevR.push(r.result);
+  const decisive = outcome(prevR.concat([view.team])) === view.team;
+  if (decisive && !view.viraHidden) {
+    const { T: T0, O: O0 } = tableBest(view);
+    const unseen0 = unseenMax(view);
+    const oppAfter0 = seatsAfter(view, view.seat).filter((x) => teamOf(x) !== view.team).length;
+    const partnerSure = T0 > O0 && (oppAfter0 === 0 || T0 > unseen0);
+    if (!partnerSure) {
+      const sure = asc.find((i) => ss[i] > O0 && (oppAfter0 === 0 || ss[i] > unseen0));
+      if (sure !== undefined) return [sure];
+    }
+  }
+  if (cur.plays.length === 0) return idxs; // abre a rodada: decisão de leitura
   const lowest = asc[0];
   const { T, O } = tableBest(view);
   const M = Math.max(T, O);
@@ -913,6 +948,41 @@ function followsRule(level: Level, rng: Rng): boolean {
   return level === 'dificil' || isTop(level) ? true : rng() < (level === 'medio' ? 0.9 : 0.65);
 }
 
+/**
+ * Pedido 136 (placar com juízo): chance de ganhar a partida a partir do placar (a, b), com a próxima mão 50/50.
+ * Distribuição típica do valor de uma mão (1, 3, 6, 12). Tabela calculada uma vez.
+ */
+const MATCH_EQ: number[][] = (() => {
+  const T = 12;
+  const vals: [number, number][] = [[1, 0.62], [3, 0.27], [6, 0.08], [12, 0.03]];
+  const W: number[][] = Array.from({ length: T + 13 }, () => Array(T + 13).fill(0));
+  for (let a = T + 12; a >= 0; a--)
+    for (let b = T + 12; b >= 0; b--) {
+      if (a >= T) { W[a][b] = 1; continue; }
+      if (b >= T) { W[a][b] = 0; continue; }
+      let w = 0;
+      for (const [v, pr] of vals) {
+        const va = a === T - 1 ? 3 : v; // mão de 11 vale 3
+        const vb = b === T - 1 ? 3 : v;
+        w += pr * 0.5 * (W[Math.min(T + 12, a + va)]?.[b] ?? 1) + pr * 0.5 * (W[a]?.[Math.min(T + 12, b + vb)] ?? 0);
+      }
+      W[a][b] = w;
+    }
+  return W;
+})();
+export function matchEq(my: number, opp: number, target = 12): number {
+  const k = 12 - target; // alvo diferente: desloca
+  const a = Math.max(0, my + k), b = Math.max(0, opp + k);
+  if (a >= 12) return 1;
+  if (b >= 12) return 0;
+  return MATCH_EQ[a][b];
+}
+/** Ponto de equilíbrio de p para "valer cur ou nv": jogar por nv vale mais que entregar/garantir cur. */
+function eqAccept(p: number, my: number, opp: number, cur: number, nv: number, target: number): boolean {
+  const accept = p * matchEq(my + nv, opp, target) + (1 - p) * matchEq(my, opp + nv, target);
+  return accept >= matchEq(my, opp + cur, target);
+}
+
 function wantsTruco(input: BotInput, p: number, rng: Rng): { yes: boolean; bluff: boolean; reason: string } {
   const { view, params } = input;
   const cfg = LEVEL_CFG[params.level];
@@ -924,9 +994,13 @@ function wantsTruco(input: BotInput, p: number, rng: Rng): { yes: boolean; bluff
     if (rule === 'hold') return { yes: false, bluff: false, reason: 'Vencendo esta mão já fecha a partida: não aumenta' };
     return { yes: true, bluff: false, reason: 'Adversário fecha se ganhar: risca tudo' };
   }
+  // pedido 84: mão garantida na mesa → aumenta (Médio para cima sempre; o Fácil às vezes se distrai)
+  if (certainHand(view) === 'win' && rule !== 'hold' && (params.level !== 'facil' || rng() < 0.65)) return { yes: true, bluff: false, reason: 'Mão garantida: aumenta' };
   let thr = cfg.trucoThr + (nv > 3 ? 0.04 * (nv / 3) : 0);
-  if (params.aggressive) thr -= 0.05;
-  if (params.style) thr += params.style.truco;
+  if (params.aggressive) thr -= AGG.truco;
+  const st = styleOf(input);
+  if (st) thr += st.truco;
+  if (duoOf(input)) thr += DUO.truco;
   if (partnerSaid(view, ['nada'])) thr += 0.08;
   const my = view.scores[view.team];
   const opp = view.scores[1 - view.team];
@@ -934,8 +1008,16 @@ function wantsTruco(input: BotInput, p: number, rng: Rng): { yes: boolean; bluff
   if (opp + view.truco.value >= view.targetScore - 1) thr += 0.03;
   if (partnerSaid(view, ['naoPede', 'pedeTruco']) === 'pedeTruco' && p > 0.3)
     return { yes: true, bluff: false, reason: 'Parceiro pediu truco' };
+  if (cfg.equity) {
+    // ganho em partida se aceitarem (ganha nv em vez de cur, ou perde nv em vez de cur); quanto menos a mão "vale" no placar, mais cautela
+    const cur = view.truco.value;
+    const gain = matchEq(my + nv, opp, view.targetScore) - matchEq(my + cur, opp, view.targetScore);
+    const loss = matchEq(my, opp + cur, view.targetScore) - matchEq(my, opp + nv, view.targetScore);
+    const be = gain + loss > 0 ? loss / (gain + loss) : 1; // p mínimo para o aumento valer a pena
+    thr = thr * (1 - cfg.equity) + Math.max(0.5, be + 0.06) * cfg.equity;
+  }
   if (p >= thr) return { yes: true, bluff: false, reason: `Chance de ganhar ~${Math.round(p * 100)}%: peça ${nv === 3 ? 'truco' : 'aumento'}` };
-  let bluff = cfg.bluff * (params.aggressive ? 1.6 : 1) * (params.style?.bluff ?? 1);
+  let bluff = cfg.bluff * (params.aggressive ? AGG.bluff : 1) * (styleOf(input)?.bluff ?? 1) * (duoOf(input) ? DUO.bluff : 1);
   if (isTop(params.level) && input.profile && input.profile.trucoFaced > 3) {
     const runRate = input.profile.runs / input.profile.trucoFaced;
     bluff *= 0.5 + runRate * 1.5;
@@ -994,20 +1076,28 @@ function respondTruco(input: BotInput, p: number, rng: Rng): { action: Action; r
     return { action: { type: ok ? 'accept' : 'run' }, reason: ok ? 'Aceitou' : 'Ficou com medo' };
   }
   let thr = (nv - cur) / (2 * nv) + cfg.acceptMargin;
-  if (params.aggressive) thr -= 0.04;
-  if (params.style) thr += params.style.accept;
+  if (params.aggressive) thr -= AGG.accept;
+  const sa = styleOf(input);
+  if (sa) thr += sa.accept;
+  if (duoOf(input)) thr += DUO.accept;
   // correr daria a partida ao adversário → aceita
   const runLosesGame = opp + cur >= view.targetScore;
-  let raiseThr = cfg.raiseThr - (params.aggressive ? 0.05 : 0);
+  let raiseThr = cfg.raiseThr - (params.aggressive ? AGG.raise : 0) + (duoOf(input) ? DUO.raise : 0);
   if (canRaise && pp >= raiseThr) return { action: { type: 'raise' }, reason: `Chance ~${Math.round(p * 100)}%: aumenta!` };
   if (
     canRaise &&
     rule === null &&
     isTop(params.level) &&
     pp > 0.45 &&
-    rng() < (params.aggressive ? 0.12 : 0.06)
+    rng() < (params.aggressive ? AGG.press : 0.06) * (duoOf(input) ? DUO.press : 1)
   )
     return { action: { type: 'raise' }, reason: 'Pressão (blefe calculado)' };
+  if (cfg.equity && !runLosesGame) {
+    const my = view.scores[view.team];
+    const okEq = eqAccept(pp - cfg.acceptMargin, my, opp, cur, nv, view.targetScore);
+    if (okEq) return { action: { type: 'accept' }, reason: `Chance ~${Math.round(p * 100)}% no placar ${my}x${opp}: vale aceitar` };
+    return { action: { type: 'run' }, reason: `Chance ~${Math.round(p * 100)}% no placar ${my}x${opp}: melhor correr` };
+  }
   if (pp >= thr || runLosesGame) return { action: { type: 'accept' }, reason: `Chance ~${Math.round(p * 100)}%: vale aceitar` };
   return { action: { type: 'run' }, reason: `Chance ~${Math.round(p * 100)}%: melhor correr` };
 }
@@ -1019,7 +1109,32 @@ export function botVote(view: PlayerView): 'run' | 'accept' | 'raise' {
   return v === 'run' && view.variant?.noRun ? 'accept' : v;
 }
 
+/** Mão às cegas: chance de ganhar só pelo que já aconteceu na mesa (rodadas e cartas jogadas). */
+export function ferroOdds(view: PlayerView): number {
+  const me = view.team;
+  const done = view.rounds.filter((r) => r.result !== null).map((r) => r.result);
+  const won = done.filter((r) => r === me).length;
+  const lost = done.filter((r) => r !== me && r !== 'tie').length;
+  let p = 0.5;
+  if (done[0] === 'tie') p = 0.5;
+  else if (won > lost) p = 0.75;
+  else if (lost > won) p = 0.25;
+  const cur = view.rounds[view.rounds.length - 1];
+  if (cur && cur.result === null && cur.plays.length > 0) {
+    const { T, O } = tableBest(view);
+    p += T > O ? 0.1 : O > T ? -0.1 : 0;
+  }
+  return Math.max(0.05, Math.min(0.95, p));
+}
+function ferroVote(view: PlayerView, p: number): 'run' | 'accept' | 'raise' {
+  const pend = view.truco.pending;
+  const canRaise = pend ? pend.value < 12 && scoreRule(view, pend.value) !== 'hold' : false;
+  const v = p >= 0.8 && canRaise ? 'raise' : p < 0.35 ? 'run' : 'accept';
+  return v === 'run' && view.variant?.noRun ? 'accept' : v;
+}
+
 function botVoteRaw(view: PlayerView): 'run' | 'accept' | 'raise' {
+  if (view.ferro) return ferroVote(view, ferroOdds(view));
   const sc = handScore(view.hand.filter((c): c is Card => !!c), view.vira);
   const pend = view.truco.pending;
   const rule = pend ? scoreRule(view, pend.value) : null;
@@ -1076,10 +1191,19 @@ function decideInner(input: BotInput): BotDecision {
   const rng = makeRng(input.seed);
   const L = view.legal;
 
-  // mão de ferro: todos às cegas
-  if (view.ferro && L.canPlay) {
-    const i = Math.floor(rng() * view.hand.length);
-    return { action: { type: 'play', index: i }, reason: 'Mão de ferro: às cegas', think: 'normal' };
+  // mão de ferro: todos às cegas (pedido 180: na Mão de Ferro Sempre também tem truco; o bot só usa o que está na mesa)
+  if (view.ferro) {
+    const p = ferroOdds(view);
+    if (L.mao11Decision) return { action: { type: 'mao11', play: rng() < 0.65 }, reason: 'Mão de 11 às cegas', think: 'normal' };
+    if (L.mustRespond) {
+      const v = ferroVote(view, p);
+      return { action: { type: v === 'raise' && !L.canRaise ? 'accept' : v }, reason: `Às cegas: ${v} (~${Math.round(p * 100)}%)`, p, think: 'normal' };
+    }
+    if (L.canTruco && p >= 0.7 && rng() < 0.6) return { action: { type: 'truco' }, reason: 'Às cegas, mas a mesa está a favor', p, think: 'normal' };
+    if (L.canPlay) {
+      const i = Math.floor(rng() * view.hand.length);
+      return { action: { type: 'play', index: i }, reason: 'Mão de ferro: às cegas', think: 'normal' };
+    }
   }
 
   const k = buildKnowledge(input, rng);
@@ -1087,7 +1211,15 @@ function decideInner(input: BotInput): BotDecision {
   if (L.mao11Decision) {
     const p = winProb(input, k, rng);
     const thr = input.params.level === 'facil' ? 0.45 : 0.36;
-    const play = p >= thr;
+    const cfgE = LEVEL_CFG[input.params.level];
+    let play = p >= thr;
+    if (cfgE.equity) {
+      // mão de 11: jogar vale 3 (ganhando fecha a partida); correr dá 1 ao adversário
+      const v = input.view;
+      const my = v.scores[v.team], opp = v.scores[1 - v.team];
+      const playEq = p * 1 + (1 - p) * matchEq(my, opp + 3, v.targetScore);
+      play = playEq >= matchEq(my, opp + 1, v.targetScore);
+    }
     return { action: { type: 'mao11', play }, reason: play ? `Mão de 11: joga (~${Math.round(p * 100)}%)` : 'Mão de 11: corre', p, think: Math.abs(p - thr) < 0.12 ? 'hard' : 'normal' };
   }
 
@@ -1130,11 +1262,25 @@ function decideInner(input: BotInput): BotDecision {
 
 // ------------------------------------------------------------------ sinais (social)
 
+const SUIT_SIGNALS = new Set<string>(['zap', 'copas', 'espadas', 'ouros']);
+
 /** Sinais que um bot manda ao parceiro sobre a própria mão (honestos). */
 export function bestSignals(view: PlayerView): SignalType[] {
   if (view.numPlayers === 2 || view.ferro) return [];
   const hand = view.hand.filter((c): c is Card => !!c);
   const out: SignalType[] = [];
+  const max = view.variant?.handSize ?? 3; // pedido 175: Mão de 4 → até 4 sinais
+  // pedido 176: vira ainda escondida → manilha desconhecida: só o que é certo (3, 2 e A são fortes com qualquer vira);
+  // nada de naipe de manilha nem 👎 (uma carta "fraca" pode virar manilha). Sem nada certo: espera a vira.
+  if (view.viraHidden) {
+    const sure: SignalType[] = [];
+    for (const r of ['3', '2', 'A'] as const) {
+      const n = hand.filter((c) => c.rank === r).length;
+      if (n > 1 || (n === 1 && !sure.length)) for (let i = 0; i < n && sure.length < max; i++) sure.push(r);
+      if (sure.length) break;
+    }
+    return sure;
+  }
   const names: Record<string, SignalType> = { o: 'ouros', e: 'espadas', c: 'copas', p: 'zap' };
   for (const suit of SUITS) {
     if (hand.some((c) => isManilha(c, view.vira) && c.suit === suit)) out.push(names[suit]);
@@ -1145,13 +1291,28 @@ export function bestSignals(view: PlayerView): SignalType[] {
   const best = ranks.map((r) => ({ r, n: hand.filter((c) => c.rank === r).length })).filter((x) => x.n > 0);
   if (best.length) {
     const pickR = out.length ? best.find((x) => x.n > 1) ?? null : best.find((x) => x.n > 1) ?? best[0];
-    if (pickR) for (let i = 0; i < pickR.n && out.length < 3; i++) out.push(pickR.r);
+    if (pickR) for (let i = 0; i < pickR.n && out.length < max; i++) out.push(pickR.r);
   }
   if (!out.length) return ['nada'];
   // o resto da mão fraco: um 👎 por carta fraca (máx. 3 sinais no total)
   const weak = hand.filter((c) => !isManilha(c, view.vira) && !['3', '2', 'A'].includes(c.rank)).length;
-  for (let i = 0; i < weak && out.length < 3; i++) out.push('nada');
-  return out.slice(0, 3);
+  for (let i = 0; i < weak && out.length < max; i++) out.push('nada');
+  return out.slice(0, max);
+}
+
+/**
+ * Pedido 176: sinais de novo quando a vira aparece (Vira Escondida) ou muda (Vira Giratória): só o que for novo
+ * (o que ainda não foi dito nesta mão), dentro do limite. Sempre verdadeiros.
+ */
+export function resignals(view: PlayerView): SignalType[] {
+  const said = view.signals.filter((s) => s.seat === view.seat && s.handNo === view.handNo).map((s) => s.type as string);
+  const fresh: SignalType[] = [];
+  for (const sg of bestSignals(view)) {
+    const k = said.indexOf(sg);
+    if (k >= 0) said.splice(k, 1);
+    else fresh.push(sg);
+  }
+  return fresh;
 }
 
 /** Sinais do início da mão conforme o nível. */

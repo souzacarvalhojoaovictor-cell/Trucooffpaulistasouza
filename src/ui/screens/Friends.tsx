@@ -1,3 +1,5 @@
+import { logSyncError } from '../../state/syncLog';
+import { APP_VERSION } from '../../version';
 import { ProfileShowcase } from '../ProfileShowcase';
 import { useEffect, useState } from 'react';
 import { cloudConfigured, fetchSummary, getSession, listDuels, normUser, sendGift } from '../../state/cloud';
@@ -72,9 +74,9 @@ export function FriendsScreen({ save, update, onBack, onSettings, flash, onDuel,
           for (const g of gone) n = removeFriend(n, g);
           return n;
         });
-        await publishProfile(sdb, summarize(meName, save, localDate()));
-      } catch {
-        /* sem conexão: tenta na próxima vez */
+        await publishProfile(sdb, summarize(meName, save, localDate())).catch((e) => logSyncError('perfil (amigos)', e, APP_VERSION));
+      } catch (e) {
+        logSyncError('amigos', e, APP_VERSION);
       }
     })();
     return () => {
@@ -124,7 +126,7 @@ export function FriendsScreen({ save, update, onBack, onSettings, flash, onDuel,
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [online]);
+  }, [online, sdb]);
 
   useEffect(() => {
     if (!online) return;
@@ -132,13 +134,18 @@ export function FriendsScreen({ save, update, onBack, onSettings, flash, onDuel,
     setErr('');
     const load = DEMO ? Promise.resolve(demoSummaries().filter((d) => names.includes(d.username))) : Promise.all(names.map((n) => fetchSummary(n).catch(() => null))).then((r) => r.filter((x): x is PublicSummary => !!x));
     load
-      .then((r) => alive && setList(r))
+      .then((r) => {
+        if (!alive) return;
+        setList(r);
+        // pedido 152: amigos no save mas nenhum perfil lido = leitura falhou (não "lista vazia")
+        if (!DEMO && names.length && !r.length) setErr(sdb === null ? 'Sua conta desconectou neste aparelho: confirme a senha acima para ver amigos e duelos.' : 'Não deu para carregar seus amigos agora. Tente de novo.');
+      })
       .catch(() => alive && setErr('Não deu para carregar agora. Tente de novo mais tarde.'));
     return () => {
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [online, key]);
+  }, [online, key, sdb]);
 
   const add = async () => {
     const u = normUser(user);
@@ -208,7 +215,7 @@ export function FriendsScreen({ save, update, onBack, onSettings, flash, onDuel,
         </div>
       )}
       {social && sdb === null && <ActivateSocial username={meName} onDone={setSdb} />}
-      {social && sdb && tab === 'global' && <GlobalTab db={sdb} save={save} meName={meName} flash={flash} onFriend={(n) => update((s) => addFriend(s, n))} />}
+      {social && sdb && tab === 'global' && <GlobalTab db={sdb} save={save} update={update} meName={meName} flash={flash} onFriend={(n) => update((s) => addFriend(s, n))} />}
       {social && sdb && tab === 'pendentes' && <PendingTab db={sdb} meName={meName} flash={flash} onFriend={(n) => update((s) => addFriend(s, n))} />}
       {(!social || tab === 'amigos') && (<>
       <div className="fr-add">
@@ -285,7 +292,7 @@ export function FriendsScreen({ save, update, onBack, onSettings, flash, onDuel,
       </>)}
       {open && (
         <Modal className="fr-profile" onClose={() => setOpen(null)}>
-          <ProfileShowcase p={open} />
+          <ProfileShowcase p={open} viewer={open.me ? undefined : { save, update, flash }} />
           {!open.me && duels && (() => {
             const h = headToHead(duels, meName, open.username);
             return (

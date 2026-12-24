@@ -8,6 +8,7 @@
 @import '@fontsource/manrope/latin-400.css';
 @import '@fontsource/manrope/latin-600.css';
 @import '@fontsource/manrope/latin-700.css';
+@import '@fontsource/great-vibes/latin-400.css';
 @import '@fontsource/manrope/latin-800.css';
 
 :root {
@@ -394,7 +395,7 @@ h3,
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
 }
 .float-card::after {
-  content: '♠';
+  content: '♠\FE0E';
   position: absolute;
   inset: 0;
   display: flex;
@@ -404,7 +405,7 @@ h3,
   color: #121512;
 }
 .float-card.red::after {
-  content: '♥';
+  content: '♥\FE0E';
   color: #b3122a;
 }
 .float-chip {
