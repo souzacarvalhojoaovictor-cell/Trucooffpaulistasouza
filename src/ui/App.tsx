@@ -40,7 +40,7 @@ import { shareCardData, shareVictory } from './shareVictory';
 import { FloatingDecor, Logo } from './design';
 import { StyleGuide } from './screens/StyleGuide';
 import { requestPersistentStorage, saveRepository } from '../state/repository';
-import { fetchSummary, getSession, listGifts, mergeSaves, saveDuelResult, sync as cloudSync } from '../state/cloud';
+import { fetchSummary, getSession, listGifts, mergeSaves, publishMine, saveDuelResult, sync as cloudSync } from '../state/cloud';
 import { type Gift as Present } from '../state/presents';
 import { claimPresent, deleteInbox, founderItems, inboxPresents, pendingPresents, replayPresents, type PendingPresent, type ReplayPresent } from '../state/founders';
 import { GiftList, GiftReveal, type Reveal } from './screens/GiftBar';
@@ -70,7 +70,7 @@ import { JourneyCredits, JourneyEnd, JourneyMap, ModifierBadges } from './screen
 import { ChestsScreen } from './screens/Chests';
 import { MissionsScreen } from './screens/Missions';
 import { EventScreen, EventSlide, LogoLights } from './screens/Event';
-import { decorFor, HomeDecor } from './HomeDecor';
+import { decorFor, HomeDecor, NewYearBanner } from './HomeDecor';
 import { applyEventMatch, applyTrail, claimableEvent, EVENT_BOSS_ID, eventNews, eventPhase } from '../state/event';
 import { NewsTicker } from './NewsTicker';
 import { dismissInvite, shouldInvite } from '../state/accountInvite';
@@ -156,6 +156,8 @@ export function App() {
   const teamNames: [string, string] = [teamName(save.equipped.teamUs, 'NÓS'), teamName(save.equipped.teamThem, 'ELES')];
   const [screen, setScreen] = useState<Screen>(() => (save.profile ? { id: 'menu' } : { id: 'onboarding' }));
   const [toast, setToast] = useState<string | null>(null);
+  // pedido 194: aviso do baú no topo, perto do baú (não cobre os botões)
+  const [chestTip, setChestTip] = useState<{ top: number; x: number } | null>(null);
 
   const update = useCallback((fn: (s: SaveData) => SaveData) => {
     setSave((prev) => {
@@ -210,6 +212,13 @@ export function App() {
     const t = window.setTimeout(() => void syncNow(), 6000);
     return () => window.clearTimeout(t);
   }, [save.coins, save.owned.length, save.stats, save.journey, syncNow]);
+  // pedido 198: perfil público regravado ao abrir e sempre que muda o equipado, a coleção ou o título (sem esperar a sincronização inteira)
+  const pubKey = JSON.stringify([save.equipped, save.owned.length, save.profile?.name, save.profile?.avatar, Object.keys(save.achievements ?? {}).length]);
+  useEffect(() => {
+    if (!getSession() || !navigator.onLine) return;
+    const t = window.setTimeout(() => void publishMine(saveRef.current), 2500);
+    return () => window.clearTimeout(t);
+  }, [pubKey]);
 
   useEffect(() => {
     sound.configure(save.settings);
@@ -253,8 +262,10 @@ export function App() {
     const n = save.chests.length;
     if (n > chestCount.current && screen.id !== 'chests') {
       window.setTimeout(() => {
-        setToast('Baú guardado. Toque no baú lá em cima para abrir.');
-        window.setTimeout(() => setToast(null), 3200);
+        const el = document.querySelector('.mt-chests') as HTMLElement | null;
+        const r = el?.getBoundingClientRect();
+        setChestTip(r && r.width ? { top: r.bottom + 10, x: r.left + r.width / 2 } : { top: 86, x: window.innerWidth / 2 });
+        window.setTimeout(() => setChestTip(null), 3600);
       }, 900);
     }
     chestCount.current = n;
@@ -812,7 +823,7 @@ export function App() {
         // folha de comparação: ?decor=lite mostra só neve caindo + boneco
         const decorLite = typeof location !== 'undefined' && location.search.includes('decor=lite');
         return (
-          <div className={`screen menu menu-clean ${evPhase !== 'fora' ? `ev-${evPhase}` : ''} ${decor === 'natal' && !decorLite ? 'decor-natal-full' : ''} ${decor === 'natal' ? 'decor-natal' : ''}`}>
+          <div className={`screen menu menu-clean ${evPhase !== 'fora' ? `ev-${evPhase}` : ''} ${decor === 'natal' && !decorLite ? 'decor-natal-full' : ''} ${decor === 'natal' ? 'decor-natal decor-fest' : ''} ${decor === 'anonovo' || decor === 'feliz' ? `decor-ny decor-fest ${decorLite ? '' : 'decor-ny-full'}` : ''}`}>
             <FloatingDecor />
             {/* pedido 135: decoração por evento (sem evento: home limpa) */}
             {decor && <HomeDecor kind={decor} lite={decorLite} />}
@@ -887,7 +898,11 @@ export function App() {
             )}
             <div className="menu-panel">
               {/* pedido 127: varal de ponta a ponta (fora do logo, que é escalado) */}
-              {evPhase !== 'fora' && <LogoLights phase={evPhase} />}
+              {/* pedido 192: varal de luzes só no Natal (até 25/12); depois, faixa do Ano Novo */}
+              {(decor === 'anonovo' || decor === 'feliz') && <NewYearBanner kind={decor} />}
+              {decor === 'natal' && <LogoLights phase="natal" />}
+              {/* pedido 193: no Ano Novo, o varal fica de luzes douradas */}
+              {(decor === 'anonovo' || decor === 'feliz') && <LogoLights phase="reveillon" />}
               <div className="logo-wrap">
                 <Logo />
               </div>
@@ -1249,7 +1264,12 @@ export function App() {
         />
       )}
       <RecoveryWatcher flash={flash} />
-      {toast && <div className="app-toast">{toast}</div>}
+      {toast && <div className={`app-toast ${screen.id === 'menu' ? 'at-top' : ''}`}>{toast}</div>}
+      {chestTip && (
+        <div className="chest-tip" role="status" style={{ top: chestTip.top, ['--ax' as string]: `${chestTip.x}px` } as React.CSSProperties}>
+          Baú guardado. Toque no baú para abrir.
+        </div>
+      )}
     </div>
   );
 }

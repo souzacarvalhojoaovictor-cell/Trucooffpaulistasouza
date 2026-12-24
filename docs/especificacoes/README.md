@@ -199,6 +199,12 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `190-cartas-cabecalho-fixo.md` | Aba Cartas: cabeçalho fixo de ponta a ponta cobrindo até o topo (v1.58.11) |
 | `191-cartas-filtro-ordem.md` | Aba Cartas: filtro por raridade e ordens (raridade, nome, tenho primeiro) (v1.58.11) |
 | `192-leva-grande.md` | Leva grande: bugs, Natal→Ano Novo por data, trava de exclusivos nas regras, Sinais, avatares fase 3, versos/mesas, bots |
+| `193-ano-novo-capricho-telas-baixas.md` | Respostas da 192; Ano Novo no nível do Natal (varal dourado, taças + cartas 2027, botões dourados, contador, fogos); fileira de botões inteira em tela baixa |
+| `194-publicar-ano-novo-aviso-bau.md` | Publicar Ano Novo e telas baixas; aviso do baú no topo, perto do baú, sem cobrir botões |
+| `195-sinais-ajustes.md` | Sinais: ícone do cabeçalho, card centralizado, grade centralizada, menu de sinal no estilo equipado; parceiro vê o estilo |
+| `196-menu-sinal-estilo.md` | Menu de sinal: cartinhas de volta; fundo/borda/moldura/realce/contador seguem o estilo equipado |
+| `198-perfil-publico-regravar.md` | Perfil público regravado ao abrir e ao mudar equipado/coleção/título; erros de gravação no Painel do Desenvolvedor |
+| `199-relogin-sem-perder-progresso.md` | Relogin após sessão perdida: junção sem base (maior valor + união), cópia do save local antes |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 >>>>>>> origin/main
 

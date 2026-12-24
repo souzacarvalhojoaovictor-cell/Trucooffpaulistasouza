@@ -6,7 +6,7 @@ import { makeRng } from '../engine/rng';
 import avatarData from '../generated/avatars.json';
 
 export type Rarity = 'comum' | 'incomum' | 'raro' | 'epico' | 'lendario' | 'mitico' | 'fundador' | 'dama';
-export type ItemKind = 'avatar' | 'frame' | 'name' | 'back' | 'front' | 'suits' | 'table' | 'team' | 'phrases' | 'kit' | 'title' | 'shout' | 'board';
+export type ItemKind = 'avatar' | 'frame' | 'name' | 'back' | 'front' | 'suits' | 'table' | 'team' | 'phrases' | 'kit' | 'title' | 'shout' | 'board' | 'signal';
 
 export const RARITY: Record<Rarity, { label: string; color: string; min: number; max: number }> = {
   comum: { label: 'Comum', color: '#9aa0a6', min: 50, max: 150 },
@@ -48,6 +48,7 @@ export const CATEGORIES: { kind: ItemKind; label: string }[] = [
   { kind: 'kit', label: 'Kits de manilha' },
   { kind: 'shout', label: 'Gritos de truco' },
   { kind: 'board', label: 'Placares' },
+  { kind: 'signal', label: 'Sinais' },
 ];
 
 export interface ShopItem {
@@ -381,6 +382,18 @@ export const SHOUTS: ShopItem[] = [
 // ------------------------------------------------------------- placares (pedido 63)
 /** Visual do placar de cima (fundo, números, moldura) e animação ao pontuar. Os nomes vêm dos Times. */
 export const BOARDS: ShopItem[] = [
+  // pedido 192: estilos da bolinha de sinal (o parceiro vê o estilo de quem fez o sinal)
+  { id: 'signal:classico', kind: 'signal', name: 'Bolinha Clássica', rarity: 'comum', price: 0, fx: 'sgs-classico', desc: 'A bolinha creme de sempre, com borda dourada.' },
+  { id: 'signal:ficha-verde', kind: 'signal', name: 'Ficha Verde', rarity: 'comum', price: 120, fx: 'sgs-ficha-verde', desc: 'Ficha de cassino verde com listras na borda.' },
+  { id: 'signal:giz', kind: 'signal', name: 'Lousa de Giz', rarity: 'comum', price: 140, fx: 'sgs-giz', desc: 'Bolinha de lousa com o contorno riscado a giz.' },
+  { id: 'signal:ficha-vermelha', kind: 'signal', name: 'Ficha de Pôquer', rarity: 'incomum', price: 260, fx: 'sgs-ficha-vermelha', desc: 'Ficha vermelha de pôquer com faixas brancas.' },
+  { id: 'signal:tampinha', kind: 'signal', name: 'Tampinha de Boteco', rarity: 'incomum', price: 280, fx: 'sgs-tampinha', desc: 'Tampinha de garrafa com a borda serrilhada.' },
+  { id: 'signal:prata', kind: 'signal', name: 'Moeda de Prata', rarity: 'raro', price: 560, fx: 'sgs-prata', desc: 'Moeda de prata com a borda serrilhada e brilho frio.' },
+  { id: 'signal:neon', kind: 'signal', name: 'Néon do Bar', rarity: 'raro', price: 620, fx: 'sgs-neon', desc: 'Anel de néon rosa que acende em volta do sinal.' },
+  { id: 'signal:ouro', kind: 'signal', name: 'Moeda de Ouro', rarity: 'epico', price: 1400, animated: true, fx: 'sgs-ouro', desc: 'Moeda de ouro com um reflexo que gira na borda.' },
+  { id: 'signal:safira', kind: 'signal', name: 'Safira Lapidada', rarity: 'epico', price: 1500, animated: true, fx: 'sgs-safira', desc: 'Pedra azul lapidada que cintila em volta do sinal.' },
+  { id: 'signal:holo', kind: 'signal', name: 'Holográfica', rarity: 'lendario', price: 3600, animated: true, fx: 'sgs-holo', desc: 'Anel iridescente que gira com as cores do arco-íris.' },
+  { id: 'signal:brasa', kind: 'signal', name: 'Brasa', rarity: 'lendario', price: 3700, animated: true, fx: 'sgs-brasa', desc: 'Bolinha em brasa, com um calor que pulsa em volta.' },
   { id: 'board:madeira', kind: 'board', name: 'Letreiro de Madeira', rarity: 'comum', price: 0, fx: 'bd-madeira', desc: 'O letreiro de madeira com números dourados de sempre.' },
   { id: 'board:lousa', kind: 'board', name: 'Lousa de Giz de Boteco', rarity: 'incomum', price: 240, fx: 'bd-lousa', desc: 'Quadro-negro com moldura de madeira e números a giz.' },
   { id: 'board:metal', kind: 'board', name: 'Placa de Metal', rarity: 'incomum', price: 300, fx: 'bd-metal', desc: 'Chapa escovada com rebites e números estampados.' },

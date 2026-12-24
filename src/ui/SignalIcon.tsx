@@ -7,6 +7,7 @@
 import { useId } from 'react';
 import type { SignalType } from '../engine/types';
 import { SuitShape } from './cardArt';
+import { itemById } from '../state/catalog';
 
 const SUIT_OF: Partial<Record<SignalType, 'o' | 'e' | 'c' | 'p'>> = { ouros: 'o', espadas: 'e', copas: 'c', zap: 'p' };
 
@@ -111,5 +112,24 @@ export function SignalGlyph({ type }: { type: SignalType }) {
     <svg className={`sig-glyph sg-rank ${red ? 'sg-red' : ''}`} viewBox="0 0 20 20" width="17" height="17" aria-label={SIGNAL_NAME[type]}>
       <text x="10" y="10.6" textAnchor="middle" dominantBaseline="central" fontSize="19" fontWeight="700" fill="#1b1b22" fontFamily="Oswald, 'Arial Narrow', sans-serif">{GLYPH[type]}</text>
     </svg>
+  );
+}
+
+/** Pedido 192: classe do estilo da bolinha de sinal (item 'signal'); sem item válido = clássica. */
+export function signalFx(id?: string): string {
+  const it = id ? itemById(id) : undefined;
+  return it?.kind === 'signal' && it.fx ? it.fx : 'sgs-classico';
+}
+
+/** Bolinhas de sinal num estilo (prévia da coleção/loja e folhas). */
+export function SignalBubbles({ id, types = ['zap', '3', 'copas'], size = 26 }: { id: string; types?: SignalType[]; size?: number }) {
+  return (
+    <span className="sig-bubbles" style={{ ['--sgz' as string]: `${size / 26}` } as React.CSSProperties}>
+      {types.map((t) => (
+        <span key={t} className={`sig-h-item still ${signalFx(id)}`}>
+          <SignalGlyph type={t} />
+        </span>
+      ))}
+    </span>
   );
 }

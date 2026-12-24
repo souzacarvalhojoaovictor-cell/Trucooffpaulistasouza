@@ -1,5 +1,5 @@
 import { eventPhase } from '../../state/event';
-import { Cards, CardsThree, ChatCircleText, CheckCircle, Club, Clock, Crown, FrameCorners, Funnel, LockSimple, Medal, Megaphone, ShieldStar, Sparkle, SquaresFour, Stack, Star, Storefront, TextAa, UserCircle, UsersThree } from '@phosphor-icons/react';
+import { Eye, Cards, CardsThree, ChatCircleText, CheckCircle, Club, Clock, Crown, FrameCorners, Funnel, LockSimple, Medal, Megaphone, ShieldStar, Sparkle, SquaresFour, Stack, Star, Storefront, TextAa, UserCircle, UsersThree } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import { activeFilters, applyCardFilter, applyFilter, CARD_SORTS, DEFAULT_CARD_FILTER, DEFAULT_FILTER, filterRarities, GROUPS, SORTS, type CardRow, type InvFilter } from '../../state/invFilter';
 import { useEffect, useRef, useState } from 'react';
@@ -357,6 +357,7 @@ const CAT_ICON: Record<string, ReactNode> = {
   kit: ic(<ShieldStar size={20} weight="duotone" />),
   shout: ic(<Megaphone size={20} weight="duotone" />),
   board: ic(<BoardIcon />),
+  signal: ic(<Eye size={20} weight="duotone" />),
   title: ic(<Medal size={20} weight="duotone" />),
 };
 

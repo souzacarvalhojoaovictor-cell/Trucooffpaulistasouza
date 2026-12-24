@@ -44,18 +44,181 @@
 .hd-natal:not(.hd-lite) .hd-snowman-wrap { width: 122px; height: 132px; right: 0; }
 /* pedido 151: o bloco central fica centralizado entre a faixa do evento e o topo do boneco/neve do chão;
    o boneco tem altura proporcional à tela e nunca fica coberto pelos botões */
-.screen.menu.decor-natal { --hd-sm: clamp(80px, calc(var(--app-h, 100vh) * 0.15), 132px); padding-bottom: calc(var(--hd-sm) + 22px + var(--safe-b, 0px)); }
-.hd-natal .hd-snowman-wrap, .hd-natal:not(.hd-lite) .hd-snowman-wrap { height: var(--hd-sm, 132px); width: calc(var(--hd-sm, 132px) * 0.92); }
-.screen.menu.decor-natal > .menu-panel { margin-top: auto; margin-bottom: auto; }
+.screen.menu.decor-fest { --hd-sm: clamp(80px, calc(var(--app-h, 100vh) * 0.15), 132px); padding-bottom: calc(var(--hd-sm) + 22px + var(--safe-b, 0px)); }
+.hd-natal .hd-snowman-wrap, .hd-natal:not(.hd-lite) .hd-snowman-wrap, .hd-ny .hd-snowman-wrap { height: var(--hd-sm, 132px); width: calc(var(--hd-sm, 132px) * 0.92); }
+.screen.menu.decor-fest > .menu-panel { margin-top: auto; margin-bottom: auto; }
 @media (max-height: 720px) {
-  .screen.menu.decor-natal { --hd-sm: 76px; padding-bottom: calc(76px + 16px + var(--safe-b, 0px)); }
-  .screen.menu.decor-natal .menu-panel { padding-top: 4px; padding-bottom: 4px; }
+  .screen.menu.decor-fest { --hd-sm: 76px; padding-bottom: calc(76px + 16px + var(--safe-b, 0px)); }
+  .screen.menu.decor-fest .menu-panel { padding-top: 4px; padding-bottom: 4px; }
   /* pedido 192: o varal nunca encosta no TRUCO (lâmpadas ficavam ~15 px sobre o título) */
-  .screen.menu.decor-natal .logo-wrap { transform: scale(0.74); margin: 4px 0 -26px; }
-  .screen.menu.decor-natal .logo-wrap h1.gold-engrave { margin-top: 16px; }
-  .screen.menu.decor-natal .logo-lights { margin-bottom: -4px; }
-  .screen.menu.decor-natal.decor-natal-full .menu-row4 { margin-top: 20px; }
-  .screen.menu.decor-natal .menu-row4 .btn { min-height: 56px; }
+  .screen.menu.decor-fest .logo-wrap { transform: scale(0.74); margin: 4px 0 -26px; }
+  .screen.menu.decor-fest .logo-wrap h1.gold-engrave { margin-top: 16px; }
+  .screen.menu.decor-fest .logo-lights { margin-bottom: -4px; }
+  .screen.menu.decor-fest:is(.decor-natal-full, .decor-ny-full) .menu-row4 { margin-top: 20px; }
+  .screen.menu.decor-fest .menu-row4 .btn { min-height: 56px; }
 }
 /* pedido 155: a decoração (neve do chão) vai até a borda de baixo da tela, inclusive a área segura */
 .home-decor, .screen.menu > .home-decor { inset: auto 0 auto 0; top: 0; height: max(100%, 100lvh, var(--app-h, 100vh)); }
+
+/* pedido 192: Ano Novo (26–31/12) e comemoração (01–07/01) — só transform/opacity */
+.hd-sparkles i { position: absolute; width: 10px; height: 10px; opacity: 0; animation: hd-twinkle 4s ease-in-out infinite;
+  background: radial-gradient(circle, #fff6cf 0 18%, rgba(255, 215, 106, .0) 60%), linear-gradient(90deg, transparent 45%, #ffe08a 50%, transparent 55%), linear-gradient(0deg, transparent 45%, #ffe08a 50%, transparent 55%); }
+@keyframes hd-twinkle { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0); } 45% { opacity: .9; transform: scale(1) rotate(45deg); } 60% { opacity: .2; } }
+.hd-fw-big .hd-burst i { height: 26px; background: linear-gradient(var(--fw, #ffe7a0), rgba(255, 215, 106, 0)); }
+.hd-fw-big .hd-burst { animation-duration: 7s; }
+.ny-banner { position: relative; z-index: 2; margin: 0 auto 6px; width: max-content; max-width: 92%; text-align: center; color: #fff3c4;
+  padding: 6px 16px 7px; border-radius: 14px; background: linear-gradient(180deg, rgba(20, 16, 40, .82), rgba(40, 26, 70, .82)); border: 1.5px solid rgba(243, 217, 139, .75);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(255, 255, 255, .06); }
+.ny-banner small { display: block; font: 600 11px Barlow, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #f3d98b; }
+.ny-digits { display: inline-flex; align-items: baseline; gap: 2px; font: 700 26px Oswald, sans-serif; letter-spacing: .04em; color: #fff; }
+.ny-digits em { font-style: normal; color: #f3d98b; font-size: 18px; margin: 0 2px; }
+.ny-feliz { padding: 8px 22px; animation: ny-pop 2.4s ease-in-out infinite; }
+.ny-feliz-t { font: 400 34px 'Great Vibes', Georgia, serif; color: #ffe08a; text-shadow: 0 2px 10px rgba(255, 200, 90, .45); }
+@keyframes ny-pop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+.reduced-fx .hd-sparkles i, .reduced-fx .ny-feliz { animation: none; opacity: .7; }
+.hd-fw-big .hd-burst { animation-name: hd-burst-big; }
+@keyframes hd-burst-big { 0% { opacity: 0; transform: scale(.3); } 10% { opacity: 1; } 45% { opacity: 0; transform: scale(2.3); } 100% { opacity: 0; transform: scale(2.3); } }
+
+/* pedido 193: Ano Novo no mesmo nível do Natal */
+.hd-ny .hd-snowman-wrap { right: 0; }
+.hd-nycorner .ny-bub { animation: ny-bub 2.6s ease-in infinite; transform-box: fill-box; }
+.hd-nycorner .ny-bub.b2 { animation-delay: .9s; }
+.hd-nycorner .ny-bub.b3 { animation-delay: 1.7s; }
+@keyframes ny-bub { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-18px); opacity: 0; } }
+.hd-nycorner .ny-clink { transform-box: fill-box; transform-origin: center; animation: ny-clink 3s ease-in-out infinite; }
+.hd-nycorner .ny-clink { --cx: 89.5px; --cy: 27px; }
+@keyframes ny-clink { 0%, 100% { opacity: .55; transform: translate(83.5px, 27px) scale(.8); } 50% { opacity: 1; transform: translate(83.5px, 27px) scale(1.15); } }
+/* chão dourado com confete caído */
+.hd-gground { position: absolute; left: 0; right: 0; bottom: 0; height: calc(56px + var(--safe-b, 0px));
+  background: radial-gradient(120% 100% at 50% 100%, rgba(243, 198, 78, .28), rgba(243, 198, 78, .08) 55%, rgba(243, 198, 78, 0) 75%); }
+.hd-gground i { position: absolute; width: 7px; height: 4px; border-radius: 1px; opacity: .85; margin-bottom: var(--safe-b, 0px); }
+/* fogos do dia 01: maiores, com miolo brilhante, no topo */
+.hd-fw-big .hd-burst i { height: 30px; width: 2.5px; background: linear-gradient(var(--fw, #ffe7a0), rgba(255, 215, 106, 0)); }
+.hd-fw-big .hd-burst b { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle, #fff, var(--fw) 60%, transparent 70%); }
+.hd-fw-big .hd-burst { animation: hd-burst-big 6s ease-out infinite; }
+@keyframes hd-burst-big { 0% { opacity: 0; transform: scale(.3); } 6% { opacity: 1; } 30% { opacity: .9; transform: scale(2); } 55% { opacity: 0; transform: scale(2.4); } 100% { opacity: 0; transform: scale(2.4); } }
+/* botões com acabamento dourado e brilho (no lugar da neve) */
+.screen.menu.decor-ny-full .menu-buttons > .btn:first-child, .screen.menu.decor-ny-full .menu-row4 .btn { position: relative; overflow: hidden;
+  border-color: #e9c460 !important; box-shadow: 0 0 0 1px rgba(255, 226, 140, .55), 0 0 14px rgba(243, 198, 78, .35), inset 0 1px 0 rgba(255, 240, 190, .55); }
+.screen.menu.decor-ny-full .menu-buttons > .btn:first-child::before, .screen.menu.decor-ny-full .menu-row4 .btn::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 246, 210, .42) 48%, rgba(255, 255, 255, .6) 50%, rgba(255, 246, 210, .42) 52%, transparent 62%);
+  transform: translateX(-120%); animation: ny-shine 5.5s ease-in-out infinite; }
+.screen.menu.decor-ny-full .menu-row4 .btn:nth-child(2)::before { animation-delay: .25s; }
+.screen.menu.decor-ny-full .menu-row4 .btn:nth-child(3)::before { animation-delay: .5s; }
+.screen.menu.decor-ny-full .menu-row4 .btn:nth-child(4)::before { animation-delay: .75s; }
+@keyframes ny-shine { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+/* faixa dourada no topo de cada botão (fita com estrelinhas) */
+.screen.menu.decor-ny-full .menu-buttons > .btn:first-child::after, .screen.menu.decor-ny-full .menu-row4 .btn::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; pointer-events: none; z-index: 1;
+  background: linear-gradient(90deg, #9c6b14, #f6d77a 20%, #fff1b8 50%, #f6d77a 80%, #9c6b14); }
+/* contador em destaque: moldura dourada e números grandes */
+.ny-banner { position: relative; z-index: 2; margin: 0 auto 4px; width: max-content; max-width: 94%; text-align: center; color: #fff3c4;
+  padding: 7px 14px 8px; border-radius: 16px; border: 0;
+  background: linear-gradient(180deg, rgba(22, 16, 40, .92), rgba(46, 28, 74, .92)) padding-box, linear-gradient(135deg, #fff1b8, #e7b84a 35%, #9c6b14 60%, #f6d77a) border-box;
+  border: 2.5px solid transparent; box-shadow: 0 8px 22px rgba(0, 0, 0, .45), 0 0 18px rgba(243, 198, 78, .3); }
+.ny-banner small { display: block; font: 600 11px Barlow, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #f3d98b; margin-bottom: 3px; }
+.ny-digits { display: inline-flex; gap: 6px; }
+.ny-cell { display: inline-flex; flex-direction: column; align-items: center; min-width: 46px; padding: 3px 4px 2px; border-radius: 9px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(0, 0, 0, .25)); box-shadow: inset 0 0 0 1px rgba(243, 217, 139, .45); }
+.ny-cell b { font: 700 30px/1.05 Oswald, sans-serif; color: #fff; text-shadow: 0 0 10px rgba(255, 214, 110, .55); }
+.ny-cell em { font: 600 9.5px Barlow, sans-serif; font-style: normal; letter-spacing: .1em; text-transform: uppercase; color: #f3d98b; }
+.ny-feliz { padding: 8px 24px; animation: ny-pop 2.4s ease-in-out infinite; }
+.ny-feliz-t { font: 400 38px 'Great Vibes', Georgia, serif; color: #ffe08a; text-shadow: 0 2px 12px rgba(255, 200, 90, .55); }
+@media (max-height: 720px) {
+  .ny-banner { margin-bottom: 4px; padding: 4px 10px 5px; }
+  .ny-cell { min-width: 38px; }
+  .ny-cell b { font-size: 23px; }
+  .ny-feliz-t { font-size: 28px; }
+}
+.reduced-fx .hd-nycorner *, .reduced-fx .decor-ny-full .btn::before { animation: none !important; }
+/* contador acima do varal: altura fixa para o varal descer junto */
+.screen.menu.decor-ny .ny-banner { height: 76px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; }
+.screen.menu.decor-ny .menu-panel > .logo-lights { top: calc(27px + 80px); }
+@media (max-height: 720px) {
+  .screen.menu.decor-ny .ny-banner { height: 60px; }
+  .screen.menu.decor-ny .menu-panel > .logo-lights { top: calc(27px + 64px); }
+}
+
+/* pedido 193: em tela baixa a fileira Missões/Loja/Coleção/Amigos aparece inteira em qualquer altura —
+   encolhe primeiro o espaço reservado à decoração, depois o boneco/canto, o título e os espaçamentos */
+@media (max-height: 760px) {
+  .screen.menu.decor-fest { --hd-sm: 64px; padding-bottom: calc(64px + 12px + var(--safe-b, 0px)); }
+}
+@media (max-height: 700px) {
+  .screen.menu.decor-fest { --hd-sm: 54px; padding-bottom: calc(54px + 18px + var(--safe-b, 0px)); }
+  .screen.menu.decor-fest .menu-buttons > .btn:first-child { min-height: 62px; }
+  .screen.menu.decor-fest .menu-row4 .btn { min-height: 50px; }
+  .screen.menu.decor-natal-full .menu-buttons > .btn:first-child { margin-top: 16px; }
+  .screen.menu.decor-fest:is(.decor-natal-full, .decor-ny-full) .menu-row4 { margin-top: 15px; }
+  .screen.menu.decor-ny-full .menu-buttons > .btn:first-child { margin-top: 8px; }
+  .screen.menu.decor-fest .logo-wrap { transform: scale(0.64); margin: -2px 0 -34px; }
+}
+@media (max-height: 620px) {
+  .screen.menu.decor-fest .hd-snowman-wrap { display: none; }
+  .screen.menu.decor-fest { padding-bottom: calc(34px + var(--safe-b, 0px)); }
+  .screen.menu.decor-fest .acct-invite .ai-main small { display: none; }
+  .screen.menu.decor-fest .logo-wrap { transform: scale(0.58); margin: -6px 0 -40px; }
+  .screen.menu.decor-ny .ny-banner { height: 50px; padding: 3px 8px; }
+  .screen.menu.decor-ny .ny-banner small { display: none; }
+  .screen.menu.decor-ny .ny-cell { min-width: 34px; padding: 1px 3px 0; }
+  .screen.menu.decor-ny .ny-cell b { font-size: 20px; }
+  .screen.menu.decor-ny .ny-feliz-t { font-size: 24px; }
+  .screen.menu.decor-ny .menu-panel > .logo-lights { top: calc(27px + 54px); }
+}
+/* sem evento: mesmo cuidado em telas muito baixas */
+@media (max-height: 600px) {
+  .screen.menu:not(.decor-fest) .acct-invite .ai-main small { display: none; }
+}
+@media (max-height: 760px) {
+  .screen.menu.decor-ny .ny-banner { height: 60px; margin-bottom: 4px; padding: 4px 10px 5px; }
+  .screen.menu.decor-ny .ny-cell { min-width: 38px; }
+  .screen.menu.decor-ny .ny-cell b { font-size: 23px; }
+  .screen.menu.decor-ny .menu-panel > .logo-lights { top: calc(27px + 64px); }
+}
+@media (max-height: 700px) {
+  .screen.menu.decor-natal { padding-bottom: calc(54px + 12px + var(--safe-b, 0px)); }
+  .screen.menu.decor-ny .hd-snowman-wrap { display: none; }
+  .screen.menu.decor-ny { padding-bottom: calc(30px + var(--safe-b, 0px)); }
+  .screen.menu.decor-ny .ny-banner { height: 50px; padding: 3px 8px; }
+  .screen.menu.decor-ny .ny-banner small { display: none; }
+  .screen.menu.decor-ny .ny-cell b { font-size: 21px; }
+  .screen.menu.decor-ny .menu-panel > .logo-lights { top: calc(27px + 54px); }
+}
+@media (max-height: 620px) {
+  .screen.menu.decor-fest { padding-bottom: calc(34px + var(--safe-b, 0px)); }
+  .screen.menu.decor-ny .ny-banner { height: 44px; margin-bottom: 2px; }
+  .screen.menu.decor-ny .ny-cell b { font-size: 19px; }
+  .screen.menu.decor-ny .ny-cell em { font-size: 8px; }
+  .screen.menu.decor-ny .logo-wrap { transform: scale(0.54); margin: -14px 0 -44px; }
+  .screen.menu.decor-ny .menu-panel > .logo-lights { top: calc(27px + 46px - 12px); }
+  .screen.menu.decor-ny .menu-buttons > .btn:first-child { min-height: 58px; }
+}
+@media (max-height: 620px) {
+  .screen.menu.decor-fest .logo-wrap h1.gold-engrave { margin-top: 30px; }
+  .screen.menu.decor-ny .menu-buttons > .btn:first-child { min-height: 52px; margin-top: 4px; }
+  .screen.menu.decor-ny.decor-ny-full .menu-row4 { margin-top: 8px; }
+  .screen.menu.decor-ny .menu-row4 .btn { min-height: 46px; }
+  .screen.menu.decor-ny .acct-invite .ai-main { padding-top: 4px; padding-bottom: 4px; }
+}
+@media (max-height: 620px) {
+  .screen.menu.decor-fest .logo-wrap h1.gold-engrave { margin-top: 22px; }
+  .screen.menu.decor-fest .logo-wrap { margin-bottom: -52px; }
+}
+/* os botões ficam sempre na frente da neve/chão da decoração */
+.screen.menu.decor-fest > .menu-panel { z-index: 1; }
+/* varal dourado nunca encosta no TRUCO */
+@media (min-height: 621px) {
+  .screen.menu.decor-ny .logo-wrap h1.gold-engrave { position: relative; top: 9px; margin-bottom: 9px; }
+}
+
+/* pedido 194: aviso do baú no topo, logo abaixo do baú, com setinha apontando para ele */
+.chest-tip { position: fixed; z-index: 60; left: max(10px, min(calc(var(--ax) - 120px), calc(100vw - 250px))); width: 240px; box-sizing: border-box;
+  padding: 8px 12px; border-radius: 12px; text-align: center; font: 600 13px Barlow, sans-serif; color: #fff3c4;
+  background: rgba(14, 22, 18, .95); border: 1px solid rgba(243, 217, 139, .7); box-shadow: 0 8px 20px rgba(0, 0, 0, .45);
+  pointer-events: none; animation: chest-tip-in .25s ease-out both; }
+.chest-tip::before { content: ''; position: absolute; top: -7px; left: calc(var(--ax) - max(10px, min(calc(var(--ax) - 120px), calc(100vw - 250px))) - 7px);
+  width: 12px; height: 12px; transform: rotate(45deg); background: rgba(14, 22, 18, .95); border-left: 1px solid rgba(243, 217, 139, .7); border-top: 1px solid rgba(243, 217, 139, .7); }
+@keyframes chest-tip-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+/* pedido 194: na home os avisos ficam no topo (abaixo da barra), nunca sobre os botões */
+.app-toast.at-top { top: calc(var(--safe-t, 0px) + 200px); bottom: auto; }

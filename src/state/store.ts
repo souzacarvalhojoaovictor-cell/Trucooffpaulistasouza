@@ -152,6 +152,8 @@ export interface Equipped {
   shout: string;
   /** Placar de cima (pedido 63). */
   board: string;
+  /** Estilo da bolinha de sinal (pedido 192); saves antigos ficam com a clássica. */
+  signal?: string;
 }
 
 export const DEFAULT_EQUIPPED: Equipped = {
@@ -167,6 +169,7 @@ export const DEFAULT_EQUIPPED: Equipped = {
   title: 'title:nenhum',
   shout: 'shout:classico',
   board: 'board:madeira',
+  signal: 'signal:classico',
 };
 
 export function emptyStats(): ModeStats {

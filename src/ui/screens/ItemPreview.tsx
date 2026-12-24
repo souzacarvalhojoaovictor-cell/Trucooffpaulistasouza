@@ -13,6 +13,7 @@ import { TrucoBanner } from '../TrucoBanner';
 import { shoutCls } from '../ShoutBanner';
 import { Scoreboard } from '../Scoreboard';
 import { KitAnimButton } from './KitAnimPreview';
+import { SignalBubbles } from '../SignalIcon';
 
 const C = (rank: Card['rank'], suit: Suit): Card => ({ rank, suit });
 /** Vira J → manilhas são os Reis. */
@@ -40,6 +41,8 @@ export function withItem(eq: Equipped, it: ShopItem): Equipped {
       return { ...eq, shout: it.id };
     case 'board':
       return { ...eq, board: it.id };
+    case 'signal':
+      return { ...eq, signal: it.id };
     default:
       return eq;
   }
@@ -114,6 +117,8 @@ export function ItemThumb({ it, save }: { it: ShopItem; save: SaveData }) {
           <Scoreboard board={it.id} us={7} them={5} usName={teamName(eq.teamUs, 'NÓS')} themName={teamName(eq.teamThem, 'ELES')} mid={<div className="hand-value v3">Vale 3</div>} />
         </span>
       );
+    case 'signal':
+      return <SignalBubbles id={it.id} types={['zap', '3']} size={30} />;
     case 'shout':
       return <ShoutThumb id={it.id} />;
     case 'kit':
@@ -255,6 +260,15 @@ export function PreviewTable({ it, save }: { it: ShopItem; save: SaveData }) {
       break;
     case 'board':
       body = <BoardPreview id={it.id} us={teamName(eq.teamUs, 'NÓS')} them={teamName(eq.teamThem, 'ELES')} />;
+      break;
+    case 'signal':
+      // pedido 192: o parceiro vê os sinais neste estilo, ao lado do seu avatar
+      body = (
+        <div className="pv-hero pv-signal">
+          <Avatar id={avatar} size={64} frame={eq.frame} />
+          <SignalBubbles id={it.id} types={['zap', 'copas', '3', 'nada']} size={34} />
+        </div>
+      );
       break;
     case 'shout':
       body = <ShoutPreview id={it.id} reduced={!!save.settings.reducedEffects} />;

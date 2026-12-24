@@ -18,7 +18,9 @@ import type { Duel, DuelResult } from './duel';
 import type { Gift } from './presents';
 import { doubleCountedCoins } from './rewards';
 import { mergeStreak } from './loginStreak';
-import { connectSocial, SERVER_TS, socialConfigured, socialDeleteMe, socialSignIn, socialSignOut, type SocialDb } from '../social/socialDb';
+import { connectSocial, socialLoginLost as loginLost, SERVER_TS, socialConfigured, socialDeleteMe, socialSignIn, socialSignOut, type SocialDb } from '../social/socialDb';
+import { logSyncError, flushSyncLog } from './syncLog';
+import { APP_VERSION } from '../version';
 import { profileOf, publishProfile, register, uidOf } from '../social/social';
 
 export const cloudConfigured = (): boolean => socialConfigured();
@@ -178,6 +180,46 @@ const writeLS = (k: string, s: SaveData | null) => {
 const getBase = () => readLS(BASE_KEY);
 const setBase = (s: SaveData) => writeLS(BASE_KEY, s);
 const getPending = () => readLS(PENDING_KEY);
+
+/**
+ * Pedido 199: login perdido neste aparelho. Na próxima junção a base antiga não vale: nada é subtraído,
+ * cada número fica no MAIOR dos dois lados e listas/itens viram a união (o aparelho nunca perde progresso).
+ */
+const RELOGIN_KEY = 'truco-offline:conta:relogin';
+export function markLoginLost() {
+  try {
+    localStorage.setItem(RELOGIN_KEY, new Date().toISOString());
+  } catch {
+    /* ignore */
+  }
+}
+const loginWasLost = () => {
+  try {
+    return !!localStorage.getItem(RELOGIN_KEY);
+  } catch {
+    return false;
+  }
+};
+const clearLoginLost = () => {
+  try {
+    localStorage.removeItem(RELOGIN_KEY);
+  } catch {
+    /* ignore */
+  }
+};
+
+/** Pedido 199: cópias do save local antes de juntar com a nuvem (a de antes do relogin não é sobrescrita pelas rotineiras). */
+export const BACKUP_KEY = 'truco-offline:copia-antes-da-nuvem';
+export const BACKUP_RELOGIN_KEY = 'truco-offline:copia-antes-do-relogin';
+export function backupLocal(s: SaveData, relogin: boolean) {
+  try {
+    const v = JSON.stringify({ at: new Date().toISOString(), save: s });
+    localStorage.setItem(BACKUP_KEY, v);
+    if (relogin) localStorage.setItem(BACKUP_RELOGIN_KEY, v);
+  } catch {
+    /* sem espaço: segue, a junção nunca diminui o local */
+  }
+}
 const setPending = (s: SaveData | null) => writeLS(PENDING_KEY, s);
 
 // ---------------------------------------------------------------- banco
@@ -289,6 +331,7 @@ export async function login(username: string, password: string, local: SaveData,
   const { db, oldHash } = await signIn(user, password);
   await register(db, user).catch(() => undefined);
   setSession({ username: user, uid: db.uid, ...(oldHash ? { hash: oldHash } : {}), lastSync: null }, keep);
+  backupLocal(local, true);
   try {
     localStorage.removeItem(BASE_KEY); // primeira junção neste aparelho: nada se soma, fica o maior
   } catch {
@@ -303,7 +346,13 @@ export async function sync(local: SaveData): Promise<SaveData> {
   if (!ses || !cloudConfigured()) return local;
   const db = await connectSocial().catch(() => null);
   // pedido 111.4: sem conexão / Firebase sem a conta neste momento NÃO tira o login (só "Sair" tira)
-  if (!db) throw new CloudError('Sem conexão com a conta agora. Tente sincronizar de novo depois.');
+  if (!db) {
+    // pedido 198: sem o login da conta neste aparelho nada sincroniza (nem o perfil público) — registra e avisa
+    const lost = loginLost();
+    if (lost) markLoginLost();
+    logSyncError('conectar', lost ? 'login da conta perdido neste aparelho' : 'sem conexão', APP_VERSION);
+    throw new CloudError(lost ? 'Sessão da conta perdida neste aparelho: entre de novo para sincronizar progresso e perfil.' : 'Sem conexão com a conta agora. Tente sincronizar de novo depois.');
+  }
   if (ses.uid && ses.uid !== db.uid) {
     // aparelho entrou em outra conta no Firebase: a sessão do jogo não vale mais
     logout();
@@ -318,25 +367,54 @@ export async function sync(local: SaveData): Promise<SaveData> {
     throw new CloudError('Sem conexão. Tente de novo.');
   });
   let merged: SaveData;
+  const relogin = loginWasLost();
+  backupLocal(local, relogin);
   if (!remote) merged = { ...local, syncRev: newSalt().slice(0, 12) };
   else {
     // envio anterior que chegou na nuvem mas cuja resposta se perdeu: a base é o que foi enviado
     const pending = getPending();
-    const base = pending && remote.syncRev && pending.syncRev === remote.syncRev ? pending : getBase();
+    // pedido 199: depois de login perdido, sem base (maior valor de cada lado + união dos itens)
+    const base = relogin ? null : pending && remote.syncRev && pending.syncRev === remote.syncRev ? pending : getBase();
     merged = { ...mergeSaves(base, local, remote), syncRev: newSalt().slice(0, 12) };
   }
   setPending(merged);
-  await db.update({ [`saves/${db.uid}`]: { u: ses.username, data: JSON.stringify(merged), at: SERVER_TS } });
+  try {
+    await db.update({ [`saves/${db.uid}`]: { u: ses.username, data: JSON.stringify(merged), at: SERVER_TS } });
+  } catch (e) {
+    logSyncError('save', e, APP_VERSION);
+    throw e;
+  }
   setBase(merged);
   setPending(null);
+  if (relogin) clearLoginLost();
   updateSession({ lastSync: new Date().toISOString() });
   // já está em saves/<uid>: o progresso antigo sai do banco (pedido 80, limpeza)
   if (ses.hash) {
     await db.update({ [`legacy/${await legacyId(ses.username, ses.hash)}`]: null, [`legacySalt/${normUser(ses.username)}`]: null }).catch(() => undefined);
     updateSession({ hash: undefined });
   }
-  await publish(db, ses.username, merged).catch(() => undefined);
+  await publish(db, ses.username, merged).catch((e) => logSyncError('perfil', e, APP_VERSION));
+  void flushSyncLog(db, ses.username);
   return merged;
+}
+
+/** Pedido 198: regrava o perfil público agora (ao abrir o jogo e quando muda equipado, coleção ou título). */
+export async function publishMine(s: SaveData): Promise<void> {
+  const ses = getSession();
+  if (!ses || !cloudConfigured() || !s.profile) return;
+  const db = await connectSocial().catch(() => null);
+  if (!db) {
+    if (loginLost()) markLoginLost();
+    if (loginLost()) logSyncError('perfil', 'login da conta perdido neste aparelho', APP_VERSION);
+    return;
+  }
+  try {
+    await publishProfile(db, summarize(ses.username, s, localDate()));
+  } catch (e) {
+    logSyncError('perfil', e, APP_VERSION);
+    return;
+  }
+  void flushSyncLog(db, ses.username);
 }
 
 /** Perfil público (sem Primeira Dama) e linha do desafio do dia. */

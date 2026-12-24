@@ -35,7 +35,7 @@ import { CardBack, CardView } from './CardView';
 import { TeamSeal } from './fundadorArt';
 import { DozeEdges, TrucoBanner } from './TrucoBanner';
 import { Scoreboard } from './Scoreboard';
-import { SignalChip, SignalGlyph, SignalIcon } from './SignalIcon';
+import { SignalChip, SignalGlyph, SignalIcon, signalFx } from './SignalIcon';
 import { tableLayout } from './tableLayout';
 import { SKY_INTRO_MS } from './fundadorSky';
 
@@ -221,7 +221,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       stake: setup.stake,
       playerName: save.profile?.name ?? 'Você',
       playerAvatar: save.profile?.avatar ?? 'av01',
-      playerLook: { team: save.equipped.teamUs, exc: exclusivesOf(save.owned), frame: save.equipped.frame, nameFx: save.equipped.nameFx, title: save.equipped.title, shout: save.equipped.shout, table: save.equipped.table, back: save.equipped.back, front: save.equipped.front, suits: save.equipped.suits, kit, kitMap: save.kitMaps[kit] ?? null },
+      playerLook: { team: save.equipped.teamUs, exc: exclusivesOf(save.owned), frame: save.equipped.frame, nameFx: save.equipped.nameFx, title: save.equipped.title, shout: save.equipped.shout, signal: save.equipped.signal, table: save.equipped.table, back: save.equipped.back, front: save.equipped.front, suits: save.equipped.suits, kit, kitMap: save.kitMaps[kit] ?? null },
       settings: { ...save.settings, hints: save.settings.hints && setup.stake === null },
       humanProfile: save.humanProfile,
       seed: setup.seed,
@@ -396,7 +396,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     return items.length > 0 ? (
       <span className={`sig-history ${cls}`} aria-label={`Sinais desta mão: ${items.length}`}>
         {items.map((x) => (
-          <span key={x.key} className="sig-h-item" style={{ animationDelay: `${sigDelay.current.get(x.key) ?? (sigDelay.current.set(x.key, -x.age), -x.age)}ms` } as CSSProperties}>
+          <span key={x.key} className={`sig-h-item ${signalFx(players.find((pl) => pl.seat === seat)?.look?.signal)}`} style={{ animationDelay: `${sigDelay.current.get(x.key) ?? (sigDelay.current.set(x.key, -x.age), -x.age)}ms` } as CSSProperties}>
             <SignalGlyph type={x.s.type} />
           </span>
         ))}
@@ -1348,7 +1348,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
 
       {/* painéis */}
       {panel === 'signal' && (
-        <Modal onClose={() => setPanel(null)} className="sheet">
+        <Modal onClose={() => setPanel(null)} className={`sheet ${signalFx(save.equipped.signal) !== 'sgs-classico' ? `sg-styled ${signalFx(save.equipped.signal)}-g` : ''}`}>
           <h3>Sinal para o parceiro</h3>
           <p className="small muted sig-left">
             Repita o sinal para dizer quantas tem (2× A = dois Ases). Restam <b>{sigMax - mySignals.length}</b> de {sigMax} nesta mão.
