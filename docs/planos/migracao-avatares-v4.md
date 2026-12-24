@@ -14,7 +14,8 @@
 | — | `avatarV4: true` (marca que a migração já rodou) |
 
 - Personagem: pele, rosto, cabelo e barba fixos, com camiseta branca ou preta como roupa base.
-- Itens: guardam a raridade do avatar antigo (comum, incomum ou raro). Os especiais usam a do catálogo (épico, lendário, mítico ou exclusivo).
+- Itens: cada item tem UMA raridade só (pedido 222). Quando o mesmo item aparecia em raridades diferentes, cada raridade virou uma variação com visual próprio (ex.: Gorro de lã liso = comum, Gorro de lã listrado = incomum). Lista final em `docs/planos/itens-avatares-v5.md`.
+- Rostos: Padrão, Delicado e Suave são unissex; o rosto de maxilar marcado é só masculino (pedido 223).
 
 ## 2. Cópia de segurança dentro do próprio save
 
@@ -39,7 +40,8 @@ legacyAvatars = {
 2. Grava `legacyAvatars` (passo 2).
 3. Para cada `avatar:X` em `owned`:
    - adiciona `char:X`;
-   - adiciona os itens de X, conforme a tabela v4.
+   - adiciona os itens de X, conforme a tabela v4 e a lista de itens v5;
+   - item que já está em `owned` não é adicionado de novo: quem tinha vários avatares com o mesmo item recebe esse item uma vez só.
 4. As entradas antigas `avatar:*` continuam em `owned`. Só deixam de aparecer na interface, para a volta ser possível.
 5. `profile.avatar` passa a ser `char:<avatar em uso>`.
 6. Equipa os itens do avatar que estava em uso, para o visual continuar igual ao de antes.
@@ -69,6 +71,7 @@ Ela também pode rodar remotamente: uma versão do app com um interruptor deslig
 ## 6. Testes antes de liberar
 
 - Os 60 comuns e os 12 especiais: cada id vira o personagem e os itens certos.
+- Vários avatares com o mesmo item: o item aparece uma vez só em `owned`.
 - A migração é idempotente: rodar duas vezes dá o mesmo resultado.
 - Migrar, depois voltar, tem que dar o save original. Isso vale também com progresso novo no meio, que deve ser mantido.
 - Junção na nuvem entre um save v4 e um save v5.

@@ -226,6 +226,8 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `219-estilos-alternativos.md` | Folha comparando 2–3 estilos livres (licença) com o atual, mesmos 4 personagens; sem trocar o estilo |
 | `220-feedback-folhas-v2.md` | Feedback v2: tirar/suavizar cheinho, bug do rosto duplo/testa furada, dentes e língua, refazer cabelos no nível do cacheado, só cores naturais nos comuns |
 | `221-feedback-v3-sistema-itens.md` | Feedback v3: língua rosa, padrão + 2 rostos bons, cabelos a partir da Lorelei, sistema personagem sem raridade + itens por encaixe, tabela v4 com 12 especiais, plano de migração |
+| `222-feedback-v4-itens-raridade.md` | Feedback v4: bocas aprovadas, rosto masculino, cabelos v5 (última chance), ajustes de itens, uma raridade por item com variações, lista de itens |
+| `223-rostos-unissex.md` | Padrão/Delicado/Suave unissex; maxilar marcado só masculino |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base

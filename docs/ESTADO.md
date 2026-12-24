@@ -106,7 +106,7 @@ Frentes do Fundador, frases, títulos Fundador/Desenvolvedor, animação do kit 
 céu da moldura, doze do Fundador, entradas do Fundador e da Dama na partida.
 
 ## Ramos em aberto
-- pedido-214-avatares: PD final, cores, 8 exemplos e roupas APROVADOS (218). Feedback 221 aplicado e enviado (v4): cabelos derivados da Lorelei, padrão + Delicado + Suave, língua rosa, tabela v4 (personagem sem raridade + itens por encaixe, 12 especiais) e plano de migração em docs/planos/migracao-avatares-v4.md (bloqueado até o backup diário). Nada no jogo/saves.
+- pedido-214-avatares: bocas APROVADAS (222). Pedidos 222/223 aplicados e enviados: rosto masculino (só masc.; Padrão/Delicado/Suave unissex), cabelos v5 (dreads, box, puffs, waves no lugar das nagô, rabo, trança refeitos), itens ajustados e 1 raridade por item (lista em docs/planos/itens-avatares-v5.md). Migração bloqueada até o backup diário. Nada no jogo/saves.
 - v1.58.24: kits completos dos chefões/rivais (`src/state/botKits.ts`) e itens de evento nos bots pela data (Natal ≤30/12, Ano Novo 31/12–06/01) — publicado (pedido 213).
 - Avatares (pedidos 210–212): só folhas de imagem (base Lorelei CC0 + pontos de encaixe + peças desenhadas); nenhum código no jogo nem saves até aprovar.
 - pedido 209: trava `.githooks/pre-push` (testes + build) e regra no CLAUDE.md; o deploy já roda testes + build antes de publicar.
