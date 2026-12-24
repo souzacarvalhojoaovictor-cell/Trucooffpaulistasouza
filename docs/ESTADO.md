@@ -106,6 +106,7 @@ Frentes do Fundador, frases, títulos Fundador/Desenvolvedor, animação do kit 
 céu da moldura, doze do Fundador, entradas do Fundador e da Dama na partida.
 
 ## Ramos em aberto
+- pedido-197-sinais-escada: escada de raridade dos Sinais + Constelação (mítica, 200 vitórias 2x2) + exclusivos Fundador/Dama com migração; folha enviada, aguardando aprovação.
 - v1.58.17 (pedido 199): login perdido marca o aparelho; a junção seguinte ignora a base (maior valor de cada lado, união de itens/conquistas). Cópias do save local em localStorage antes de juntar (truco-offline:copia-antes-da-nuvem e …-do-relogin).
 - v1.58.16 (pedido 198): perfil público regravado ao abrir e ao mudar equipado/coleção/título; falhas de gravação vão para syncErrors/<uid> e o Painel do Desenvolvedor (regra syncErrors a colar). Pedido 197 (escada dos Sinais) segue no ramo pedido-197-sinais-escada.
 - pedido 195: colecionável Sinais (11 estilos, comum→lendário) publicado em v1.58.14. Fila: versos/mesas sem graça (folha), avatares (pedido-81), kits dos chefões/rivais e itens de evento nos bots.

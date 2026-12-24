@@ -129,12 +129,60 @@ export function signalTierCls(id?: string): string {
   return Array.from({ length: n + 1 }, (_, i) => `sge-${i}`).join(' ');
 }
 
+/** Pedido 197: enfeites do menu "Sinal para o parceiro" a partir do lendário (só transform/opacity). */
+export function SignalMenuFx({ id }: { id?: string }) {
+  const fx = signalFx(id);
+  const it = id ? itemById(id) : undefined;
+  const tier = it?.kind === 'signal' ? SIG_TIER[it.rarity] ?? 0 : 0;
+  if (tier < 3) return null;
+  const n = (k: number, cls: string) => Array.from({ length: k }, (_, i) => <i key={i} className={cls} style={{ ['--i' as string]: i } as React.CSSProperties} />);
+  return (
+    <span className="sg-fx" aria-hidden>
+      {tier >= 5 && <span className="sg-frame" />}
+      <span className="sg-corners">{n(4, 'sg-corner')}</span>
+      {fx === 'sgs-brasa' && n(9, 'sg-ember')}
+      {fx === 'sgs-brasa' && <span className="sg-flame" />}
+      {fx === 'sgs-holo' && <span className="sg-sweep" />}
+      {fx === 'sgs-constelacao' &&
+        Array.from({ length: 22 }, (_, i) => <i key={i} className="sg-star" style={{ top: `${8 + ((i * 37) % 84)}%`, left: `${4 + ((i * 53) % 92)}%`, animationDelay: `${-i * 0.31}s, ${-i * 0.7}s` }} />)}
+      {fx === 'sgs-fundador' && (
+        <>
+          <span className="sg-sweep gold" />
+          <svg className="sg-seal" viewBox="0 0 64 64">
+            <path d="M32 3c4 0 6 3 9 4s7 0 9 3 1 6 3 9 5 5 5 9-3 6-4 9 0 7-3 9-6 1-9 3-5 5-9 5-6-3-9-4-7 0-9-3-1-6-3-9-5-5-5-9 3-6 4-9 0-7 3-9 6-1 9-3 5-5 9-5z" fill="#a3141c" />
+            <circle cx="32" cy="32" r="19" fill="#8a0f16" stroke="#d9ab4a" strokeWidth="2.5" />
+            <circle cx="32" cy="32" r="15.5" fill="none" stroke="#5e080d" strokeWidth="1" />
+            <path d="M21 38l-2-13 7 6 6-9 6 9 7-6-2 13z" fill="#e8c260" stroke="#7a5208" strokeWidth="1" strokeLinejoin="round" />
+            <rect x="21" y="38" width="22" height="3.5" rx="1" fill="#e8c260" stroke="#7a5208" strokeWidth="1" />
+            <ellipse cx="25" cy="20" rx="7" ry="3" fill="#fff" opacity=".18" transform="rotate(-30 25 20)" />
+          </svg>
+        </>
+      )}
+      {fx === 'sgs-dama' && (
+        <>
+          <span className="sg-sweep rose" />
+          {n(8, 'sg-petal')}
+          <svg className="sg-rose" viewBox="0 0 64 64">
+            <path d="M32 40c-2 8-3 14-3 20" stroke="#5e8a4a" strokeWidth="3" fill="none" strokeLinecap="round" />
+            <path d="M30 52c-6-1-10-5-11-9 5 0 9 3 11 9z" fill="#7aa35e" />
+            <circle cx="32" cy="27" r="15" fill="#c2405a" />
+            <path d="M20 26c2-9 9-13 15-11 6 2 9 8 7 14-2 7-10 9-15 6" fill="none" stroke="#8f2238" strokeWidth="2.5" strokeLinecap="round" />
+            <path d="M27 26c1-5 6-6 9-4s3 7-1 9" fill="none" stroke="#8f2238" strokeWidth="2.2" strokeLinecap="round" />
+            <circle cx="32" cy="27" r="15" fill="none" stroke="#f3c3b0" strokeWidth="2" />
+            <ellipse cx="26" cy="19" rx="5" ry="2.5" fill="#fff" opacity=".25" transform="rotate(-30 26 19)" />
+          </svg>
+        </>
+      )}
+    </span>
+  );
+}
+
 /** Bolinhas de sinal num estilo (prévia da coleção/loja e folhas). */
 export function SignalBubbles({ id, types = ['zap', '3', 'copas'], size = 26 }: { id: string; types?: SignalType[]; size?: number }) {
   return (
     <span className="sig-bubbles" style={{ ['--sgz' as string]: `${size / 26}` } as React.CSSProperties}>
       {types.map((t) => (
-        <span key={t} className={`sig-h-item still ${signalFx(id)} ${signalTierCls(id)}`}>
+        <span key={t} className={`sig-h-item still ${signalFx(id)} ${signalFx(id)}-g ${signalTierCls(id)}`}>
           <SignalGlyph type={t} />
         </span>
       ))}
