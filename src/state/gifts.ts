@@ -1,3 +1,4 @@
+import { isTestAccount } from '../avatar/v2/flag';
 /**
  * Códigos de presente. O app guarda só o hash SHA-256 de cada código (com prefixo fixo);
  * o código em si não aparece no código-fonte nem no build.
@@ -6,7 +7,7 @@
  */
 import { noteAcq } from './acq';
 import { claimed, record, rid } from './rewards';
-import { ALL_ITEMS, CATEGORIES, DAMA_ITEMS, isDama, itemsOf, type ShopItem } from './catalog';
+import { ALL_ITEMS, CATEGORIES, DAMA_ITEMS, isDama, itemById, itemsOf, type ShopItem } from './catalog';
 import { MYTHICS } from './mythic';
 import type { SaveData } from './store';
 
@@ -16,7 +17,9 @@ export interface GiftDef {
    * 'cat-each': 1 item aleatório de cada categoria da loja, de qualquer raridade.
    * 'pidao': 1 item Épico + 1 Raro de outra categoria + 100 moedas (pedido 54).
    */
-  reward: 'cat-each' | 'pidao' | 'mythic-all' | 'mythic-each' | 'dama' | 'dono' | 'signals-all';
+  reward: 'cat-each' | 'pidao' | 'mythic-all' | 'mythic-each' | 'dama' | 'dono' | 'signals-all' | 'teste-avatares';
+  /** Pedido 227: só vale para a CONTA DE TESTE (para as outras contas é um código inválido). */
+  onlyTest?: boolean;
   /* 'signals-all': todos os estilos de sinal, menos os exclusivos Fundador / Primeira Dama (pedido 200). */
   /* 'dono': todos os itens do jogo, menos os da Primeira Dama (pedido 76). */
   /** Vale uma vez só no jogo inteiro (todas as contas). */
@@ -38,6 +41,8 @@ export const GIFT_CODES: GiftDef[] = [
   { hash: '17ec7f004d998446b652f49e12332226289288b1843816194ee4f44ec8d8705c', reward: 'dono', global: true },
   // pedido 200: todos os sinais (uma vez por conta)
   { hash: '064243232f910c15e18b75025cbb0c9419fd1bee4e6cc6f1a1567e3bbf6a921e', reward: 'signals-all' },
+  // pedido 227: avatares antigos para testar a migração do avatar v2 — só a conta de teste, uma vez só
+  { hash: '0f487cdcb891452492d711f5d4ecdf70678eddc89d4c9e1d65f5093beb31b01f', reward: 'teste-avatares', global: true, onlyTest: true },
 ];
 /** Mensagem do envelope do kit Primeira Dama (pedido 70). */
 /** Pedido 80: o texto do bilhete fica cifrado com o próprio código (só quem digita o código consegue ler). */
@@ -65,6 +70,14 @@ export const signalsGift = (owned: string[]): ShopItem[] =>
   ALL_ITEMS.filter((i) => i.kind === 'signal' && i.rarity !== 'fundador' && i.rarity !== 'dama' && !owned.includes(i.id));
 
 export const PIDAO_COINS = 100;
+
+/** Pedido 227: avatares ANTIGOS do código de teste (comuns, incomuns, raros e especiais, só a parte de avatar). */
+export const TEST_GIFT_AVATARS = [
+  'av13', 'av18', 'av23', 'av26',
+  'av49', 'av51', 'av53', 'av61',
+  'av66', 'av67', 'av69', 'av73',
+  'tema-viking', 'tema-pirata', 'jornada-banqueiro', 'natal-gorro', 'jornada-lenda', 'mitico-disciplinado', 'fundador', 'primeira-dama',
+];
 
 /** Mensagens do código "Pidão", sorteadas antes de abrir o presente. */
 export const PIDAO_MESSAGES = [
@@ -132,13 +145,19 @@ export async function checkGiftCode(save: SaveData, code: string, rand?: () => n
 
 export async function checkGiftHash(save: SaveData, hash: string, rand?: () => number, claim?: GlobalClaim): Promise<RedeemResult> {
   const gift = GIFT_CODES.find((g) => g.hash === hash);
-  if (!gift) return { ok: false, error: 'Código inválido.' };
+  // pedido 227: a conta de teste só resgata o código de teste; o código de teste não existe para as outras contas
+  if (!gift || (gift.onlyTest && !isTestAccount())) return { ok: false, error: 'Código inválido.' };
+  if (isTestAccount() && !gift.onlyTest) return { ok: false, error: 'Conta de teste: só o código de teste pode ser resgatado.' };
   if (save.redeemed.includes(hash) || claimed(save, rid.code(hash))) return { ok: false, error: 'Este código já foi usado nesta conta.' };
   if (gift.global) {
     // trava na nuvem ANTES de entregar: só a primeira conta do jogo leva
     const c = claim ? await claim(hash).catch(() => 'offline' as const) : 'offline';
     if (c === 'offline') return { ok: false, error: 'Este código vale uma vez só no jogo inteiro. Entre na sua conta (Perfil) e conecte-se à internet para resgatar.' };
     if (c === 'taken') return { ok: false, error: 'Este código já foi usado por outro jogador. Ele valia uma vez só no jogo inteiro.' };
+    if (gift.reward === 'teste-avatares') {
+      const items = TEST_GIFT_AVATARS.map((a) => itemById(`avatar:${a}`)).filter((i): i is ShopItem => !!i && !save.owned.includes(i.id));
+      return { ok: true, items, hash, coins: 0, stamp: ['TESTE', 'AVATARES ANTIGOS'], message: 'Avatares antigos para testar a migração para personagem + itens.' };
+    }
     if (gift.reward === 'dama') return { ok: true, items: [...DAMA_ITEMS], hash, coins: 0, dama: true, stamp: ['PRIMEIRA DAMA', 'ÚNICO NO JOGO'] };
     if (gift.reward === 'dono') return {
       ok: true,

@@ -1,0 +1,1367 @@
+{
+ "chars": [
+  {
+   "id": "av01",
+   "name": "Zeca",
+   "g": "m",
+   "skin": "d9a079",
+   "top": 81,
+   "tee": "w"
+  },
+  {
+   "id": "av02",
+   "name": "Bia",
+   "g": "f",
+   "skin": "f6d3bd",
+   "top": 131,
+   "tee": "b"
+  },
+  {
+   "id": "av03",
+   "name": "Toninho",
+   "g": "m",
+   "skin": "a86b45",
+   "top": 161,
+   "tee": "w"
+  },
+  {
+   "id": "av04",
+   "name": "Nena",
+   "g": "f",
+   "skin": "e0ac85",
+   "top": 59,
+   "tee": "b"
+  },
+  {
+   "id": "av05",
+   "name": "Sam",
+   "g": "u",
+   "skin": "64402a",
+   "top": 66,
+   "tee": "w"
+  },
+  {
+   "id": "av06",
+   "name": "Cris",
+   "g": "f",
+   "skin": "bf8358",
+   "top": 142,
+   "tee": "b"
+  },
+  {
+   "id": "av07",
+   "name": "Bira",
+   "g": "m",
+   "skin": "eebf9f",
+   "top": 3,
+   "tee": "w"
+  },
+  {
+   "id": "av08",
+   "name": "Lu",
+   "g": "f",
+   "skin": "8f5b3a",
+   "top": 74,
+   "tee": "b"
+  },
+  {
+   "id": "av09",
+   "name": "Nando",
+   "g": "m",
+   "skin": "d9a079",
+   "top": 115,
+   "tee": "w"
+  },
+  {
+   "id": "av10",
+   "name": "Ariel",
+   "g": "u",
+   "skin": "f6d3bd",
+   "top": 96,
+   "tee": "b"
+  },
+  {
+   "id": "av11",
+   "name": "Lula",
+   "g": "m",
+   "skin": "a86b45",
+   "top": 142,
+   "tee": "w"
+  },
+  {
+   "id": "av12",
+   "name": "Rô",
+   "g": "f",
+   "skin": "e0ac85",
+   "top": 132,
+   "tee": "b"
+  },
+  {
+   "id": "av13",
+   "name": "Dedé",
+   "g": "m",
+   "skin": "64402a",
+   "top": 118,
+   "tee": "w"
+  },
+  {
+   "id": "av14",
+   "name": "Tati",
+   "g": "f",
+   "skin": "bf8358",
+   "top": 73,
+   "tee": "b"
+  },
+  {
+   "id": "av15",
+   "name": "Juca",
+   "g": "m",
+   "skin": "eebf9f",
+   "top": 160,
+   "tee": "w"
+  },
+  {
+   "id": "av16",
+   "name": "Dani",
+   "g": "f",
+   "skin": "8f5b3a",
+   "top": 63,
+   "tee": "b"
+  },
+  {
+   "id": "av17",
+   "name": "Dré",
+   "g": "u",
+   "skin": "d9a079",
+   "top": 132,
+   "tee": "w"
+  },
+  {
+   "id": "av18",
+   "name": "Mel",
+   "g": "f",
+   "skin": "f6d3bd",
+   "top": 133,
+   "tee": "b"
+  },
+  {
+   "id": "av19",
+   "name": "Tadeu",
+   "g": "m",
+   "skin": "a86b45",
+   "top": 208,
+   "tee": "w"
+  },
+  {
+   "id": "av20",
+   "name": "Carol",
+   "g": "f",
+   "skin": "e0ac85",
+   "top": 86,
+   "tee": "b"
+  },
+  {
+   "id": "av21",
+   "name": "Caio",
+   "g": "m",
+   "skin": "64402a",
+   "top": 140,
+   "tee": "w"
+  },
+  {
+   "id": "av22",
+   "name": "Kim",
+   "g": "u",
+   "skin": "bf8358",
+   "top": 93,
+   "tee": "b"
+  },
+  {
+   "id": "av23",
+   "name": "Beto",
+   "g": "m",
+   "skin": "eebf9f",
+   "top": 109,
+   "tee": "w"
+  },
+  {
+   "id": "av24",
+   "name": "Vivi",
+   "g": "f",
+   "skin": "8f5b3a",
+   "top": 154,
+   "tee": "b"
+  },
+  {
+   "id": "av25",
+   "name": "Rafa",
+   "g": "m",
+   "skin": "d9a079",
+   "top": 135,
+   "tee": "w"
+  },
+  {
+   "id": "av26",
+   "name": "Jô",
+   "g": "f",
+   "skin": "f6d3bd",
+   "top": 119,
+   "tee": "b"
+  },
+  {
+   "id": "av27",
+   "name": "Nic",
+   "g": "u",
+   "skin": "a86b45",
+   "top": 110,
+   "tee": "w"
+  },
+  {
+   "id": "av28",
+   "name": "Gabi",
+   "g": "f",
+   "skin": "e0ac85",
+   "top": 154,
+   "tee": "b"
+  },
+  {
+   "id": "av29",
+   "name": "Neco",
+   "g": "m",
+   "skin": "64402a",
+   "top": 154,
+   "tee": "w"
+  },
+  {
+   "id": "av30",
+   "name": "Sol",
+   "g": "f",
+   "skin": "bf8358",
+   "top": 110,
+   "tee": "b"
+  },
+  {
+   "id": "av31",
+   "name": "Gui",
+   "g": "m",
+   "skin": "eebf9f",
+   "top": 82,
+   "tee": "w"
+  },
+  {
+   "id": "av32",
+   "name": "Fran",
+   "g": "u",
+   "skin": "8f5b3a",
+   "top": 154,
+   "tee": "b"
+  },
+  {
+   "id": "av49",
+   "name": "Mauro",
+   "g": "m",
+   "skin": "d9a079",
+   "top": 123,
+   "tee": "w"
+  },
+  {
+   "id": "av50",
+   "name": "Lena",
+   "g": "f",
+   "skin": "f6d3bd",
+   "top": 110,
+   "tee": "b"
+  },
+  {
+   "id": "av51",
+   "name": "Edu",
+   "g": "m",
+   "skin": "a86b45",
+   "top": 154,
+   "tee": "w"
+  },
+  {
+   "id": "av52",
+   "name": "Nanda",
+   "g": "f",
+   "skin": "e0ac85",
+   "top": 154,
+   "tee": "b"
+  },
+  {
+   "id": "av53",
+   "name": "Juli",
+   "g": "u",
+   "skin": "64402a",
+   "top": 154,
+   "tee": "w"
+  },
+  {
+   "id": "av54",
+   "name": "Iara",
+   "g": "f",
+   "skin": "bf8358",
+   "top": 156,
+   "tee": "b"
+  },
+  {
+   "id": "av55",
+   "name": "Vado",
+   "g": "m",
+   "skin": "eebf9f",
+   "top": 80,
+   "tee": "w"
+  },
+  {
+   "id": "av56",
+   "name": "Duda",
+   "g": "f",
+   "skin": "8f5b3a",
+   "top": 156,
+   "tee": "b"
+  },
+  {
+   "id": "av57",
+   "name": "Tito",
+   "g": "m",
+   "skin": "d9a079",
+   "top": 154,
+   "tee": "w"
+  },
+  {
+   "id": "av58",
+   "name": "Alex",
+   "g": "u",
+   "skin": "f6d3bd",
+   "top": 97,
+   "tee": "b"
+  },
+  {
+   "id": "av59",
+   "name": "Fabinho",
+   "g": "m",
+   "skin": "a86b45",
+   "top": 154,
+   "tee": "w"
+  },
+  {
+   "id": "av60",
+   "name": "Ju",
+   "g": "f",
+   "skin": "e0ac85",
+   "top": 93,
+   "tee": "b"
+  },
+  {
+   "id": "av61",
+   "name": "Serjão",
+   "g": "m",
+   "skin": "64402a",
+   "top": 154,
+   "tee": "w"
+  },
+  {
+   "id": "av62",
+   "name": "Lari",
+   "g": "f",
+   "skin": "bf8358",
+   "top": 81,
+   "tee": "b"
+  },
+  {
+   "id": "av63",
+   "name": "Rudá",
+   "g": "u",
+   "skin": "eebf9f",
+   "top": 87,
+   "tee": "w"
+  },
+  {
+   "id": "av64",
+   "name": "Neide",
+   "g": "f",
+   "skin": "8f5b3a",
+   "top": 63,
+   "tee": "b"
+  },
+  {
+   "id": "av65",
+   "name": "Didi",
+   "g": "m",
+   "skin": "d9a079",
+   "top": 154,
+   "tee": "w"
+  },
+  {
+   "id": "av66",
+   "name": "Bel",
+   "g": "f",
+   "skin": "f6d3bd",
+   "top": 119,
+   "tee": "b"
+  },
+  {
+   "id": "av67",
+   "name": "Leco",
+   "g": "m",
+   "skin": "a86b45",
+   "top": 99,
+   "tee": "w"
+  },
+  {
+   "id": "av68",
+   "name": "Kika",
+   "g": "f",
+   "skin": "e0ac85",
+   "top": 50,
+   "tee": "b"
+  },
+  {
+   "id": "av69",
+   "name": "Mika",
+   "g": "u",
+   "skin": "64402a",
+   "top": 154,
+   "tee": "w"
+  },
+  {
+   "id": "av70",
+   "name": "Rita",
+   "g": "f",
+   "skin": "bf8358",
+   "top": 60,
+   "tee": "b"
+  },
+  {
+   "id": "av71",
+   "name": "Paulão",
+   "g": "m",
+   "skin": "eebf9f",
+   "top": 160,
+   "tee": "w"
+  },
+  {
+   "id": "av72",
+   "name": "Mari",
+   "g": "f",
+   "skin": "8f5b3a",
+   "top": 19,
+   "tee": "b"
+  },
+  {
+   "id": "av73",
+   "name": "Otávio",
+   "g": "m",
+   "skin": "d9a079",
+   "top": 154,
+   "tee": "w"
+  },
+  {
+   "id": "av74",
+   "name": "Teo",
+   "g": "u",
+   "skin": "f6d3bd",
+   "top": 36,
+   "tee": "b"
+  },
+  {
+   "id": "av75",
+   "name": "Chico",
+   "g": "m",
+   "skin": "a86b45",
+   "top": 3,
+   "tee": "w"
+  },
+  {
+   "id": "av76",
+   "name": "Tetê",
+   "g": "f",
+   "skin": "e0ac85",
+   "top": 103,
+   "tee": "b"
+  },
+  {
+   "id": "tema-viking",
+   "name": "Jarl Ragnar",
+   "g": "u",
+   "skin": "eebf9f",
+   "top": 132,
+   "tee": "w",
+   "special": 1
+  },
+  {
+   "id": "tema-ninja",
+   "name": "Sombra Akane",
+   "g": "u",
+   "skin": "e0ac85",
+   "top": 19,
+   "tee": "w",
+   "special": 1
+  },
+  {
+   "id": "tema-lobisomem",
+   "name": "Uivo de Prata",
+   "g": "u",
+   "skin": "a86b45",
+   "top": 66,
+   "tee": "w",
+   "special": 1
+  },
+  {
+   "id": "tema-pirata",
+   "name": "Capitã Morgana",
+   "g": "u",
+   "skin": "d9a079",
+   "top": 132,
+   "tee": "w",
+   "special": 1
+  },
+  {
+   "id": "tema-realeza",
+   "name": "Rei do Cassino",
+   "g": "u",
+   "skin": "bf8358",
+   "top": 115,
+   "tee": "w",
+   "special": 1
+  },
+  {
+   "id": "jornada-dono-boteco",
+   "name": "Dono do Boteco",
+   "g": "u",
+   "skin": "d9a079",
+   "top": 208,
+   "tee": "w",
+   "special": 1
+  },
+  {
+   "id": "jornada-banqueiro",
+   "name": "Banqueiro",
+   "g": "u",
+   "skin": "f0c7a4",
+   "top": 160,
+   "tee": "w",
+   "special": 1
+  },
+  {
+   "id": "jornada-lenda",
+   "name": "Lenda do Truco",
+   "g": "u",
+   "skin": "8f5b3a",
+   "top": 81,
+   "tee": "w",
+   "special": 1
+  },
+  {
+   "id": "mitico-disciplinado",
+   "name": "O Disciplinado",
+   "g": "u",
+   "skin": "e0ac85",
+   "top": 160,
+   "tee": "w",
+   "special": 1
+  },
+  {
+   "id": "natal-gorro",
+   "name": "Gorro de Noel",
+   "g": "u",
+   "skin": "f6d3bd",
+   "top": 110,
+   "tee": "w",
+   "special": 1
+  },
+  {
+   "id": "fundador",
+   "name": "Sócio Fundador",
+   "g": "u",
+   "skin": "d9a079",
+   "top": 115,
+   "tee": "w",
+   "special": 1
+  },
+  {
+   "id": "primeira-dama",
+   "name": "Primeira Dama",
+   "g": "f",
+   "skin": "f3c9ad",
+   "top": 0,
+   "tee": "b",
+   "special": 1
+  }
+ ],
+ "items": [
+  {
+   "id": "gorroLiso",
+   "name": "Gorro de lã liso",
+   "slot": "head",
+   "rarity": "comum"
+  },
+  {
+   "id": "gorroListrado",
+   "name": "Gorro de lã listrado",
+   "slot": "head",
+   "rarity": "incomum"
+  },
+  {
+   "id": "boneLiso",
+   "name": "Boné liso",
+   "slot": "head",
+   "rarity": "comum"
+  },
+  {
+   "id": "boneEscudo",
+   "name": "Boné com escudo",
+   "slot": "head",
+   "rarity": "incomum"
+  },
+  {
+   "id": "palha",
+   "name": "Chapéu de palha",
+   "slot": "head",
+   "rarity": "incomum"
+  },
+  {
+   "id": "palhaPena",
+   "name": "Chapéu de palha com pena",
+   "slot": "head",
+   "rarity": "raro"
+  },
+  {
+   "id": "fone",
+   "name": "Fone",
+   "slot": "head",
+   "rarity": "incomum"
+  },
+  {
+   "id": "foneLed",
+   "name": "Fone com luz",
+   "slot": "head",
+   "rarity": "raro"
+  },
+  {
+   "id": "oculosRedondo",
+   "name": "Óculos redondo",
+   "slot": "face",
+   "rarity": "comum"
+  },
+  {
+   "id": "oculosQuadrado",
+   "name": "Óculos quadrado",
+   "slot": "face",
+   "rarity": "incomum"
+  },
+  {
+   "id": "oculosSol",
+   "name": "Óculos de sol",
+   "slot": "face",
+   "rarity": "raro"
+  },
+  {
+   "id": "xadrez",
+   "name": "Camisa xadrez fechada",
+   "slot": "outfit",
+   "rarity": "comum"
+  },
+  {
+   "id": "xadrezAberta",
+   "name": "Camisa xadrez aberta",
+   "slot": "outfit",
+   "rarity": "incomum"
+  },
+  {
+   "id": "moletom",
+   "name": "Moletom liso",
+   "slot": "outfit",
+   "rarity": "comum"
+  },
+  {
+   "id": "moletomEstampa",
+   "name": "Moletom com estampa",
+   "slot": "outfit",
+   "rarity": "incomum"
+  },
+  {
+   "id": "sueter",
+   "name": "Suéter liso",
+   "slot": "outfit",
+   "rarity": "comum"
+  },
+  {
+   "id": "sueterListra",
+   "name": "Suéter com faixa",
+   "slot": "outfit",
+   "rarity": "incomum"
+  },
+  {
+   "id": "sueterLosango",
+   "name": "Suéter de losangos",
+   "slot": "outfit",
+   "rarity": "raro"
+  },
+  {
+   "id": "regata",
+   "name": "Regata",
+   "slot": "outfit",
+   "rarity": "comum"
+  },
+  {
+   "id": "jaqueta",
+   "name": "Jaqueta jeans",
+   "slot": "outfit",
+   "rarity": "incomum"
+  },
+  {
+   "id": "jaquetaPelucia",
+   "name": "Jaqueta jeans com gola de pelúcia",
+   "slot": "outfit",
+   "rarity": "raro"
+  },
+  {
+   "id": "colete",
+   "name": "Colete",
+   "slot": "outfit",
+   "rarity": "raro"
+  },
+  {
+   "id": "social",
+   "name": "Camisa social",
+   "slot": "outfit",
+   "rarity": "raro"
+  },
+  {
+   "id": "elmo",
+   "name": "Elmo de chifres",
+   "slot": "head",
+   "rarity": "epico"
+  },
+  {
+   "id": "manto",
+   "name": "Manto de pele",
+   "slot": "outfit",
+   "rarity": "epico"
+  },
+  {
+   "id": "faixaNinja",
+   "name": "Faixa carmesim com placa",
+   "slot": "head",
+   "rarity": "epico"
+  },
+  {
+   "id": "mascara",
+   "name": "Máscara ninja",
+   "slot": "face",
+   "rarity": "epico"
+  },
+  {
+   "id": "trajeNinja",
+   "name": "Traje ninja",
+   "slot": "outfit",
+   "rarity": "epico"
+  },
+  {
+   "id": "orelhas",
+   "name": "Orelhas de lobo",
+   "slot": "head",
+   "rarity": "epico"
+  },
+  {
+   "id": "garras",
+   "name": "Marcas de garra",
+   "slot": "face",
+   "rarity": "epico"
+  },
+  {
+   "id": "golaPelo",
+   "name": "Gola de pelo",
+   "slot": "outfit",
+   "rarity": "epico"
+  },
+  {
+   "id": "tricornio",
+   "name": "Tricórnio",
+   "slot": "head",
+   "rarity": "epico"
+  },
+  {
+   "id": "tapaolho",
+   "name": "Tapa-olho",
+   "slot": "face",
+   "rarity": "epico"
+  },
+  {
+   "id": "casaco",
+   "name": "Casaco de capitã",
+   "slot": "outfit",
+   "rarity": "epico"
+  },
+  {
+   "id": "coroa",
+   "name": "Coroa cravejada",
+   "slot": "head",
+   "rarity": "epico"
+  },
+  {
+   "id": "mantoReal",
+   "name": "Manto de veludo",
+   "slot": "outfit",
+   "rarity": "epico"
+  },
+  {
+   "id": "panoPrato",
+   "name": "Pano de prato no ombro",
+   "slot": "outfit",
+   "rarity": "raro"
+  },
+  {
+   "id": "cartola",
+   "name": "Cartola",
+   "slot": "head",
+   "rarity": "epico"
+  },
+  {
+   "id": "monoculo",
+   "name": "Monóculo",
+   "slot": "face",
+   "rarity": "epico"
+  },
+  {
+   "id": "terno",
+   "name": "Terno com gravata-borboleta",
+   "slot": "outfit",
+   "rarity": "epico"
+  },
+  {
+   "id": "louros",
+   "name": "Coroa de louros",
+   "slot": "head",
+   "rarity": "lendario"
+  },
+  {
+   "id": "faixaDisc",
+   "name": "Faixa do Disciplinado",
+   "slot": "head",
+   "rarity": "mitico"
+  },
+  {
+   "id": "quimono",
+   "name": "Quimono negro",
+   "slot": "outfit",
+   "rarity": "mitico"
+  },
+  {
+   "id": "gorroNoel",
+   "name": "Gorro de Noel",
+   "slot": "head",
+   "rarity": "epico"
+  },
+  {
+   "id": "blushNoel",
+   "name": "Bochecha corada",
+   "slot": "face",
+   "rarity": "epico"
+  },
+  {
+   "id": "cachecol",
+   "name": "Cachecol listrado",
+   "slot": "outfit",
+   "rarity": "epico"
+  },
+  {
+   "id": "paletoFund",
+   "name": "Paletó de lapela dourada",
+   "slot": "outfit",
+   "rarity": "exclusivo"
+  },
+  {
+   "id": "oculosFund",
+   "name": "Óculos dourados do Fundador",
+   "slot": "face",
+   "rarity": "exclusivo"
+  },
+  {
+   "id": "tiara",
+   "name": "Tiara delicada",
+   "slot": "head",
+   "rarity": "exclusivo"
+  },
+  {
+   "id": "blushPD",
+   "name": "Blush de coração",
+   "slot": "face",
+   "rarity": "exclusivo"
+  },
+  {
+   "id": "vestido",
+   "name": "Vestido vinho de gala",
+   "slot": "outfit",
+   "rarity": "exclusivo"
+  }
+ ],
+ "conv": {
+  "av01": {
+   "char": "av01",
+   "items": []
+  },
+  "av02": {
+   "char": "av02",
+   "items": []
+  },
+  "av03": {
+   "char": "av03",
+   "items": []
+  },
+  "av04": {
+   "char": "av04",
+   "items": []
+  },
+  "av05": {
+   "char": "av05",
+   "items": []
+  },
+  "av06": {
+   "char": "av06",
+   "items": []
+  },
+  "av07": {
+   "char": "av07",
+   "items": []
+  },
+  "av08": {
+   "char": "av08",
+   "items": []
+  },
+  "av09": {
+   "char": "av09",
+   "items": []
+  },
+  "av10": {
+   "char": "av10",
+   "items": []
+  },
+  "av11": {
+   "char": "av11",
+   "items": []
+  },
+  "av12": {
+   "char": "av12",
+   "items": []
+  },
+  "av13": {
+   "char": "av13",
+   "items": [
+    "gorroLiso",
+    "xadrez"
+   ]
+  },
+  "av14": {
+   "char": "av14",
+   "items": [
+    "moletom"
+   ]
+  },
+  "av15": {
+   "char": "av15",
+   "items": [
+    "boneLiso",
+    "sueter"
+   ]
+  },
+  "av16": {
+   "char": "av16",
+   "items": [
+    "regata"
+   ]
+  },
+  "av17": {
+   "char": "av17",
+   "items": [
+    "oculosRedondo",
+    "xadrez"
+   ]
+  },
+  "av18": {
+   "char": "av18",
+   "items": [
+    "gorroLiso",
+    "moletom"
+   ]
+  },
+  "av19": {
+   "char": "av19",
+   "items": [
+    "sueter"
+   ]
+  },
+  "av20": {
+   "char": "av20",
+   "items": [
+    "boneLiso",
+    "regata"
+   ]
+  },
+  "av21": {
+   "char": "av21",
+   "items": [
+    "xadrez"
+   ]
+  },
+  "av22": {
+   "char": "av22",
+   "items": [
+    "moletom"
+   ]
+  },
+  "av23": {
+   "char": "av23",
+   "items": [
+    "gorroLiso",
+    "oculosRedondo",
+    "sueter"
+   ]
+  },
+  "av24": {
+   "char": "av24",
+   "items": [
+    "regata"
+   ]
+  },
+  "av25": {
+   "char": "av25",
+   "items": [
+    "boneLiso",
+    "xadrez"
+   ]
+  },
+  "av26": {
+   "char": "av26",
+   "items": [
+    "moletom"
+   ]
+  },
+  "av27": {
+   "char": "av27",
+   "items": [
+    "sueter"
+   ]
+  },
+  "av28": {
+   "char": "av28",
+   "items": [
+    "gorroLiso",
+    "regata"
+   ]
+  },
+  "av29": {
+   "char": "av29",
+   "items": [
+    "oculosRedondo",
+    "xadrez"
+   ]
+  },
+  "av30": {
+   "char": "av30",
+   "items": [
+    "boneLiso",
+    "moletom"
+   ]
+  },
+  "av31": {
+   "char": "av31",
+   "items": [
+    "sueter"
+   ]
+  },
+  "av32": {
+   "char": "av32",
+   "items": [
+    "regata"
+   ]
+  },
+  "av49": {
+   "char": "av49",
+   "items": [
+    "gorroListrado",
+    "moletomEstampa"
+   ]
+  },
+  "av50": {
+   "char": "av50",
+   "items": [
+    "jaqueta"
+   ]
+  },
+  "av51": {
+   "char": "av51",
+   "items": [
+    "palha",
+    "oculosQuadrado",
+    "xadrezAberta"
+   ]
+  },
+  "av52": {
+   "char": "av52",
+   "items": [
+    "boneEscudo",
+    "sueterListra"
+   ]
+  },
+  "av53": {
+   "char": "av53",
+   "items": [
+    "fone",
+    "moletomEstampa"
+   ]
+  },
+  "av54": {
+   "char": "av54",
+   "items": [
+    "gorroListrado",
+    "jaqueta"
+   ]
+  },
+  "av55": {
+   "char": "av55",
+   "items": [
+    "xadrezAberta"
+   ]
+  },
+  "av56": {
+   "char": "av56",
+   "items": [
+    "palha",
+    "sueterListra"
+   ]
+  },
+  "av57": {
+   "char": "av57",
+   "items": [
+    "boneEscudo",
+    "oculosQuadrado",
+    "moletomEstampa"
+   ]
+  },
+  "av58": {
+   "char": "av58",
+   "items": [
+    "fone",
+    "jaqueta"
+   ]
+  },
+  "av59": {
+   "char": "av59",
+   "items": [
+    "gorroListrado",
+    "xadrezAberta"
+   ]
+  },
+  "av60": {
+   "char": "av60",
+   "items": [
+    "sueterListra"
+   ]
+  },
+  "av61": {
+   "char": "av61",
+   "items": [
+    "palha",
+    "moletomEstampa"
+   ]
+  },
+  "av62": {
+   "char": "av62",
+   "items": [
+    "boneEscudo",
+    "jaqueta"
+   ]
+  },
+  "av63": {
+   "char": "av63",
+   "items": [
+    "fone",
+    "oculosQuadrado",
+    "xadrezAberta"
+   ]
+  },
+  "av64": {
+   "char": "av64",
+   "items": [
+    "gorroListrado",
+    "sueterListra"
+   ]
+  },
+  "av65": {
+   "char": "av65",
+   "items": [
+    "oculosSol",
+    "colete"
+   ]
+  },
+  "av66": {
+   "char": "av66",
+   "items": [
+    "palhaPena",
+    "oculosSol",
+    "social"
+   ]
+  },
+  "av67": {
+   "char": "av67",
+   "items": [
+    "foneLed",
+    "sueterLosango"
+   ]
+  },
+  "av68": {
+   "char": "av68",
+   "items": [
+    "oculosSol",
+    "jaquetaPelucia"
+   ]
+  },
+  "av69": {
+   "char": "av69",
+   "items": [
+    "oculosSol",
+    "social"
+   ]
+  },
+  "av70": {
+   "char": "av70",
+   "items": [
+    "palhaPena",
+    "sueterLosango"
+   ]
+  },
+  "av71": {
+   "char": "av71",
+   "items": [
+    "foneLed",
+    "oculosSol",
+    "jaquetaPelucia"
+   ]
+  },
+  "av72": {
+   "char": "av72",
+   "items": [
+    "oculosSol",
+    "colete"
+   ]
+  },
+  "av73": {
+   "char": "av73",
+   "items": [
+    "sueterLosango"
+   ]
+  },
+  "av74": {
+   "char": "av74",
+   "items": [
+    "palhaPena",
+    "oculosSol",
+    "jaquetaPelucia"
+   ]
+  },
+  "av75": {
+   "char": "av75",
+   "items": [
+    "foneLed",
+    "oculosSol",
+    "colete"
+   ]
+  },
+  "av76": {
+   "char": "av76",
+   "items": [
+    "social"
+   ]
+  },
+  "tema-viking": {
+   "char": "tema-viking",
+   "items": [
+    "elmo",
+    "manto"
+   ]
+  },
+  "tema-ninja": {
+   "char": "tema-ninja",
+   "items": [
+    "faixaNinja",
+    "mascara",
+    "trajeNinja"
+   ]
+  },
+  "tema-lobisomem": {
+   "char": "tema-lobisomem",
+   "items": [
+    "orelhas",
+    "garras",
+    "golaPelo"
+   ]
+  },
+  "tema-pirata": {
+   "char": "tema-pirata",
+   "items": [
+    "tricornio",
+    "tapaolho",
+    "casaco"
+   ]
+  },
+  "tema-realeza": {
+   "char": "tema-realeza",
+   "items": [
+    "coroa",
+    "mantoReal"
+   ]
+  },
+  "jornada-dono-boteco": {
+   "char": "jornada-dono-boteco",
+   "items": [
+    "panoPrato"
+   ]
+  },
+  "jornada-banqueiro": {
+   "char": "jornada-banqueiro",
+   "items": [
+    "cartola",
+    "monoculo",
+    "terno"
+   ]
+  },
+  "jornada-lenda": {
+   "char": "jornada-lenda",
+   "items": [
+    "louros"
+   ]
+  },
+  "mitico-disciplinado": {
+   "char": "mitico-disciplinado",
+   "items": [
+    "faixaDisc",
+    "quimono"
+   ]
+  },
+  "natal-gorro": {
+   "char": "natal-gorro",
+   "items": [
+    "gorroNoel",
+    "blushNoel",
+    "cachecol"
+   ]
+  },
+  "fundador": {
+   "char": "fundador",
+   "items": [
+    "paletoFund",
+    "oculosFund"
+   ]
+  },
+  "primeira-dama": {
+   "char": "primeira-dama",
+   "items": [
+    "tiara",
+    "blushPD",
+    "vestido"
+   ]
+  }
+ }
+}

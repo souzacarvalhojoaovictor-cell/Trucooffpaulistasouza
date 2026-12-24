@@ -1,3 +1,4 @@
+import { myAvatarId } from '../../avatar/v2/save';
 /**
  * Jornada: mapa vertical de fases (estilo "caminho"), ficha da fase e fim de fase.
  * Visual Cassino Clássico: fases são fichas no caminho; chefões, fichas maiores.
@@ -344,7 +345,7 @@ export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { sav
               >
                 {id === current && save.profile && (
                   <span className="jpin">
-                    <Avatar id={save.profile.avatar} size={34} frame={save.equipped.frame} />
+                    <Avatar id={myAvatarId(save)} size={34} frame={save.equipped.frame} />
                   </span>
                 )}
                 <span className="jchip">

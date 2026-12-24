@@ -1,6 +1,10 @@
 # Plano de migração — avatares antigos → personagens + itens (v4)
 
-> **Status: BLOQUEADA.** Só roda depois que o backup diário estiver funcionando e você aprovar a tabela v4.
+> **Pedido 227 — implementado no código, desligado por interruptor** (`src/avatar/v2/`). Diferença do plano abaixo: o save antigo
+> não muda — `profile.avatar` e os `avatar:*` continuam iguais (versões antigas seguem lendo); o novo fica em `av2`
+> (personagens, itens, visual em uso, aviso) + `legacyAvatars`. Passo a passo: `docs/planos/avatar-v2-passo-a-passo.md`.
+>
+> **Status: ligar para todos BLOQUEADO.** Só roda depois que o backup diário estiver funcionando e você aprovar a tabela v4.
 > Nada disto está no jogo nem nos saves.
 
 ## 1. O que muda no save (schema 5 → 6)

@@ -41,4 +41,5 @@
 ## Recursos
 - `public/avatars/*.svg` — avatares · `scripts/gen-assets.ts` gera ícones (`src/generated/icons.json`)
 - `src/avatar/modular/` — avatares modulares (Fase 3, ramo pedido-81)
+- `src/avatar/v2/` — avatar v2 (pedido 227): `flag.ts` interruptor + conta de teste, `save.ts` migração/volta, `compose.ts`/`render.ts` montagem; desenhos em `public/avatars-v2/`; tela `src/ui/screens/AvatarV2.tsx`
 - `tests/*.test.ts` — testes vitest (um por assunto)

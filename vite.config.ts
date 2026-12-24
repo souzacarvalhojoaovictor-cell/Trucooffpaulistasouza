@@ -37,7 +37,9 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         cleanupOutdatedCaches: true,
         // telas de abertura do iOS só são lidas na instalação: fora do cache offline
-        globIgnores: ['**/splash/**'],
+        globIgnores: ['**/splash/**', '**/avatars-v2/**'],
+        // pedido 227: avatar v2 só baixa para quem está com o interruptor ligado; depois fica guardado para offline
+        runtimeCaching: [{ urlPattern: /\/avatars-v2\//, handler: 'CacheFirst', options: { cacheName: 'avatars-v2', expiration: { maxEntries: 200 } } }],
       },
     }),
   ],

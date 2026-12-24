@@ -1,4 +1,5 @@
 import { APP_VERSION } from '../../version';
+import { getSession } from '../../state/cloud';
 import { useState, type ReactNode } from 'react';
 import { canVibrate } from '../../audio/sound';
 import { saveRepository } from '../../state/repository';
@@ -100,6 +101,7 @@ export function SettingsScreen({ save, update, onBack, flash, onReset, syncNow, 
   const [confirm, setConfirm] = useState(0);
   const [redeem, setRedeem] = useState(false);
   const [dev, setDev] = useState(false);
+  const [idCopied, setIdCopied] = useState(false);
   const link = (icon: ReactNode, text: string, on: () => void) => (
     <button className="s-link" onClick={on}>
       <span className="s-ico" aria-hidden>{icon}</span>
@@ -172,6 +174,23 @@ export function SettingsScreen({ save, update, onBack, flash, onReset, syncNow, 
       >
         Versão {APP_VERSION}
       </p>
+      {/* pedido 227: ID da conta (uid) para o interruptor do avatar novo / conta de teste */}
+      {getSession()?.uid && (
+        <p className="small muted center">
+          <button
+            className="btn ghost small copy-id"
+            onClick={() => {
+              const id = getSession()?.uid ?? '';
+              void navigator.clipboard?.writeText(id).then(
+                () => setIdCopied(true),
+                () => window.prompt('Seu ID', id),
+              );
+            }}
+          >
+            {idCopied ? 'ID copiado' : 'Copiar meu ID'}
+          </button>
+        </p>
+      )}
     </div>
   );
 }

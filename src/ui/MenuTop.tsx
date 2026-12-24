@@ -1,3 +1,4 @@
+import { myAvatarId } from '../avatar/v2/save';
 import { ChestArt } from './chestArt';
 import { GiftArt } from './screens/GiftBar';
 /** Pedido 75: faixa fina do topo do menu — avatar+nome (Perfil) · 🔥 sequência · moedas · engrenagem. */
@@ -57,7 +58,7 @@ export function MenuTop({ save, streakDay, onProfile, onStreak, onSettings, onCh
       <div className="mt-row1">
         <button className="mt-me" onClick={onProfile} aria-label="Perfil">
           <span className="topbar-av">
-            <Avatar id={save.profile.avatar} size={52} frame={save.equipped.frame} className={glow} />
+            <Avatar id={myAvatarId(save)} size={52} frame={save.equipped.frame} className={glow} />
             {hasDailyCrown(localDate()) && (
               <i className="daily-crown" title="1º lugar no desafio de hoje">
                 <Crown size={14} weight="fill" />

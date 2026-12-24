@@ -1,3 +1,4 @@
+import { myAvatarId } from '../avatar/v2/save';
 /** v1.27 (2.6): coluna de conteúdo do menu em tela larga (tablet deitado / PC). No celular fica oculta. */
 import type { ReactNode } from 'react';
 import { missionDef } from '../state/missions';
@@ -16,7 +17,7 @@ export function MenuSide({ save, slides, onProfile, onMissions }: { save: SaveDa
   return (
     <aside className="menu-side" aria-label="Resumo">
       <button className="ms-profile" onClick={onProfile}>
-        <Avatar id={save.profile?.avatar ?? 'av01'} frame={eq.frame} size={64} className={glow} />
+        <Avatar id={myAvatarId(save)} frame={eq.frame} size={64} className={glow} />
         <span className="ms-who">
           <b>{save.profile?.name || 'Você'}</b>
           {eq.title && eq.title !== 'title:nenhum' && <TitleBadge id={eq.title} small />}

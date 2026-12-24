@@ -1,3 +1,4 @@
+import { myAvatarId } from '../avatar/v2/save';
 import { createPortal } from 'react-dom';
 import { InkGlyphs, useInkWrite } from './inkWrite';
 import { useId, type CSSProperties, type ReactNode } from 'react';
@@ -8,6 +9,7 @@ import { hasDailyCrown } from '../state/cloud';
 import { divisionOf, rankLabel, ROMAN, tierOf } from '../state/ranked';
 import { ChipIcon, CountUp } from './design';
 import { avatarUrl, itemById, RARITY, type Rarity } from '../state/catalog';
+import { fallbackId, lookForId, useLookUrl } from '../avatar/v2/render';
 import { dailyAvailable, localDate, type SaveData } from '../state/store';
 
 export function Avatar({ id, size = 48, frame, className = '', style, team }: { id: string; size?: number; frame?: string; className?: string; style?: CSSProperties; team?: 'us' | 'them' }) {
@@ -16,14 +18,16 @@ export function Avatar({ id, size = 48, frame, className = '', style, team }: { 
   const fx = it?.fx;
   const mythic = it?.rarity === 'mitico';
   const pad = f || fx ? Math.max(3, Math.round(size / 16)) : 0;
-  const lenda = id === 'jornada-lenda';
+  // pedido 227: avatar v2 (personagem + itens) quando o interruptor está ligado ou o id já vem montado ("v2:…")
+  const v2url = useLookUrl(lookForId(id));
+  const lenda = fallbackId(id) === 'jornada-lenda';
   return (
     <span
       className={`avatar ${team ? 'team-' + team : ''} ${fx ? 'frame-fx ' + fx : ''} ${mythic ? 'frame-mythic' : ''} ${lenda ? 'av-lenda' : ''} ${className}`}
       style={{ width: size, height: size, ...(pad ? { background: f, padding: pad } : {}), ...({ ['--avpad' as string]: `${pad}px` } as CSSProperties), ...style }}
     >
       {fx === 'fr-suprema' && <i className="suprema-burst" aria-hidden />}
-      <img src={avatarUrl(id)} alt="" width={size} height={size} draggable={false} />
+      <img src={v2url ?? avatarUrl(fallbackId(id))} alt="" width={size} height={size} draggable={false} />
       {/* pedido 56: avatar mítico Lenda do Truco — brilho passando e faíscas na coroa */}
       {lenda && (
         <i className="lenda-av-fx" aria-hidden>
@@ -103,7 +107,7 @@ export function TopBar({ save }: { save: SaveData }) {
   return (
     <div className="topbar">
       <span className="topbar-av">
-        <Avatar id={save.profile.avatar} size={40} frame={save.equipped.frame} />
+        <Avatar id={myAvatarId(save)} size={40} frame={save.equipped.frame} />
         {hasDailyCrown(localDate()) && <i className="daily-crown" title="1º lugar no desafio de hoje"><Crown size={16} weight="fill" /></i>}
       </span>
       <b className="topbar-name">{save.profile.name}</b>

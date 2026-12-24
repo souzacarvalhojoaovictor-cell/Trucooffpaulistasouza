@@ -116,6 +116,10 @@ export interface SaveData {
   collectionSeen?: string[];
   /** Marca de cada envio para a nuvem: confirma se o último envio chegou mesmo sem resposta. */
   syncRev?: string;
+  /** Pedido 227: avatar v2 (personagem + itens). Só existe com o interruptor ligado para a conta. */
+  av2?: import('../avatar/v2/save').Av2Save;
+  /** Pedido 227: cópia dos avatares antigos antes da migração (para poder voltar). Gravada uma vez só. */
+  legacyAvatars?: import('../avatar/v2/save').LegacyAvatars;
 }
 
 export interface LastSetup {

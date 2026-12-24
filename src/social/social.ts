@@ -1,3 +1,4 @@
+import { isTestAccount } from '../avatar/v2/flag';
 /**
  * Pedido 74: pedidos de amizade e ranking global (em cima do Firebase).
  *
@@ -54,6 +55,8 @@ export async function register(db: SocialDb, username: string): Promise<void> {
 export const uidOf = async (db: SocialDb, username: string) => (await db.get(`names/${username.trim().toLowerCase()}`)) as string | null;
 
 export async function publishProfile(db: SocialDb, p: PublicSummary): Promise<void> {
+  // pedido 227: conta de teste fora de perfis públicos e rankings
+  if (isTestAccount()) return;
   const clean = JSON.parse(JSON.stringify({ ...p, me: null })) as PublicSummary;
   await db.update({ [`profiles/${db.uid}`]: clean });
 }
@@ -147,6 +150,8 @@ export interface Look {
 
 /** Publica a linha do jogador (pedido 110: com o visual que ele equipou, exclusivos inclusive). */
 export async function publishRanking(db: SocialDb, look: Look, local: { points: number; wins: number }, now = new Date()): Promise<RankRowG | null> {
+  // pedido 227: conta de teste fora de perfis públicos e rankings
+  if (isTestAccount()) return null;
   const season = seasonOf(now);
   const path = `ranking/${season}/${db.uid}`;
   const prev = (await db.get(path)) as RankRowG | null;

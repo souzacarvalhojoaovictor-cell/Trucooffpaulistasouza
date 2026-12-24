@@ -22,6 +22,8 @@ import { connectSocial, socialLoginLost as loginLost, SERVER_TS, socialConfigure
 import { logSyncError, flushSyncLog } from './syncLog';
 import { APP_VERSION } from '../version';
 import { profileOf, publishProfile, register, uidOf } from '../social/social';
+import { mergeLegacy } from '../avatar/v2/save';
+import { isTestAccount } from '../avatar/v2/flag';
 
 export const cloudConfigured = (): boolean => socialConfigured();
 
@@ -108,6 +110,9 @@ export function mergeSaves(base: SaveData | null, local: SaveData, remote: SaveD
   if (local.ranked && remote.ranked && local.ranked.season !== remote.ranked.season) m.ranked = local.ranked.season > remote.ranked.season ? local.ranked : remote.ranked;
   // resgate feito nos dois aparelhos antes de sincronizar: as moedas contam uma vez só
   if (base) m.coins -= doubleCountedCoins(base, local, remote);
+  // pedido 227: avatar v2 — a cópia dos avatares antigos que vale é a mais antiga; o visual em uso fica o do aparelho
+  if (local.legacyAvatars || remote.legacyAvatars) m.legacyAvatars = mergeLegacy(local.legacyAvatars, remote.legacyAvatars);
+  if (local.av2 && remote.av2) m.av2 = { ...m.av2!, eq: local.av2.eq, notice: (Math.min(local.av2.notice, remote.av2.notice) as 0 | 1) };
   const out = migrate({ ...m, version: Math.max(local.version, remote.version) });
   out.coins = Math.max(0, out.coins);
   out.profile = local.profile ?? remote.profile;
@@ -400,6 +405,7 @@ export async function sync(local: SaveData): Promise<SaveData> {
 
 /** Pedido 198: regrava o perfil público agora (ao abrir o jogo e quando muda equipado, coleção ou título). */
 export async function publishMine(s: SaveData): Promise<void> {
+  if (isTestAccount()) return; // pedido 227: conta de teste fora do ranking diário e das estatísticas públicas
   const ses = getSession();
   if (!ses || !cloudConfigured() || !s.profile) return;
   const db = await connectSocial().catch(() => null);
@@ -517,6 +523,7 @@ export async function saveDuelResult(duel: Duel, me: string, result: DuelResult)
 
 // ---------------------------------------------------------------- presentes (pedido 32.9)
 export async function sendGift(g: Gift): Promise<void> {
+  if (isTestAccount()) throw new CloudError('Conta de teste não pode presentear nem transferir.');
   const db = await needDb();
   await db.update({ [`giftBox/${g.to}/${g.id}`]: g });
 }

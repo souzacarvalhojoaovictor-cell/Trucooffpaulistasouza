@@ -1,3 +1,4 @@
+import { av2Public } from '../avatar/v2/save';
 /**
  * Amigos (pedido 32.6): lista de amigos no save (sincroniza com a conta) e o resumo
  * público mostrado no ranking e no perfil. O resumo sai do save do amigo; senha, hash
@@ -19,6 +20,8 @@ export interface PublicSummary {
   username: string;
   name: string;
   avatar: string;
+  /** Pedido 227: visual do avatar v2 (versões antigas ignoram e mostram o `avatar`). */
+  av2?: string;
   frame: string;
   nameFx: string;
   title?: string;
@@ -110,6 +113,7 @@ export function summarize(username: string, sv: SaveData, today: string): Public
     username,
     name: sv.profile?.name ?? username,
     avatar: sv.profile?.avatar ?? 'av01',
+    ...(av2Public(sv) ? { av2: av2Public(sv) } : {}),
     frame: sv.equipped?.frame ?? 'frame:nenhuma',
     nameFx: sv.equipped?.nameFx ?? 'name:padrao',
     title: sv.equipped?.title ?? 'title:nenhum',

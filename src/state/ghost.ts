@@ -20,6 +20,8 @@ export interface Ghost {
   username: string;
   name: string;
   avatar: string;
+  /** Pedido 227: o fantasma carrega personagem + itens equipados. */
+  av2?: string;
   frame: string;
   nameFx: string;
   kit: string;
@@ -92,6 +94,7 @@ interface SummaryLike {
   username: string;
   name: string;
   avatar: string;
+  av2?: string;
   frame: string;
   nameFx: string;
   rankPoints: number;
@@ -110,6 +113,7 @@ export function ghostFromSummary(s: SummaryLike): Ghost {
     username: s.username,
     name: s.name || s.username,
     avatar: s.avatar || 'av01',
+    ...(s.av2 ? { av2: s.av2 } : {}),
     frame: s.frame || 'frame:nenhuma',
     nameFx: s.nameFx || 'name:padrao',
     kit: s.kit || 'kit:classico',

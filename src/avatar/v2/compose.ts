@@ -1,0 +1,63 @@
+/**
+ * Avatar v2 (pedido 227): personagem (modelo SVG com marcadores) + itens por encaixe.
+ * Os modelos e os fragmentos vêm de `public/avatars-v2/` (gerados a partir das maquetes aprovadas).
+ * Marcadores do modelo: __UNDER__, __MID__, __OVER__ (camadas dos itens), __FACE__ (óculos desenhados no rosto),
+ * __HCB__ (recorte do cabelo do personagem), __HC__ (recorte das mechas desenhadas à parte), __BRIM__ (aba do chapéu).
+ */
+export type Slot = 'head' | 'face' | 'outfit';
+export const SLOTS: Slot[] = ['head', 'face', 'outfit'];
+
+/** Visual montado: personagem + um item (opcional) em cada encaixe. */
+export interface Look {
+  char: string;
+  head?: string | null;
+  face?: string | null;
+  outfit?: string | null;
+}
+
+type Layer = string | Record<string, string> | undefined;
+export interface ItemArt {
+  id: string;
+  under?: Layer;
+  over?: Layer;
+  mid?: Layer;
+  /** óculos desenhados dentro do rosto */
+  face?: string;
+  /** recorte do cabelo quando o item cobre a cabeça (o cabelo "se adapta") */
+  clip?: string;
+  /** aba: o que passa dela para cima some */
+  brim?: number;
+}
+export interface CharMeta {
+  id: string;
+  skin: string;
+  top: number;
+  tee: 'w' | 'b';
+}
+
+const BIG = 'M-1000 -1000 H3000 V3000 H-1000 Z';
+const pick = (l: Layer, top: number): string => (typeof l === 'string' ? l : l ? (l[String(top)] ?? Object.values(l)[0] ?? '') : '');
+
+/** Monta o SVG final de um visual. Itens desconhecidos são ignorados (o personagem aparece com a camiseta). */
+export function composeSvg(tpl: string, meta: CharMeta, look: Look, items: Record<string, ItemArt>): string {
+  const sel = SLOTS.map((s) => (look[s] ? items[look[s] as string] : undefined)).filter((x): x is ItemArt => !!x);
+  const outfit = look.outfit ? items[look.outfit] : undefined;
+  const head = look.head ? items[look.head] : undefined;
+  const under = sel.map((i) => pick(i.under, meta.top)).join('');
+  const over = sel.map((i) => pick(i.over, meta.top)).join('');
+  const base = outfit?.mid !== undefined ? outfit : items[meta.tee === 'b' ? 'tee-b' : 'tee-w'];
+  const mid = pick(base?.mid, meta.top).replaceAll('fill="SKIN"', `fill="#${meta.skin}"`);
+  const face = sel.map((i) => i.face ?? '').join('');
+  const brims = sel.filter((i) => i.brim !== undefined).map((i) => i.brim as number);
+  const brim = brims.length ? Math.min(...brims) : null;
+  const hcb = head?.clip ?? BIG;
+  const hc = head?.clip ?? (brim !== null ? `M0 ${brim} H980 V${brim + 980} H0 Z` : BIG);
+  return tpl
+    .replace('__UNDER__', () => under)
+    .replace('__MID__', () => mid)
+    .replace('__OVER__', () => over)
+    .replace('__FACE__', () => face)
+    .replaceAll('__HCB__', hcb)
+    .replaceAll('__HC__', hc)
+    .replaceAll('__BRIM__', String(brim ?? -1000));
+}

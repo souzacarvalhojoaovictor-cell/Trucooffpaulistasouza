@@ -1,3 +1,4 @@
+import { isTestAccount } from '../avatar/v2/flag';
 /**
  * Pedido 169: estatísticas do jogo para o Painel do Desenvolvedor (só a conta souza lê; as regras do banco garantem).
  *   stats/seen/<uid>    = último acesso de quem tem conta (ms)
@@ -13,7 +14,7 @@ const DAY = 86_400_000;
 
 /** Marca o último acesso da conta (no máx. 1x por hora por aparelho). */
 export async function markSeen(username: string | null | undefined) {
-  if (!username) return;
+  if (!username || isTestAccount()) return; // pedido 227: conta de teste fora dos contadores
   try {
     const last = Number(localStorage.getItem(SEEN_KEY) ?? 0);
     if (Date.now() - last < 3_600_000) return;
@@ -38,6 +39,7 @@ export async function markAnon(db: { uid: string; get: (p: string) => Promise<un
 
 /** Uma partida online terminou (o anfitrião grava). */
 export async function markMatch(db: { set: (p: string, v: unknown) => Promise<void> }, code: string) {
+  if (isTestAccount()) return;
   try {
     await db.set(`stats/matches/${code}_${Date.now().toString(36)}`, Date.now());
   } catch {

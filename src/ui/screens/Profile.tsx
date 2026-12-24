@@ -12,7 +12,7 @@ import { summarize } from '../../state/friends';
 import { localDate } from '../../state/store';
 import { FeaturedPicker, ProfileShowcase } from '../ProfileShowcase';
 
-export function ProfileScreen({ save, update, onBack, syncNow, flash, onStats, onGiftHistory }: { onGiftHistory?: () => void; onStats?: () => void; save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onBack: () => void; syncNow: () => Promise<void>; flash: (t: string) => void }) {
+export function ProfileScreen({ onAvatar2, save, update, onBack, syncNow, flash, onStats, onGiftHistory }: { onAvatar2?: () => void; onGiftHistory?: () => void; onStats?: () => void; save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onBack: () => void; syncNow: () => Promise<void>; flash: (t: string) => void }) {
   const [name, setName] = useState(save.profile?.name ?? '');
   const [showBuys, setShowBuys] = useState(false);
   const [devTaps, setDevTaps] = useState(0);
@@ -76,7 +76,13 @@ export function ProfileScreen({ save, update, onBack, syncNow, flash, onStats, o
           </>
         )}
       </section>
+      {onAvatar2 ? (
+        <button className="btn primary wide" onClick={onAvatar2}>
+          Trocar avatar (personagem e itens)
+        </button>
+      ) : (
       <p className="muted center small">Para trocar de avatar, vá à Coleção ({avatars.length} {avatars.length === 1 ? 'liberado' : 'liberados'}).</p>
+      )}
       {picking && <FeaturedPicker save={save} onSave={(ids) => setProfile({ featured: ids })} onClose={() => setPicking(false)} />}
     </div>
   );

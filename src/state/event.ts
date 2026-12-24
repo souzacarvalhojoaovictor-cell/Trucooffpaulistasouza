@@ -1,3 +1,4 @@
+import { isTestAccount } from '../avatar/v2/flag';
 /**
  * Evento sazonal de Natal e Réveillon (pedido 32, item 1).
  * Vale pela data do aparelho: Natal de 01/12 a 30/12, Réveillon de 31/12 a 06/01.
@@ -246,6 +247,8 @@ export function trailTotal(st: EventSave): number {
 /** Fase liberada: a primeira sempre; as outras depois de vencer a anterior. */
 export function trailUnlocked(st: EventSave, id: number): boolean {
   const i = TRAIL_LEVELS.findIndex((l) => l.id === id);
+  // pedido 227: conta de teste só joga a primeira fase dos eventos
+  if (isTestAccount()) return i === 0;
   return i === 0 || (i > 0 && trailStars(st, TRAIL_LEVELS[i - 1].id)[0]);
 }
 

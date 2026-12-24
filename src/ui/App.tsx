@@ -1,3 +1,6 @@
+import { AV2_ROLLBACK, av2Enabled, isTestAccount, setFlagUid } from '../avatar/v2/flag';
+import { migrateAv2, restoreLegacyAvatars } from '../avatar/v2/save';
+import { Av2Notice, AvatarV2Screen } from './screens/AvatarV2';
 import { DAMA_ITEMS, teamName, type ShopItem } from '../state/catalog';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { sound } from '../audio/sound';
@@ -142,6 +145,7 @@ type Screen =
   | { id: 'friends' }
   | { id: 'tutorial' }
   | { id: 'profile' }
+  | { id: 'avatar2' }
   | { id: 'settings' }
   | { id: 'credits' };
 
@@ -159,6 +163,9 @@ export function App() {
   // pedido 194: aviso do baú no topo, perto do baú (não cobre os botões)
   const [chestTip, setChestTip] = useState<{ top: number; x: number } | null>(null);
 
+  // pedido 227: interruptor do avatar v2 (por conta); desligado = nada roda no save
+  setFlagUid(getSession()?.uid);
+  const av2On = av2Enabled();
   const update = useCallback((fn: (s: SaveData) => SaveData) => {
     setSave((prev) => {
       const next = fn(prev);
@@ -166,6 +173,13 @@ export function App() {
       return next;
     });
   }, []);
+
+  // pedido 227: migração (ida) e conversão de avatares novos em personagem + itens — só com o interruptor ligado
+  useEffect(() => {
+    if (!av2On || !save.profile) return;
+    const next = AV2_ROLLBACK ? restoreLegacyAvatars(save) : migrateAv2(save);
+    if (next !== save && (AV2_ROLLBACK ? !!save.av2 : true)) update(() => next);
+  }, [av2On, save, update]);
 
   // ---- conta: sincroniza ao abrir, ao voltar a conexão, ao sair do app e após mudanças (com atraso)
   const syncing = useRef(false);
@@ -794,6 +808,16 @@ export function App() {
 
   const body = useMemo(() => {
     if (import.meta.env.DEV && location.pathname.includes('/dev/estilo')) return <StyleGuide save={save} />;
+    // pedido 227: conta de teste — sem loja, sem Ranqueado e sem amigos/duelos (fora do online público)
+    if (isTestAccount() && (screen.id === 'shop' || screen.id === 'ranked' || screen.id === 'friends'))
+      return (
+        <div className="screen decor">
+          <Header title="Conta de teste" onBack={() => setScreen({ id: 'menu' })} />
+          <p className="muted center" style={{ marginTop: 24 }}>
+            Esta é a conta de teste: loja, Ranqueado e amigos ficam fechados. Para jogar online, use uma sala privada com código.
+          </p>
+        </div>
+      );
     if (import.meta.env.DEV && location.pathname.includes('/dev/fundador')) return <FundadorSheet save={save} />;
     if (import.meta.env.DEV && location.pathname.includes('/dev/cartas')) return <CardGallery />;
     switch (screen.id) {
@@ -886,6 +910,8 @@ export function App() {
             )}
             {/* pedido 123: letreiro de notícias (evento atual/próximo); some sem eventos; tocar abre o evento */}
             <NewsTicker items={eventNews()} badge={claimableEvent(save) > 0} reduced={save.settings.reducedEffects} onOpen={() => setScreen({ id: 'event' })} />
+            {/* pedido 227: aviso "Mudanças" (uma vez, só para quem foi migrado) */}
+            {av2On && save.av2?.notice === 1 && <Av2Notice onClose={() => update((s) => (s.av2 ? { ...s, av2: { ...s.av2, notice: 0 } } : s))} />}
             {/* pedido 169: convite discreto para criar conta (sem conta, no máx. a cada 3 dias) */}
             {invite && (
               <div className="acct-invite">
@@ -1201,10 +1227,12 @@ export function App() {
             onPractice={() => startGame({ mode: '2x2', level: 'facil', aggressive: false, stake: null, tutorial: true })}
           />
         );
+      case 'avatar2':
+        return <AvatarV2Screen save={save} update={update} onBack={() => setScreen({ id: 'profile' })} />;
       case 'profile':
         return (
           <>
-            <ProfileScreen save={save} update={update} onBack={() => setScreen({ id: 'menu' })} syncNow={syncNow} flash={flash} onStats={() => setScreen({ id: 'stats' })} onGiftHistory={replays.length + claimedInbox > 0 ? () => setGiftListOpen(true) : undefined} />
+            <ProfileScreen onAvatar2={av2On && save.av2 ? () => setScreen({ id: 'avatar2' }) : undefined} save={save} update={update} onBack={() => setScreen({ id: 'menu' })} syncNow={syncNow} flash={flash} onStats={() => setScreen({ id: 'stats' })} onGiftHistory={replays.length + claimedInbox > 0 ? () => setGiftListOpen(true) : undefined} />
             {giftListOpen && (
               <GiftList
                 replays={replays}

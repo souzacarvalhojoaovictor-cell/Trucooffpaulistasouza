@@ -1,3 +1,4 @@
+import { isTestAccount, TEST_MAX_LEVEL } from '../avatar/v2/flag';
 /**
  * Modo Jornada: fases definidas em dados (src/data/journey/levels.json).
  * Para criar fases novas basta editar o arquivo de fases: os modificadores
@@ -393,7 +394,8 @@ export function isCleared(save: SaveData, id: number): boolean {
 export function unlockedUpTo(save: SaveData): number {
   let n = 1;
   while (isCleared(save, n) && levelById(n + 1)) n++;
-  return n;
+  // pedido 227: conta de teste travada na fase 10
+  return isTestAccount() ? Math.min(n, TEST_MAX_LEVEL) : n;
 }
 
 /** Venceu a fase 100: título "Lenda do Truco" no perfil (visível para os amigos). */

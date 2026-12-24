@@ -6,6 +6,8 @@ import type { Level } from '../bots/ai';
 /** Cosméticos visíveis de um jogador na mesa. */
 export interface BotLook {
   avatar: string;
+  /** Pedido 227: visual do avatar v2 ("v2:personagem.cabeça.rosto.roupa"); versões antigas ignoram. */
+  av2?: string;
   frame: string;
   nameFx: string;
   kit: string;

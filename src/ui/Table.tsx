@@ -1,3 +1,4 @@
+import { myAvatarId } from '../avatar/v2/save';
 import { showDecideForMe } from './decideRule';
 import { lookGlowClass } from './mythicShowcase';
 import { FitText } from './FitText';
@@ -646,6 +647,9 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const ringFor = (seat: Seat, size: number) =>
     ui.turn && ui.turn.seat === seat && !ui.paused && !dealing ? <TimeRing key={ui.turn.key} start={ui.turn.start} duration={ui.turn.duration} size={size} /> : null;
   const avatarSize = lay.avatar;
+  // pedido 227: avatar v2 — o meu visual novo; dos outros, o visual novo que mandaram (ou o antigo convertido)
+  const myAv = myAvatarId(save);
+  const avOf = (p: { seat: number; avatar: string; look?: { av2?: string } }) => (p.seat === me ? myAv : (p.look?.av2 ?? p.avatar));
 
   return (
     <div
@@ -761,7 +765,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               style={{ left: box.x + box.w / 2, top: box.y, width: box.w }}
             >
               <button className={`seat-avatar ${enterCls(lookOf(p).frame)}`} onClick={() => { setPeek(peek === p.seat ? null : p.seat); replaySigs(p.seat); }} aria-label={`${p.name}${partner ? ', parceiro' : ', adversário'}`}>
-                <Avatar id={p.avatar} size={avatarSize} frame={lookOf(p).frame} team={partner ? 'us' : 'them'} className={lookGlowClass(lookOf(p), p.avatar)} />
+                <Avatar id={avOf(p)} size={avatarSize} frame={lookOf(p).frame} team={partner ? 'us' : 'them'} className={lookGlowClass(lookOf(p), p.avatar)} />
                 {damaBurst(lookOf(p).frame)}
                 {ringFor(p.seat, avatarSize + 14)}
                 {teamBadge(partner ? 'us' : 'them')}
@@ -839,7 +843,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
               )}
               {peek === p.seat && (
                 <div className="peek" onClick={() => setPeek(null)}>
-                  <Avatar id={p.avatar} size={44} frame={p.look.frame} />
+                  <Avatar id={avOf(p)} size={44} frame={p.look.frame} />
                   <PlayerName name={p.name} fx={p.look.nameFx} />
                   <TitleBadge id={p.look.title} small />
                   <span className="muted small">{partner ? 'Parceiro' : 'Adversário'}</span>
@@ -1024,7 +1028,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
         <div className="status-line">
           <div className={`me-tag ${actor === me ? 'turn' : ''}`}>
             <span className={`me-avatar ${enterCls(save.equipped.frame)}`} onClick={() => replaySigs(me)}>
-              <Avatar id={players[me].avatar} size={40} frame={save.equipped.frame} team="us" className={`${setBonus ? `set-bonus set-${setBonus.id}` : ''} ${lookGlowClass(save.equipped, players[me].avatar)}`} />
+              <Avatar id={myAv} size={40} frame={save.equipped.frame} team="us" className={`${setBonus ? `set-bonus set-${setBonus.id}` : ''} ${lookGlowClass(save.equipped, players[me].avatar)}`} />
               {damaBurst(save.equipped.frame)}
               {ringFor(me, 54)}
               {teamBadge('us')}
@@ -1230,7 +1234,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       {view.legal.mustRespond && pending && !ui.paused && !bannerOn && (
         <Modal inline className="truco-modal">
           <div className="truco-ask">
-            <Avatar id={players[pending.bySeat].avatar} size={56} frame={players[pending.bySeat].look.frame} />
+            <Avatar id={avOf(players[pending.bySeat])} size={56} frame={players[pending.bySeat].look.frame} />
             <h2>
               {seatName(pending.bySeat)} pediu <span className="gold-text">{valueName(pending.value, LADDER)}!</span>
             </h2>
@@ -1250,7 +1254,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                     const v = view.votes.find((x) => x.seat === p.seat);
                     return (
                       <span key={p.seat} className="team-vote-row">
-                        <Avatar id={p.avatar} size={24} />
+                        <Avatar id={avOf(p)} size={24} />
                         {shortName(p.name, 14)}
                         {teamSigs(p.seat)}:{' '}
                         {v ? (
