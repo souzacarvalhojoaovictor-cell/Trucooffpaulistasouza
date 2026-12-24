@@ -1,7 +1,7 @@
 import { eventPhase } from '../../state/event';
 import { Cards, CardsThree, ChatCircleText, CheckCircle, Club, Clock, Crown, FrameCorners, Funnel, LockSimple, Medal, Megaphone, ShieldStar, Sparkle, SquaresFour, Stack, Star, Storefront, TextAa, UserCircle, UsersThree } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
-import { activeFilters, applyFilter, DEFAULT_FILTER, filterRarities, GROUPS, SORTS, type InvFilter } from '../../state/invFilter';
+import { activeFilters, applyCardFilter, applyFilter, CARD_SORTS, DEFAULT_CARD_FILTER, DEFAULT_FILTER, filterRarities, GROUPS, SORTS, type CardRow, type InvFilter } from '../../state/invFilter';
 import { useEffect, useRef, useState } from 'react';
 import { CARD_SETS, cardSetPieces, shopAvailability, collectionProgress, isMythic, ownedSecret, hasFundador, isOwned, itemById, itemsOf, RARITY, THEMES, TITLES, type ItemKind, type Rarity, type ShopItem } from '../../state/catalog';
 import { MYTHICS, mythicOfItem, mythicProgress, mythicUnlocked, type MythicDef } from '../../state/mythic';
@@ -459,7 +459,7 @@ function loadFilter(): InvFilter {
 }
 
 /** Painel de filtros: Raridade (quais aparecem), Ordenar e Grupo. */
-function FilterSheet({ value, hasDama, hasFundador, onChange, onClose }: { value: InvFilter; hasDama: boolean; hasFundador: boolean; onChange: (f: InvFilter) => void; onClose: () => void }) {
+function FilterSheet({ value, hasDama, hasFundador, onChange, onClose, sorts = SORTS, noGroup, reset = DEFAULT_FILTER, rarityHint = 'Escolha quais raridades aparecem.' }: { value: InvFilter; hasDama: boolean; hasFundador: boolean; onChange: (f: InvFilter) => void; onClose: () => void; sorts?: typeof SORTS; noGroup?: boolean; reset?: InvFilter; rarityHint?: string }) {
   const [sec, setSec] = useState<'raridade' | 'ordenar' | 'grupo'>('raridade');
   // Mítico sempre; Primeira Dama só para quem tem algum item dela (pedido 77)
   const opts = filterRarities(hasDama, hasFundador);
@@ -479,7 +479,7 @@ function FilterSheet({ value, hasDama, hasFundador, onChange, onClose }: { value
             ['ordenar', 'Ordenar'],
             ['grupo', 'Grupo'],
           ] as const
-        ).map(([id, label]) => (
+        ).filter(([id]) => !(noGroup && id === 'grupo')).map(([id, label]) => (
           <button key={id} role="tab" aria-selected={sec === id} className={`btn ${sec === id ? 'gold' : ''}`} onClick={() => setSec(id)}>
             {label}
           </button>
@@ -487,7 +487,7 @@ function FilterSheet({ value, hasDama, hasFundador, onChange, onClose }: { value
       </div>
       {sec === 'raridade' && (
         <div className="filter-opts">
-          <p className="small muted">Escolha quais raridades aparecem.</p>
+          <p className="small muted">{rarityHint}</p>
           {opts.map((r) => {
             const on = all || value.rarities.includes(r);
             return (
@@ -503,7 +503,7 @@ function FilterSheet({ value, hasDama, hasFundador, onChange, onClose }: { value
       )}
       {sec === 'ordenar' && (
         <div className="filter-opts">
-          {SORTS.map((o) => (
+          {sorts.map((o) => (
             <button key={o.id} className={`filter-opt radio ${value.sort === o.id ? 'on' : ''}`} onClick={() => onChange({ ...value, sort: o.id })} aria-pressed={value.sort === o.id}>
               <i className="fo-check">{value.sort === o.id ? '●' : ''}</i> {o.label}
             </button>
@@ -520,7 +520,7 @@ function FilterSheet({ value, hasDama, hasFundador, onChange, onClose }: { value
         </div>
       )}
       <div className="modal-actions">
-        <button className="btn" onClick={() => onChange(DEFAULT_FILTER)}>
+        <button className="btn" onClick={() => onChange(reset)}>
           Limpar
         </button>
         <button className="btn primary" onClick={onClose}>
@@ -673,6 +673,8 @@ function CardSets({ save, onOpen }: { save: SaveData; onOpen: (it: ShopItem) => 
   );
 }
 
+const CARD_FILTER_KEY = 'truco:inv-cartas-filtro';
+
 /** Pedido 188: aba "Cartas" — tabela Frente | Naipe, uma linha por tema; cada coluna equipa separado. */
 function CardsTable({ save, isEq, onOpen, onEquip, prog }: { save: SaveData; isEq: (it: ShopItem) => boolean; onOpen: (it: ShopItem) => void; onEquip: (it: ShopItem) => void; prog: ReturnType<typeof collectionProgress> }) {
   const has = (it: ShopItem) => isOwned(save.owned, it.id);
@@ -682,7 +684,8 @@ function CardsTable({ save, isEq, onOpen, onEquip, prog }: { save: SaveData; isE
   const suits = visible('suits');
   const byId = new Map([...fronts, ...suits].map((i) => [i.id, i]));
   const used = new Set<string>();
-  const rows: { name: string; front?: ShopItem; suits?: ShopItem }[] = [];
+  const all: CardRow[] = [];
+  const rows = all;
   for (const cs of CARD_SETS) {
     const f = byId.get(cs.front), n = byId.get(cs.suits);
     if (!f && !n) continue;
@@ -691,8 +694,44 @@ function CardsTable({ save, isEq, onOpen, onEquip, prog }: { save: SaveData; isE
   }
   for (const f of fronts) if (!used.has(f.id)) rows.push({ name: f.name, front: f });
   for (const n of suits) if (!used.has(n.id)) rows.push({ name: n.name, suits: n });
+  // pedido 191: filtro e ordem próprios da aba (raridade por linha, ordem por peça mais rara)
+  const [cf, setCf] = useState<InvFilter>(() => {
+    try {
+      return { ...DEFAULT_CARD_FILTER, ...JSON.parse(sessionStorage.getItem(CARD_FILTER_KEY) ?? '{}') };
+    } catch {
+      return DEFAULT_CARD_FILTER;
+    }
+  });
+  const [sheet, setSheet] = useState(false);
+  const setF = (f: InvFilter) => {
+    setCf(f);
+    try {
+      sessionStorage.setItem(CARD_FILTER_KEY, JSON.stringify(f));
+    } catch {
+      /* sem armazenamento */
+    }
+  };
+  const shown = applyCardFilter(all, cf, has);
+  const nOn = Number(cf.rarities.length > 0) + Number(cf.sort !== 'tema');
+  const sortLabel = CARD_SORTS.find((o) => o.id === cf.sort)?.label ?? '';
   const fr = prog.byKind.find((k) => k.kind === 'front') ?? { have: 0, total: 0 };
   const su = prog.byKind.find((k) => k.kind === 'suits') ?? { have: 0, total: 0 };
+  // pedido 190: quando o cabeçalho gruda no topo, vira um bloco sólido que cobre tudo acima dele
+  const headRef = useRef<HTMLDivElement>(null);
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    const h = headRef.current;
+    const sc = h?.closest('.screen');
+    if (!h || !sc) return;
+    const check = () => {
+      // o sticky conta a partir do conteúdo da tela (depois do padding-top)
+      const top = (parseFloat(getComputedStyle(h).top) || 0) + (parseFloat(getComputedStyle(sc).paddingTop) || 0);
+      setStuck(h.getBoundingClientRect().top - sc.getBoundingClientRect().top <= top + 0.5 && sc.scrollTop > 0);
+    };
+    check();
+    sc.addEventListener('scroll', check, { passive: true });
+    return () => sc.removeEventListener('scroll', check);
+  }, []);
   const cell = (it?: ShopItem) => {
     if (!it) return <div className="ct-cell empty" aria-hidden />;
     const own = has(it);
@@ -713,11 +752,39 @@ function CardsTable({ save, isEq, onOpen, onEquip, prog }: { save: SaveData; isE
   };
   return (
     <section className="cards-table">
-      <div className="ct-head">
+      <div className="ct-tools">
+        <p className="ct-active small">
+          {cf.rarities.length ? <>Raridade: <b>{cf.rarities.map((r) => RARITY[r].label).join(', ')}</b> · </> : <>Todas as raridades · </>}
+          Ordem: <b>{sortLabel.replace(' (padrão)', '')}</b>
+          {nOn > 0 && (
+            <>
+              {' '}· <button className="btn link" onClick={() => setF(DEFAULT_CARD_FILTER)}>Limpar</button>
+            </>
+          )}
+        </p>
+        <button className={`btn small filter-btn ${nOn ? 'on' : ''}`} onClick={() => setSheet(true)} aria-label="Filtros">
+          <Funnel size={18} weight={nOn ? 'fill' : 'bold'} />{nOn ? <span className="filter-count">{nOn}</span> : null}
+        </button>
+      </div>
+      {sheet && (
+        <FilterSheet
+          value={cf}
+          hasDama={ownedSecret(save.owned).some((i) => i.rarity === 'dama')}
+          hasFundador={hasFundador(save.owned)}
+          onChange={setF}
+          onClose={() => setSheet(false)}
+          sorts={CARD_SORTS}
+          noGroup
+          reset={DEFAULT_CARD_FILTER}
+          rarityHint="Mostra os conjuntos com ao menos uma peça das raridades marcadas."
+        />
+      )}
+      <div ref={headRef} className={`ct-head ${stuck ? 'stuck' : ''}`}>
         <span>Frente <b className="tabnum">{fr.have}/{fr.total}</b></span>
         <span>Naipe <b className="tabnum">{su.have}/{su.total}</b></span>
       </div>
-      {rows.map((r) => (
+      {shown.length === 0 && <p className="muted center">Nenhum conjunto com esses filtros.</p>}
+      {shown.map((r) => (
         <div key={(r.front?.id ?? '') + (r.suits?.id ?? '')} className="ct-row">
           <div className="ct-name">{r.name}</div>
           <div className="ct-cells">

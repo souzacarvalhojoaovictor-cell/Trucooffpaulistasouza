@@ -1410,7 +1410,9 @@
 
 /* pedido 188: aba Cartas (Frente | Naipe) */
 .cards-table { display: grid; gap: 8px; margin-top: 4px; }
-.cards-table .ct-head { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; position: sticky; top: 0; z-index: 2; padding: 6px 4px; background: rgba(10, 30, 20, .92); border-radius: 10px; font: 700 14px Oswald, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #f3d98b; text-align: center; }
+.cards-table .ct-head { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; position: sticky; top: -8px; z-index: 5; margin: 0 -16px; padding: 9px 16px; background: #0b2a1e; border-radius: 0; font: 700 14px Oswald, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #f3d98b; text-align: center; }
+/* pedido 190: top -8px compensa o padding-top da tela (8px + área segura): grudado fica logo abaixo da barra de status. Grudado, a base cobre até o topo da tela (barra de status/notch) e os lados; sombra leve embaixo */
+.cards-table .ct-head.stuck { box-shadow: 0 -400px 0 400px #0b2a1e, 0 7px 10px -6px rgba(0, 0, 0, .55); }
 .cards-table .ct-head b { color: #ddd; font: 600 12px Barlow, sans-serif; margin-left: 4px; }
 .cards-table .ct-row { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 6px; }
 .cards-table .ct-name { font: 600 14px Barlow, sans-serif; color: #fff; margin: 0 4px 6px; }
@@ -1419,3 +1421,7 @@
 .cards-table .ct-cell.locked .shelf-item { opacity: .55; filter: saturate(.5); }
 .cards-table .ct-cell.empty { border: 1px dashed rgba(255,255,255,.12); border-radius: 12px; min-height: 60px; }
 .cards-table .ct-on { color: #8fe3a0; }
+/* pedido 191: resumo do filtro/ordem ativos da aba Cartas */
+.cards-table .ct-tools { display: flex; align-items: center; gap: 10px; }
+.cards-table .ct-active { flex: 1; margin: 0; color: #cfcfcf; line-height: 1.35; }
+.cards-table .ct-active b { color: #f3d98b; font-weight: 600; }

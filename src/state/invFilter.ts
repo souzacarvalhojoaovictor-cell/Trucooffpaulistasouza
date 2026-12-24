@@ -4,7 +4,7 @@
  */
 import { RARITY_ORDER, RARITY_RANK, THEMES, type Rarity, type ShopItem } from './catalog';
 
-export type SortKey = 'padrao' | 'raridade-desc' | 'raridade-asc' | 'preco-desc' | 'preco-asc' | 'nome' | 'faltam';
+export type SortKey = 'padrao' | 'raridade-desc' | 'raridade-asc' | 'preco-desc' | 'preco-asc' | 'nome' | 'faltam' | 'tema';
 
 export const SORTS: { id: SortKey; label: string }[] = [
   { id: 'padrao', label: 'Meus primeiro' },
@@ -57,6 +57,7 @@ export function applyFilter(items: ShopItem[], f: InvFilter, has: (it: ShopItem)
     'preco-desc': (a, b) => b.price - a.price || r(b) - r(a),
     'preco-asc': (a, b) => a.price - b.price || r(a) - r(b),
     nome: (a, b) => a.name.localeCompare(b.name, 'pt-BR'),
+    tema: () => 0,
   };
   return items.filter((it) => (!f.rarities.length || f.rarities.includes(it.rarity)) && g.match(it)).sort(cmp[f.sort] ?? cmp.padrao);
 }
@@ -68,3 +69,50 @@ export const filterRarities = (hasDama: boolean, hasFundador = false): Rarity[] 
   ...(hasFundador ? (['fundador'] as Rarity[]) : []),
   ...(hasDama ? (['dama'] as Rarity[]) : []),
 ];
+
+// ---------------------------------------------------------------- pedido 191: aba Cartas (linhas Frente | Naipe)
+
+/** Ordens da aba Cartas: por tema (padrão), raridade, nome e "tenho primeiro". */
+export const CARD_SORTS: { id: SortKey; label: string }[] = [
+  { id: 'tema', label: 'Por tema (padrão)' },
+  { id: 'raridade-desc', label: 'Raridade (mais rara primeiro)' },
+  { id: 'nome', label: 'Nome (A–Z)' },
+  { id: 'padrao', label: 'Tenho primeiro' },
+];
+export const DEFAULT_CARD_FILTER: InvFilter = { rarities: [], sort: 'tema', group: 'todos' };
+
+/** Mítico e exclusivos (Fundador/Primeira Dama) ficam no mesmo degrau, acima do Lendário. */
+const rowRank = (r: Rarity) => (r === 'fundador' || r === 'dama' ? RARITY_RANK.mitico : RARITY_RANK[r]);
+
+export interface CardRow {
+  name: string;
+  front?: ShopItem;
+  suits?: ShopItem;
+}
+
+/** Filtra (linha entra se tiver ao menos uma peça de raridade marcada) e ordena as linhas da aba Cartas. */
+export function applyCardFilter(rows: CardRow[], f: InvFilter, has: (it: ShopItem) => boolean): CardRow[] {
+  const pieces = (r: CardRow) => [r.front, r.suits].filter((x): x is ShopItem => !!x);
+  const ranks = (r: CardRow) => pieces(r).map((p) => rowRank(p.rarity)).sort((a, b) => b - a);
+  // peça mais rara primeiro; empate → mais peças nessa raridade; persistindo → próxima peça mais rara
+  const byRarity = (a: CardRow, b: CardRow) => {
+    const ra = ranks(a), rb = ranks(b);
+    for (let i = 0; i < Math.max(ra.length, rb.length); i++) {
+      const d = (rb[i] ?? -1) - (ra[i] ?? -1);
+      if (d) return d;
+    }
+    return 0;
+  };
+  const owned = (r: CardRow) => pieces(r).filter(has).length;
+  const name = (a: CardRow, b: CardRow) => a.name.localeCompare(b.name, 'pt-BR');
+  const idx = new Map(rows.map((r, i) => [r, i]));
+  const cmp: Partial<Record<SortKey, (a: CardRow, b: CardRow) => number>> = {
+    tema: (a, b) => idx.get(a)! - idx.get(b)!,
+    'raridade-desc': (a, b) => byRarity(a, b) || idx.get(a)! - idx.get(b)!,
+    nome: name,
+    padrao: (a, b) => owned(b) - owned(a) || idx.get(a)! - idx.get(b)!,
+  };
+  return rows
+    .filter((r) => !f.rarities.length || pieces(r).some((p) => f.rarities.includes(p.rarity)))
+    .sort(cmp[f.sort] ?? cmp.tema!);
+}
