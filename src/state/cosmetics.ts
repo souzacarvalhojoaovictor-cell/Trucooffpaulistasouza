@@ -19,6 +19,8 @@ export interface BotLook {
   shout?: string;
   /** Mesa equipada (pedido 79: a mesa Primeira Dama aparece para todos da partida). */
   table?: string;
+  /** Estilo da bolinha de sinal (pedido 192). */
+  signal?: string;
   /** Online (pedido 110): baralho e naipes do jogador — a manilha com kit dele aparece como ele vê. */
   front?: string;
   suits?: string;
@@ -112,5 +114,6 @@ export function botCosmetics(stake: number | null, rng: Rng, used: Set<string>, 
   const back = low && r2() < 0.4 ? 'back:classico' : (pickOf('back', drawRarity(stake, r2, level), r2)?.id ?? 'back:classico');
   // grito pela raridade do lobby; no lobby comum, metade fica no Clássico
   const shout = low && r2() < 0.5 ? 'shout:classico' : (pickOf('shout', drawRarity(stake, r2, level), r2)?.id ?? 'shout:classico');
-  return { avatar, frame, nameFx, kit, kitMap, back, shout };
+  const signal = low && r2() < 0.5 ? 'signal:classico' : (pickOf('signal', drawRarity(stake, r2, level), r2)?.id ?? 'signal:classico');
+  return { avatar, frame, nameFx, kit, kitMap, back, shout, signal };
 }
