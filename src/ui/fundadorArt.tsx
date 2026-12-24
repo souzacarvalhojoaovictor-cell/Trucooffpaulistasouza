@@ -138,44 +138,99 @@ export function FundadorBack() {
           <stop offset="0.5" stopColor="#fff6d8" stopOpacity="0.75" />
           <stop offset="1" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
+        <radialGradient id={u('edge')} cx="0.5" cy="0.5" r="0.72">
+          <stop offset="0.62" stopColor="#6e4a18" stopOpacity="0" />
+          <stop offset="0.9" stopColor="#6e4a18" stopOpacity=".28" />
+          <stop offset="1" stopColor="#4a2e0c" stopOpacity=".55" />
+        </radialGradient>
+        <pattern id={u('f')} width="23" height="17" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+          <path d="M0 3 q6 -1.2 11 0.4 t12 -0.2" stroke="#8a6a38" strokeWidth=".18" fill="none" opacity=".45" />
+          <path d="M2 11 q5 0.8 9 -0.3 t11 0.5" stroke="#fff" strokeWidth=".2" fill="none" opacity=".35" />
+          <circle cx="17" cy="7" r=".9" fill="#a07a3a" opacity=".12" />
+        </pattern>
+        <linearGradient id={u('tg')} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff4c4" />
+          <stop offset="0.45" stopColor="#e2bb5c" />
+          <stop offset="0.55" stopColor="#a87a22" />
+          <stop offset="1" stopColor="#f0d07a" />
+        </linearGradient>
+        <radialGradient id={u('plate')} cx="0.5" cy="0.5" r="0.6">
+          <stop offset="0.7" stopColor="#f8eccb" />
+          <stop offset="1" stopColor="#f8eccb" stopOpacity="0" />
+        </radialGradient>
         <clipPath id={u('gold')}>
           <rect x="3" y="3" width="94" height="134" rx="5" fill="none" />
         </clipPath>
         <clipPath id={u('sealc')}>
-          <circle cx="50" cy="96" r="13" />
+          <circle cx="50" cy="101" r="13.2" />
         </clipPath>
       </defs>
       {/* capa azul-meia-noite com filete de ouro, papel de ata por dentro */}
       <rect width="100" height="140" fill={`url(#${u('n')})`} />
       {/* pedido 86: faixa de guilhoché na margem azul (contas e losangos de ouro) */}
       <rect x="1.4" y="1.4" width="97.2" height="137.2" rx="6" fill="none" stroke={FUND.gold} strokeWidth=".5" strokeDasharray="0.01 1.6" strokeLinecap="round" opacity=".9" />
-      {Array.from({ length: 14 }, (_, i) => (
-        <path key={'gt' + i} d={`M${7 + i * 6.6} 1.6 l1 1 l-1 1 l-1 -1 Z M${7 + i * 6.6} 136.4 l1 1 l-1 1 l-1 -1 Z`} fill={FUND.goldHi} opacity=".75" />
-      ))}
-      {Array.from({ length: 20 }, (_, i) => (
-        <path key={'gs' + i} d={`M1.6 ${8 + i * 6.4} l1 1 l-1 1 l-1 -1 Z M98.4 ${8 + i * 6.4} l1 1 l-1 1 l-1 -1 Z`} fill={FUND.goldHi} opacity=".75" />
-      ))}
       <rect x="3" y="3" width="94" height="134" rx="5" fill="none" stroke={`url(#${u('g')})`} strokeWidth="1.6" />
       <rect x="5.2" y="5.2" width="89.6" height="129.6" rx="4" fill="none" stroke={FUND.gold} strokeWidth=".4" strokeDasharray=".8 1.2" opacity=".8" />
-      <rect x="8" y="8" width="84" height="124" rx="2" fill={`url(#${u('p')})`} />
-      <rect x="8" y="8" width="84" height="124" rx="2" fill={`url(#${u('t')})`} />
+      {/* pedido 204: margem azul-marinho larga com filigrana dourada em relevo */}
+      <g fill="none" strokeLinecap="round">
+        <g transform="">
+          <path d="M6 22 C1.5 28 10.5 34 6 40 C1.5 46 10.5 52 6 58 C1.5 64 10.5 70 6 76 C1.5 82 10.5 88 6 94 C1.5 100 10.5 106 6 112 C1.5 118 6 120 6 118" stroke="#05081a" strokeOpacity=".8" strokeWidth="1.9" transform="translate(.5 .7)" />
+          <path d="M6 22 C1.5 28 10.5 34 6 40 C1.5 46 10.5 52 6 58 C1.5 64 10.5 70 6 76 C1.5 82 10.5 88 6 94 C1.5 100 10.5 106 6 112 C1.5 118 6 120 6 118" stroke={`url(#${u('g')})`} strokeWidth="1.2" />
+          <path d="M6 22 C1.5 28 10.5 34 6 40 C1.5 46 10.5 52 6 58 C1.5 64 10.5 70 6 76 C1.5 82 10.5 88 6 94 C1.5 100 10.5 106 6 112 C1.5 118 6 120 6 118" stroke="#fff6d8" strokeOpacity=".8" strokeWidth=".35" transform="translate(-.25 -.3)" />
+        </g>
+        <g transform="translate(100 0) scale(-1 1)">
+          <path d="M6 22 C1.5 28 10.5 34 6 40 C1.5 46 10.5 52 6 58 C1.5 64 10.5 70 6 76 C1.5 82 10.5 88 6 94 C1.5 100 10.5 106 6 112 C1.5 118 6 120 6 118" stroke="#05081a" strokeOpacity=".8" strokeWidth="1.9" transform="translate(.5 .7)" />
+          <path d="M6 22 C1.5 28 10.5 34 6 40 C1.5 46 10.5 52 6 58 C1.5 64 10.5 70 6 76 C1.5 82 10.5 88 6 94 C1.5 100 10.5 106 6 112 C1.5 118 6 120 6 118" stroke={`url(#${u('g')})`} strokeWidth="1.2" />
+          <path d="M6 22 C1.5 28 10.5 34 6 40 C1.5 46 10.5 52 6 58 C1.5 64 10.5 70 6 76 C1.5 82 10.5 88 6 94 C1.5 100 10.5 106 6 112 C1.5 118 6 120 6 118" stroke="#fff6d8" strokeOpacity=".8" strokeWidth=".35" transform="translate(-.25 -.3)" />
+        </g>
+        <g transform="">
+          <path d="M24 6 C30 1.5 36 10.5 42 6 C46 3 48 3 50 6 C52 3 54 3 58 6 C64 10.5 70 1.5 76 6" stroke="#05081a" strokeOpacity=".8" strokeWidth="1.9" transform="translate(.5 .7)" />
+          <path d="M24 6 C30 1.5 36 10.5 42 6 C46 3 48 3 50 6 C52 3 54 3 58 6 C64 10.5 70 1.5 76 6" stroke={`url(#${u('g')})`} strokeWidth="1.2" />
+          <path d="M24 6 C30 1.5 36 10.5 42 6 C46 3 48 3 50 6 C52 3 54 3 58 6 C64 10.5 70 1.5 76 6" stroke="#fff6d8" strokeOpacity=".8" strokeWidth=".35" transform="translate(-.25 -.3)" />
+        </g>
+        <g transform="translate(0 140) scale(1 -1)">
+          <path d="M24 6 C30 1.5 36 10.5 42 6 C46 3 48 3 50 6 C52 3 54 3 58 6 C64 10.5 70 1.5 76 6" stroke="#05081a" strokeOpacity=".8" strokeWidth="1.9" transform="translate(.5 .7)" />
+          <path d="M24 6 C30 1.5 36 10.5 42 6 C46 3 48 3 50 6 C52 3 54 3 58 6 C64 10.5 70 1.5 76 6" stroke={`url(#${u('g')})`} strokeWidth="1.2" />
+          <path d="M24 6 C30 1.5 36 10.5 42 6 C46 3 48 3 50 6 C52 3 54 3 58 6 C64 10.5 70 1.5 76 6" stroke="#fff6d8" strokeOpacity=".8" strokeWidth=".35" transform="translate(-.25 -.3)" />
+        </g>
+      </g>
+      {[[50, 6], [50, 134], [6, 70], [94, 70]].map(([x, y], i) => (
+        <g key={'gem' + i} transform={`translate(${x} ${y})`}>
+          <path d="M0 -2.6 L2 0 L0 2.6 L-2 0 Z" fill={FUND.wax} stroke={FUND.goldHi} strokeWidth=".5" />
+        </g>
+      ))}
+      <rect x="12" y="12" width="76" height="116" rx="2" fill={`url(#${u('p')})`} />
+      <rect x="12" y="12" width="76" height="116" rx="2" fill={`url(#${u('t')})`} />
+      {/* pedido 202: fibras do papel, bordas envelhecidas e brasão d'água ao fundo */}
+      <rect x="12" y="12" width="76" height="116" rx="2" fill={`url(#${u('f')})`} />
+      <rect x="12" y="12" width="76" height="116" rx="2" fill={`url(#${u('edge')})`} />
+      <path d="M8.4 14 q1.2 4 0 8 q-0.8 6 0.6 11 M91.6 48 q-1.2 5 0 10 M30 8.4 q5 1 9 0 M60 131.6 q6 -1 11 0 M8.6 104 q1 5 -0.2 9" stroke="#5a3a10" strokeWidth=".9" fill="none" opacity=".35" strokeLinecap="round" />
+      <g opacity=".32" fill="none" stroke="#8a6428" strokeWidth=".45" transform="translate(50 106) scale(1.55)">
+        <path d="M-11 -8 H11 V3 C11 11 5 15 0 17 C-5 15 -11 11 -11 3 Z" />
+        <path d="M-9 -10 L-10.5 -18 L-5 -14 L0 -21 L5 -14 L10.5 -18 L9 -10 Z" />
+      </g>
       {/* manchas do tempo */}
       <ellipse cx="22" cy="118" rx="12" ry="7" fill="#a07a3a" opacity=".12" />
       <ellipse cx="80" cy="30" rx="9" ry="12" fill="#a07a3a" opacity=".1" />
-      <rect x="8" y="8" width="84" height="124" rx="2" fill="none" stroke="#7a5a28" strokeWidth=".6" opacity=".6" />
+      <rect x="12" y="12" width="76" height="116" rx="2" fill="none" stroke="#7a5a28" strokeWidth=".6" opacity=".6" />
       {/* cantos de filigrana */}
       {[
-        [10, 10, 1, 1],
-        [90, 10, -1, 1],
-        [10, 130, 1, -1],
-        [90, 130, -1, -1],
+        [13.5, 13.5, 1, 1],
+        [86.5, 13.5, -1, 1],
+        [13.5, 126.5, 1, -1],
+        [86.5, 126.5, -1, -1],
       ].map(([x, y, sx, sy], i) => (
-        <g key={i} transform={`translate(${x} ${y}) scale(${sx * 0.5} ${sy * 0.5})`}>
-          <path d={CORNER} fill="none" stroke={FUND.goldLo} strokeWidth="2.4" strokeLinecap="round" />
-          <path d={CORNER} fill="none" stroke={`url(#${u('g')})`} strokeWidth="1.3" strokeLinecap="round" />
+        <g key={i} transform={`translate(${x} ${y}) scale(${sx * (sy > 0 ? 0.36 : 0.5)} ${sy * (sy > 0 ? 0.36 : 0.5)})`}>
+          {/* pedido 202: relevo — sombra embaixo, ouro e luz em cima */}
+          <path d={CORNER} fill="none" stroke="#2a1a06" strokeOpacity=".55" strokeWidth="3.2" strokeLinecap="round" transform="translate(0.9 1.2)" />
+          <path d={CORNER} fill="none" stroke={FUND.goldLo} strokeWidth="2.6" strokeLinecap="round" />
+          <path d={CORNER} fill="none" stroke={`url(#${u('g')})`} strokeWidth="1.5" strokeLinecap="round" />
+          <path d={CORNER} fill="none" stroke="#fff6d8" strokeOpacity=".75" strokeWidth=".45" strokeLinecap="round" transform="translate(-0.4 -0.5)" />
           <circle cx="4" cy="4" r="2.4" fill={FUND.wax} stroke={FUND.goldLo} strokeWidth=".8" />
         </g>
       ))}
+      {/* pedido 204: topo limpo atrás do título */}
+      <rect x="14" y="13" width="72" height="26" rx="3" fill={`url(#${u('plate')})`} />
       {/* louros sobre o cabeçalho */}
       <g fill={FUND.gold} stroke={FUND.goldLo} strokeWidth=".25">
         {Array.from({ length: 5 }, (_, i) => (
@@ -187,39 +242,43 @@ export function FundadorBack() {
         <path d="M47.6 15.2 L50 12.6 L52.4 15.2 L50 17 Z" fill={FUND.wax} />
       </g>
       {/* cabeçalho */}
-      <text x="50" y="24" textAnchor="middle" fontSize="6.2" fontWeight="900" fill={FUND.night} fontFamily="Georgia, serif" letterSpacing="0.7">
+      <text x="50" y="25.4" textAnchor="middle" fontSize="6.4" fontWeight="900" fill={FUND.night} fontFamily="Georgia, serif" letterSpacing="0.5">
         ATA DE FUNDAÇÃO
       </text>
-      <text x="50" y="31" textAnchor="middle" fontSize="3.6" fill="#5a4220" fontStyle="italic" fontFamily="Georgia, serif" letterSpacing="0.4">
+      <text x="50" y="31.6" textAnchor="middle" fontSize="3.7" fontWeight="700" fill="#2e2210" fontStyle="italic" fontFamily="Georgia, serif" letterSpacing="0.3">
         Clube do Truco · Anno MMXXVI
       </text>
-      <path d="M24 34 H44 M56 34 H76" stroke={`url(#${u('g')})`} strokeWidth=".8" />
-      <path d="M50 31.8 L52.2 34 L50 36.2 L47.8 34 Z" fill={FUND.gold} />
+      <path d="M26 34.6 H44 M56 34.6 H74" stroke={`url(#${u('g')})`} strokeWidth=".8" />
+      <path d="M50 32.4 L52.2 34.6 L50 36.8 L47.8 34.6 Z" fill={FUND.gold} />
       {/* linhas da ata manuscrita */}
       <g stroke="#4a3a1e" strokeWidth=".45" opacity=".42" fill="none" strokeLinecap="round">
         {Array.from({ length: 8 }, (_, i) => (
-          <path key={i} d={`M17 ${42 + i * 5} q3 -1.4 6 0 t6 0 t6 -0.4 t6 0.3 t6 0 t6 -0.2 t6 0 ${i % 3 === 2 ? '' : 't6 0 t6 0.2'}`} />
+          <path key={i} d={`M18 ${42 + i * 4.6} q3 -1.4 6 0 t6 0 t6 -0.4 t6 0.3 t6 0 t6 -0.2 t6 0 ${i % 3 === 2 ? '' : 't6 0 t6 0.2'}`} />
         ))}
       </g>
       {/* fitas e selo */}
       {/* pedido 158: marca redonda de onde o selo vai bater (o lacre cobre por completo) */}
       <g className="fdb-mark" fill="none" stroke={FUND.gold} strokeWidth=".6" strokeLinecap="round">
-        <circle cx="50" cy="96" r="10" />
-        <path d="M45 102 C46 97 54 99 55 90" />
+        <circle cx="50" cy="101" r="10" />
+        <path d="M45 107 C46 102 54 104 55 95" />
       </g>
       {/* pedido 157: o selo carimba ("puf") depois que as assinaturas terminam */}
       <g className="fdb-seal">
         {/* pedido 159: as fitas entram junto com o selo, no mesmo carimbo */}
-        <path d="M43 98 L36 125 L42 121 L46 127 L49 100 Z M57 98 L64 125 L58 121 L54 127 L51 100 Z" fill={FUND.night2} stroke={FUND.gold} strokeWidth=".6" />
-        <g transform="translate(50 96) scale(0.3)">
+        <path d="M43 103 L37 126 L42 122 L46 128 L49 105 Z M57 103 L63 126 L58 122 L54 128 L51 105 Z" fill="#2a1a06" opacity=".35" transform="translate(1.2 1.6)" />
+        <path d="M43 103 L37 126 L42 122 L46 128 L49 105 Z M57 103 L63 126 L58 122 L54 128 L51 105 Z" fill={FUND.night2} stroke={FUND.gold} strokeWidth=".6" />
+        <path d="M44.6 105 L40 122 M55.4 105 L60 122" stroke="#4a5a9a" strokeWidth=".7" opacity=".6" />
+        <ellipse cx="51.2" cy="103.6" rx="13.6" ry="12.6" fill="#2a1a06" opacity=".4" />
+        <g transform="translate(50 101) scale(0.3)">
           <WaxSealInner uid={uid} />
         </g>
         <g clipPath={`url(#${u('sealc')})`}>
-          <rect className="fdb-gloss" x="30" y="80" width="6" height="34" fill="#fff" opacity=".35" transform="rotate(25 50 96)" />
+          <rect className="fdb-gloss" x="30" y="84" width="6" height="34" fill="#fff" opacity=".5" transform="rotate(25 50 101)" />
+          <ellipse cx="44.6" cy="94.6" rx="3.8" ry="1.6" fill="#fff" opacity=".55" transform="rotate(-32 44.6 94.6)" />
         </g>
         <g className="fdb-puf" fill="none" stroke="#f3d98b" strokeWidth=".5" strokeLinecap="round">
           {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
-            <path key={a} d="M50 84 L50 81" transform={`rotate(${a} 50 96)`} />
+            <path key={a} d="M50 89 L50 86" transform={`rotate(${a} 50 101)`} />
           ))}
         </g>
       </g>
@@ -259,10 +318,32 @@ export function FundadorBack() {
       ].map(([x, y, r], i) => (
         <path key={'st' + i} d={`M${x} ${y - r * 2} L${x + r * 0.45} ${y - r * 0.45} L${x + r * 2} ${y} L${x + r * 0.45} ${y + r * 0.45} L${x} ${y + r * 2} L${x - r * 0.45} ${y + r * 0.45} L${x - r * 2} ${y} L${x - r * 0.45} ${y - r * 0.45} Z`} fill={FUND.gold} stroke={FUND.goldLo} strokeWidth=".2" />
       ))}
+      {/* pedido 202: brilho dourado ocasional nos cantos e no selo */}
+      {[
+        [3.5, 3.5, 0],
+        [96.5, 136.5, 2.6],
+        [57, 91, 4.4],
+      ].map(([x, y, d], i) => (
+        <path key={'gl' + i} className="fdb-glint" style={{ animationDelay: `${d}s`, transformOrigin: `${x}px ${y}px` }} d={`M${x} ${y - 4} L${x + 0.8} ${y - 0.8} L${x + 4} ${y} L${x + 0.8} ${y + 0.8} L${x} ${y + 4} L${x - 0.8} ${y + 0.8} L${x - 4} ${y} L${x - 0.8} ${y - 0.8} Z`} fill="#fffbe8" />
+      ))}
       {/* brilho percorrendo o ouro */}
       <g clipPath={`url(#${u('gold')})`}>
         <rect className="fdb-shine" x="-40" y="-10" width="22" height="160" fill={`url(#${u('s')})`} transform="rotate(18 50 70)" style={{ mixBlendMode: 'screen' }} />
       </g>
+      {/* pedido 204: pontas de metal dourado nos cantos */}
+      {[
+        [0, 0, 1, 1],
+        [100, 0, -1, 1],
+        [0, 140, 1, -1],
+        [100, 140, -1, -1],
+      ].map(([x, y, sx, sy], i) => (
+        <g key={'tip' + i} transform={`translate(${x} ${y}) scale(${sx} ${sy})`}>
+          <path d="M0.6 0.6 H17 L13.4 4.2 H4.2 V13.4 L0.6 17 Z" fill="#05081a" opacity=".5" transform="translate(.5 .7)" />
+          <path d="M0.6 0.6 H17 L13.4 4.2 H4.2 V13.4 L0.6 17 Z" fill={`url(#${u('tg')})`} stroke="#5a3c0c" strokeWidth=".4" />
+          <path d="M2 2 H14.2 M2 2 V14.2" stroke="#fff6d8" strokeWidth=".45" opacity=".8" />
+          <circle cx="3.1" cy="3.1" r="1.2" fill="#fff4c4" stroke="#5a3c0c" strokeWidth=".35" />
+        </g>
+      ))}
     </svg>
   );
 }
@@ -299,6 +380,25 @@ export function FundadorTableFx({ skyLead }: { skyLead?: number }) {
   return (
     <div className="tbfx fundador-table sky" aria-hidden>
       <FundadorSky lead={skyLead} />
+      {/* pedido 202: veludo com padrão sutil, luz de lustre e poeira de ouro (por baixo da moldura) */}
+      <i className="f202-velvet" />
+      <i className="f202-lamp" />
+      {/* pedido 204: objetos da mesa da fundação (cantos) e fita com lacre na borda */}
+      <svg className="f204-ribbon" viewBox="0 0 70 50">
+        <path d="M18 0 H52 V8 H18Z" fill="#8a0f1c" stroke="#d9b45e" strokeWidth=".8" />
+        <path d="M27 6 L20 44 L26 39 L30 46 L34 10Z M43 6 L50 44 L44 39 L40 46 L36 10Z" fill="#a3122c" stroke="#d9b45e" strokeWidth=".8" />
+        <path d="M28 12 L23 38 M42 12 L47 38" stroke="#ff8a9c" strokeWidth=".7" opacity=".5" />
+        <circle cx="35" cy="13" r="10" fill="#000" opacity=".35" transform="translate(1 1.6)" />
+        <circle cx="35" cy="13" r="10" fill="#b3121f" stroke="#4a0410" strokeWidth="1.2" />
+        <circle cx="35" cy="13" r="7.4" fill="none" stroke="#e2b84f" strokeWidth="1.2" />
+        <path d="M30 16 L29 9.5 L32.2 12 L35 7.6 L37.8 12 L41 9.5 L40 16Z" fill="#e2b84f" stroke="#4a0410" strokeWidth=".5" />
+        <ellipse className="f204-wax-gl" cx="31.5" cy="8.6" rx="3.4" ry="1.5" fill="#fff" opacity=".5" transform="rotate(-30 31.5 8.6)" />
+      </svg>
+      <span className="f202-dust">
+        {Array.from({ length: 12 }, (_, i) => (
+          <i key={i} style={{ left: `${8 + ((i * 37) % 84)}%`, top: `${20 + ((i * 53) % 66)}%`, animationDelay: `${-i * 1.1}s`, animationDuration: `${9 + (i % 4) * 2}s` }} />
+        ))}
+      </span>
     </div>
   );
 }
