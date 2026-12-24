@@ -239,6 +239,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `234-personagem-fundador.md` | Personagem exclusivo do Fundador (cacheado com degradê + cavanhaque); 3 opções para aprovar, nada no jogo antes |
 | `236-fundador-ajustes-opcao-b.md` | Fundador: base opção B + ajustes do rascunho (bigode, tufinho, boca, cabelo rente, rosto, olhos com pupila, degradê) |
 | `238-fundador-decalque-rascunho.md` | Fundador refeito decalcando o rascunho (rosto, cabelo, boca, bigode, tufinho, cavanhaque); olhos da opção B original; barba com textura de pelo |
+| `242-fundador-volta-decalque.md` | Fundador de volta ao decalque (queixo redondo, cavanhaque menor, bigode fino), flat cap mais alta e para trás vs. óculos tartaruga — só rascunho |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
