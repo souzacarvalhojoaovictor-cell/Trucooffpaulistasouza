@@ -1,6 +1,6 @@
 import { makeRng, type Rng } from '../engine/rng';
 import { avatarFits, type Gender } from './names';
-import { ALL_RARITIES, AVATAR_GENDER, AVATARS, isSecret, itemsOf, type Rarity, type ShopItem } from './catalog';
+import { ALL_ITEMS, ALL_RARITIES, AVATAR_GENDER, AVATARS, isSecret, itemsOf, type Rarity, type ShopItem } from './catalog';
 import type { Level } from '../bots/ai';
 
 /** Cosméticos visíveis de um jogador na mesa. */
@@ -75,6 +75,9 @@ function drawRarity(stake: number | null, rng: Rng, level?: LookTier): Rarity {
 const conquestMythic = (it: ShopItem) => it.rarity === 'mitico' && !!it.from && !it.journey;
 
 function pickOf(kind: ShopItem['kind'], rarity: Rarity, rng: Rng, avoid: Set<string> = new Set(), ok: (it: ShopItem) => boolean = () => true): ShopItem | undefined {
+  // pedido 211: item de evento só aparece em bot durante o próprio evento (ver eventSwap)
+  const base = ok;
+  ok = (it) => !it.event && base(it);
   // pedido 111: até mítico (de loja/coleção e da Jornada); NUNCA míticos de conquista nem Fundador/Primeira Dama
   for (let i = ALL_RARITIES.indexOf(rarity); i >= 0; i--) {
     const pool = itemsOf(kind).filter((it) => it.rarity === ALL_RARITIES[i] && !avoid.has(it.avatar ?? it.id) && !isSecret(it) && !conquestMythic(it) && ok(it));
@@ -96,7 +99,31 @@ function shuffled4(rng: Rng): [number, number, number, number] {
  * Cosméticos dos bots conforme o lobby: lobbies mais caros têm bots mais raros
  * (nomes e molduras animados a partir do Apostado 50).
  */
-export function botCosmetics(stake: number | null, rng: Rng, used: Set<string>, gender: Gender = 'u', level?: LookTier): BotLook {
+/** Pedido 211: durante o evento, parte dos itens do bot vira item do evento (sorteio próprio, não mexe no resto). */
+function eventSwap(look: BotLook, phase: 'natal' | 'reveillon', gender: Gender): BotLook {
+  let h = 2166136261;
+  for (const ch of look.avatar + look.kit + look.frame + phase) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const r = makeRng(h >>> 0);
+  const out: BotLook = { ...look };
+  const evItems = ALL_ITEMS.filter((it) => it.event === phase && !isSecret(it));
+  const slots: [ShopItem['kind'], keyof BotLook][] = [['frame', 'frame'], ['name', 'nameFx'], ['kit', 'kit'], ['back', 'back'], ['shout', 'shout'], ['front', 'front'], ['suits', 'suits'], ['table', 'table']];
+  for (const [kind, key] of slots) {
+    const it = evItems.find((i) => i.kind === kind);
+    if (it && r() < 0.35) (out as unknown as Record<string, unknown>)[key] = it.id;
+  }
+  if (out.kit !== look.kit) out.kitMap = [0, 1, 2, 3];
+  const av = evItems.find((i) => i.kind === 'avatar' && i.avatar && avatarFits(gender, AVATAR_GENDER[i.avatar] ?? 'u'));
+  if (av && r() < 0.15) out.avatar = av.avatar!;
+  const ph = evItems.find((i) => i.kind === 'phrases');
+  if (ph && r() < 0.5) out.phrases = [ph.id];
+  return out;
+}
+
+export function botCosmetics(stake: number | null, rng: Rng, used: Set<string>, gender: Gender = 'u', level?: LookTier, phase?: 'natal' | 'reveillon'): BotLook {
+  const look = baseCosmetics(stake, rng, used, gender, level);
+  return phase ? eventSwap(look, phase, gender) : look;
+}
+function baseCosmetics(stake: number | null, rng: Rng, used: Set<string>, gender: Gender, level?: LookTier): BotLook {
   const fits = (a: string) => avatarFits(gender, AVATAR_GENDER[a] ?? 'u');
   const free = AVATARS.filter((a) => !used.has(a) && fits(a));
   const avItem = pickOf('avatar', drawRarity(stake, rng, level), rng, used, (it) => fits(it.avatar!));

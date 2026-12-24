@@ -18,7 +18,7 @@ import {
 } from '@phosphor-icons/react';
 import { rivalById } from '../state/rivals';
 import { dailyChallenge, DAILY_ID } from '../state/daily';
-import { isTrailLevel } from '../state/event';
+import { eventPhase, isTrailLevel } from '../state/event';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { PHRASES } from '../bots/phrases';
 import { autoDecision, normalizeLevel } from '../bots/ai';
@@ -233,6 +233,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       variant: rules?.variant,
       turnSeconds: rules?.turnSeconds,
       boss,
+      eventPhase: ((ph) => (ph === 'fora' ? undefined : ph))(eventPhase()),
       bossLevel: jLevel?.bossLevel,
       rival: rivalById(setup.rival),
       ghost: setup.ghost,

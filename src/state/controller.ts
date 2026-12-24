@@ -34,6 +34,7 @@ import { itemById, shoutStructure } from './catalog';
 import { drawBotNames, type Gender } from './names';
 import type { Ghost } from './ghost';
 import type { Rival } from './rivals';
+import { BOSS_KITS, RIVAL_KITS, type BotKit } from './botKits';
 import type { ModeKey, ModeStats, Settings } from './store';
 
 export const HUMAN: Seat = 0;
@@ -233,7 +234,9 @@ export interface MatchConfig {
   targetScore?: number;
   variant?: Variant;
   turnSeconds?: number;
-  boss?: { name: string; avatar: string; frame: string; nameFx: string; gender: Gender; taunt?: string; epic?: boolean; style?: BotStyle };
+  boss?: { id?: string; name: string; avatar: string; frame: string; nameFx: string; gender: Gender; taunt?: string; epic?: boolean; style?: BotStyle; kit?: BotKit };
+  /** Pedido 211: evento ativo — bots comuns usam itens do evento. */
+  eventPhase?: 'natal' | 'reveillon';
   /** Rival fixo na cadeira 1 (pedido 32.5). */
   rival?: Rival;
   /** Nível do time adversário quando há chefão (um degrau acima do mundo). */
@@ -421,17 +424,17 @@ export class MatchController {
       // chefão: o primeiro adversário, com nome, avatar e moldura exclusivos
       if (cfg.boss && seat === 1) {
         const b = cfg.boss;
-        const look: BotLook = { avatar: b.avatar, frame: b.frame, nameFx: b.nameFx, kit: 'kit:classico', kitMap: null };
+        const look: BotLook = { kit: 'kit:classico', kitMap: null, ...(b.kit ?? (b.id ? BOSS_KITS[b.id] : undefined)), avatar: b.avatar, frame: b.frame, nameFx: b.nameFx };
         return { seat, name: b.name, gender: b.gender, avatar: b.avatar, human: false, team: teamOf(seat), look, boss: true };
       }
       if (cfg.rival && seat === 1 && !cfg.boss) {
         const r = cfg.rival;
         used.add(r.avatar);
-        const look: BotLook = { avatar: r.avatar, frame: r.frame, nameFx: r.nameFx, kit: 'kit:classico', kitMap: null };
+        const look: BotLook = { kit: 'kit:classico', kitMap: null, ...RIVAL_KITS[r.id], avatar: r.avatar, frame: r.frame, nameFx: r.nameFx };
         return { seat, name: r.name, gender: r.gender, avatar: r.avatar, human: false, team: teamOf(seat), look, rival: r.id };
       }
       // Mundo 5 (fases 81–100): bots com o visual "lendário" (a força é Mestre agressivo)
-      const look = botCosmetics(cfg.stake, this.rng, used, names[seat - 1].gender, cfg.lookTier ?? (cfg.bossLevel && teamOf(seat) === 1 ? cfg.bossLevel : cfg.level));
+      const look = botCosmetics(cfg.stake, this.rng, used, names[seat - 1].gender, cfg.lookTier ?? (cfg.bossLevel && teamOf(seat) === 1 ? cfg.bossLevel : cfg.level), cfg.eventPhase);
       used.add(look.avatar);
       return { seat, name: names[seat - 1].name, gender: names[seat - 1].gender, avatar: look.avatar, human: false, team: teamOf(seat), look };
     });
@@ -1469,9 +1472,10 @@ export class MatchController {
   // ------------------------------------------------------------- chat dos bots
 
   /** Pedido 208: o fantasma troca metade das falas por frases dos pacotes que o amigo tem (mesmo tipo de frase).
+   *  Pedido 211: vale também para chefões, rivais e bots com frases de evento.
    *  Escolha fixa pela mão e pela fala (sem usar o sorteio da partida, para o duelo continuar igual dos dois lados). */
   private ghostPhrase(seat: Seat, id: string): string {
-    const look = this.players[seat]?.ghost ? this.players[seat].look : undefined;
+    const look = this.players[seat]?.look;
     const packs = look?.phrases?.map((p) => p.replace('phrases:', ''));
     const base = PHRASE_BY_ID[id];
     if (!packs?.length || !base || base.bot) return id;

@@ -86,6 +86,7 @@ export interface JourneyLevel {
 }
 
 export interface BossDef {
+  id?: string;
   name: string;
   avatar: string;
   frame: string;
@@ -124,7 +125,7 @@ export interface World {
 
 export const LEVELS = data.levels as unknown as JourneyLevel[];
 export const WORLDS = data.worlds as unknown as World[];
-export const BOSSES: Record<string, BossDef> = {
+const BOSS_BASE: Record<string, BossDef> = {
   ...(data.bosses as unknown as Record<string, BossDef>),
   // chefão do evento de Natal (pedido 32.1)
   duende: { name: 'Duende Pimpão', title: 'o mais esperto da feira', avatar: 'natal-duende', frame: 'frame:natal', nameFx: 'name:natal', gender: 'm', taunt: 'Na feira de Natal o baralho é curtinho, igual eu!' },
@@ -136,6 +137,8 @@ export const BOSSES: Record<string, BossDef> = {
   champanhe: { name: 'Seu Champanhe', title: 'o rei da virada', avatar: 'jornada-banqueiro', frame: 'frame:fogos', nameFx: 'name:reveillon', gender: 'm', taunt: 'Pop! Faltam 10 pontos pra meia-noite e quem brinda sou eu!' },
   noel: { name: 'Noel do Zap', title: 'o Papai Noel do boteco', avatar: 'evento-noel', frame: 'frame:natal', nameFx: 'name:natal', gender: 'm', taunt: 'Ho ho ho! Este ano todo mundo ganhou Zap de presente!' },
 };
+/** Pedido 211: cada chefão leva o id (o controlador monta o kit completo dele). */
+export const BOSSES: Record<string, BossDef> = Object.fromEntries(Object.entries(BOSS_BASE).map(([id, b]) => [id, { ...b, id }]));
 export const MILESTONES = (data as unknown as { milestones: MilestoneDef[] }).milestones ?? [];
 /** Total planejado (as fases chegam aos poucos). */
 export const PLANNED_LEVELS = 100;
