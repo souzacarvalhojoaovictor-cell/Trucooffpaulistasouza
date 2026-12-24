@@ -123,11 +123,11 @@ describe('raridade mítica (pedido 55)', () => {
     expect(r.save.owned).toEqual(expect.arrayContaining(['suits:lenda', 'phrases:lenda', 'title:lenda-do-truco', 'title:perfeicao']));
   });
 
-  it('títulos comuns saem de conquistas simples; as 7 conquistas míticas estão na lista', () => {
+  it('títulos comuns saem de conquistas simples; as 8 conquistas míticas estão na lista', () => {
     const s = { ...defaultSave(), achievements: { primeira: '2026-01-01' } };
     expect(syncMythic(s).save.owned).toContain('title:estreante');
     const ids = ACHIEVEMENTS.filter((a) => a.mythic).map((a) => a.id);
     expect(ids).toEqual(MYTHICS.filter((m) => m.source === 'conquista').map((m) => m.id));
-    expect(ids).toHaveLength(7);
+    expect(ids).toHaveLength(8);
   });
 });

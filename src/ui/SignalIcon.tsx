@@ -121,12 +121,20 @@ export function signalFx(id?: string): string {
   return it?.kind === 'signal' && it.fx ? it.fx : 'sgs-classico';
 }
 
+const SIG_TIER: Record<string, number> = { comum: 0, incomum: 1, raro: 2, epico: 3, lendario: 4, mitico: 5, fundador: 6, dama: 6 };
+/** Pedido 197: degrau da escada de raridade (cada degrau tem tudo do anterior) → classes sge-0 … sge-N. */
+export function signalTierCls(id?: string): string {
+  const it = id ? itemById(id) : undefined;
+  const n = it?.kind === 'signal' ? SIG_TIER[it.rarity] ?? 0 : 0;
+  return Array.from({ length: n + 1 }, (_, i) => `sge-${i}`).join(' ');
+}
+
 /** Bolinhas de sinal num estilo (prévia da coleção/loja e folhas). */
 export function SignalBubbles({ id, types = ['zap', '3', 'copas'], size = 26 }: { id: string; types?: SignalType[]; size?: number }) {
   return (
     <span className="sig-bubbles" style={{ ['--sgz' as string]: `${size / 26}` } as React.CSSProperties}>
       {types.map((t) => (
-        <span key={t} className={`sig-h-item still ${signalFx(id)}`}>
+        <span key={t} className={`sig-h-item still ${signalFx(id)} ${signalTierCls(id)}`}>
           <SignalGlyph type={t} />
         </span>
       ))}

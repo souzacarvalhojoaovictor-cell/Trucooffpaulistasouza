@@ -267,6 +267,9 @@ export function migrate(raw: unknown): SaveData {
   const stats = { ...base.stats };
   for (const m of ['1x1', '2x2', '3x3'] as ModeKey[]) stats[m] = { ...emptyStats(), ...(r.stats?.[m] ?? {}) };
   // pedido 75: save sem o campo → o que já tinha conta como visto
+  // pedido 197: quem já tem o kit Fundador / Primeira Dama ganha o sinal exclusivo do kit (só acrescenta)
+  if (r.owned?.includes('kit:fundador') && !r.owned.includes('signal:fundador')) r.owned = [...r.owned, 'signal:fundador'];
+  if (r.owned?.includes('kit:dama') && !r.owned.includes('signal:dama')) r.owned = [...r.owned, 'signal:dama'];
   if (!Array.isArray(r.collectionSeen)) r.collectionSeen = [...(r.owned ?? [])];
   return reconcile({
     ...base,

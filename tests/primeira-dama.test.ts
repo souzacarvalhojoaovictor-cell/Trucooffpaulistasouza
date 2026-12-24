@@ -12,7 +12,7 @@ const leaks = (list: { id: string }[]) => list.filter((i) => ids.has(i.id));
 
 describe('Primeira Dama (pedido 70)', () => {
   it('kit completo, raridade própria e achável pelo id', () => {
-    expect(DAMA_ITEMS.length).toBe(13);
+    expect(DAMA_ITEMS.length).toBe(14);
     for (const it of DAMA_ITEMS) {
       expect(it.rarity).toBe('dama');
       expect(itemById(it.id)).toBe(it);
@@ -82,7 +82,7 @@ describe('Primeira Dama (pedido 70)', () => {
     expect(gift.note).toMatch(/^[A-Za-z0-9+/=]{40,}$/);
     expect(await openNote(gift.note!, 'CODIGO-ERRADO')).toBeUndefined();
     const s1 = applyGift(s0, r);
-    expect(ownedDama(s1.owned).length).toBe(13);
+    expect(ownedDama(s1.owned).length).toBe(14);
     // a mesma conta e qualquer outra conta: não vale mais
     expect((await checkGiftHash(s1, gift.hash, undefined, claim)).ok).toBe(false);
     const other = await checkGiftHash(defaultSave(), gift.hash, undefined, claim);

@@ -449,6 +449,7 @@ export const MYTHIC_NEW: ShopItem[] = [
   { id: 'table:galeria-lendas', kind: 'table', name: 'Galeria das Lendas', ...MYTH('mitico-colecionador'), fx: 'tb-galeria', exclusive: 'Conquista mítica Colecionador Supremo', css: 'radial-gradient(ellipse at 50% 0%,rgba(255,236,190,.10),transparent 55%),radial-gradient(ellipse at 30% 70%,rgba(60,52,44,.35),transparent 60%),radial-gradient(ellipse at 75% 30%,rgba(48,42,36,.4),transparent 55%),linear-gradient(160deg,#16130f,#0a0908 55%,#030303)', desc: 'Mármore negro com veios de ouro, moldura dourada com friso de naipes, brasão da Lenda apagado no centro e facho de luz de cima.' },
   { id: 'back:panteao-rivais', kind: 'back', name: 'Panteão dos Rivais', ...MYTH('mitico-rivais'), fx: 'bk-panteao', exclusive: 'Conquista mítica Senhor dos Rivais', desc: 'Os 10 rivais derrotados em medalhões girando em volta de uma coroa de louros.' },
   { id: 'board:lenda', kind: 'board', name: 'Placar da Lenda', rarity: 'mitico', price: 0, animated: true, fx: 'bd-lenda', collection: 'lenda', desc: 'Mármore negro e ouro, louros em volta e coroa acesa na vitória.' },
+  { id: 'signal:constelacao', kind: 'signal', name: 'Constelação', ...MYTH('mitico-dupla'), animated: true, fx: 'sgs-constelacao', exclusive: 'Conquista mítica Dupla Afinada', desc: 'Céu de veludo com estrelas em órbita e uma moldura que gira devagar.' },
   { id: 'shout:rei', kind: 'shout', name: 'Grito do Rei', ...MYTH('mitico-rei-doze'), sfx: 'king', exclusive: 'Conquista mítica Rei do Doze', desc: 'Trono de ouro, coroa carmim e o salão inteiro se curvando no doze.' },
   { id: 'avatar:mitico-disciplinado', kind: 'avatar', name: 'O Disciplinado', ...MYTH('mitico-disciplina'), avatar: 'mitico-disciplinado', exclusive: 'Conquista mítica Disciplina de Ferro', desc: 'Faixa carmim na testa, quimono negro e faixa dourada de quem nunca falta.' },
 ];
@@ -620,6 +621,7 @@ export const DAMA_ITEMS: ShopItem[] = [
   { id: 'board:dama', kind: 'board', name: 'Placar de Corações', ...DAMA, animated: true, fx: 'bd-dama', desc: 'Veludo vinho com pérolas, rosas e brasão de rubi; números em ouro rosé.' },
   { id: 'team:casal-20', kind: 'team', name: 'Casal 20', ...DAMA, icon: 'hearts' },
   { id: 'phrases:dama', kind: 'phrases', name: 'Coração na Mesa', ...DAMA, desc: '"Tá comigo, amor", "Fofinha não corre"…' },
+  { id: 'signal:dama', kind: 'signal', name: 'Sinal da Rosa', ...DAMA, animated: true, fx: 'sgs-dama', desc: 'Bolinha em rose gold com uma rosa no topo e pétalas que caem devagar.' },
 ];
 AVATAR_GENDER['primeira-dama'] = 'f';
 
@@ -640,6 +642,7 @@ export const FUNDADOR_ITEMS: ShopItem[] = [
   { id: 'board:fundador', kind: 'board', name: 'Placar da Ata', ...FUND, animated: true, fx: 'bd-fundador', desc: 'Pergaminho com moldura azul-meia-noite e números em dourado.' },
   { id: 'team:fundadores', kind: 'team', name: 'Fundadores', ...FUND, icon: 'wax-seal' },
   { id: 'phrases:fundador', kind: 'phrases', name: 'Ata do Clube', ...FUND, desc: '"Eu tava aqui na beta", "Assina a ata e desce"…' },
+  { id: 'signal:fundador', kind: 'signal', name: 'Lacre da Ata', ...FUND, animated: true, fx: 'sgs-fundador', desc: 'Lacre de cera vermelho com coroa e borda de ouro, como o selo do kit.' },
 ];
 /** Título exclusivo do souza (mesma raridade do Fundador). */
 export const DEV_TITLE: ShopItem = { id: 'title:desenvolvedor', kind: 'title', name: 'Desenvolvedor', ...FUND, exclusive: 'Exclusivo · quem fez o jogo', fx: 'tt-fundador tt-dev', animated: true };

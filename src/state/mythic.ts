@@ -144,6 +144,16 @@ export const MYTHICS: MythicDef[] = [
     unit: 'mãos de 12 vencidas',
     reward: 3000,
   },
+  {
+    id: 'mitico-dupla',
+    name: 'Dupla Afinada',
+    desc: 'Vença 200 partidas em dupla (2x2)',
+    source: 'conquista',
+    items: ['signal:constelacao'],
+    goal: (s) => [Math.min(200, s.stats?.['2x2']?.wins ?? 0), 200],
+    unit: 'vitórias em dupla',
+    reward: 3000,
+  },
 ];
 
 export const mythicById = (id: string) => MYTHICS.find((m) => m.id === id);
