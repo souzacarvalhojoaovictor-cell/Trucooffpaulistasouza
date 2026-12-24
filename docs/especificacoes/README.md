@@ -230,6 +230,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `223-rostos-unissex.md` | Padrão/Delicado/Suave unissex; maxilar marcado só masculino |
 | `224-feedback-v5-cabelos-itens.md` | Feedback v5: remove dreads/box/trança, rabo e brilhos, rosto masculino v2, ajustes de itens, 2º item do Fundador |
 | `225-feedback-v6-fundador-rabo-noel.md` | Feedback v6: Fundador com óculos dourados; rabo, cacheado, tigelinha, coroa e gorro de Noel v3 |
+| `226-feedback-v7-tigelinha-noel-rabo.md` | Feedback v7: tigelinha corte de cuia, gorro de Noel largo x original, rabo volta à versão anterior |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base

@@ -106,7 +106,7 @@ Frentes do Fundador, frases, títulos Fundador/Desenvolvedor, animação do kit 
 céu da moldura, doze do Fundador, entradas do Fundador e da Dama na partida.
 
 ## Ramos em aberto
-- pedido-214-avatares: aprovados rosto masculino v2, bocas, tapa-olho, vestido PD, cartola, palha, tabela de conversão e lista (225). Fundador = paletó + óculos dourados (opção B). Pedido 225 enviado: rabo, cacheado, tigelinha, coroa maior, gorro de Noel v3 — aguardando aprovação. Lista em docs/planos/itens-avatares-v7.md. Migração bloqueada até o backup diário. Nada no jogo/saves.
+- pedido-214-avatares: aprovados rosto masculino v2, bocas, cacheado, coroa, tapa-olho, vestido PD, cartola, palha, Fundador (paletó + óculos dourados), tabela de conversão e lista (51 itens, docs/planos/itens-avatares-v7.md). Pedido 226 enviado: tigelinha corte de cuia (+ plano B), gorro de Noel v3 largo x original, rabo de volta à versão anterior — aguardando escolha. Migração bloqueada até o backup diário. Nada no jogo/saves.
 - v1.58.24: kits completos dos chefões/rivais (`src/state/botKits.ts`) e itens de evento nos bots pela data (Natal ≤30/12, Ano Novo 31/12–06/01) — publicado (pedido 213).
 - Avatares (pedidos 210–212): só folhas de imagem (base Lorelei CC0 + pontos de encaixe + peças desenhadas); nenhum código no jogo nem saves até aprovar.
 - pedido 209: trava `.githooks/pre-push` (testes + build) e regra no CLAUDE.md; o deploy já roda testes + build antes de publicar.
