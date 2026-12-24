@@ -1481,3 +1481,29 @@
 .sig-h-item.sgs-brasa::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; z-index: -1; background: radial-gradient(circle, rgba(255, 140, 40, .65) 40%, rgba(255, 90, 20, 0) 70%); animation: sgs-ember 1.8s ease-in-out infinite; }
 @keyframes sgs-ember { 0%, 100% { transform: scale(.9); opacity: .55; } 50% { transform: scale(1.18); opacity: 1; } }
 .reduced-fx .sig-h-item::after { animation: none !important; }
+/* pedido 195: card de Sinais com o conteúdo centralizado (vertical e horizontal); o selo "Equipado" fica por cima, sem empurrar */
+.shelf-item:has(.sig-bubbles) { justify-content: center; align-items: center; gap: 4px; }
+.shelf-item:has(.sig-bubbles) .shelf-preview { height: 54px; }
+.shelf-item:has(.sig-bubbles) { position: relative; }
+.shelf-item:has(.sig-bubbles) > .gold-check, .shelf-item:has(.sig-bubbles) > .equipped-badge { position: absolute !important; top: 7px; left: 7px; margin: 0 !important; }
+/* menu "Sinal para o parceiro" no estilo equipado: bolinha grande, moldura e contador na cor do estilo */
+.signal-grid.sg-styled .sg-btn-bubble { display: grid; place-items: center; height: 56px; }
+.signal-grid.sg-styled .sg-btn-bubble .sig-h-item { margin: 0; }
+.signal-grid.sg-styled .signal-btn { border-color: var(--sgc, #d4af37); box-shadow: 0 0 0 1px var(--sgc2, transparent) inset; }
+.signal-grid.sg-styled .sig-sent { background: var(--sgc, #d4af37); color: var(--sgt, #2b1408); box-shadow: 0 0 0 1.5px var(--sgc2, #6a4a10), 0 0 8px var(--sgglow, transparent); z-index: 3; }
+.sgs-ficha-verde-g { --sgc: #2f9a5f; --sgc2: #0f4a2b; --sgt: #fff; }
+.sgs-giz-g { --sgc: #e9e6dc; --sgc2: #26332c; --sgt: #26332c; }
+.sgs-ficha-vermelha-g { --sgc: #d0202c; --sgc2: #6e0b12; --sgt: #fff; }
+.sgs-tampinha-g { --sgc: #f0b02a; --sgc2: #a8680a; --sgt: #3a2205; }
+.sgs-prata-g { --sgc: #c9d0d9; --sgc2: #5e6773; --sgt: #1e2530; }
+.sgs-neon-g { --sgc: #ff5edc; --sgc2: #8af4ff; --sgt: #1a0623; --sgglow: #ff5edc; }
+.sgs-ouro-g { --sgc: #f0c75a; --sgc2: #7a5208; --sgt: #2a1d06; --sgglow: rgba(255, 215, 106, .7); }
+.sgs-safira-g { --sgc: #5d8df5; --sgc2: #0c2266; --sgt: #fff; --sgglow: rgba(120, 170, 255, .7); }
+.sgs-holo-g { --sgc: #b48cff; --sgc2: #ffffff; --sgt: #1c1235; --sgglow: rgba(180, 140, 255, .8); }
+.sgs-holo-g .sig-sent { background: conic-gradient(#ff6b8b, #ffd76a, #b7f28a, #7ad8ff, #b48cff, #ff6b8b); }
+.sgs-brasa-g { --sgc: #ff7a1a; --sgc2: #5e0f05; --sgt: #fff; --sgglow: rgba(255, 120, 30, .8); }
+/* pedido 195: grade de Sinais com a última linha centralizada (sem sobrar espaço só de um lado) */
+.shelf.grid:has(.sig-bubbles) { display: flex; flex-wrap: wrap; justify-content: center; }
+.shelf.grid:has(.sig-bubbles) > .shelf-item { flex: 0 0 calc((100% - 2 * var(--sg-gap, 10px)) / 3); box-sizing: border-box; }
+.shelf-item:has(.sig-bubbles) .shelf-foot { display: block !important; min-height: 1.25em; }
+.shelf-item:has(.sig-bubbles) { padding-top: 22px; }

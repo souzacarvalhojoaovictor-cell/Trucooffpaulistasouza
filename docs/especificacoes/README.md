@@ -201,6 +201,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `192-leva-grande.md` | Leva grande: bugs, Natal→Ano Novo por data, trava de exclusivos nas regras, Sinais, avatares fase 3, versos/mesas, bots |
 | `193-ano-novo-capricho-telas-baixas.md` | Respostas da 192; Ano Novo no nível do Natal (varal dourado, taças + cartas 2027, botões dourados, contador, fogos); fileira de botões inteira em tela baixa |
 | `194-publicar-ano-novo-aviso-bau.md` | Publicar Ano Novo e telas baixas; aviso do baú no topo, perto do baú, sem cobrir botões |
+| `195-sinais-ajustes.md` | Sinais: ícone do cabeçalho, card centralizado, grade centralizada, menu de sinal no estilo equipado; parceiro vê o estilo |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 >>>>>>> origin/main
 
