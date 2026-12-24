@@ -1486,22 +1486,24 @@
 .shelf-item:has(.sig-bubbles) .shelf-preview { height: 54px; }
 .shelf-item:has(.sig-bubbles) { position: relative; }
 .shelf-item:has(.sig-bubbles) > .gold-check, .shelf-item:has(.sig-bubbles) > .equipped-badge { position: absolute !important; top: 7px; left: 7px; margin: 0 !important; }
-/* menu "Sinal para o parceiro" no estilo equipado: bolinha grande, moldura e contador na cor do estilo */
-.signal-grid.sg-styled .sg-btn-bubble { display: grid; place-items: center; height: 56px; }
-.signal-grid.sg-styled .sg-btn-bubble .sig-h-item { margin: 0; }
-.signal-grid.sg-styled .signal-btn { border-color: var(--sgc, #d4af37); box-shadow: 0 0 0 1px var(--sgc2, transparent) inset; }
-.signal-grid.sg-styled .sig-sent { background: var(--sgc, #d4af37); color: var(--sgt, #2b1408); box-shadow: 0 0 0 1.5px var(--sgc2, #6a4a10), 0 0 8px var(--sgglow, transparent); z-index: 3; }
-.sgs-ficha-verde-g { --sgc: #2f9a5f; --sgc2: #0f4a2b; --sgt: #fff; }
-.sgs-giz-g { --sgc: #e9e6dc; --sgc2: #26332c; --sgt: #26332c; }
-.sgs-ficha-vermelha-g { --sgc: #d0202c; --sgc2: #6e0b12; --sgt: #fff; }
-.sgs-tampinha-g { --sgc: #f0b02a; --sgc2: #a8680a; --sgt: #3a2205; }
-.sgs-prata-g { --sgc: #c9d0d9; --sgc2: #5e6773; --sgt: #1e2530; }
-.sgs-neon-g { --sgc: #ff5edc; --sgc2: #8af4ff; --sgt: #1a0623; --sgglow: #ff5edc; }
-.sgs-ouro-g { --sgc: #f0c75a; --sgc2: #7a5208; --sgt: #2a1d06; --sgglow: rgba(255, 215, 106, .7); }
-.sgs-safira-g { --sgc: #5d8df5; --sgc2: #0c2266; --sgt: #fff; --sgglow: rgba(120, 170, 255, .7); }
-.sgs-holo-g { --sgc: #b48cff; --sgc2: #ffffff; --sgt: #1c1235; --sgglow: rgba(180, 140, 255, .8); }
-.sgs-holo-g .sig-sent { background: conic-gradient(#ff6b8b, #ffd76a, #b7f28a, #7ad8ff, #b48cff, #ff6b8b); }
-.sgs-brasa-g { --sgc: #ff7a1a; --sgc2: #5e0f05; --sgt: #fff; --sgglow: rgba(255, 120, 30, .8); }
+/* pedido 196: o menu "Sinal para o parceiro" segue o estilo equipado — fundo/borda dos botões, moldura do painel,
+   realce do Zap e o contador ×1 (os ícones continuam as cartinhas). Clássica = menu de sempre. */
+.modal.sg-styled { border: 2px solid var(--sgc) !important; box-shadow: 0 0 0 1px var(--sgc2), 0 0 22px var(--sgglow, transparent), 0 12px 30px rgba(0, 0, 0, .55) !important; }
+.modal.sg-styled h2, .modal.sg-styled h3 { color: var(--sgh, inherit); }
+.modal.sg-styled .signal-btn { background: var(--sgbg) !important; border: 1.5px solid var(--sgc) !important; box-shadow: inset 0 0 0 1px var(--sgc2), 0 0 8px var(--sgglow2, transparent); }
+.modal.sg-styled .signal-btn.zap { box-shadow: 0 0 0 1.5px var(--sgc), 0 0 16px var(--sgglow, rgba(243, 217, 139, .45)) !important; background: var(--sgbg-hi, var(--sgbg)) !important; }
+.modal.sg-styled .sig-sent { background: var(--sgc); color: var(--sgt, #2b1408); box-shadow: 0 0 0 1.5px var(--sgc2), 0 0 8px var(--sgglow, transparent); z-index: 3; }
+.sgs-ficha-verde-g { --sgbg: linear-gradient(180deg, #1d5a3b, #0e3322); --sgbg-hi: linear-gradient(180deg, #2a7a50, #12402b); --sgc: #2f9a5f; --sgc2: #0f4a2b; --sgt: #fff; }
+.sgs-giz-g { --sgbg: linear-gradient(180deg, #2d3a33, #1c2621); --sgbg-hi: linear-gradient(180deg, #3a4a41, #232f29); --sgglow2: rgba(255,255,255,.12); --sgc: #e9e6dc; --sgc2: #26332c; --sgt: #26332c; }
+.sgs-ficha-vermelha-g { --sgbg: linear-gradient(180deg, #5a1015, #2c080b); --sgbg-hi: linear-gradient(180deg, #7a1820, #3a0a0f); --sgc: #d0202c; --sgc2: #6e0b12; --sgt: #fff; }
+.sgs-tampinha-g { --sgbg: linear-gradient(180deg, #4a3210, #241806); --sgbg-hi: linear-gradient(180deg, #6a4814, #2e1f08); --sgc: #f0b02a; --sgc2: #a8680a; --sgt: #3a2205; }
+.sgs-prata-g { --sgbg: linear-gradient(180deg, #3a414b, #1d2229); --sgbg-hi: linear-gradient(180deg, #59626e, #2a3038); --sgc: #c9d0d9; --sgc2: #5e6773; --sgt: #1e2530; }
+.sgs-neon-g { --sgbg: linear-gradient(180deg, #24103a, #12081f); --sgbg-hi: linear-gradient(180deg, #3a1660, #1a0a2c); --sgglow2: rgba(255,94,220,.45); --sgh: #ff9cec; --sgc: #ff5edc; --sgc2: #8af4ff; --sgt: #1a0623; --sgglow: #ff5edc; }
+.sgs-ouro-g { --sgbg: linear-gradient(180deg, #4a3812, #221806); --sgbg-hi: linear-gradient(180deg, #7a5a18, #3a2a0a); --sgglow2: rgba(255,215,106,.3); --sgh: #f6d77a; --sgc: #f0c75a; --sgc2: #7a5208; --sgt: #2a1d06; --sgglow: rgba(255, 215, 106, .7); }
+.sgs-safira-g { --sgbg: linear-gradient(180deg, #14286a, #0a1438); --sgbg-hi: linear-gradient(180deg, #1e3c9a, #0f1d52); --sgglow2: rgba(120,170,255,.35); --sgh: #a9cbff; --sgc: #5d8df5; --sgc2: #0c2266; --sgt: #fff; --sgglow: rgba(120, 170, 255, .7); }
+.sgs-holo-g { --sgbg: linear-gradient(135deg, #2a1f4a, #1a2a4a 50%, #3a1f3a); --sgbg-hi: linear-gradient(135deg, #4a2f7a, #24467a 50%, #6a2f5a); --sgglow2: rgba(180,140,255,.4); --sgh: #d9c8ff; --sgc: #b48cff; --sgc2: #ffffff; --sgt: #1c1235; --sgglow: rgba(180, 140, 255, .8); }
+.modal.sgs-holo-g .sig-sent { background: conic-gradient(#ff6b8b, #ffd76a, #b7f28a, #7ad8ff, #b48cff, #ff6b8b); }
+.sgs-brasa-g { --sgbg: linear-gradient(180deg, #4a1606, #220903); --sgbg-hi: linear-gradient(180deg, #7a2a0a, #3a0f04); --sgglow2: rgba(255,120,30,.45); --sgh: #ffb36b; --sgc: #ff7a1a; --sgc2: #5e0f05; --sgt: #fff; --sgglow: rgba(255, 120, 30, .8); }
 /* pedido 195: grade de Sinais com a última linha centralizada (sem sobrar espaço só de um lado) */
 .shelf.grid:has(.sig-bubbles) { display: flex; flex-wrap: wrap; justify-content: center; }
 .shelf.grid:has(.sig-bubbles) > .shelf-item { flex: 0 0 calc((100% - 2 * var(--sg-gap, 10px)) / 3); box-sizing: border-box; }

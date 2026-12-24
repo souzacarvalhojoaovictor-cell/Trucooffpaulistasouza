@@ -1348,13 +1348,13 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
 
       {/* painéis */}
       {panel === 'signal' && (
-        <Modal onClose={() => setPanel(null)} className="sheet">
+        <Modal onClose={() => setPanel(null)} className={`sheet ${signalFx(save.equipped.signal) !== 'sgs-classico' ? `sg-styled ${signalFx(save.equipped.signal)}-g` : ''}`}>
           <h3>Sinal para o parceiro</h3>
           <p className="small muted sig-left">
             Repita o sinal para dizer quantas tem (2× A = dois Ases). Restam <b>{sigMax - mySignals.length}</b> de {sigMax} nesta mão.
           </p>
           {teach && <p className="small muted">Só o seu time vê. Os adversários não sabem nem que você sinalizou.</p>}
-          <div className={`signal-grid ${signalFx(save.equipped.signal) !== 'sgs-classico' ? `sg-styled ${signalFx(save.equipped.signal)}-g` : ''}`}>
+          <div className="signal-grid">
             {SIGNALS.map((s) => (
               <button
                 key={s}
@@ -1366,16 +1366,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                   if (mySignals.length + 1 >= sigMax) setPanel(null);
                 }}
               >
-                {/* pedido 195: com estilo equipado, os botões mostram a bolinha nesse estilo */}
-                {signalFx(save.equipped.signal) !== 'sgs-classico' ? (
-                  <span className="sig-bubbles sg-btn-bubble" style={{ ['--sgz' as string]: '1.75' } as CSSProperties}>
-                    <span className={`sig-h-item still ${signalFx(save.equipped.signal)}`}>
-                      <SignalGlyph type={s} />
-                    </span>
-                  </span>
-                ) : (
-                  <SignalIcon type={s} size={52} />
-                )}
+                <SignalIcon type={s} size={52} />
                 {mySignals.filter((x) => x === s).length > 0 && <b className="sig-sent">×{mySignals.filter((x) => x === s).length}</b>}
                 <small>{s === 'nada' ? (mySignals.some((x) => x !== 'nada') ? 'Carta fraca' : 'Nada forte / fraca') : SIGNAL_LABEL[s].replace(/^[♦♠♥♣] /, '').replace('Tenho o Zap', 'Zap')}</small>
               </button>
