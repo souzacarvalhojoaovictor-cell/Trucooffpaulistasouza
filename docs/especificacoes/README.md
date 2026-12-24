@@ -214,6 +214,9 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `207-pacote-cache-offline.md` | Baralho clássico num pedaço separado (2,12 → 1,68 MB), todos os pedaços no cache do PWA; proposta nova da Primeira Dama cancelada |
 | `208-fantasma-todos-os-itens.md` | Fantasma leva grito, frases, sinal, verso, frente, naipes, manilha, avatar, moldura, nome, título, placar e mesa |
 | `209-nunca-enviar-com-falha.md` | Regra fixa: build + testes verdes antes de cada envio; trava pre-push e deploy só com testes/build ok |
+| `210-avatar-primeira-dama-redesenho.md` | Avatar da Primeira Dama redesenhado; folha antes de mudar o jogo |
+| `211-avatares-nova-direcao-chefoes.md` | Fase 3 reprovada; nova direção no estilo antigo; kits de chefões/rivais e eventos nos bots |
+| `212-avatares-feedback-encaixe.md` | Encaixe de acessórios por pontos fixos, teste com todos os cabelos/rostos, PD refeita, piercing na asa do nariz |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
