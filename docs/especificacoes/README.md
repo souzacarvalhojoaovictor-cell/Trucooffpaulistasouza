@@ -243,6 +243,8 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `241-ajustes-v162.md` | Hub Conjuntos mostra o mais perto de completar, cards de conjunto num padrão só com Tenho/Não tem, tiara assentada no volume, 3 opções novas do Fundador (só rascunho) |
 | `243-fundador-pd-folha-final.md` | Folha final do Fundador e da PD; redesenho em vetor (descartado no 244) |
 | `244-fundador-pd-imagem-da-folha.md` | Fundador e PD com a imagem da folha, cabelo em camada própria, óculos tartaruga, nome Fundador (v1.63.0) |
+| `245-cards-exclusivos-personagens.md` | Cards dos personagens Fundador/PD no fundo exclusivo (aba, prévia, Conjuntos); nome da prévia em 2 linhas (v1.63.1) |
+| `246-itens-fundador-opcoes.md` | Paletó e óculos do Fundador refeitos + item de cabeça novo (opções, aguardando aprovação) |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base

@@ -12,9 +12,9 @@ import { Header } from '../App';
 import { AvatarEditor } from './AvatarEditor';
 import { av2Enabled } from '../../avatar/v2/flag';
 import { Avatar, Coins, Modal, RarityTag, TitleBadge } from '../common';
-import { encodeLook, equipItem, myAvatarId } from '../../avatar/v2/save';
+import { encodeLook, equipItem, myAvatarId, setLook } from '../../avatar/v2/save';
 import { conjuntoEmUso, conjuntoMaisPerto, conjuntos, type Conjunto } from '../../state/conjuntos';
-import { v2ItemById } from '../../avatar/v2/catalog';
+import { charById, charRarity, v2ItemById } from '../../avatar/v2/catalog';
 import { ItemThumb } from './ItemPreview';
 import { FitText } from '../FitText';
 import { KitBuilder, PreviewTable } from './ItemPreview';
@@ -893,6 +893,25 @@ function ConjuntosTab({ save, update, flash, onOpen, bonusId }: { save: SaveData
                   />
                 );
               })}
+              {(() => {
+                // pedido 245: o personagem exclusivo abre o conjunto dele, no card exclusivo (não conta nas peças)
+                const r = charRarity(c.id);
+                if (!r || !save.av2 || !save.av2.chars.includes(c.id)) return null;
+                const worn = save.av2.eq.char === c.id;
+                return (
+                  <button
+                    key={'char-' + c.id}
+                    className={`shelf-item r-${r} ${worn ? 'is-equipped' : ''}`}
+                    onClick={() => !worn && (update((s) => setLook(s, { ...s.av2!.eq, char: c.id })), flash(`Equipado: ${charById(c.id)?.name}`))}
+                  >
+                    {worn && (<span className="gold-check equipped" aria-label="Equipado"><CheckCircle size={18} weight="fill" /> Equipado</span>)}
+                    <span className="shelf-preview"><Avatar id={encodeLook({ char: c.id })} size={60} /></span>
+                    <span className="shelf-name"><FitText min={10}>{charById(c.id)?.name ?? ''}</FitText></span>
+                    <RarityTag rarity={r} />
+                    <span className="shelf-foot"><OwnTag own /></span>
+                  </button>
+                );
+              })()}
               {c.av2Items.map((i) => {
                 const d = v2ItemById(i);
                 if (!d || !save.av2) return null;

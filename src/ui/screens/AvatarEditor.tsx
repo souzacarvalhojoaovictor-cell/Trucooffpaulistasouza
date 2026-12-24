@@ -11,7 +11,7 @@ import { Avatar, Modal, RarityTag } from '../common';
 import { RARITY_RANK, type Rarity } from '../../state/catalog';
 import { DEFAULT_FILTER, type InvFilter, type SortKey } from '../../state/invFilter';
 import type { SaveData } from '../../state/store';
-import { CHARS, EXCLUSIVE_CHARS, EXCLUSIVE_ITEMS, ITEMS, charById, v2ItemById } from '../../avatar/v2/catalog';
+import { CHARS, EXCLUSIVE_CHARS, EXCLUSIVE_ITEMS, ITEMS, charById, charRarity, v2ItemById } from '../../avatar/v2/catalog';
 import { encodeLook, equipItem, setLook } from '../../avatar/v2/save';
 import type { Look, Slot } from '../../avatar/v2/compose';
 import { FilterSheet } from './Inventory';
@@ -71,7 +71,7 @@ export function AvatarEditor({ save, update, flash }: { save: SaveData; update: 
 
   const entries: Entry[] =
     tab === 'char'
-      ? CHARS.filter((c) => !EXCLUSIVE_CHARS.has(c.id) || hasChar(c.id)).map((c) => ({ id: c.id, name: c.name, rarity: null, own: hasChar(c.id) }))
+      ? CHARS.filter((c) => !EXCLUSIVE_CHARS.has(c.id) || hasChar(c.id)).map((c) => ({ id: c.id, name: c.name, rarity: charRarity(c.id), own: hasChar(c.id) }))
       : ITEMS.filter((i) => i.slot === tab && (!EXCLUSIVE_ITEMS.has(i.id) || hasItem(i.id))).map((i) => ({ id: i.id, name: i.name, rarity: i.rarity, own: hasItem(i.id) }));
   const rk = (e: Entry) => (e.rarity ? RARITY_RANK[e.rarity] : 0);
   const cmp = (a: Entry, b: Entry) =>
@@ -100,6 +100,8 @@ export function AvatarEditor({ save, update, flash }: { save: SaveData; update: 
 
   const lookFor = (e: Entry): Look => (tab === 'char' ? { char: e.id } : { ...eq, [tab]: e.id });
   const isWorn = (e: Entry) => (tab === 'char' ? eq.char === e.id : eq[tab] === e.id);
+  /** personagem exclusivo em destaque na prévia (selecionado na aba Personagens, ou o equipado sem seleção) */
+  const prevRar = sel ? (sel.tab === 'char' ? charRarity(sel.id) : null) : charRarity(eq.char);
   const card = (e: Entry) => {
     const s = tab !== 'char' ? SET_OF.get(e.id) : undefined;
     const picked = sel?.tab === tab && sel.id === e.id;
@@ -139,11 +141,12 @@ export function AvatarEditor({ save, update, flash }: { save: SaveData; update: 
   return (
     <div className="av2-editor">
       <div className="av2-mini-wrap" aria-hidden={!mini}>
-        <div className={`av2-mini ${mini ? 'on' : ''}`}>
+        <div className={`av2-mini ${mini ? 'on' : ''} ${prevRar ? `ex-${prevRar}` : ''}`}>
           <Avatar id={encodeLook(preview)} size={96} frame={frame} />
           <div className="av2-mini-txt">
             <b>{sel ? (sel.id === null ? 'Sem item' : selEntry?.name) : charById(eq.char)?.name}</b>
             {sel && sel.tab !== 'char' && sel.id && v2ItemById(sel.id) && <RarityTag rarity={v2ItemById(sel.id)!.rarity} />}
+            {prevRar && <RarityTag rarity={prevRar} />}
           </div>
           {sel && (selOwn ? (
             <button className="btn primary small" disabled={selWorn} onClick={equip}>
@@ -163,6 +166,7 @@ export function AvatarEditor({ save, update, flash }: { save: SaveData; update: 
             <>
               <b>{sel.id === null ? 'Sem item' : selEntry?.name}</b>
               {sel.tab !== 'char' && sel.id && v2ItemById(sel.id) && <RarityTag rarity={v2ItemById(sel.id)!.rarity} />}
+              {prevRar && <RarityTag rarity={prevRar} />}
               {selSet && visibleSet(selSet) && (
                 <button className="btn link av2-set-link" onClick={() => setSetOpen(selSet)}>
                   Conjunto {selSet.name} {setHave(selSet)}/{selSet.items.length} · ver conjunto
@@ -170,7 +174,10 @@ export function AvatarEditor({ save, update, flash }: { save: SaveData; update: 
               )}
             </>
           ) : (
-            <b>{charById(eq.char)?.name}</b>
+            <>
+              <b>{charById(eq.char)?.name}</b>
+              {prevRar && <RarityTag rarity={prevRar} />}
+            </>
           )}
         </div>
         {sel && (selOwn ? (
@@ -256,6 +263,15 @@ export function AvatarEditor({ save, update, flash }: { save: SaveData; update: 
             <Avatar id={encodeLook({ char: hasChar(setOpen.char) ? setOpen.char : eq.char, ...Object.fromEntries(setOpen.items.map((i) => [v2ItemById(i)!.slot, i])) })} size={120} />
           </div>
           <div className="shelf grid">
+            {charRarity(setOpen.char) && hasChar(setOpen.char) && (
+              <div className={`shelf-item av2-item r-${charRarity(setOpen.char)}`}>
+                <span className="shelf-preview">
+                  <Avatar id={encodeLook({ char: setOpen.char })} size={52} />
+                </span>
+                <span className="shelf-name">{charById(setOpen.char)?.name}</span>
+                <RarityTag rarity={charRarity(setOpen.char)!} />
+              </div>
+            )}
             {setOpen.items.map((id) => {
               const it = v2ItemById(id)!;
               const own = hasItem(id);

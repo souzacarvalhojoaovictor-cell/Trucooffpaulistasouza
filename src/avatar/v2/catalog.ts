@@ -24,6 +24,8 @@ export const FUND_ITEMS = ['paletoFund', 'oculosFund'];
 export const DAMA_ITEMS = ['tiara', 'blushPD', 'vestido'];
 export const EXCLUSIVE_ITEMS = new Set([...FUND_ITEMS, ...DAMA_ITEMS]);
 export const EXCLUSIVE_CHARS = new Set(['fundador', 'primeira-dama']);
+/** Pedido 245: personagens não têm raridade, exceto os exclusivos (card no padrão Fundador / Primeira Dama). */
+export const charRarity = (id: string | null | undefined): Rarity | null => (id === 'fundador' ? 'fundador' : id === 'primeira-dama' ? 'dama' : null);
 /** Itens de evento: bots só usam na data (Natal até 30/12). */
 export const NATAL_ITEMS = new Set(['gorroNoel', 'blushNoel', 'cachecol']);
 
