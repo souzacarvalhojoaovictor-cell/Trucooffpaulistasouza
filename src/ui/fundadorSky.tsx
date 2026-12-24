@@ -276,7 +276,7 @@ function madeiraSvg(w: number, h: number, r: number, pw: number, ph: number) {
 <circle cx="2.2" cy="-1.6" r="1.6" fill="#b9c0d8" opacity="0.6"/><circle cx="-2.4" cy="2.2" r="1.1" fill="#b9c0d8" opacity="0.5"/><circle cx="-1" cy="-3.4" r="0.8" fill="#b9c0d8" opacity="0.5"/>
 <path d="M-5.5 -5.5 A8 8 0 0 1 3 -7.6" fill="none" stroke="#fff" stroke-width="1" opacity="0.8"/>
 ${[30, 60].map((a) => `<g transform="rotate(${a}) translate(0 -15.5)">${star4(2.6, '#f0d98c')}</g>`).join('')}
-${['', 'matrix(0 1 1 0 0 0)'].map((m) => `<g transform="${m}" fill="none" stroke-linecap="round"><path d="${FIL}" stroke="#1a0c04" stroke-width="2.4" transform="translate(0.6 0.9)"/><path d="${FIL}" stroke="url(#g)" stroke-width="1.5"/><path d="${FIL}" stroke="#fff3c8" stroke-width="0.45" opacity="0.7" transform="translate(-0.3 -0.35)"/><circle cx="44" cy="-6.6" r="1.5" fill="url(#g)" stroke="#1a0c04" stroke-width="0.4"/></g>`).join('')}</g>`,
+${['', 'matrix(0 1 1 0 0 0)'].map((m) => `<g transform="${m}" fill="none" stroke-linecap="round"><path d="${FIL}" stroke="#1a0c04" stroke-width="3.4" transform="translate(0.7 1.1)"/><path d="${FIL}" stroke="url(#g)" stroke-width="2.2"/><path d="${FIL}" stroke="#fff3c8" stroke-width="0.6" opacity="0.7" transform="translate(-0.3 -0.35)"/><circle cx="44" cy="-6.6" r="1.5" fill="url(#g)" stroke="#1a0c04" stroke-width="0.4"/></g>`).join('')}</g>`,
     )
     .join('');
   const grainM = '<feColorMatrix values="0.34 0 0 0 0.02  0.15 0 0 0 0.008  0.08 0 0 0 0.004  0 0 0 0 1"/>';

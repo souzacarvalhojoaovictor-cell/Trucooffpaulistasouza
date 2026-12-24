@@ -1873,7 +1873,7 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
     repeating-linear-gradient(-45deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 13px),
     radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(3, 6, 18, .55) 100%); }
 .fundador-table.sky .f202-lamp { position: absolute; left: 20%; right: 20%; top: 0; height: 60%; pointer-events: none; z-index: 1;
-  background: radial-gradient(ellipse 50% 60% at 50% 0%, rgba(255, 226, 160, .22), rgba(255, 210, 130, .07) 55%, transparent 75%); animation: f202-lamp 6s ease-in-out infinite; }
+  background: radial-gradient(ellipse 50% 60% at 50% 0%, rgba(255, 226, 160, .4), rgba(255, 210, 130, .14) 55%, transparent 75%); animation: f202-lamp 6s ease-in-out infinite; }
 @keyframes f202-lamp { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
 .fundador-table.sky .f202-dust { position: absolute; inset: 18px; pointer-events: none; z-index: 1; overflow: hidden; border-radius: 6px; }
 .fundador-table.sky .f202-dust i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff0bd; box-shadow: 0 0 5px rgba(240, 217, 140, .9); opacity: 0; animation: f202-dust 11s linear infinite; }
@@ -1884,3 +1884,16 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 .fdb-glint { opacity: 0; transform-box: view-box; animation: fdb-glint 6.5s ease-in-out infinite; }
 @keyframes fdb-glint { 0%, 82%, 100% { opacity: 0; transform: scale(.2) rotate(0deg); } 88% { opacity: 1; transform: scale(1) rotate(45deg); } 94% { opacity: 0; transform: scale(.4) rotate(90deg); } }
 .fx-light .fdb-glint, .reduced-fx .fdb-glint { display: none; }
+
+/* pedido 204: tinteiro com pena, castiçal com chama e fita com lacre na borda */
+.fundador-table.sky :is(.f204-ink, .f204-candle, .f204-ribbon) { position: absolute; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5)); }
+.fundador-table.sky .f204-ink { right: 24px; bottom: 22px; width: 20%; max-width: 120px; z-index: 1; }
+.fundador-table.sky .f204-candle { left: 24px; top: 24px; width: 11%; max-width: 68px; z-index: 1; }
+.fundador-table.sky .f204-ribbon { left: 50%; top: -2px; width: 15%; max-width: 92px; transform: translateX(-50%); z-index: 3; }
+.f204-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: f204-flame 1.6s ease-in-out infinite alternate; }
+@keyframes f204-flame { 0% { transform: scale(1, .92) rotate(-2deg); opacity: .9; } 50% { transform: scale(.96, 1.06) rotate(2deg); opacity: 1; } 100% { transform: scale(1.03, .97) rotate(-1deg); opacity: .85; } }
+.f204-quill { transform-box: view-box; transform-origin: 22px 18px; animation: f204-quill 5s ease-in-out infinite; }
+@keyframes f204-quill { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-3deg); } }
+.f204-wax-gl { animation: tw201 3.4s ease-in-out infinite; }
+.reduced-fx .fundador-table.sky :is(.f204-flame, .f204-quill, .f204-wax-gl) { animation: none; }
+.table-thumb .fundador-table.sky :is(.f204-ink, .f204-candle) { display: none; }
