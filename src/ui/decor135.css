@@ -211,3 +211,14 @@
 @media (min-height: 621px) {
   .screen.menu.decor-ny .logo-wrap h1.gold-engrave { position: relative; top: 9px; margin-bottom: 9px; }
 }
+
+/* pedido 194: aviso do baú no topo, logo abaixo do baú, com setinha apontando para ele */
+.chest-tip { position: fixed; z-index: 60; left: max(10px, min(calc(var(--ax) - 120px), calc(100vw - 250px))); width: 240px; box-sizing: border-box;
+  padding: 8px 12px; border-radius: 12px; text-align: center; font: 600 13px Barlow, sans-serif; color: #fff3c4;
+  background: rgba(14, 22, 18, .95); border: 1px solid rgba(243, 217, 139, .7); box-shadow: 0 8px 20px rgba(0, 0, 0, .45);
+  pointer-events: none; animation: chest-tip-in .25s ease-out both; }
+.chest-tip::before { content: ''; position: absolute; top: -7px; left: calc(var(--ax) - max(10px, min(calc(var(--ax) - 120px), calc(100vw - 250px))) - 7px);
+  width: 12px; height: 12px; transform: rotate(45deg); background: rgba(14, 22, 18, .95); border-left: 1px solid rgba(243, 217, 139, .7); border-top: 1px solid rgba(243, 217, 139, .7); }
+@keyframes chest-tip-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+/* pedido 194: na home os avisos ficam no topo (abaixo da barra), nunca sobre os botões */
+.app-toast.at-top { top: calc(var(--safe-t, 0px) + 200px); bottom: auto; }

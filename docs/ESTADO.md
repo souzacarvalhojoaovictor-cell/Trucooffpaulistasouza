@@ -106,6 +106,7 @@ Frentes do Fundador, frases, títulos Fundador/Desenvolvedor, animação do kit 
 céu da moldura, doze do Fundador, entradas do Fundador e da Dama na partida.
 
 ## Ramos em aberto
+- pedido 194: Ano Novo + telas baixas + aviso do baú no topo publicados em v1.58.13. Fila: Sinais (folha), versos/mesas (folha), avatares (pedido-81), kits dos chefões/rivais e itens de evento nos bots.
 - pedido 193: Ano Novo caprichado + telas baixas no ramo pedido-192-anonovo (aguardando print; publicar antes de 26/12 00:00 BRT). Depois: Sinais, versos/mesas, avatares (pedido-81), kits dos chefões e itens de evento nos bots.
 - pedido 192 (leva grande): 192.1 bugs publicados em v1.58.12; 192.2 Ano Novo no ramo pedido-192-anonovo aguardando aprovação do print (publicar ANTES de 26/12); itens 3–7 em andamento.
 - pedidos 190/191 publicados em v1.58.11: ct-head sticky top -8px (compensa padding da .screen) + box-shadow sólido quando .stuck; applyCardFilter/CARD_SORTS em invFilter.ts (filtro salvo em sessionStorage 'truco:inv-cartas-filtro').

@@ -156,6 +156,8 @@ export function App() {
   const teamNames: [string, string] = [teamName(save.equipped.teamUs, 'NÓS'), teamName(save.equipped.teamThem, 'ELES')];
   const [screen, setScreen] = useState<Screen>(() => (save.profile ? { id: 'menu' } : { id: 'onboarding' }));
   const [toast, setToast] = useState<string | null>(null);
+  // pedido 194: aviso do baú no topo, perto do baú (não cobre os botões)
+  const [chestTip, setChestTip] = useState<{ top: number; x: number } | null>(null);
 
   const update = useCallback((fn: (s: SaveData) => SaveData) => {
     setSave((prev) => {
@@ -253,8 +255,10 @@ export function App() {
     const n = save.chests.length;
     if (n > chestCount.current && screen.id !== 'chests') {
       window.setTimeout(() => {
-        setToast('Baú guardado. Toque no baú lá em cima para abrir.');
-        window.setTimeout(() => setToast(null), 3200);
+        const el = document.querySelector('.mt-chests') as HTMLElement | null;
+        const r = el?.getBoundingClientRect();
+        setChestTip(r && r.width ? { top: r.bottom + 10, x: r.left + r.width / 2 } : { top: 86, x: window.innerWidth / 2 });
+        window.setTimeout(() => setChestTip(null), 3600);
       }, 900);
     }
     chestCount.current = n;
@@ -1253,7 +1257,12 @@ export function App() {
         />
       )}
       <RecoveryWatcher flash={flash} />
-      {toast && <div className="app-toast">{toast}</div>}
+      {toast && <div className={`app-toast ${screen.id === 'menu' ? 'at-top' : ''}`}>{toast}</div>}
+      {chestTip && (
+        <div className="chest-tip" role="status" style={{ top: chestTip.top, ['--ax' as string]: `${chestTip.x}px` } as React.CSSProperties}>
+          Baú guardado. Toque no baú para abrir.
+        </div>
+      )}
     </div>
   );
 }
