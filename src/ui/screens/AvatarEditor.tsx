@@ -118,7 +118,7 @@ export function AvatarEditor({ save, update, flash }: { save: SaveData; update: 
     return (
       <button
         key={e.id}
-        className={`shelf-item av2-item ${e.rarity ? `r-${e.rarity}` : 'r-none'} ${e.own ? '' : 'locked'} ${isWorn(e) ? 'is-equipped' : ''} ${picked ? 'picked' : ''}`}
+        className={`shelf-item av2-item ${e.rarity ? `r-${e.rarity}` : 'r-none'} ${e.own ? '' : 'locked'} ${isWorn(e) ? 'is-equipped' : ''} ${picked ? 'picked' : ''} ${s && visibleSet(s) ? 'has-set' : ''}`}
         onClick={() => setSel({ tab, id: e.id })}
       >
         {isWorn(e) && (
@@ -130,12 +130,13 @@ export function AvatarEditor({ save, update, flash }: { save: SaveData; update: 
           <span
             className="av2-set-tag"
             role="button"
+            aria-label={`Conjunto ${s.name}`}
             onClick={(ev) => {
               ev.stopPropagation();
               setSetOpen(s);
             }}
           >
-            Conjunto {s.name} {setHave(s)}/{s.items.length}
+            {s.name === 'Primeira Dama' ? 'PD' : s.name} {setHave(s)}/{s.items.length}
           </span>
         )}
         <span className="shelf-preview">
