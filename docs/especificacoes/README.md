@@ -209,6 +209,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `200-sinais-publicar-presente.md` | Publica a escada dos Sinais; símbolos com folga na bolinha; código de presente com todos os sinais (sem exclusivos) |
 | `201-versos-mesas-sem-graca.md` | Versos Rio de Lava, Aurora, Cofre de Ouro, Galáxia e mesas Porão Secreto, Cassino Real, Salão Real, Clareira da Lua, Natal refeitos |
 | `202-fundador-acabamento.md` | Publica versos/mesas; acabamento do verso Ata de Fundação e da mesa Noite da Fundação; proposta Primeira Dama em ramo |
+| `203-sinais-exclusivos-acima-mitico.md` | Lacre da Ata e Sinal da Rosa animados acima do mítico (bolinha, coleção, menu); regra: itens dos kits exclusivos sempre acima do mítico |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 >>>>>>> origin/main
 

@@ -129,6 +129,35 @@ export function signalTierCls(id?: string): string {
   return Array.from({ length: n + 1 }, (_, i) => `sge-${i}`).join(' ');
 }
 
+/** Pedido 203: peças extras das bolinhas exclusivas (acima do mítico): brilho na cera/borda, partículas, pétalas. */
+export function SigExtras({ id }: { id?: string }) {
+  const fx = signalFx(id);
+  if (fx === 'sgs-fundador')
+    return (
+      <>
+        <i className="sgx-clip" aria-hidden>
+          <i className="sgx-sheen" />
+        </i>
+        <i className="sgx-glint" aria-hidden />
+        {[0, 1, 2].map((k) => (
+          <i key={k} className="sgx-p" style={{ ['--k' as string]: k } as React.CSSProperties} aria-hidden />
+        ))}
+      </>
+    );
+  if (fx === 'sgs-dama')
+    return (
+      <>
+        <i className="sgx-clip" aria-hidden>
+          <i className="sgx-ring" />
+        </i>
+        {[0, 1, 2].map((k) => (
+          <i key={k} className="sgx-petal" style={{ ['--k' as string]: k } as React.CSSProperties} aria-hidden />
+        ))}
+      </>
+    );
+  return null;
+}
+
 /** Pedido 197: enfeites do menu "Sinal para o parceiro" a partir do lendário (só transform/opacity). */
 export function SignalMenuFx({ id }: { id?: string }) {
   const fx = signalFx(id);
@@ -148,20 +177,31 @@ export function SignalMenuFx({ id }: { id?: string }) {
       {fx === 'sgs-fundador' && (
         <>
           <span className="sg-sweep gold" />
+          {n(12, 'sg-goldp')}
           <svg className="sg-seal" viewBox="0 0 64 64">
+            <defs>
+              <clipPath id="sg-seal-clip">
+                <circle cx="32" cy="32" r="19" />
+              </clipPath>
+            </defs>
             <path d="M32 3c4 0 6 3 9 4s7 0 9 3 1 6 3 9 5 5 5 9-3 6-4 9 0 7-3 9-6 1-9 3-5 5-9 5-6-3-9-4-7 0-9-3-1-6-3-9-5-5-5-9 3-6 4-9 0-7 3-9 6-1 9-3 5-5 9-5z" fill="#a3141c" />
             <circle cx="32" cy="32" r="19" fill="#8a0f16" stroke="#d9ab4a" strokeWidth="2.5" />
             <circle cx="32" cy="32" r="15.5" fill="none" stroke="#5e080d" strokeWidth="1" />
             <path d="M21 38l-2-13 7 6 6-9 6 9 7-6-2 13z" fill="#e8c260" stroke="#7a5208" strokeWidth="1" strokeLinejoin="round" />
             <rect x="21" y="38" width="22" height="3.5" rx="1" fill="#e8c260" stroke="#7a5208" strokeWidth="1" />
             <ellipse cx="25" cy="20" rx="7" ry="3" fill="#fff" opacity=".18" transform="rotate(-30 25 20)" />
+            <g clipPath="url(#sg-seal-clip)">
+              <rect className="sg-seal-gloss" x="4" y="0" width="7" height="64" fill="#fff" opacity=".4" transform="rotate(25 32 32)" />
+            </g>
+            <path className="sg-crown-glint" d="M32 16 L33 21 L38 22 L33 23 L32 28 L31 23 L26 22 L31 21Z" fill="#fffbe8" />
           </svg>
         </>
       )}
       {fx === 'sgs-dama' && (
         <>
           <span className="sg-sweep rose" />
-          {n(8, 'sg-petal')}
+          {n(12, 'sg-petal')}
+          {n(8, 'sg-roseglint')}
           <svg className="sg-rose" viewBox="0 0 64 64">
             <path d="M32 40c-2 8-3 14-3 20" stroke="#5e8a4a" strokeWidth="3" fill="none" strokeLinecap="round" />
             <path d="M30 52c-6-1-10-5-11-9 5 0 9 3 11 9z" fill="#7aa35e" />
@@ -184,6 +224,7 @@ export function SignalBubbles({ id, types = ['zap', '3', 'copas'], size = 26 }: 
       {types.map((t) => (
         <span key={t} className={`sig-h-item still ${signalFx(id)} ${signalFx(id)}-g ${signalTierCls(id)}`}>
           <SignalGlyph type={t} />
+          <SigExtras id={id} />
         </span>
       ))}
     </span>
