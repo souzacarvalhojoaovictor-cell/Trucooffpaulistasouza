@@ -24,7 +24,7 @@ interface Props {
 }
 
 export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Props) {
-  const [tab, setTab] = useState<ItemKind | 'colecoes' | 'miticos'>('avatar');
+  const [tab, setTab] = useState<ItemKind | 'colecoes' | 'miticos' | 'cartas'>('avatar');
   const [open, setOpen] = useState<ShopItem | null>(null);
   const [builder, setBuilder] = useState<string | null>(null);
   const eq = save.equipped;
@@ -42,10 +42,10 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
   };
   // míticos que você não tem ficam só na aba Míticos (com o requisito)
   // pedido 70: itens Primeira Dama só aparecem para quem os tem (e não contam na coleção)
-  const allOfKind = tab === 'colecoes' || tab === 'miticos' || tab === 'title' ? [] : [...ownedSecret(save.owned, tab), ...itemsOf(tab).filter((i) => !isMythic(i) || has(i))];
+  const allOfKind = tab === 'colecoes' || tab === 'miticos' || tab === 'title' || tab === 'cartas' ? [] : [...ownedSecret(save.owned, tab), ...itemsOf(tab).filter((i) => !isMythic(i) || has(i))];
   // pedido 86: exclusivos (Fundador/Primeira Dama) aparecem à parte no contador, e só para quem os tem
-  const secretN = tab === 'colecoes' || tab === 'miticos' || tab === 'title' ? 0 : ownedSecret(save.owned, tab).length;
-  const grid = tab !== 'colecoes' && tab !== 'miticos' && tab !== 'title';
+  const secretN = tab === 'colecoes' || tab === 'miticos' || tab === 'title' || tab === 'cartas' ? 0 : ownedSecret(save.owned, tab).length;
+  const grid = tab !== 'colecoes' && tab !== 'miticos' && tab !== 'title' && tab !== 'cartas';
   const items = applyFilter(allOfKind, filter, has);
   const nActive = activeFilters(filter);
   const prog = collectionProgress(save.owned);
@@ -102,7 +102,16 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
         const cats: { id: typeof tab; label: string; count: string; done?: boolean; myth?: boolean }[] = [
           { id: 'miticos', label: 'Míticos', count: `${MYTHICS.filter((m) => mythicUnlocked(save, m)).length}/${MYTHICS.length}`, myth: true },
           { id: 'colecoes', label: 'Coleções', count: `${THEMES.length}` },
-          ...prog.byKind.map((c) => ({ id: c.kind as typeof tab, label: CAT_SHORT[c.kind] ?? c.label, count: `${c.have}/${c.total}`, done: c.have === c.total })),
+          ...prog.byKind.flatMap((c) => {
+            // pedido 188: Frentes e Naipes viram um botão só, "Cartas" (contador soma os dois)
+            if (c.kind === 'suits') return [];
+            if (c.kind === 'front') {
+              const su = prog.byKind.find((k) => k.kind === 'suits') ?? { have: 0, total: 0 };
+              const h = c.have + su.have, t = c.total + su.total;
+              return [{ id: 'cartas' as typeof tab, label: 'Cartas', count: `${h}/${t}`, done: h === t }];
+            }
+            return [{ id: c.kind as typeof tab, label: CAT_SHORT[c.kind] ?? c.label, count: `${c.have}/${c.total}`, done: c.have === c.total }];
+          }),
           { id: 'title', label: 'Títulos', count: `${TITLES.filter((t) => has(t)).length}/${TITLES.length}` },
         ];
         const grid = () => (
@@ -118,6 +127,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
         return grid();
       })()}
       {tab === 'miticos' && <MythicTab save={save} onOpen={setOpen} />}
+      {tab === 'cartas' && <CardsTable save={save} isEq={isEq} onOpen={setOpen} onEquip={equip} prog={prog} />}
       {tab === 'title' && (
         <div className="title-list">
           <p className="small muted center">O título aparece embaixo do seu nome na mesa, no perfil e para os amigos.</p>
@@ -217,7 +227,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
       )}
       {grid && items.length === 0 && <p className="muted center">Nenhum item com esses filtros.</p>}
       {filtersOpen && <FilterSheet value={filter} hasDama={ownedSecret(save.owned).some((i) => i.rarity === 'dama')} hasFundador={hasFundador(save.owned)} onChange={setF} onClose={() => setFiltersOpen(false)} />}
-      {(tab === 'front' || tab === 'suits' || tab === 'kit') && nActive === 0 && <CardSets save={save} onOpen={setOpen} />}
+      {tab === 'kit' && nActive === 0 && <CardSets save={save} onOpen={setOpen} />}
       <div className="shelf grid">
         {items.map((it) => {
           if (!has(it))
@@ -339,6 +349,7 @@ const CAT_ICON: Record<string, ReactNode> = {
   name: ic(<TextAa size={20} weight="duotone" />),
   back: ic(<Cards size={20} weight="duotone" />),
   front: ic(<CardsThree size={20} weight="duotone" />),
+  cartas: ic(<CardsThree size={20} weight="duotone" />),
   suits: ic(<Club size={20} weight="duotone" />),
   table: ic(<TableIcon />),
   team: ic(<UsersThree size={20} weight="duotone" />),
@@ -658,6 +669,63 @@ function CardSets({ save, onOpen }: { save: SaveData; onOpen: (it: ShopItem) => 
           );
         })}
       </div>
+    </section>
+  );
+}
+
+/** Pedido 188: aba "Cartas" — tabela Frente | Naipe, uma linha por tema; cada coluna equipa separado. */
+function CardsTable({ save, isEq, onOpen, onEquip, prog }: { save: SaveData; isEq: (it: ShopItem) => boolean; onOpen: (it: ShopItem) => void; onEquip: (it: ShopItem) => void; prog: ReturnType<typeof collectionProgress> }) {
+  const has = (it: ShopItem) => isOwned(save.owned, it.id);
+  // mesma regra das outras abas: míticos só se tiver; exclusivos (Fundador/Primeira Dama) só se tiver
+  const visible = (kind: ItemKind) => [...ownedSecret(save.owned, kind), ...itemsOf(kind).filter((i) => !isMythic(i) || has(i))];
+  const fronts = visible('front');
+  const suits = visible('suits');
+  const byId = new Map([...fronts, ...suits].map((i) => [i.id, i]));
+  const used = new Set<string>();
+  const rows: { name: string; front?: ShopItem; suits?: ShopItem }[] = [];
+  for (const cs of CARD_SETS) {
+    const f = byId.get(cs.front), n = byId.get(cs.suits);
+    if (!f && !n) continue;
+    rows.push({ name: cs.name, front: f, suits: n });
+    used.add(cs.front).add(cs.suits);
+  }
+  for (const f of fronts) if (!used.has(f.id)) rows.push({ name: f.name, front: f });
+  for (const n of suits) if (!used.has(n.id)) rows.push({ name: n.name, suits: n });
+  const fr = prog.byKind.find((k) => k.kind === 'front') ?? { have: 0, total: 0 };
+  const su = prog.byKind.find((k) => k.kind === 'suits') ?? { have: 0, total: 0 };
+  const cell = (it?: ShopItem) => {
+    if (!it) return <div className="ct-cell empty" aria-hidden />;
+    const own = has(it);
+    const eq = own && isEq(it);
+    return (
+      <div className={`ct-cell ${own ? '' : 'locked'} ${eq ? 'eq' : ''}`}>
+        <ShelfItem
+          it={it}
+          save={save}
+          locked={!own}
+          equipped={eq}
+          wish={!own && save.wishlist.includes(it.id)}
+          onOpen={() => (own && !eq ? onEquip(it) : onOpen(it))}
+          footer={eq ? <span className="small ct-on">✓ Equipado</span> : own ? <span className="small muted">Tocar para usar</span> : <span className="small muted"><LockSimple size={12} weight="bold" /> Não tem</span>}
+        />
+      </div>
+    );
+  };
+  return (
+    <section className="cards-table">
+      <div className="ct-head">
+        <span>Frente <b className="tabnum">{fr.have}/{fr.total}</b></span>
+        <span>Naipe <b className="tabnum">{su.have}/{su.total}</b></span>
+      </div>
+      {rows.map((r) => (
+        <div key={(r.front?.id ?? '') + (r.suits?.id ?? '')} className="ct-row">
+          <div className="ct-name">{r.name}</div>
+          <div className="ct-cells">
+            {cell(r.front)}
+            {cell(r.suits)}
+          </div>
+        </div>
+      ))}
     </section>
   );
 }

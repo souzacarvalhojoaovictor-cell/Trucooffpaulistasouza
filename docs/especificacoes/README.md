@@ -194,6 +194,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `185-selo-fundador-frentes.md` | Selo de lacre do Fundador/PD no avatar (publicado); frentes das cartas revisadas (folha antes x depois) |
 | `186-conjuntos-frente-naipe-manilha.md` | Conjuntos por tema (frente + naipe + manilha); amostra de 3 temas no ramo pedido-186-conjuntos |
 | `187-lendario-superior-parado.md` | Lendário+ com moldura iridescente, textura holográfica fixa e cantos fortes (v1.58.8) |
+| `188-aba-cartas.md` | Aba Cartas (Frente \| Naipe por tema) no lugar de Frentes e Naipes (v1.58.9) |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 >>>>>>> origin/main
 

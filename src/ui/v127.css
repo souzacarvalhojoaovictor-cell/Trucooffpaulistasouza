@@ -1407,3 +1407,15 @@
 .cf-wm { animation: cf-wm 6s ease-in-out infinite; }
 @keyframes cf-wm { 0%, 100% { opacity: .07; } 50% { opacity: .13; } }
 .reduced-fx .cf-shine, .reduced-fx .cf-wm { animation: none; }
+
+/* pedido 188: aba Cartas (Frente | Naipe) */
+.cards-table { display: grid; gap: 8px; margin-top: 4px; }
+.cards-table .ct-head { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; position: sticky; top: 0; z-index: 2; padding: 6px 4px; background: rgba(10, 30, 20, .92); border-radius: 10px; font: 700 14px Oswald, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #f3d98b; text-align: center; }
+.cards-table .ct-head b { color: #ddd; font: 600 12px Barlow, sans-serif; margin-left: 4px; }
+.cards-table .ct-row { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 6px; }
+.cards-table .ct-name { font: 600 14px Barlow, sans-serif; color: #fff; margin: 0 4px 6px; }
+.cards-table .ct-cells { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cards-table .ct-cell .shelf-item { width: 100%; }
+.cards-table .ct-cell.locked .shelf-item { opacity: .55; filter: saturate(.5); }
+.cards-table .ct-cell.empty { border: 1px dashed rgba(255,255,255,.12); border-radius: 12px; min-height: 60px; }
+.cards-table .ct-on { color: #8fe3a0; }
