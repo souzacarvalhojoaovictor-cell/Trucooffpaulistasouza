@@ -190,7 +190,8 @@ const SHOUT_EXTRA = { padrao: 0, fundador: 250, dama: 450 } as const;
  */
 export function PreviewTable({ it, save }: { it: ShopItem; save: SaveData }) {
   const eq = withItem(save.equipped, it);
-  const table = itemById(eq.table);
+  // pedido 192: verso é visto sobre a mesa neutra (o feltro verde padrão), não sobre a mesa equipada
+  const table = itemById(it.kind === 'back' ? 'table:verde' : eq.table);
   const avatar = it.kind === 'avatar' ? it.avatar! : (save.profile?.avatar ?? 'av01');
   const kitMap = save.kitMaps[eq.kit] ?? DEFAULT_KIT_MAP;
   const name = save.profile?.name ?? 'Você';

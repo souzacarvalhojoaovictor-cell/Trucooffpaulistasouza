@@ -153,10 +153,11 @@ export function mythicDone(s: SaveData, m: MythicDef): boolean {
   return t > 0 && have >= t;
 }
 
-/** Progresso para mostrar (completo se já foi desbloqueado). */
+/** Progresso para mostrar: sempre o progresso real (pedido 192: quem ganhou os itens por presente/teste
+ *  via "100/100 fases" sem ter jogado; agora a barra mostra o que foi feito de verdade). */
 export function mythicProgress(s: SaveData, m: MythicDef): [number, number] {
   const [have, t] = m.goal(s);
-  return mythicUnlocked(s, m) ? [t, t] : [Math.min(have, t), t];
+  return [Math.min(have, t), t];
 }
 
 export const mythicUnlocked = (s: SaveData, m: MythicDef) => m.items.every((id) => isOwned(s.owned, id));
