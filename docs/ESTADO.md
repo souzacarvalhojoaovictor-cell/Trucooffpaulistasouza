@@ -106,6 +106,7 @@ Frentes do Fundador, frases, títulos Fundador/Desenvolvedor, animação do kit 
 céu da moldura, doze do Fundador, entradas do Fundador e da Dama na partida.
 
 ## Ramos em aberto
+- v1.58.22 (pedido 207): pacote principal 1,68 MB (baralho clássico em pedaço separado, precache conferido e testado sem internet). Proposta nova da Primeira Dama cancelada. Próximo: avatares (ramo pedido-81) e kits dos chefões.
 - v1.58.21 (pedidos 204–206): kit Fundador reforçado publicado (ramo pedido-202-fundador incorporado); coração SVG e pétalas aleatórias no nome da Primeira Dama; regra: nenhum emoji na interface; Casal 20 só entre parceiros; mesa/abertura da partida por exclusivo (PD > Fundador > própria), fantasma leva título/mesa/exclusivos.
 - v1.58.20 (pedido 203): sinais exclusivos animados acima do mítico. Regra fixa: itens dos kits Fundador/Primeira Dama sempre acima do mítico. Kit Fundador reforçado segue no ramo pedido-202-fundador (não aprovado ainda).
 - v1.58.19 (pedido 201/202): 4 versos e 5 mesas refeitos (art201.tsx/css). Próximo: acabamento Fundador (ramo pedido-202-fundador) e proposta PD (ramo pedido-202-dama-proposta).

@@ -211,6 +211,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `204-fundador-reforco.md` | Ata: título dourado legível, margem azul larga com filigrana, lacre maior, pontas de metal; mesa: tinteiro, castiçal, fita com lacre; otimizar pacote |
 | `205-fundador-ajustes-e-nome-dama.md` | Ata com título em tinta azul e lacre no tamanho anterior; mesa sem castiçal/tinteiro; coração SVG rose gold no nome da Primeira Dama; nenhum emoji |
 | `206-exclusivos-na-partida.md` | Casal 20 só entre parceiros; mesa/abertura: Primeira Dama > Fundador > própria; fantasma leva exclusivos; pétalas aleatórias e translúcidas |
+| `207-pacote-cache-offline.md` | Baralho clássico num pedaço separado (2,12 → 1,68 MB), todos os pedaços no cache do PWA; proposta nova da Primeira Dama cancelada |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
