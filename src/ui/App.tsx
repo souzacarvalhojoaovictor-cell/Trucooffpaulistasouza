@@ -191,6 +191,9 @@ export function App() {
     if (on) dismissInvite();
     return on;
   });
+  const retryTimer = useRef<number | undefined>(undefined);
+  const retryWait = useRef(60_000);
+  const syncNowRef = useRef<() => Promise<void>>(async () => undefined);
   const syncNow = useCallback(async () => {
     if (syncing.current || !getSession() || !navigator.onLine) return;
     syncing.current = true;
@@ -204,12 +207,18 @@ export function App() {
         saveRepository.save(next);
         return next;
       });
+      retryWait.current = 60_000;
     } catch (e) {
       if (e instanceof Error && /Sessão/.test(e.message)) setToast(e.message);
+      // pedido 231: gravação recusada (regras, rede) — o progresso local fica intacto e tenta de novo sozinho (1, 2, 4… até 10 min)
+      window.clearTimeout(retryTimer.current);
+      retryTimer.current = window.setTimeout(() => void syncNowRef.current(), retryWait.current);
+      retryWait.current = Math.min(retryWait.current * 2, 600_000);
     } finally {
       syncing.current = false;
     }
   }, []);
+  syncNowRef.current = syncNow;
   useEffect(() => {
     requestPersistentStorage();
     void syncNow();

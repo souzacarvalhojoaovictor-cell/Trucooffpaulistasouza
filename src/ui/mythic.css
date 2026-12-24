@@ -985,3 +985,6 @@
 .fr-name .pname.nm-fund .pname-text.nfx-fundador { font-size: 1.25em; line-height: 1.1; }
 .pname:has(.fire-crown) .fire-crown { bottom: auto; top: 0; }
 .fr-name .pname.nm-fund { font-size: 0.9em; }
+
+/* pedido 232: no card mítico o canto esquerdo é do selo "MÍTICO"; o "Equipado" vai para o canto direito, só com o ícone (o contorno dourado continua marcando) */
+.shelf-item.r-mitico .gold-check.equipped { top: 4px; left: auto; right: 4px; font-size: 0; letter-spacing: 0; padding: 2px; gap: 0; max-width: none; }

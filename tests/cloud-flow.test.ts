@@ -113,6 +113,25 @@ describe('contas no Firebase', () => {
     expect(JSON.parse((hub.read(`saves/${uid}`) as { data: string }).data).coins).toBe(45);
   });
 
+  it('pedido 231: gravação rejeitada pelas regras não perde o progresso local; registra em syncErrors e grava na próxima', async () => {
+    const { syncLog } = await import('../src/state/syncLog');
+    const s = await cloud.createAccount('rejeitado', 'abcd', withCoins(20), true);
+    const uid = accounts.get('rejeitado')!.uid;
+    const prev = hub.guard;
+    hub.guard = (u, w, tree) => (u === uid && Object.keys(w).some((k) => k.startsWith('saves/')) ? 'PERMISSION_DENIED' : prev!(u, w, tree));
+    const mine = { ...s, coins: 777, owned: [...s.owned, 'back:novo'] };
+    const frozen = JSON.stringify(mine);
+    await expect(cloud.sync(mine)).rejects.toThrow();
+    expect(JSON.stringify(mine)).toBe(frozen); // o progresso local não foi mexido
+    expect(syncLog().some((e) => e.where === 'save' && /PERMISSION_DENIED/.test(e.msg))).toBe(true);
+    expect(JSON.parse((hub.read(`saves/${uid}`) as { data: string }).data).coins).toBe(20); // nuvem ficou como estava
+    hub.guard = prev;
+    const ok = await cloud.sync(mine); // tenta de novo: agora grava tudo
+    expect(ok.coins).toBe(777);
+    expect(ok.owned).toContain('back:novo');
+    expect(JSON.parse((hub.read(`saves/${uid}`) as { data: string }).data).coins).toBe(777);
+  });
+
   it('trava global migrada continua valendo', async () => {
     await hub.client('migrador').update({ 'codeClaims/h-dama': { by: 'nineiva', at: 1 } });
     await cloud.createAccount('outro', 'abcd', withCoins(0), true);

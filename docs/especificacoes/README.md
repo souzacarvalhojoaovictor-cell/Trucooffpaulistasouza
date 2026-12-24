@@ -233,6 +233,9 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `226-feedback-v7-tigelinha-noel-rabo.md` | Feedback v7: tigelinha corte de cuia, gorro de Noel largo x original, rabo volta à versão anterior |
 | `227-avatar-v2-implementar-desligado.md` | Avatar v2 no jogo desligado por interruptor: personagem + itens, tela nova, migração, conta de teste com travas, código de teste, aviso Mudanças |
 | `228-avatar-v2-aprovado-publicar-regras.md` | Avatar v2 aprovado: publicar desligado (lista vazia), regras 192+227 num arquivo só |
+| `231-regras-revisao-fundador-teste-ranking.md` | Regras: 3 donos do Fundador e a PD pelo e-mail da conta, conta de teste no padrão antigo, ranking com texto < 60; gravação recusada não perde progresso; testes no emulador |
+| `232-editor-avatar-na-colecao-selo.md` | Editor do avatar novo na Coleção > Avatares (Perfil só mostra); selo Equipado não cobre o selo Mítico |
+| `233-editor-filtro-fundo-raridade-vestido.md` | Editor: filtro por aba, fundo por raridade; vestido da PD assentado nos ombros |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base

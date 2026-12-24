@@ -234,3 +234,12 @@ describe('conta de teste', () => {
     await expect(sendGift({} as never)).rejects.toThrow(/teste/);
   });
 });
+
+describe('pedido 232: conjuntos do editor', () => {
+  it('conjuntos saem dos avatares antigos com 2+ itens (Pirata com 3 peças)', async () => {
+    const { AV2_SETS } = await import('../src/ui/screens/AvatarEditor');
+    const pir = AV2_SETS.find((s) => s.name === 'Pirata')!;
+    expect(pir.items).toEqual(['tricornio', 'tapaolho', 'casaco']);
+    expect(AV2_SETS.every((s) => s.items.length >= 2)).toBe(true);
+  });
+});

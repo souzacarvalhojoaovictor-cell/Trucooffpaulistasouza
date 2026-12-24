@@ -9,6 +9,8 @@ import { activeSetBonus, equipTheme, isEquipped, themeProgress } from '../../sta
 import { KitIcon } from '../cardArt';
 import type { SaveData } from '../../state/store';
 import { Header } from '../App';
+import { AvatarEditor } from './AvatarEditor';
+import { av2Enabled } from '../../avatar/v2/flag';
 import { Coins, Modal, RarityTag, TitleBadge } from '../common';
 import { KitBuilder, PreviewTable } from './ItemPreview';
 import { applyEquip } from '../../state/equip';
@@ -45,7 +47,9 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
   const allOfKind = tab === 'colecoes' || tab === 'miticos' || tab === 'title' || tab === 'cartas' ? [] : [...ownedSecret(save.owned, tab), ...itemsOf(tab).filter((i) => !isMythic(i) || has(i))];
   // pedido 86: exclusivos (Fundador/Primeira Dama) aparecem à parte no contador, e só para quem os tem
   const secretN = tab === 'colecoes' || tab === 'miticos' || tab === 'title' || tab === 'cartas' ? 0 : ownedSecret(save.owned, tab).length;
-  const grid = tab !== 'colecoes' && tab !== 'miticos' && tab !== 'title' && tab !== 'cartas';
+  // pedido 232: contas no avatar novo editam personagem e itens aqui (Coleção > Avatares)
+  const v2Av = tab === 'avatar' && !!save.av2 && av2Enabled();
+  const grid = tab !== 'colecoes' && tab !== 'miticos' && tab !== 'title' && tab !== 'cartas' && !v2Av;
   const items = applyFilter(allOfKind, filter, has);
   const nActive = activeFilters(filter);
   const prog = collectionProgress(save.owned);
@@ -126,6 +130,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
         );
         return grid();
       })()}
+      {v2Av && <AvatarEditor save={save} update={update} flash={flash} />}
       {tab === 'miticos' && <MythicTab save={save} onOpen={setOpen} />}
       {tab === 'cartas' && <CardsTable save={save} isEq={isEq} onOpen={setOpen} onEquip={equip} prog={prog} />}
       {tab === 'title' && (
@@ -228,7 +233,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
       {grid && items.length === 0 && <p className="muted center">Nenhum item com esses filtros.</p>}
       {filtersOpen && <FilterSheet value={filter} hasDama={ownedSecret(save.owned).some((i) => i.rarity === 'dama')} hasFundador={hasFundador(save.owned)} onChange={setF} onClose={() => setFiltersOpen(false)} />}
       {tab === 'kit' && nActive === 0 && <CardSets save={save} onOpen={setOpen} />}
-      <div className="shelf grid">
+      {grid && <div className="shelf grid">
         {items.map((it) => {
           if (!has(it))
             return (
@@ -254,7 +259,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
             );
           return <ShelfItem key={it.id} it={it} save={save} equipped={isEq(it)} onOpen={() => setOpen(it)} footer={null} />;
         })}
-      </div>
+      </div>}
 
       {open && (
         <Modal onClose={() => setOpen(null)} className="sheet item-detail">
@@ -460,7 +465,7 @@ function loadFilter(): InvFilter {
 }
 
 /** Painel de filtros: Raridade (quais aparecem), Ordenar e Grupo. */
-function FilterSheet({ value, hasDama, hasFundador, onChange, onClose, sorts = SORTS, noGroup, reset = DEFAULT_FILTER, rarityHint = 'Escolha quais raridades aparecem.' }: { value: InvFilter; hasDama: boolean; hasFundador: boolean; onChange: (f: InvFilter) => void; onClose: () => void; sorts?: typeof SORTS; noGroup?: boolean; reset?: InvFilter; rarityHint?: string }) {
+export function FilterSheet({ value, hasDama, hasFundador, onChange, onClose, sorts = SORTS, noGroup, reset = DEFAULT_FILTER, rarityHint = 'Escolha quais raridades aparecem.', groups = GROUPS, groupLabel = 'Grupo' }: { value: InvFilter; hasDama: boolean; hasFundador: boolean; onChange: (f: InvFilter) => void; onClose: () => void; sorts?: typeof SORTS; noGroup?: boolean; reset?: InvFilter; rarityHint?: string; groups?: { id: string; label: string; color?: string }[]; groupLabel?: string }) {
   const [sec, setSec] = useState<'raridade' | 'ordenar' | 'grupo'>('raridade');
   // Mítico sempre; Primeira Dama só para quem tem algum item dela (pedido 77)
   const opts = filterRarities(hasDama, hasFundador);
@@ -478,7 +483,7 @@ function FilterSheet({ value, hasDama, hasFundador, onChange, onClose, sorts = S
           [
             ['raridade', 'Raridade'],
             ['ordenar', 'Ordenar'],
-            ['grupo', 'Grupo'],
+            ['grupo', groupLabel],
           ] as const
         ).filter(([id]) => !(noGroup && id === 'grupo')).map(([id, label]) => (
           <button key={id} role="tab" aria-selected={sec === id} className={`btn ${sec === id ? 'gold' : ''}`} onClick={() => setSec(id)}>
@@ -513,7 +518,7 @@ function FilterSheet({ value, hasDama, hasFundador, onChange, onClose, sorts = S
       )}
       {sec === 'grupo' && (
         <div className="filter-opts">
-          {GROUPS.map((g) => (
+          {groups.map((g) => (
             <button key={g.id} className={`filter-opt radio ${value.group === g.id ? 'on' : ''}`} style={g.color ? { ['--c' as string]: g.color } : undefined} onClick={() => onChange({ ...value, group: g.id })} aria-pressed={value.group === g.id}>
               <i className="fo-check">{value.group === g.id ? '●' : ''}</i> <span style={g.color ? { color: g.color } : undefined}>{g.label}</span>
             </button>
