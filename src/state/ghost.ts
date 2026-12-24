@@ -29,6 +29,24 @@ export interface Ghost {
   team: string;
   rankPoints: number;
   style: GhostStyle;
+  /** Pedido 206: título, mesa e exclusivos do amigo (mesa/abertura/nome do time iguais aos da partida real). */
+  title?: string;
+  table?: string;
+  exc?: Exc[];
+}
+
+export type Exc = 'dev' | 'dama' | 'fund';
+const DAMA_MARKS = ['title:primeira-dama', 'name:dama', 'frame:dama', 'kit:dama', 'avatar:primeira-dama', 'team:casal-20', 'table:dama', 'back:dama'];
+const FUND_MARKS = ['title:fundador', 'name:fundador', 'frame:fundador', 'kit:fundador', 'avatar:fundador', 'team:fundadores', 'table:fundador', 'back:fundador'];
+/** Exclusivos do fantasma: o que o resumo manda; num resumo antigo, deduz pelo que ele veste. */
+export function ghostExclusives(s: { exc?: Exc[]; title?: string; nameFx?: string; frame?: string; kit?: string; avatar?: string; team?: string; showcase?: { table?: string; back?: string } }): Exc[] {
+  if (s.exc) return s.exc;
+  const worn = [s.title, s.nameFx, s.frame, s.kit, s.avatar && `avatar:${s.avatar}`, s.team, s.showcase?.table, s.showcase?.back];
+  const out: Exc[] = [];
+  if (s.title === 'title:desenvolvedor') out.push('dev');
+  if (!out.includes('dev') && worn.some((w) => w && DAMA_MARKS.includes(w))) out.push('dama');
+  if (worn.some((w) => w && FUND_MARKS.includes(w))) out.push('fund');
+  return out;
 }
 
 export const NEUTRAL_STYLE: GhostStyle = { truco: 0, bluff: 1, accept: 0, signals: 1 };
@@ -75,6 +93,9 @@ interface SummaryLike {
   back?: string;
   team?: string;
   style?: GhostStyle;
+  title?: string;
+  exc?: Exc[];
+  showcase?: { table?: string; back?: string };
 }
 
 export function ghostFromSummary(s: SummaryLike): Ghost {
@@ -90,5 +111,8 @@ export function ghostFromSummary(s: SummaryLike): Ghost {
     team: s.team || 'team:nos',
     rankPoints: s.rankPoints ?? 0,
     style: { ...NEUTRAL_STYLE, ...(s.style ?? {}) },
+    title: s.title,
+    table: s.showcase?.table,
+    exc: ghostExclusives(s),
   };
 }

@@ -244,7 +244,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       // pedido 103: abertura da Noite da Fundação antes da 1ª distribuição (offline com efeitos reduzidos: pula)
       openingMs: (players) => {
         const looks = players.map((p) => p.look);
-        const plan = openingPlan(matchTable(save.equipped.table, looks), matchEntrance(save.equipped.title, looks), bossLeadMs);
+        const plan = openingPlan(matchTable(save.equipped.table, [...looks, { exc: exclusivesOf(save.owned) }]), matchEntrance(save.equipped.title, [...looks, { exc: exclusivesOf(save.owned) }]), bossLeadMs);
         if (!plan || (!online && save.settings.reducedEffects)) return 0;
         return plan.lead + plan.ms;
       },
@@ -306,9 +306,9 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   }, [ui]);
 
   // pedido 79: a mesa Primeira Dama de quem estiver na partida aparece para todos (só durante a partida)
-  const tableItem = itemById(matchTable(save.equipped.table, (ui?.players ?? []).map((p) => p.look)));
+  const tableItem = itemById(matchTable(save.equipped.table, [...(ui?.players ?? []).map((p) => p.look), { exc: exclusivesOf(save.owned) }]));
   // pedido 82: entrada da partida — Primeira Dama (pétalas) > Fundador (selo)
-  const entranceKind = matchEntrance(save.equipped.title, (ui?.players ?? []).map((p) => p.look));
+  const entranceKind = matchEntrance(save.equipped.title, [...(ui?.players ?? []).map((p) => p.look), { exc: exclusivesOf(save.owned) }]);
   const matchFx = useMatchEntrance(entranceKind, bossLeadMs);
   // pedido 103: a abertura vem do controlador (no online, do dono da sala): as cartas só são dadas quando ela acaba
   const openingEnd = ui?.openingEnd ?? 0;
@@ -712,7 +712,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
         </div>
       ) : null}
       <Scoreboard
-        board={matchBoard(save.equipped.board, save.equipped.table, (ui?.players ?? []).map((p) => p.look))}
+        board={matchBoard(save.equipped.board, save.equipped.table, [...(ui?.players ?? []).map((p) => p.look), { exc: exclusivesOf(save.owned) }])}
         us={view.scores[view.team]}
         them={view.scores[1 - view.team]}
         usName={ourName}

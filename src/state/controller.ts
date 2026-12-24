@@ -444,7 +444,7 @@ export class MatchController {
         avatar: g.avatar,
         human: false,
         team: teamOf(1),
-        look: { avatar: g.avatar, frame: g.frame, nameFx: g.nameFx, kit: g.kit, kitMap: g.kitMap, back: g.back },
+        look: { avatar: g.avatar, frame: g.frame, nameFx: g.nameFx, kit: g.kit, kitMap: g.kitMap, back: g.back, title: g.title, table: g.table, team: g.team, exc: g.exc },
         ghost: g.name,
         rankPoints: g.rankPoints,
       };

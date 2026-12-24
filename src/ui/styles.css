@@ -2362,7 +2362,7 @@ input[type='range'] {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
 }
 .avatar .orbit b::after {
-  content: '♥';
+  content: '♥\FE0E';
   position: absolute;
   inset: 0;
   font-size: 0.5em;
@@ -3475,3 +3475,6 @@ input[type='range'] {
 .li-locked { color: #f3c58a; }
 .li-exclusive { color: #ffd77a; background: linear-gradient(90deg, transparent, rgba(255, 215, 122, 0.18), transparent); padding: 4px 0; border-radius: 8px; }
 .li-how { margin: 4px auto; padding-left: 18px; max-width: 300px; text-align: left; }
+
+/* pedido 205: nenhum emoji na interface: símbolos como ♥ ♠ ★ sempre em forma de texto (desenho da fonte) */
+html, body { font-variant-emoji: text; }

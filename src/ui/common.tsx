@@ -165,6 +165,9 @@ function swashCaps(text: string): ReactNode {
 }
 
 /** `still`: sem animação de escrita (miniatura da grade da coleção). */
+/** Pedido 206: pétalas do nome da Primeira Dama — lugar embaralhado (nunca duas seguidas no mesmo ponto), tempos diferentes. */
+const ND_PETALS: [number, number, number][] = [[58, 3.3, 0], [8, 2.9, -0.55], [84, 3.6, -1.1], [30, 3.1, -1.7], [70, 3.4, -2.25], [18, 2.8, -2.8], [46, 3.5, -3.3]];
+
 export function PlayerName({ name: rawName, fx, still = false }: { name: string; fx?: string; still?: boolean }) {
   const script = fx === 'name:fundador' || fx === 'name:dama';
   // pedido 118: nas assinaturas (Fundador, Primeira Dama) o nome sempre começa com maiúscula
@@ -193,7 +196,30 @@ export function PlayerName({ name: rawName, fx, still = false }: { name: string;
             </svg>
         </span>
       ) : (
-        <span className={`pname-text ${key} ${mythic ? 'nfx-mythic' : ''} ${ink.glyphs ? 'nf-writing' : ''}`}>{ink.glyphs ? <InkGlyphs key={ink.cycle} g={ink.glyphs} done={inkDone} /> : fx === 'name:dama' ? swashCaps(name) : name}</span>
+        fx === 'name:dama' ? (
+          // pedido 205: coração desenhado colado no nome e pétalas só sobre a largura do texto
+          <span className="nd-word">
+            <span className={`pname-text ${key}`}>{swashCaps(name)}</span>
+            <svg className="nd-heart" viewBox="0 0 24 22" aria-hidden>
+              <defs>
+                <linearGradient id="nd-rg" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="#ffe6dc" />
+                  <stop offset=".45" stopColor="#f2a993" />
+                  <stop offset="1" stopColor="#b8644f" />
+                </linearGradient>
+              </defs>
+              <path d="M12 21 C5 15.6 1 11.8 1 7.2 C1 3.6 3.7 1 7 1 C9.1 1 11 2.2 12 4 C13 2.2 14.9 1 17 1 C20.3 1 23 3.6 23 7.2 C23 11.8 19 15.6 12 21Z" fill="url(#nd-rg)" stroke="#7a2a20" strokeWidth="1.3" />
+              <path d="M5 6.4 C5.4 4.6 6.8 3.6 8.4 3.8" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" opacity=".8" />
+            </svg>
+            <i className="dama-petals" aria-hidden>
+              {ND_PETALS.map(([x, d, dl], k) => (
+                <b key={k} style={{ ['--x' as string]: `${x}%`, ['--d' as string]: `${d}s`, ['--dl' as string]: `${dl}s` } as CSSProperties} />
+              ))}
+            </i>
+          </span>
+        ) : (
+          <span className={`pname-text ${key} ${mythic ? 'nfx-mythic' : ''} ${ink.glyphs ? 'nf-writing' : ''}`}>{ink.glyphs ? <InkGlyphs key={ink.cycle} g={ink.glyphs} done={inkDone} /> : name}</span>
+        )
       )}
       {/* pedidos 108–109: Tinta de Ata — assinatura à pena (sublinhado floreado) + lacre novo ao lado */}
       {fx === 'name:fundador' && (
@@ -210,13 +236,6 @@ export function PlayerName({ name: rawName, fx, still = false }: { name: string;
         </i>
       )}
       {fx === 'name:coroa-fogo' && <i className="fire-crown" aria-hidden />}
-      {fx === 'name:dama' && (
-        <i className="dama-petals" aria-hidden>
-          {Array.from({ length: 6 }, (_, k) => (
-            <b key={k} style={{ ['--k' as string]: k } as CSSProperties} />
-          ))}
-        </i>
-      )}
     </span>
   );
 }

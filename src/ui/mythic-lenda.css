@@ -23,10 +23,10 @@
 .avatar .orbit.lenda b:nth-child(3) { transform: rotate(180deg) translateY(-150%); }
 .avatar .orbit.lenda b:nth-child(4) { transform: rotate(270deg) translateY(-150%); }
 .avatar .orbit.lenda b::after { font-size: 0.6em; font-weight: 900; }
-.avatar .orbit.lenda b:nth-child(1)::after { content: '♠'; color: #1a0a0a; }
-.avatar .orbit.lenda b:nth-child(2)::after { content: '♥'; color: #c8102e; }
-.avatar .orbit.lenda b:nth-child(3)::after { content: '♣'; color: #1a0a0a; }
-.avatar .orbit.lenda b:nth-child(4)::after { content: '♦'; color: #c8102e; }
+.avatar .orbit.lenda b:nth-child(1)::after { content: '♠\FE0E'; color: #1a0a0a; }
+.avatar .orbit.lenda b:nth-child(2)::after { content: '♥\FE0E'; color: #c8102e; }
+.avatar .orbit.lenda b:nth-child(3)::after { content: '♣\FE0E'; color: #1a0a0a; }
+.avatar .orbit.lenda b:nth-child(4)::after { content: '♦\FE0E'; color: #c8102e; }
 /* anel de faíscas girando ao contrário */
 .avatar .orbit.lenda-sparks {
   inset: -30%;

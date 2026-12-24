@@ -632,7 +632,7 @@
   animation: ds-vortex 1.3s var(--d) cubic-bezier(0.2, 0.7, 0.4, 1) both;
 }
 .ds-vortex b.petal { border-radius: 80% 0 80% 0; background: linear-gradient(135deg, #ffc0d6, #ff5a8a); }
-.ds-vortex b.heart::before { content: '♥'; position: absolute; inset: 0; font-size: 3cqmin; line-height: 2.6cqmin; text-align: center; color: #e79882; text-shadow: 0 0 0.8cqmin #ff5a8a; }
+.ds-vortex b.heart::before { content: '♥\FE0E'; position: absolute; inset: 0; font-size: 3cqmin; line-height: 2.6cqmin; text-align: center; color: #e79882; text-shadow: 0 0 0.8cqmin #ff5a8a; }
 @keyframes ds-vortex {
   0% { transform: rotate(var(--a)) translateY(0) scale(0.2); opacity: 0; }
   15% { opacity: 1; }
@@ -690,7 +690,7 @@
   animation: ds-rain var(--t) var(--d) linear both;
 }
 .ds-rain b.petal { border-radius: 80% 0 80% 0; background: linear-gradient(135deg, #ffc0d6, #ff5a8a); }
-.ds-rain b.heart::before { content: '♥'; position: absolute; inset: 0; font-size: 2.8cqmin; line-height: 2.4cqmin; color: #e79882; }
+.ds-rain b.heart::before { content: '♥\FE0E'; position: absolute; inset: 0; font-size: 2.8cqmin; line-height: 2.4cqmin; color: #e79882; }
 @keyframes ds-rain { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(110cqh) rotate(300deg); opacity: 0.8; } }
 
 /* ================================================================ BARRA DE PRESENTES */
@@ -1155,7 +1155,7 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 @keyframes ds-arrow-x2 { 0% { transform: translate(90cqw, -30cqh) rotate(155deg); opacity: 1; } 100% { transform: translate(0, 0) rotate(155deg); opacity: 1; } }
 .ds-fw { position: absolute; width: 0; height: 0; z-index: 5; }
 .ds-fw b { position: absolute; left: -1.4cqmin; top: -1.4cqmin; width: 2.8cqmin; height: 2.8cqmin; opacity: 0; animation: ds-fw 0.9s var(--d) ease-out both; }
-.ds-fw b::before { content: '♥'; position: absolute; inset: 0; font-size: 3cqmin; line-height: 2.8cqmin; text-align: center; color: #e79882; text-shadow: 0 0 0.8cqmin #ff5a8a; }
+.ds-fw b::before { content: '♥\FE0E'; position: absolute; inset: 0; font-size: 3cqmin; line-height: 2.8cqmin; text-align: center; color: #e79882; text-shadow: 0 0 0.8cqmin #ff5a8a; }
 @keyframes ds-fw { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(0.3); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-13cqmin) scale(1); } }
 .fs-flourish { position: absolute; z-index: 4; left: 50%; top: calc(46% + 6.5cqmin); width: min(60cqw, 380px); height: 4cqmin; transform: translateX(-50%); overflow: visible; }
 .fs-flourish path { fill: none; stroke: #b8892a; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 320; stroke-dashoffset: 320; animation: fs-flourish 0.45s 1.05s ease-out forwards; }
@@ -1278,7 +1278,7 @@ body > .modal-backdrop.on-top { position: fixed; inset: 0; z-index: 1000; }
 .zs-heart-burst.zd-at { left: var(--cx); top: var(--cy); }
 .zd-fw { width: 0; height: 0; }
 .zd-fw b { position: absolute; left: -1.6vmin; top: -1.6vmin; width: 3.2vmin; height: 3.2vmin; opacity: 0; animation: ds-fw 0.9s var(--d) ease-out both; }
-.zd-fw b::before { content: '♥'; position: absolute; inset: 0; font-size: 3.4vmin; line-height: 3.2vmin; text-align: center; color: #e79882; text-shadow: 0 0 0.8vmin #ff5a8a; }
+.zd-fw b::before { content: '♥\FE0E'; position: absolute; inset: 0; font-size: 3.4vmin; line-height: 3.2vmin; text-align: center; color: #e79882; text-shadow: 0 0 0.8vmin #ff5a8a; }
 .zd-fw b { --r: 15vmin; }
 .zd-petal { left: var(--cx); top: var(--cy); width: 2.8vmin; height: 2.8vmin; margin: -1.4vmin 0 0 -1.4vmin; border-radius: 80% 0 80% 0; background: linear-gradient(135deg, #ffc0d6, #ff5a8a); opacity: 0; animation: zd-petal 1.3s ease-out both; }
 @keyframes zd-petal { 0% { opacity: 0; transform: rotate(var(--a)) translateY(0) scale(0.3); } 15% { opacity: 1; } 100% { opacity: 0; transform: rotate(calc(var(--a) + 140deg)) translateY(-26vmin) rotate(200deg) scale(1.1); } }

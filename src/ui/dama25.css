@@ -27,15 +27,18 @@
   filter: drop-shadow(0 0 1.5px rgba(70, 0, 24, 0.95)) drop-shadow(0 0.6px 0 #7a1036) drop-shadow(0 0 5px rgba(255, 120, 170, 0.75));
   animation: dm-shine 3.2s ease-in-out infinite;
 }
-.pname-text.nfx-dama::after {
-  content: '♥';
-  display: inline-block;
-  margin-left: 0.14em;
-  font-size: 0.62em;
-  vertical-align: 0.25em;
-  font-style: normal;
-  -webkit-text-fill-color: #ff3d74;
-  text-shadow: 0 0 0.25em #ffd6e4, 0 0 0.5em rgba(255, 61, 116, 0.8);
+.pname-text.nfx-dama::after { content: none; }
+/* pedido 205: coração rose gold desenhado, colado ao nome e no centro vertical dele */
+.nd-word { position: relative; display: inline-flex; align-items: center; max-width: 100%; min-width: 0; vertical-align: middle; }
+.nd-word > .pname-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.nd-heart { flex: none; width: 0.82em; height: 0.75em; margin-left: 0.12em; filter: drop-shadow(0 0 2px rgba(255, 170, 150, 0.8)); }
+.nd-word > .dama-petals { inset: -10px 0.9em -4px 0; }
+.nd-word > .dama-petals b { left: var(--x); animation: nd-petal var(--d) linear infinite; animation-delay: var(--dl); }
+@keyframes nd-petal {
+  0% { transform: translateY(-4px) rotate(0); opacity: 0; }
+  15% { opacity: 0.65; }
+  80% { opacity: 0.6; }
+  100% { transform: translateY(26px) translateX(5px) rotate(240deg); opacity: 0; }
 }
 .dama-petals b { width: 7px; height: 7px; background: radial-gradient(circle at 30% 30%, #ffe0ea, #ff7aa2 55%, #c0184a); box-shadow: 0 0 3px rgba(255, 160, 190, 0.9); }
 

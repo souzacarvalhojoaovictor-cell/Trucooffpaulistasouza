@@ -9,6 +9,7 @@ import { collectionProgress, isSecret, ALL_ITEMS, isOwned, isMythic } from './ca
 import { isLegend, totalStars } from './journey';
 import { rankedState, rankLabel, divisionOf } from './ranked';
 import type { SaveData } from './store';
+import { exclusivesOf } from './damaShared';
 import { MYTHICS, mythicUnlocked } from './mythic';
 
 /** 'on' = amigo; 'off' = removido (texto, para a junção da nuvem não ressuscitar). */
@@ -21,6 +22,8 @@ export interface PublicSummary {
   frame: string;
   nameFx: string;
   title?: string;
+  /** Pedido 206: exclusivos (dev/dama/fund) para o fantasma usar a mesa e o nome de time certos. */
+  exc?: ('dev' | 'dama' | 'fund')[];
   /** Míticos liberados e o mais recente dos últimos 7 dias (aviso no ranking). */
   mythics?: number;
   mythicNews?: { name: string; at: string } | null;
@@ -107,6 +110,7 @@ export function summarize(username: string, sv: SaveData, today: string): Public
     frame: sv.equipped?.frame ?? 'frame:nenhuma',
     nameFx: sv.equipped?.nameFx ?? 'name:padrao',
     title: sv.equipped?.title ?? 'title:nenhum',
+    exc: exclusivesOf(sv.owned ?? []),
     mythics: MYTHICS.filter((m) => mythicUnlocked(sv, m)).length,
     mythicNews: mythicNews(sv, today),
     games,

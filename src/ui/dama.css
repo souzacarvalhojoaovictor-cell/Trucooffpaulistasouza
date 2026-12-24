@@ -80,7 +80,7 @@
   transform: rotate(calc(var(--k) * 36deg));
 }
 .dama-orbit b.heart::before {
-  content: '♥';
+  content: '♥\FE0E';
   position: absolute;
   inset: 0;
   display: grid;
@@ -187,7 +187,7 @@
   border: 1px dashed rgba(231, 152, 130, 0.3);
 }
 .dama-frame::after {
-  content: '♥';
+  content: '♥\FE0E';
   position: absolute;
   left: 50%;
   top: -9px;
@@ -297,7 +297,7 @@
   filter: drop-shadow(0 0 4px rgba(255, 143, 191, 0.7));
 }
 .bd-dama .score small { color: #ffe0ec; }
-.bd-dama .score-mid::before { content: '♥'; position: absolute; top: -10px; left: 50%; transform: translateX(-50%); font-size: 0.85rem; color: #ff5a8a; text-shadow: 0 0 6px #ff8fbf; }
+.bd-dama .score-mid::before { content: '♥\FE0E'; position: absolute; top: -10px; left: 50%; transform: translateX(-50%); font-size: 0.85rem; color: #ff5a8a; text-shadow: 0 0 6px #ff8fbf; }
 .bd-dama .bd-deco {
   background:
     radial-gradient(circle at 6px 6px, #ff8fbf 0 2.5px, transparent 3px) 0 0 / 14px 100% repeat-x;
@@ -371,7 +371,7 @@
   animation: dama-burst 1.5s ease-out both;
   animation-delay: var(--d);
 }
-.dama-burst b.heart::before { content: '♥'; position: absolute; inset: 0; font-size: 18px; line-height: 16px; text-align: center; color: #ff4f86; text-shadow: 0 0 6px #e79882; }
+.dama-burst b.heart::before { content: '♥\FE0E'; position: absolute; inset: 0; font-size: 18px; line-height: 16px; text-align: center; color: #ff4f86; text-shadow: 0 0 6px #e79882; }
 .dama-burst b.petal { border-radius: 80% 0 80% 0; background: linear-gradient(135deg, #ffc0d6, #ff5a8a); }
 @keyframes dama-burst {
   0% { transform: rotate(var(--a)) translateY(0) scale(0.3); opacity: 0; }
@@ -400,7 +400,7 @@
   animation: dg-fall 6s linear infinite;
 }
 .dg-rain b.petal { border-radius: 80% 0 80% 0; background: linear-gradient(135deg, #ffc0d6, #e0245e); opacity: 0.85; }
-.dg-rain b.heart::before { content: '♥'; position: absolute; inset: 0; font-size: calc(14px * var(--s)); line-height: 1; color: #ff8fbf; text-shadow: 0 0 8px #ff5a8a; }
+.dg-rain b.heart::before { content: '♥\FE0E'; position: absolute; inset: 0; font-size: calc(14px * var(--s)); line-height: 1; color: #ff8fbf; text-shadow: 0 0 8px #ff5a8a; }
 @keyframes dg-fall { 0% { transform: translateY(0) translateX(0) rotate(0); } 50% { transform: translateY(55vh) translateX(18px) rotate(180deg); } 100% { transform: translateY(112vh) translateX(-10px) rotate(360deg); } }
 .dg-stage {
   position: relative;
