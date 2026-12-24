@@ -223,6 +223,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `216-pd-argolinha-separada.md` | Argolinha por cima do nariz com respiro cor de pele, prata com contorno cinza; depois variedade e roupas |
 | `217-folha5-rostos-dentes-cabelos.md` | Argolinha maior sem traço; 5 formatos de rosto distintos; todos os dentes brancos; sem boca babando; cores de cabelo; cabelos novos; tabela |
 | `218-noite-rostos-cabelos-tabela.md` | PD/cores/exemplos/roupas aprovados; refazer rostos e 15 cabelos no traço Lorelei (com boné), dentes, tabela final |
+| `219-estilos-alternativos.md` | Folha comparando 2–3 estilos livres (licença) com o atual, mesmos 4 personagens; sem trocar o estilo |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
