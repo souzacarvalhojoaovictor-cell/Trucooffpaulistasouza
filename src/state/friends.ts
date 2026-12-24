@@ -61,6 +61,9 @@ export interface Showcase {
   suits: string;
   team: string;
   front: string;
+  /** Pedido 208: o fantasma leva o sinal e as frases. */
+  signal?: string;
+  phrases?: string[];
   trucosWon: number;
   /** até 3 conquistas escolhidas pelo jogador (ou as mais recentes) */
   featured: string[];
@@ -139,6 +142,8 @@ export function summarize(username: string, sv: SaveData, today: string): Public
       suits: sv.equipped?.suits ?? 'suits:classicos',
       team: sv.equipped?.teamUs ?? 'team:nos',
       front: sv.equipped?.front ?? 'front:classica',
+      signal: sv.equipped?.signal ?? 'signal:classico',
+      phrases: (sv.owned ?? []).filter((id) => id.startsWith('phrases:')),
       trucosWon: all.reduce((a, m) => a + (m.trucosAskedWon ?? 0), 0),
       featured: featuredAchievements(sv),
       have: c.have,

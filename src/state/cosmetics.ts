@@ -28,6 +28,9 @@ export interface BotLook {
    *  para o placar mostrar o mesmo nome de cada lado para todos. Bots não têm. */
   team?: string;
   exc?: ('dev' | 'dama' | 'fund')[];
+  /** Pedido 208: placar e pacotes de frases do jogador (o fantasma fala com as frases dele). */
+  board?: string;
+  phrases?: string[];
 }
 
 /** Raridades sorteadas para os bots em cada lobby (com peso). */
