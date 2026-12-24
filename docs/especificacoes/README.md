@@ -191,6 +191,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `182-ferro-cartas-viram-na-mao.md` | Mão de Ferro: sem painel; as cartas que sobraram viram para cima na própria mão (só você vê) |
 | `183-versos-mini-maos-aurora.md` | Versos animados também nas mãos dos outros; scanner do Aurora Boreal sem emenda |
 | `184-decreto-fundador-frente.md` | Decreto do Clube (zap Fundador) inteiro na camada da frente |
+| `185-selo-fundador-frentes.md` | Selo de lacre do Fundador/PD no avatar (publicado); frentes das cartas revisadas (folha antes x depois) |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 >>>>>>> origin/main
 

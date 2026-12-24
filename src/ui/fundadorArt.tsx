@@ -385,3 +385,49 @@ export function FundadorCrest() {
       </svg>
   );
 }
+
+/** Pedido 185: selo do time no canto do avatar — lacre de cera com coroa e borda dourada (Fundador)
+ *  ou ouro rosé (Primeira Dama), com um brilho sutil de vez em quando. */
+export function TeamSeal({ kind, size = 20 }: { kind: 'fundador' | 'dama'; size?: number }) {
+  const uid = useId().replace(/:/g, '');
+  const d = kind === 'dama';
+  const wax = d ? ['#f08aa8', '#b8285a', '#5e0b2b'] : ['#ff6b6b', '#b3121f', '#4a0410'];
+  const gold = d ? ['#fbe0d4', '#e3a58f', '#9c5a48'] : ['#fff2c0', '#e2b84f', '#8a6418'];
+  return (
+    <svg className={`team-seal ts-${kind}`} width={size} height={size} viewBox="-12 -12 24 24" aria-hidden>
+      <defs>
+        <radialGradient id={`tsw${uid}`} cx="0.35" cy="0.3" r="0.8">
+          <stop offset="0" stopColor={wax[0]} />
+          <stop offset="0.55" stopColor={wax[1]} />
+          <stop offset="1" stopColor={wax[2]} />
+        </radialGradient>
+        <linearGradient id={`tsg${uid}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor={gold[0]} />
+          <stop offset="0.5" stopColor={gold[1]} />
+          <stop offset="1" stopColor={gold[2]} />
+        </linearGradient>
+        <clipPath id={`tsc${uid}`}>
+          <circle r="10" />
+        </clipPath>
+      </defs>
+      {/* cera com borda levemente irregular + aro dourado */}
+      <path d="M0 -11.2 C3.4 -11.6 6.6 -10.4 8.6 -7.8 C10.9 -5.6 11.6 -2.4 11.3 0.6 C11.5 4 9.8 7.2 7.2 9.1 C4.8 11 1.8 11.6 -1.4 11.3 C-4.6 11.2 -7.6 9.8 -9.4 7.2 C-11.2 4.8 -11.7 1.6 -11.2 -1.6 C-10.8 -4.8 -9 -7.8 -6.4 -9.6 C-4.6 -10.8 -2.4 -11.2 0 -11.2 Z" fill={`url(#tsw${uid})`} />
+      <circle r="8.6" fill="none" stroke={`url(#tsg${uid})`} strokeWidth="1.6" />
+      <circle r="7.4" fill="none" stroke={wax[2]} strokeWidth="0.5" opacity=".7" />
+      {/* coroa em relevo */}
+      <g fill={`url(#tsg${uid})`} stroke={wax[2]} strokeWidth="0.45" strokeLinejoin="round">
+        <path d="M-5.2 2.4 L-6 -3.6 L-2.8 -0.9 L0 -5.4 L2.8 -0.9 L6 -3.6 L5.2 2.4 Z" />
+        <rect x="-5.2" y="3" width="10.4" height="1.7" rx="0.5" />
+      </g>
+      <g fill={gold[0]}>
+        <circle cx="-6" cy="-3.9" r="0.85" />
+        <circle cx="0" cy="-5.8" r="0.9" />
+        <circle cx="6" cy="-3.9" r="0.85" />
+      </g>
+      {/* brilho ocasional atravessando o lacre */}
+      <g clipPath={`url(#tsc${uid})`}>
+        <rect className="ts-shine" x="-3" y="-14" width="3.2" height="28" fill="#fff" opacity=".55" transform="rotate(25)" />
+      </g>
+    </svg>
+  );
+}

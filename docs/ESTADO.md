@@ -106,6 +106,7 @@ Frentes do Fundador, frases, títulos Fundador/Desenvolvedor, animação do kit 
 céu da moldura, doze do Fundador, entradas do Fundador e da Dama na partida.
 
 ## Ramos em aberto
+- v1.58.6 (pedido 185.1): TeamSeal (fundadorArt) no team-badge do Fundador/PD. 185.2 (frentes) no ramo pedido-185-frentes, aguardando aprovação da folha.
 - v1.58.5 (pedido 184): cena 'fundador' (zap) — .zf-decree saiu do `back` para o `front` (z 70); no fundo só noite e raios.
 - v1.58.4 (pedido 183): mini-mãos sem `light` (versos animam; Fundador em ciclo de 12 s em .hand e .mini-hand); Aurora: fundo em laço (ladrilho 200%) + ::after com a linha roxa saindo da carta (6 s, pausa).
 - v1.58.3 (pedido 182): painel .ferro-mine removido; view.ferroMine = cartas que sobraram (ordem de view.hand); a mão troca as costas pelas cartas com flip-in (.hand.ferro-up, z-index 120).

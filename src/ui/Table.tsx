@@ -32,6 +32,7 @@ import { isComplete, missionDef } from '../state/missions';
 import type { GameSetup } from './App';
 import { LEVEL_LABEL } from './App';
 import { CardBack, CardView } from './CardView';
+import { TeamSeal } from './fundadorArt';
 import { DozeEdges, TrucoBanner } from './TrucoBanner';
 import { Scoreboard } from './Scoreboard';
 import { SignalChip, SignalGlyph, SignalIcon } from './SignalIcon';
@@ -475,11 +476,22 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   // duelo: o time adversário usa a plaquinha do amigo (pedido 53)
   const theirTeam = setup.ghost && setup.ghost.team !== 'team:nos' ? setup.ghost.team : save.equipped.teamThem;
   /** Selo fixo do time junto ao avatar (não depende da moldura). */
-  const teamBadge = (t: 'us' | 'them') => (
-    <span className={`team-badge ${t} ${teamCls(t === 'us' ? save.equipped.teamUs : theirTeam)}`} aria-hidden>
-      <KitIcon name={itemById(t === 'us' ? save.equipped.teamUs : theirTeam)?.icon ?? 'person'} size={11} color="#fff" />
-    </span>
-  );
+  const teamBadge = (t: 'us' | 'them') => {
+    const tid = t === 'us' ? save.equipped.teamUs : theirTeam;
+    const cls = teamCls(tid);
+    // pedido 185: Fundador e Primeira Dama têm selo de lacre próprio (coroa + borda dourada / ouro rosé)
+    if (cls === 'team-fundador' || cls === 'team-dama')
+      return (
+        <span className={`team-badge seal ${t} ${cls}`} aria-hidden>
+          <TeamSeal kind={cls === 'team-dama' ? 'dama' : 'fundador'} size={22} />
+        </span>
+      );
+    return (
+      <span className={`team-badge ${t} ${cls}`} aria-hidden>
+        <KitIcon name={itemById(tid)?.icon ?? 'person'} size={11} color="#fff" />
+      </span>
+    );
+  };
   const banner = ui.banner;
   const bannerOn = !!banner;
   const teach = !!setup.tutorial; // explicações só no tutorial e na mão guiada

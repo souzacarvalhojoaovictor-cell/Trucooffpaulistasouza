@@ -1374,3 +1374,9 @@
 }
 .reduced-fx .card-css-inner.bk-aurora, .reduced-fx .card-css-inner.bk-aurora::after { animation: none; }
 .reduced-fx .card-css-inner.bk-aurora::after { opacity: 0; }
+/* pedido 185: selo de lacre do Fundador / Primeira Dama no canto do avatar */
+.team-badge.seal { width: 22px; height: 22px; left: -5px; bottom: -5px; border: 0 !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.7)); }
+.team-badge.seal .team-seal { display: block; }
+.team-seal .ts-shine { transform-box: view-box; animation: ts-shine 7s ease-in-out infinite; }
+@keyframes ts-shine { 0%, 82% { transform: translateX(-16px) rotate(25deg); } 94%, 100% { transform: translateX(16px) rotate(25deg); } }
+.reduced .team-seal .ts-shine, .reduced-fx .team-seal .ts-shine { animation: none; opacity: 0; }
