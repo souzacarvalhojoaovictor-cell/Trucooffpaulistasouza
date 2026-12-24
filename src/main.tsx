@@ -11,6 +11,7 @@ import './ui/dama.css';
 import './ui/dama25.css';
 import './ui/fundador.css';
 import './ui/v127.css';
+import './ui/art201.css';
 import './ui/fonts130.css';
 import './ui/safearea132.css';
 import './ui/radius132.css';

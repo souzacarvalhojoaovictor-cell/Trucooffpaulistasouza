@@ -2,6 +2,7 @@
  * Arte das peças animadas das coleções temáticas (SVG + classes em theme.css).
  * Viking: verso "Drakkar na Tempestade" e anel de runas da mesa "Salão de Valhalla".
  */
+import { AuroraBack, CassinoFx, ClareiraFx, CofreBack, GalaxiaBack, LavaBack, NatalFx, PoraoFx, RealezaFx } from './art201';
 import { useId } from 'react';
 import { FundadorBack, FundadorTableFx } from './fundadorArt';
 import { Vulcao100 } from './vulcao100';
@@ -464,6 +465,11 @@ export const THEME_BACKS: Record<string, () => React.ReactElement> = {
   'bk-virada': ViradaBack,
   'bk-panteao': PantheonBack,
   'bk-naipes': NaipesLendaBack,
+  // pedido 201
+  'bk-lava': LavaBack,
+  'bk-aurora': AuroraBack,
+  'bk-ouro': CofreBack,
+  'bk-galaxia': GalaxiaBack,
 };
 
 
@@ -605,7 +611,12 @@ export function TableFx({ fx, skyLead }: { fx?: string; skyLead?: number }) {
   if (fx === 'tb-dama') return <DamaTableFx lead={skyLead} />;
   // pedido 82: Salão do Clube (Fundador)
   if (fx === 'tb-fundador') return <FundadorTableFx skyLead={skyLead} />;
-  if (fx === 'tb-natal')
+  // pedido 201: mesas refeitas
+  if (fx === 'tb-cassino') return <CassinoFx />;
+  if (fx === 'tb-porao') return <PoraoFx />;
+  if (fx === 'tb-natal') return <NatalFx />;
+  if (fx === 'tb-lobisomem') return <ClareiraFx />;
+  if (fx === 'tb-natal-old')
     return (
       <div className="tbfx snowfx" aria-hidden>
         {Array.from({ length: 16 }, (_, i) => (
@@ -613,7 +624,7 @@ export function TableFx({ fx, skyLead }: { fx?: string; skyLead?: number }) {
         ))}
       </div>
     );
-  if (fx === 'tb-lobisomem')
+  if (fx === 'tb-lobisomem-old')
     return (
       <div className="tbfx fog" aria-hidden>
         <i />
@@ -634,6 +645,8 @@ export function TableFx({ fx, skyLead }: { fx?: string; skyLead?: number }) {
     );
   if (fx === 'tb-realeza')
     return (
+      <>
+      <RealezaFx />
       <svg className="vk-ring" viewBox="-60 -60 120 120" aria-hidden>
         <g className="vk-ring-spin">
           <circle r="50" fill="none" stroke="#f3c969" strokeOpacity="0.35" strokeWidth="1" />
@@ -643,6 +656,7 @@ export function TableFx({ fx, skyLead }: { fx?: string; skyLead?: number }) {
           })}
         </g>
       </svg>
+      </>
     );
   return null;
 }

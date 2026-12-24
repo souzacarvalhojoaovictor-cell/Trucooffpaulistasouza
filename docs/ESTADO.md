@@ -106,6 +106,7 @@ Frentes do Fundador, frases, títulos Fundador/Desenvolvedor, animação do kit 
 céu da moldura, doze do Fundador, entradas do Fundador e da Dama na partida.
 
 ## Ramos em aberto
+- pedido-201-versos-mesas: 4 versos e 5 mesas refeitos (art201.tsx/css); folha antes x depois enviada, aguardando aprovação.
 - v1.58.18 (pedidos 197/200): escada dos Sinais publicada; código 'signals-all' (só hash); sinal do kit entregue por migração a quem tem qualquer peça Fundador/Primeira Dama. Próximo: versos e mesas sem graça (folha antes).
 - v1.58.17 (pedido 199): login perdido marca o aparelho; a junção seguinte ignora a base (maior valor de cada lado, união de itens/conquistas). Cópias do save local em localStorage antes de juntar (truco-offline:copia-antes-da-nuvem e …-do-relogin).
 - v1.58.16 (pedido 198): perfil público regravado ao abrir e ao mudar equipado/coleção/título; falhas de gravação vão para syncErrors/<uid> e o Painel do Desenvolvedor (regra syncErrors a colar). Pedido 197 (escada dos Sinais) segue no ramo pedido-197-sinais-escada.
