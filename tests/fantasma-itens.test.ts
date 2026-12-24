@@ -14,9 +14,9 @@ describe('pedido 208: o fantasma leva todos os itens equipados', () => {
     };
     sv.equipped = { ...sv.equipped, ...eq };
     sv.owned = [...sv.owned, ...Object.values(eq), 'phrases:dama', 'avatar:primeira-dama'];
-    sv.profile = { ...sv.profile, name: 'Ni', avatar: 'primeira-dama' };
+    sv.profile = { ...sv.profile!, name: 'Ni', avatar: 'primeira-dama' };
     const g = ghostFromSummary(summarize('nineiva', sv, '2026-12-24'));
-    const c = new MatchController({ mode: '1x1', level: 'normal', aggressive: false, stake: null, playerName: 'Souza', playerAvatar: 'av02', settings: { ...DEFAULT_SETTINGS }, humanProfile: { ...EMPTY_PROFILE }, seed: 7, ghost: g });
+    const c = new MatchController({ mode: '1x1', level: 'dificil', aggressive: false, stake: null, playerName: 'Souza', playerAvatar: 'av02', settings: { ...DEFAULT_SETTINGS }, humanProfile: { ...EMPTY_PROFILE }, seed: 7, ghost: g });
     const look = c.players[1].look;
     expect(c.players[1].avatar).toBe('primeira-dama');
     expect(look).toMatchObject({
