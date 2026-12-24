@@ -14,7 +14,7 @@ export const SUIT_INDEX: Record<Suit, number> = { o: 0, e: 1, c: 2, p: 3 };
 interface SuitStyle {
   red: string;
   dark: string;
-  mode: 'classic' | 'outline' | 'geo' | 'rune' | 'blade' | 'deco';
+  mode: 'classic' | 'outline' | 'geo' | 'rune' | 'blade' | 'deco' | 'wolf' | 'coin' | 'jewel' | 'ornament' | 'love' | 'crest';
   gold?: boolean;
   glow?: boolean;
   /** Pedido 70: só as copas brilham (versão romântica). */
@@ -35,16 +35,16 @@ export const SUIT_STYLES: Record<string, SuitStyle> = {
   'suits:viking': { red: '#a3141f', dark: '#1e2833', mode: 'rune' },
   // pedido 186: naipes próprios do Clã das Sombras (shuriken, coração cortado, kunai)
   'suits:ninja': { red: '#c1121f', dark: '#121212', mode: 'blade' },
-  'suits:lobisomem': { red: '#9a0f22', dark: '#1b2246', mode: 'classic', glow: true },
-  'suits:pirata': { red: '#a8241a', dark: '#3a2412', mode: 'classic', gold: true },
-  'suits:realeza': { red: '#b0102a', dark: '#0d0d14', mode: 'geo', gold: true },
-  'suits:natal': { red: '#d0141e', dark: '#145a30', mode: 'classic', gold: true },
+  'suits:lobisomem': { red: '#9a0f22', dark: '#1b2246', mode: 'wolf' },
+  'suits:pirata': { red: '#a8241a', dark: '#3a2412', mode: 'coin' },
+  'suits:realeza': { red: '#b0102a', dark: '#0e3b2c', mode: 'jewel' },
+  'suits:natal': { red: '#d0141e', dark: '#145a30', mode: 'ornament' },
   // pedido 55: mítico da Lenda do Truco
   'suits:lenda': { red: '#c0102e', dark: '#2a0610', mode: 'geo', gold: true, glow: true },
   // pedido 70: Primeira Dama, copas em destaque
-  'suits:dama': { red: '#d0124f', dark: '#3a0d1f', mode: 'classic', gold: true, heartGlow: true, goldColor: '#d4907c' },
+  'suits:dama': { red: '#d0124f', dark: '#3a0d1f', mode: 'love', goldColor: '#d4907c' },
   // pedido 83: Fundador — naipes de sempre com filete dourado e leve relevo (pedido 102: sem lacre)
-  'suits:fundador': { red: '#a3122c', dark: '#0e1631', mode: 'classic', gold: true, club: true },
+  'suits:fundador': { red: '#a3122c', dark: '#0e1631', mode: 'crest' },
 };
 
 export function suitColor(suit: Suit, set = 'suits:classicos'): string {
@@ -80,7 +80,7 @@ export function SuitShape({ suit, set = 'suits:classicos', size = 1 }: { suit: S
   const p = { fill, stroke, strokeWidth: sw, strokeLinejoin: 'round' as const };
   let body: ReactNode;
   if (st.mode === 'rune') {
-    // pedra rúnica: forma angular cheia + entalhe claro por dentro + golpes de cinzel
+    // pedido 186: Runas Talhadas — o naipe entalhado numa lasca de pedra (textura, borda talhada e traços de runa)
     const shape = (q: Record<string, unknown>) =>
       suit === 'o' ? (
         <path {...q} d="M0 -46 L30 -4 L4 46 L-30 4 Z" />
@@ -91,15 +91,32 @@ export function SuitShape({ suit, set = 'suits:classicos', size = 1 }: { suit: S
       ) : (
         <path {...q} d="M0 -46 L18 -30 L14 -10 L36 -14 L46 6 L30 24 L8 14 L16 44 L-16 44 L-8 14 L-30 24 L-46 6 L-36 -14 L-14 -10 L-18 -30 Z" />
       );
+    const slab = 'M-38 -50 L-8 -55 L30 -50 L50 -30 L54 6 L46 40 L22 54 L-14 52 L-44 44 L-54 14 L-52 -24 Z';
     body = (
       <g>
-        {shape({ fill: color, stroke: '#000', strokeOpacity: 0.35, strokeWidth: 3, strokeLinejoin: 'round' })}
-        <g transform="scale(0.56)">{shape({ fill: 'none', stroke: '#fff', strokeOpacity: 0.45, strokeWidth: 5, strokeLinejoin: 'round' })}</g>
-        <path d="M-10 -30 L-4 -20 M14 18 L20 28" stroke="#fff" strokeOpacity="0.35" strokeWidth="3" strokeLinecap="round" />
+        <path d={slab} fill="#9b968a" stroke="#3f3b34" strokeWidth="3.5" strokeLinejoin="bevel" />
+        <path d="M-38 -50 L-8 -55 L30 -50 L50 -30" fill="none" stroke="#e8e4da" strokeOpacity=".55" strokeWidth="3" />
+        <path d="M54 6 L46 40 L22 54 L-14 52" fill="none" stroke="#2c2924" strokeOpacity=".45" strokeWidth="3" />
+        <g fill="#4a463e" opacity=".35">
+          <circle cx="-34" cy="-30" r="2.2" /><circle cx="36" cy="-18" r="1.8" /><circle cx="-40" cy="22" r="2" /><circle cx="30" cy="38" r="2.4" /><circle cx="-4" cy="44" r="1.6" />
+        </g>
+        <path d="M-44 -6 L-36 -14 L-44 -22 M40 16 L46 24 M44 12 L38 30" stroke="#3f3b34" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+        <g transform="scale(0.74)">
+          {shape({ fill: color, stroke: '#000', strokeOpacity: 0.55, strokeWidth: 5, strokeLinejoin: 'bevel' })}
+          <g transform="translate(-2.5 -2.5) scale(0.6)">{shape({ fill: 'none', stroke: '#fff', strokeOpacity: 0.4, strokeWidth: 5, strokeLinejoin: 'bevel' })}</g>
+        </g>
       </g>
     );
   } else if (st.mode === 'blade') {
-    // pedido 186: Clã das Sombras — shuriken (ouros), coração com corte de lâmina, espadas e paus com argola de kunai
+    // pedido 186: Clã das Sombras — shuriken (ouros), coração com corte de lâmina; espadas e paus em forma de kunai
+    const kunai = (top: ReactNode) => (
+      <g>
+        <g transform="translate(0 -12) scale(0.78)">{top}</g>
+        <rect x="-4.5" y="16" width="9" height="20" rx="1.5" fill={color} />
+        <path d="M-4.5 21 L4.5 24 M-4.5 27 L4.5 30" stroke="#fff" strokeOpacity=".8" strokeWidth="1.8" />
+        <circle cy="44" r="8" fill="none" stroke={color} strokeWidth="5" />
+      </g>
+    );
     body =
       suit === 'o' ? (
         <g>
@@ -111,11 +128,17 @@ export function SuitShape({ suit, set = 'suits:classicos', size = 1 }: { suit: S
           {classicShape('c', { fill: color })}
           <path d="M-44 -4 L44 -26" stroke="#fff" strokeWidth="5" opacity=".92" />
         </g>
+      ) : suit === 'e' ? (
+        kunai(<path fill={color} d="M0 -50 C-12 -34 -46 -14 -46 4 C-46 20 -24 24 -8 14 L0 30 L8 14 C24 24 46 20 46 4 C46 -14 12 -34 0 -50 Z" />)
       ) : (
-        <g>
-          <g transform="translate(0 -6) scale(0.88)">{classicShape(suit, { fill: color })}</g>
-          <circle cy="43" r="6.5" fill="none" stroke={color} strokeWidth="4.5" />
-        </g>
+        kunai(
+          <g fill={color}>
+            <circle cx="0" cy="-26" r="17" />
+            <circle cx="-20" cy="2" r="17" />
+            <circle cx="20" cy="2" r="17" />
+            <path d="M-6 -4 L0 30 L6 -4 Z" />
+          </g>,
+        )
       );
   } else if (st.mode === 'deco') {
     // pedido 186: Art Déco — formas escalonadas com filete de ouro por dentro
@@ -130,6 +153,88 @@ export function SuitShape({ suit, set = 'suits:classicos', size = 1 }: { suit: S
         <path d={D[suit]} fill={color} stroke="#000" strokeOpacity=".2" strokeWidth="2" strokeLinejoin="miter" />
         <path d={D[suit]} fill="none" stroke="#d9b45a" strokeWidth="5" transform="scale(0.58)" strokeLinejoin="miter" />
         {suit === 'o' && <path d="M-9 0 H9" stroke="#d9b45a" strokeWidth="3" />}
+      </g>
+    );
+  } else if (st.mode === 'wolf') {
+    // pedido 186: Alcateia — ouros com lua minguante recortada, copas com dentada, espadas com orelhas de lobo, paus como pegada
+    body =
+      suit === 'o' ? (
+        <g>
+          <path fill={color} d="M0 -48 Q13 -18 36 0 Q13 18 0 48 Q-13 18 -36 0 Q-13 -18 0 -48 Z" />
+          <path fill="#fff" fillOpacity=".9" d="M6 -14 A15 15 0 1 0 6 14 A11 11 0 1 1 6 -14 Z" />
+        </g>
+      ) : suit === 'c' ? (
+        <path fill={color} d="M0 38 C-12 26 -46 6 -46 -14 C-46 -34 -20 -42 0 -22 C6 -30 12 -34 18 -36 L14 -26 L22 -30 L20 -20 L28 -24 L28 -14 L38 -18 C44 -12 46 -8 46 -4 C44 10 12 26 0 38 Z" />
+      ) : suit === 'e' ? (
+        <path fill={color} d="M0 -48 L-14 -30 L-26 -44 L-30 -20 C-42 -8 -48 2 -46 12 C-44 26 -22 30 -6 18 L-14 44 L14 44 L6 18 C22 30 44 26 46 12 C48 2 42 -8 30 -20 L26 -44 L14 -30 Z" />
+      ) : (
+        <g fill={color}>
+          <ellipse cx="0" cy="12" rx="22" ry="19" />
+          <ellipse cx="-30" cy="-12" rx="10" ry="13" transform="rotate(-20 -30 -12)" />
+          <ellipse cx="-11" cy="-30" rx="10" ry="13" transform="rotate(-6 -11 -30)" />
+          <ellipse cx="11" cy="-30" rx="10" ry="13" transform="rotate(6 11 -30)" />
+          <ellipse cx="30" cy="-12" rx="10" ry="13" transform="rotate(20 30 -12)" />
+          <path d="M-5 26 L-10 46 L10 46 L5 26 Z" />
+        </g>
+      );
+  } else if (st.mode === 'coin') {
+    // pedido 186: Mapa do Tesouro — o naipe cunhado num dobrão de ouro
+    body = (
+      <g>
+        <circle r="50" fill="#c8922e" />
+        <circle r="50" fill="none" stroke="#8a5a14" strokeWidth="4" strokeDasharray="4 3.2" />
+        <circle r="42" fill="#e3b552" stroke="#9a6a1c" strokeWidth="2" />
+        <path d="M-30 -24 A38 38 0 0 1 22 -32" fill="none" stroke="#fff3c4" strokeOpacity=".7" strokeWidth="3" strokeLinecap="round" />
+        <g transform="scale(0.62)">{classicShape(suit, { fill: color, stroke: '#5a3a10', strokeWidth: 3, strokeLinejoin: 'round' })}</g>
+      </g>
+    );
+  } else if (st.mode === 'jewel') {
+    // pedido 186: Corte do Cassino — o naipe lapidado como joia (rubi e esmeralda) em engaste de ouro
+    const facets = (
+      <g>
+        <path d="M0 -46 L0 46" stroke="#fff" strokeOpacity=".22" strokeWidth="2" />
+        <path d="M-46 -4 L46 -4" stroke="#000" strokeOpacity=".18" strokeWidth="2" />
+        <path d="M-30 -30 L30 22 M30 -30 L-30 22" stroke="#fff" strokeOpacity=".14" strokeWidth="2" />
+      </g>
+    );
+    body = (
+      <g>
+        {classicShape(suit, { fill: color, stroke: '#d9b45a', strokeWidth: 6, strokeLinejoin: 'round' })}
+        <clipPath id={`jw-${suit}`}>{classicShape(suit, {})}</clipPath>
+        <g clipPath={`url(#jw-${suit})`}>
+          {facets}
+          <path d="M-46 -46 L10 -46 L-46 10 Z" fill="#fff" fillOpacity=".22" />
+        </g>
+      </g>
+    );
+  } else if (st.mode === 'ornament') {
+    // pedido 186: Cartão de Natal — o naipe como enfeite de árvore (presilha dourada, argola e faixa de neve)
+    body = (
+      <g>
+        <path d="M-6 -60 A6 6 0 1 1 6 -60" fill="none" stroke="#c9a04a" strokeWidth="3" />
+        <rect x="-9" y="-58" width="18" height="10" rx="2" fill="#d9b45a" stroke="#8a6418" strokeWidth="1.5" />
+        <g transform="translate(0 4) scale(0.9)">{classicShape(suit, { fill: color })}</g>
+        <clipPath id={`or-${suit}`}><g transform="translate(0 4) scale(0.9)">{classicShape(suit, {})}</g></clipPath>
+        <g clipPath={`url(#or-${suit})`}>
+          <path d="M-60 2 C-30 -8 -10 10 20 -2 C40 -10 50 -4 60 -6 L60 8 C40 6 30 18 0 12 C-30 6 -40 16 -60 16 Z" fill="#fff" fillOpacity=".85" />
+          <circle cx="-14" cy="-20" r="3" fill="#fff" fillOpacity=".7" /><circle cx="16" cy="26" r="2.6" fill="#fff" fillOpacity=".7" />
+        </g>
+      </g>
+    );
+  } else if (st.mode === 'love') {
+    // pedido 186: Corte dos Namorados — contorno rose gold e um coraçãozinho de brilho em cada naipe
+    body = (
+      <g>
+        {classicShape(suit, { fill: color, stroke: '#e3a58f', strokeWidth: 5, strokeLinejoin: 'round' })}
+        <path transform="translate(-16 -14) scale(0.24)" fill="#fff" fillOpacity=".85" d="M0 38 C-12 26 -46 6 -46 -14 C-46 -34 -20 -42 0 -22 C20 -42 46 -34 46 -14 C46 6 12 26 0 38 Z" />
+      </g>
+    );
+  } else if (st.mode === 'crest') {
+    // pedido 186: Clube dos Fundadores — o naipe como brasão do estatuto: filete dourado e coroa
+    body = (
+      <g>
+        <g transform="translate(0 7) scale(0.84)">{classicShape(suit, { fill: color, stroke: '#c9a04a', strokeWidth: 6, strokeLinejoin: 'round' })}</g>
+        <path d="M-15 -36 L-15 -48 L-8 -41 L0 -51 L8 -41 L15 -48 L15 -36 Z" fill="#c9a04a" stroke="#7a5a1c" strokeWidth="1.5" strokeLinejoin="round" />
       </g>
     );
   } else if (st.mode === 'geo') {
@@ -180,7 +285,7 @@ interface FrontStyle {
   /** Figuras temáticas: ícone e título de K, Q e J. */
   figures?: Record<'K' | 'Q' | 'J', [string, string]>;
   /** pedido 186: como os naipes se distribuem nas cartas de número */
-  layout?: 'ring' | 'slash' | 'lozenge';
+  layout?: 'ring' | 'twin' | 'lozenge' | 'moon' | 'route' | 'chips' | 'tree' | 'heart' | 'ata';
   paper2?: string;
 }
 export const FRONT_STYLES: Record<string, FrontStyle> = {
@@ -189,16 +294,16 @@ export const FRONT_STYLES: Record<string, FrontStyle> = {
   'front:gigante': { paper: '#ffffff', font: 'Manrope, Inter, system-ui, sans-serif', weight: 900, index: 82 },
   'front:marfim': { paper: '#f5ebd7', border: '#8a6a25', font: '"Playfair Display", Georgia, serif', weight: 700, index: 48 },
   'front:real': { paper: '#fffaf0', border: '#c9a04a', double: true, font: '"Playfair Display", Georgia, serif', weight: 800, index: 48 },
-  'front:deco': { layout: 'lozenge', theme: 'deco', paper: '#f7f1e3', border: '#c9a04a', font: 'Barlow, "Arial Narrow", sans-serif', weight: 800, index: 48 },
+  'front:deco': { layout: 'lozenge', theme: 'deco', paper: '#f7f1e3', border: '#c9a04a', font: 'Barlow, "Arial Narrow", sans-serif', weight: 800, index: 48 , figures: { K: ['top-hat', 'MAGNATA'], Q: ['gem-necklace', 'DIVA'], J: ['bow-tie', 'GALÃ'] } },
   'front:holo': { paper: '#ffffff', font: 'Manrope, Inter, system-ui, sans-serif', weight: 800, index: 50 },
   'front:viking': { layout: 'ring', paper2: '#d6bd86', paper: '#efe2c4', border: '#3b4855', double: true, theme: 'viking', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['horned-helm', 'JARL'], Q: ['viking-shield', 'SKJALD'], J: ['battle-axe', 'HUSKARL'] } },
-  'front:ninja': { layout: 'slash', paper2: '#e4dccb', font: 'Oswald, "Arial Narrow", sans-serif', weight: 600, paper: '#f4efe6', border: '#1a1a1a', double: true, theme: 'ninja', index: 48, figures: { K: ['ninja-head', 'SHOGUN'], Q: ['ninja-mask', 'KUNOICHI'], J: ['running-ninja', 'SHINOBI'] } },
-  'front:lobisomem': { paper: '#e8e8f0', border: '#2b2d4a', double: true, theme: 'lobisomem', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['werewolf', 'ALFA'], Q: ['wolf-howl', 'LUA'], J: ['claw-slashes', 'CAÇADOR'] } },
-  'front:pirata': { paper: '#f1e3c2', border: '#5a3a1a', double: true, theme: 'pirata', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['pirate-captain', 'CAPITÃO'], Q: ['parrot-head', 'IMEDIATA'], J: ['pirate-hook', 'GRUMETE'] } },
-  'front:natal': { paper: '#fffaf2', border: '#c8141e', double: true, theme: 'natal', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['santa-hat', 'NOEL'], Q: ['present', 'MAMÃE NOEL'], J: ['elf-helmet', 'DUENDE'] } },
-  'front:dama': { paper: '#fff6f8', border: '#a0163f', double: true, theme: 'dama', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['crowned-heart', 'REI'], Q: ['tiara', 'PRIMEIRA DAMA'], J: ['lovers', 'NAMORADO'] } },
-  'front:fundador': { paper: '#f6edd4', border: '#1a2547', double: true, theme: 'fundador', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['ribbon-medal', 'PRESIDENTE'], Q: ['glass-celebration', 'MADRINHA'], J: ['shaking-hands', 'SÓCIO'] } },
-  'front:realeza': { paper: '#fffaf0', border: '#c9a04a', double: true, theme: 'realeza', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['imperial-crown', 'REI'], Q: ['queen-crown', 'RAINHA'], J: ['cut-diamond', 'VALETE'] } },
+  'front:ninja': { layout: 'twin', paper2: '#e4dccb', font: 'Oswald, "Arial Narrow", sans-serif', weight: 600, paper: '#f4efe6', border: '#1a1a1a', double: true, theme: 'ninja', index: 48, figures: { K: ['ninja-head', 'SHOGUN'], Q: ['ninja-mask', 'KUNOICHI'], J: ['running-ninja', 'SHINOBI'] } },
+  'front:lobisomem': { layout: 'moon', paper2: '#c6c9db', paper: '#e8e8f0', border: '#2b2d4a', double: true, theme: 'lobisomem', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['werewolf', 'ALFA'], Q: ['wolf-howl', 'LUA'], J: ['claw-slashes', 'CAÇADOR'] } },
+  'front:pirata': { layout: 'route', paper2: '#d8bd84', paper: '#f1e3c2', border: '#5a3a1a', double: true, theme: 'pirata', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['pirate-captain', 'CAPITÃO'], Q: ['parrot-head', 'IMEDIATA'], J: ['pirate-hook', 'GRUMETE'] } },
+  'front:natal': { layout: 'tree', paper: '#fffaf2', border: '#c8141e', double: true, theme: 'natal', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['santa-hat', 'NOEL'], Q: ['present', 'MAMÃE NOEL'], J: ['elf-helmet', 'DUENDE'] } },
+  'front:dama': { layout: 'heart', paper2: '#f8dfe6', paper: '#fff6f8', border: '#a0163f', double: true, theme: 'dama', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['crowned-heart', 'REI'], Q: ['tiara', 'PRIMEIRA DAMA'], J: ['lovers', 'NAMORADO'] } },
+  'front:fundador': { layout: 'ata', paper2: '#e6d6ab', paper: '#f6edd4', border: '#1a2547', double: true, theme: 'fundador', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['ribbon-medal', 'PRESIDENTE'], Q: ['glass-celebration', 'MADRINHA'], J: ['shaking-hands', 'SÓCIO'] } },
+  'front:realeza': { layout: 'chips', paper2: '#ecdfbf', paper: '#fffaf0', border: '#c9a04a', double: true, theme: 'realeza', font: '"Playfair Display", Georgia, serif', weight: 900, index: 48, figures: { K: ['imperial-crown', 'REI'], Q: ['queen-crown', 'RAINHA'], J: ['cut-diamond', 'VALETE'] } },
 };
 
 const PIPS: Record<string, [number, number][]> = {
@@ -210,70 +315,135 @@ const PIPS: Record<string, [number, number][]> = {
   '7': [[84, 92], [166, 92], [125, 133], [84, 175], [166, 175], [84, 258], [166, 258]],
 };
 
-/** Pedido 186: distribuição própria dos naipes nas cartas de número de cada frente: [x, y, escala, giro]. */
+/** Pedido 186: distribuição própria dos naipes nas cartas de número de cada frente: [x, y, escala, giro].
+ *  Regra: contável de relance — sempre em grupos pequenos (fileiras de até 3–4) bem separados. */
 type Pip = [number, number, number, number];
-function layoutPips(layout: NonNullable<FrontStyle['layout']>, rank: string): Pip[] {
+type Layout = NonNullable<FrontStyle['layout']>;
+const CLASSIC_PIPS = (rank: string): Pip[] => (PIPS[rank] ?? []).map(([x, y]) => [x, y, 0.52, y > 176 ? 180 : 0]);
+/** fileiras de cima para baixo (quantos naipes em cada), centradas */
+function rows(spec: number[], top = 96, bottom = 254, gap = 52, sc = 0.5): Pip[] {
+  const out: Pip[] = [];
+  spec.forEach((k, r) => {
+    const y = spec.length === 1 ? 175 : top + ((bottom - top) * r) / (spec.length - 1);
+    for (let i = 0; i < k; i++) out.push([125 + (i - (k - 1) / 2) * gap, y, sc, y > 176 ? 180 : 0]);
+  });
+  return out;
+}
+function layoutPips(layout: Layout, rank: string): Pip[] {
   const n = Number(rank);
   if (layout === 'ring') {
     const ang: Record<number, (number | null)[]> = { 2: [-90, 90], 3: [-90, null, 90], 4: [-135, -45, 45, 135], 5: [-135, -45, null, 45, 135], 6: [-90, -30, 30, 90, 150, 210], 7: [-90, -30, 30, null, 90, 150, 210] };
     return (ang[n] ?? []).map((a) => {
-      if (a === null) return [125, 175, 0.52, 0];
-      const x = 125 + 64 * Math.cos((a * Math.PI) / 180);
-      const y = 175 + 64 * Math.sin((a * Math.PI) / 180);
-      return [x, y, 0.5, y > 176 ? 180 : 0];
+      if (a === null) return [125, 175, 0.5, 0];
+      const x = 125 + 68 * Math.cos((a * Math.PI) / 180);
+      const y = 175 + 68 * Math.sin((a * Math.PI) / 180);
+      return [x, y, 0.46, y > 176 ? 180 : 0];
     });
   }
-  if (layout === 'slash') {
-    const A = [182, 92], d = [-116, 166];
+  if (layout === 'twin') {
+    // duas fileiras retas paralelas à lâmina (ex.: 7 = 4 + 3); 2 e 3 em cima da linha
+    const A = [178, 84], d = [-106, 182];
     const len = Math.hypot(d[0], d[1]);
     const pp = [d[1] / len, -d[0] / len];
-    return Array.from({ length: n }, (_, i) => {
-      const t = (i + 0.5) / n;
-      const mid = n % 2 === 1 && i === (n - 1) / 2;
-      const side = mid ? 0 : i % 2 === 0 ? 1 : -1;
-      const off = n <= 3 ? 0 : 30;
-      const x = A[0] + t * d[0] + side * off * pp[0];
-      const y = A[1] + t * d[1] + side * off * pp[1];
-      return [x, y, n >= 6 ? 0.46 : 0.52, t > 0.5 ? 180 : 0] as Pip;
+    const line = (k: number, side: number, off: number): Pip[] =>
+      Array.from({ length: k }, (_, i) => {
+        const t = k === 1 ? 0.5 : 0.1 + (0.8 * i) / (k - 1);
+        const x = A[0] + t * d[0] + side * off * pp[0];
+        const y = A[1] + t * d[1] + side * off * pp[1];
+        return [x, y, k >= 4 ? 0.44 : 0.5, t > 0.5 ? 180 : 0] as Pip;
+      });
+    if (n <= 3) return line(n, 0, 0);
+    return [...line(Math.ceil(n / 2), 1, 40), ...line(Math.floor(n / 2), -1, 40)];
+  }
+  if (layout === 'lozenge') {
+    const L: Record<number, [number, number][]> = {
+      2: [[125, 108], [125, 242]],
+      3: [[125, 100], [125, 175], [125, 250]],
+      4: [[125, 98], [74, 175], [176, 175], [125, 252]],
+      5: [[125, 98], [74, 175], [125, 175], [176, 175], [125, 252]],
+      6: [[125, 90], [78, 140], [172, 140], [78, 210], [172, 210], [125, 260]],
+      7: [[125, 90], [78, 140], [172, 140], [125, 175], [78, 210], [172, 210], [125, 260]],
+    };
+    return (L[n] ?? []).map(([x, y]) => [x, y, 0.48, y > 176 ? 180 : 0]);
+  }
+  if (layout === 'moon') {
+    // colunas em arco, como ( ): mesma contagem das colunas clássicas
+    return CLASSIC_PIPS(rank).map(([x, y, , r]) => {
+      const k = 1 - ((y - 175) / 90) ** 2;
+      return [x === 125 ? 125 : x < 125 ? x - 14 * k : x + 14 * k, y, 0.5, r];
     });
   }
-  const L: Record<number, [number, number][]> = {
-    2: [[125, 108], [125, 242]],
-    3: [[125, 100], [125, 175], [125, 250]],
-    4: [[125, 98], [76, 175], [174, 175], [125, 252]],
-    5: [[125, 98], [76, 175], [125, 175], [174, 175], [125, 252]],
-    6: [[125, 90], [80, 140], [170, 140], [80, 210], [170, 210], [125, 260]],
-    7: [[125, 90], [80, 140], [170, 140], [125, 175], [80, 210], [170, 210], [125, 260]],
-  };
-  return (L[n] ?? []).map(([x, y]) => [x, y, 0.5, y > 176 ? 180 : 0]);
+  if (layout === 'tree') return rows(({ 2: [1, 1], 3: [1, 2], 4: [1, 2, 1], 5: [1, 2, 2], 6: [1, 2, 3], 7: [1, 2, 3, 1] } as Record<number, number[]>)[n] ?? [], 92, 258, 56, 0.48);
+  if (layout === 'heart') return rows(({ 2: [1, 1], 3: [2, 1], 4: [2, 2], 5: [2, 2, 1], 6: [2, 3, 1], 7: [3, 3, 1] } as Record<number, number[]>)[n] ?? [], 104, 250, 54, 0.48);
+  // route (pirata), chips (cassino), ata (fundador): posições clássicas com fundo próprio
+  return CLASSIC_PIPS(rank).map(([x, y, , r]) => [x, y, layout === 'chips' ? 0.38 : 0.5, r]);
 }
 
-/** Fundo do meio das cartas de número, conforme o layout (escudo, corte de lâmina, raios déco). */
-function LayoutBg({ layout, ink, red, gold, empty }: { layout: NonNullable<FrontStyle['layout']>; ink: string; red: string; gold: string; empty: boolean }) {
-  if (layout === 'ring')
-    return (
-      <g fill="none" stroke={ink} strokeOpacity=".28">
-        <circle cx="125" cy="175" r="64" strokeWidth="2.5" />
-        <circle cx="125" cy="175" r="86" strokeWidth="1" strokeDasharray="3 5" />
-        {empty && <circle cx="125" cy="175" r="12" fill={gold} fillOpacity=".55" stroke={ink} strokeOpacity=".45" strokeWidth="2" />}
-      </g>
-    );
-  if (layout === 'slash')
-    return (
-      <g strokeLinecap="round">
-        <path d="M196 72 L52 278" stroke={red} strokeOpacity=".16" strokeWidth="20" />
-        <path d="M198 70 L50 280" stroke={ink} strokeOpacity=".35" strokeWidth="1.4" />
-      </g>
-    );
-  return (
-    <g stroke={gold} strokeOpacity=".35">
-      {Array.from({ length: 12 }, (_, i) => {
-        const a = (i * 30 * Math.PI) / 180;
-        return <path key={i} d={`M${125 + 22 * Math.cos(a)} ${175 + 22 * Math.sin(a)} L${125 + 70 * Math.cos(a)} ${175 + 70 * Math.sin(a)}`} strokeWidth="1.6" />;
-      })}
-      <path d="M78 64 H172 M90 58 H160 M78 286 H172 M90 292 H160" strokeWidth="2" strokeOpacity=".7" />
-    </g>
-  );
+/** Fundo do meio das cartas de número, conforme o layout. */
+function LayoutBg({ layout, ink, red, gold, empty, pts }: { layout: Layout; ink: string; red: string; gold: string; empty: boolean; pts: Pip[] }) {
+  switch (layout) {
+    case 'ring':
+      return (
+        <g fill="none" stroke={ink} strokeOpacity=".28">
+          <circle cx="125" cy="175" r="68" strokeWidth="2.5" />
+          <circle cx="125" cy="175" r="90" strokeWidth="1" strokeDasharray="3 5" />
+          {empty && <circle cx="125" cy="175" r="12" fill={gold} fillOpacity=".55" stroke={ink} strokeOpacity=".45" strokeWidth="2" />}
+        </g>
+      );
+    case 'twin':
+      return (
+        <g strokeLinecap="round">
+          <path d="M190 64 L60 286" stroke={red} strokeOpacity=".1" strokeWidth="4" />
+          <path d="M190 64 L60 286" stroke={ink} strokeOpacity=".3" strokeWidth="1" />
+        </g>
+      );
+    case 'lozenge':
+      return (
+        <g stroke={gold} strokeOpacity=".35">
+          {Array.from({ length: 12 }, (_, i) => {
+            const a = (i * 30 * Math.PI) / 180;
+            return <path key={i} d={`M${125 + 22 * Math.cos(a)} ${175 + 22 * Math.sin(a)} L${125 + 70 * Math.cos(a)} ${175 + 70 * Math.sin(a)}`} strokeWidth="1.6" />;
+          })}
+          <path d="M78 64 H172 M90 58 H160 M78 286 H172 M90 292 H160" strokeWidth="2" strokeOpacity=".7" />
+        </g>
+      );
+    case 'moon':
+      return <circle cx="125" cy="175" r="58" fill={ink} fillOpacity=".06" stroke={ink} strokeOpacity=".15" strokeWidth="1.5" />;
+    case 'tree':
+      return (
+        <g>
+          <path d="M125 62 L196 270 L54 270 Z" fill="#145a30" fillOpacity=".07" stroke="#145a30" strokeOpacity=".25" strokeWidth="2" strokeLinejoin="round" />
+          <path d="M125 50 L128.5 59 L138 59 L130.5 64.5 L133.5 73.5 L125 68 L116.5 73.5 L119.5 64.5 L112 59 L121.5 59 Z" fill={gold} />
+        </g>
+      );
+    case 'heart':
+      return <path d="M125 282 C100 258 46 220 46 170 C46 126 94 108 125 146 C156 108 204 126 204 170 C204 220 150 258 125 282 Z" fill={red} fillOpacity=".05" stroke={red} strokeOpacity=".2" strokeWidth="2" />;
+    case 'route':
+      return (
+        <g>
+          <path d={`M${pts.map(([x, y]) => `${x.toFixed(0)} ${y.toFixed(0)}`).join(' L')}`} fill="none" stroke={ink} strokeOpacity=".35" strokeWidth="2" strokeDasharray="2 6" strokeLinecap="round" />
+          <path d="M186 284 l10 10 m0 -10 l-10 10" stroke={red} strokeWidth="3" strokeLinecap="round" />
+        </g>
+      );
+    case 'chips':
+      return (
+        <g>
+          {pts.map(([x, y], i) => (
+            <g key={i}>
+              <circle cx={x} cy={y} r="22" fill="#0e3b2c" fillOpacity=".08" stroke={gold} strokeOpacity=".7" strokeWidth="2" />
+              <circle cx={x} cy={y} r="22" fill="none" stroke={gold} strokeOpacity=".5" strokeWidth="3.5" strokeDasharray="4 6" />
+            </g>
+          ))}
+        </g>
+      );
+    case 'ata':
+      return (
+        <g stroke={ink} strokeOpacity=".12" strokeWidth="1">
+          {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M62 ${80 + i * 24} H188`} />)}
+          <path d="M70 70 V290" stroke="#a3122c" strokeOpacity=".25" />
+        </g>
+      );
+  }
 }
 
 /** Usa o desenho próprio quando frente ou naipes não são os padrões ilustrados. */
@@ -310,7 +480,7 @@ export function CustomFace({ card, front = 'front:classica', suits = 'suits:clas
     const empty = !pts.some(([x, y]) => Math.abs(x - 125) < 2 && Math.abs(y - 175) < 2);
     center = (
       <g>
-        <LayoutBg layout={f.layout} ink={f.border ?? '#333'} red={suitColor('o', suits)} gold="#c9a04a" empty={empty} />
+        <LayoutBg layout={f.layout} ink={f.border ?? '#333'} red={suitColor('o', suits)} gold="#c9a04a" empty={empty} pts={pts} />
         {pts.map(([x, y, sc, r], i) => (
           <g key={i} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) ${r ? `rotate(${r})` : ''}`}>
             <SuitShape suit={card.suit} set={suits} size={sc} />

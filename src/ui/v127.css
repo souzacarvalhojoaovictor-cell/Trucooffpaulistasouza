@@ -1380,3 +1380,18 @@
 .team-seal .ts-shine { transform-box: view-box; animation: ts-shine 7s ease-in-out infinite; }
 @keyframes ts-shine { 0%, 82% { transform: translateX(-16px) rotate(25deg); } 94%, 100% { transform: translateX(16px) rotate(25deg); } }
 .reduced .team-seal .ts-shine, .reduced-fx .team-seal .ts-shine { animation: none; opacity: 0; }
+
+/* pedido 186: conjuntos de cartas na coleção */
+.card-sets { margin: 4px 0 14px; }
+.card-sets .cs-title { font: 700 15px Oswald, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--gold, #f3d98b); margin: 0 0 8px; }
+.card-sets .cs-list { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; }
+.card-sets .cs-set { flex: 0 0 auto; scroll-snap-align: start; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 8px; }
+.card-sets .cs-set.done { border-color: rgba(243,217,139,.6); box-shadow: 0 0 0 1px rgba(243,217,139,.25) inset; }
+.card-sets .cs-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0 2px 6px; font: 600 14px Barlow, sans-serif; }
+.card-sets .cs-count { font-size: 12px; color: #cfcfcf; white-space: nowrap; }
+.card-sets .cs-set.done .cs-count { color: #f3d98b; }
+.card-sets .cs-pieces { display: flex; gap: 6px; }
+.card-sets .cs-piece { width: 104px; display: flex; flex-direction: column; gap: 3px; }
+.card-sets .cs-kind { font: 600 11px Barlow, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: #bdbdbd; text-align: center; }
+.card-sets .cs-piece .shelf-item { width: 100%; }
+.card-sets .cs-own { color: #8fe3a0; }

@@ -251,7 +251,7 @@ const FRONTS: ShopItem[] = [
   { id: 'front:lobisomem', kind: 'front', name: 'Alcateia', rarity: 'raro', price: 780, set: 'lobisomem', desc: 'Papel cinza-lua e figuras da alcateia: Rei Alfa, Dama Lua, Valete Caçador.' },
   { id: 'front:pirata', kind: 'front', name: 'Mapa do Tesouro', rarity: 'raro', price: 760, set: 'pirata', desc: 'Pergaminho de mapa e a tripulação: Rei Capitão, Dama Imediata, Valete Grumete.' },
   { id: 'front:realeza', kind: 'front', name: 'Corte do Cassino', rarity: 'raro', price: 820, set: 'realeza', desc: 'Marfim com filete de ouro e a corte: Rei coroado, Rainha, Valete do diamante.' },
-  { id: 'front:deco', kind: 'front', name: 'Art Déco', rarity: 'epico', price: 1250, desc: 'Cantoneiras geométricas douradas.' },
+  { id: 'front:deco', kind: 'front', name: 'Art Déco', rarity: 'epico', price: 1250, set: 'deco', desc: 'Cantoneiras geométricas douradas.' },
   { id: 'front:holo', kind: 'front', name: 'Holográfica', rarity: 'lendario', price: 3000, animated: true, fx: 'holo', desc: 'Reflexo de arco-íris que corre pela carta.' },
 ];
 
@@ -266,7 +266,7 @@ const SUITS: ShopItem[] = [
   { id: 'suits:pirata', kind: 'suits', name: 'Dobrões', rarity: 'incomum', price: 300, set: 'pirata', desc: 'Naipes com filete de ouro: vermelho-vela e madeira escura.' },
   { id: 'suits:realeza', kind: 'suits', name: 'Joias da Coroa', rarity: 'incomum', price: 340, set: 'realeza', desc: 'Rubi e ônix lapidados com aro de ouro.' },
   { id: 'suits:geometricos', kind: 'suits', name: 'Geométricos', rarity: 'raro', price: 560 },
-  { id: 'suits:deco', kind: 'suits', name: 'Filete de Ouro', rarity: 'epico', price: 1150 },
+  { id: 'suits:deco', kind: 'suits', name: 'Filete de Ouro', rarity: 'epico', price: 1150, set: 'deco' },
   { id: 'suits:neon', kind: 'suits', name: 'Neon', rarity: 'epico', price: 1600, animated: true },
 ];
 
@@ -772,4 +772,34 @@ export function shopAvailability(id: string, now = new Date()): { kind: ShopRota
   if (rotatingShop('dia', now).some((i) => i.id === id)) return { kind: 'dia', ends: nextRotation('dia', now) };
   if (rotatingShop('semana', now).some((i) => i.id === id) || weeklyThemeOffer(now)?.items.some((i) => i.id === id)) return { kind: 'semana', ends: nextRotation('semana', now) };
   return null;
+}
+
+/** Pedido 186: conjuntos de cartas por tema — frente, naipe e (quando existe) kit de manilha, com raridades independentes. */
+export interface CardSet {
+  id: string;
+  name: string;
+  front: string;
+  suits: string;
+  kit?: string;
+}
+export const CARD_SETS: CardSet[] = [
+  { id: 'viking', name: 'Saga Nórdica', front: 'front:viking', suits: 'suits:viking', kit: 'kit:viking' },
+  { id: 'ninja', name: 'Clã das Sombras', front: 'front:ninja', suits: 'suits:ninja', kit: 'kit:ninja' },
+  { id: 'deco', name: 'Art Déco', front: 'front:deco', suits: 'suits:deco' },
+  { id: 'lobisomem', name: 'Alcateia', front: 'front:lobisomem', suits: 'suits:lobisomem', kit: 'kit:lobisomem' },
+  { id: 'pirata', name: 'Mapa do Tesouro', front: 'front:pirata', suits: 'suits:pirata', kit: 'kit:pirata' },
+  { id: 'realeza', name: 'Corte do Cassino', front: 'front:realeza', suits: 'suits:realeza', kit: 'kit:realeza' },
+  { id: 'natal', name: 'Cartão de Natal', front: 'front:natal', suits: 'suits:natal', kit: 'kit:natal' },
+  { id: 'dama', name: 'Corte dos Namorados', front: 'front:dama', suits: 'suits:dama', kit: 'kit:dama' },
+  { id: 'fundador', name: 'Clube dos Fundadores', front: 'front:fundador', suits: 'suits:fundador', kit: 'kit:fundador' },
+];
+
+/** Peças de um conjunto visíveis para o jogador: exclusivos (Fundador/Primeira Dama) só aparecem se ele tiver. */
+export function cardSetPieces(set: CardSet, owned: string[]): { item: ShopItem; own: boolean }[] {
+  return [set.front, set.suits, set.kit]
+    .filter((id): id is string => !!id)
+    .map((id) => itemById(id))
+    .filter((it): it is ShopItem => !!it)
+    .map((item) => ({ item, own: isOwned(owned, item.id) }))
+    .filter((p) => p.own || !SECRET_ITEMS.includes(p.item));
 }

@@ -3,7 +3,7 @@ import { Cards, CardsThree, ChatCircleText, CheckCircle, Club, Clock, Crown, Fra
 import type { ReactNode } from 'react';
 import { activeFilters, applyFilter, DEFAULT_FILTER, filterRarities, GROUPS, SORTS, type InvFilter } from '../../state/invFilter';
 import { useEffect, useRef, useState } from 'react';
-import { shopAvailability, collectionProgress, isMythic, ownedSecret, hasFundador, isOwned, itemById, itemsOf, RARITY, THEMES, TITLES, type ItemKind, type Rarity, type ShopItem } from '../../state/catalog';
+import { CARD_SETS, cardSetPieces, shopAvailability, collectionProgress, isMythic, ownedSecret, hasFundador, isOwned, itemById, itemsOf, RARITY, THEMES, TITLES, type ItemKind, type Rarity, type ShopItem } from '../../state/catalog';
 import { MYTHICS, mythicOfItem, mythicProgress, mythicUnlocked, type MythicDef } from '../../state/mythic';
 import { activeSetBonus, equipTheme, isEquipped, themeProgress } from '../../state/themes';
 import { KitIcon } from '../cardArt';
@@ -217,6 +217,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
       )}
       {grid && items.length === 0 && <p className="muted center">Nenhum item com esses filtros.</p>}
       {filtersOpen && <FilterSheet value={filter} hasDama={ownedSecret(save.owned).some((i) => i.rarity === 'dama')} hasFundador={hasFundador(save.owned)} onChange={setF} onClose={() => setFiltersOpen(false)} />}
+      {(tab === 'front' || tab === 'suits' || tab === 'kit') && nActive === 0 && <CardSets save={save} onOpen={setOpen} />}
       <div className="shelf grid">
         {items.map((it) => {
           if (!has(it))
@@ -620,4 +621,43 @@ function usePauseOffscreen(root: { current: HTMLElement | null }) {
       io.current!.observe(c);
     });
   });
+}
+
+/** Pedido 186: o tema como conjunto — frente, naipe e manilha juntos, com o que você tem e o que falta. */
+function CardSets({ save, onOpen }: { save: SaveData; onOpen: (it: ShopItem) => void }) {
+  const LABEL: Record<string, string> = { front: 'Frente', suits: 'Naipe', kit: 'Manilha' };
+  const sets = CARD_SETS.map((s) => ({ s, pieces: cardSetPieces(s, save.owned) })).filter((x) => x.pieces.length >= 2);
+  return (
+    <section className="card-sets">
+      <h3 className="cs-title">Conjuntos de cartas</h3>
+      <div className="cs-list">
+        {sets.map(({ s, pieces }) => {
+          const have = pieces.filter((p) => p.own).length;
+          const done = have === pieces.length;
+          return (
+            <div key={s.id} className={`cs-set ${done ? 'done' : ''}`}>
+              <div className="cs-head">
+                <b>{s.name}</b>
+                <span className="cs-count">{done ? '✓ completo' : `${have}/${pieces.length}`}</span>
+              </div>
+              <div className="cs-pieces">
+                {pieces.map(({ item, own }) => (
+                  <div key={item.id} className={`cs-piece ${own ? 'own' : 'missing'}`}>
+                    <span className="cs-kind">{LABEL[item.kind] ?? item.kind}</span>
+                    <ShelfItem
+                      it={item}
+                      save={save}
+                      locked={!own}
+                      onOpen={() => onOpen(item)}
+                      footer={own ? <span className="small cs-own">✓ Tenho</span> : <span className="small muted"><LockSimple size={12} weight="bold" /> Falta</span>}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
 }
