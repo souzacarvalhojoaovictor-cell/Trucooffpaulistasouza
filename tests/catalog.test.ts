@@ -5,7 +5,7 @@ import { botCosmetics, lobbyRarities, levelRarities } from '../src/state/cosmeti
 
 describe('catálogo da loja', () => {
   it('10 categorias, todas com itens à venda', () => {
-    expect(CATEGORIES.length).toBe(12);
+    expect(CATEGORIES.length).toBe(13);
     for (const c of CATEGORIES) expect(ALL_ITEMS.some((i) => i.kind === c.kind && i.price > 0)).toBe(true);
   });
   it('preços dentro da faixa da raridade e nomes próprios únicos', () => {
@@ -107,7 +107,7 @@ describe('coleção Viking', () => {
     const { themeItems, CATEGORIES, packPrice, itemById } = await import('../src/state/catalog');
     const items = themeItems('viking');
     expect(items).toHaveLength(10);
-    expect(new Set(items.map((i) => i.kind)).size).toBe(CATEGORIES.filter((c) => c.kind !== 'shout' && c.kind !== 'board').length);
+    expect(new Set(items.map((i) => i.kind)).size).toBe(CATEGORIES.filter((c) => c.kind !== 'shout' && c.kind !== 'board' && c.kind !== 'signal').length);
     expect(items.filter((i) => i.rarity === 'lendario').length).toBeGreaterThanOrEqual(2);
     expect(itemById('kit:viking')?.rarity).toBe('raro');
     // pacote: ~20% de desconto, e o que já tem sai do preço
@@ -147,7 +147,7 @@ describe('coleções Ninja, Lobisomem, Pirata e Cassino Real', () => {
     for (const t of shop) {
       const items = themeItems(t.id);
       expect(items, t.id).toHaveLength(10);
-      expect(new Set(items.map((i) => i.kind)).size).toBe(CATEGORIES.filter((c) => c.kind !== 'shout' && c.kind !== 'board').length);
+      expect(new Set(items.map((i) => i.kind)).size).toBe(CATEGORIES.filter((c) => c.kind !== 'shout' && c.kind !== 'board' && c.kind !== 'signal').length);
       expect(items.filter((i) => i.rarity === 'lendario').length).toBeGreaterThanOrEqual(2);
       const s = equipTheme({ ...defaultSave(), profile: { name: 'A', avatar: 'av01', createdAt: '' }, owned: items.map((i) => i.id) }, t.id);
       expect(activeSetBonus(s)?.id).toBe(t.id);

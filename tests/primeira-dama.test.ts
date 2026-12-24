@@ -18,7 +18,7 @@ describe('Primeira Dama (pedido 70)', () => {
       expect(itemById(it.id)).toBe(it);
     }
     const kinds = new Set(DAMA_ITEMS.map((i) => i.kind));
-    for (const c of CATEGORIES) expect(kinds.has(c.kind)).toBe(true);
+    for (const c of CATEGORIES) if (c.kind !== 'signal') expect(kinds.has(c.kind)).toBe(true);
     expect(kinds.has('title')).toBe(true);
   });
 
