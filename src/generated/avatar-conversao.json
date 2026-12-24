@@ -1,0 +1,1584 @@
+[
+ {
+  "old": "avatar:av01",
+  "persona": {
+   "name": "Zé Novato",
+   "sex": "m",
+   "expr": "convencido",
+   "skin": "claro-2",
+   "eyeColor": "castanho",
+   "hairColor": "preto",
+   "face": "coracao",
+   "eyes": "amendoado",
+   "brows": "reta-grossa",
+   "nose": "botao",
+   "mouth": "larga",
+   "ears": "redonda",
+   "hair": "crespo-curto",
+   "beard": "curta"
+  },
+  "wear": [
+   "fundo:c1f4c5"
+  ]
+ },
+ {
+  "old": "avatar:av02",
+  "persona": {
+   "name": "Cida Novata",
+   "sex": "f",
+   "expr": "convencido",
+   "skin": "medio-2",
+   "eyeColor": "castanho-escuro",
+   "hairColor": "preto",
+   "face": "coracao",
+   "eyes": "amendoado",
+   "brows": "media",
+   "nose": "botao",
+   "mouth": "labios",
+   "ears": "redonda",
+   "hair": "cacheado-volumoso"
+  },
+  "wear": [
+   "fundo:c0aede",
+   "chapeu:flor-cabelo"
+  ]
+ },
+ {
+  "old": "avatar:av03",
+  "persona": {
+   "name": "Tonho Calmo",
+   "sex": "m",
+   "expr": "malandro",
+   "skin": "medio-2",
+   "eyeColor": "azul",
+   "hairColor": "castanho",
+   "face": "quadrado",
+   "eyes": "caido",
+   "brows": "media",
+   "nose": "botao",
+   "mouth": "larga",
+   "ears": "redonda",
+   "hair": "social-repartido"
+  },
+  "wear": [
+   "fundo:c0aede"
+  ]
+ },
+ {
+  "old": "avatar:av04",
+  "persona": {
+   "name": "Lara Calma",
+   "sex": "f",
+   "expr": "serio",
+   "skin": "claro-2",
+   "eyeColor": "castanho-escuro",
+   "hairColor": "castanho-escuro",
+   "face": "oval",
+   "eyes": "amendoado",
+   "brows": "fina-arqueada",
+   "nose": "botao",
+   "mouth": "labios",
+   "ears": "redonda",
+   "hair": "cacheado-volumoso"
+  },
+  "wear": [
+   "fundo:c1f4c5"
+  ]
+ },
+ {
+  "old": "avatar:av05",
+  "persona": {
+   "name": "Novato",
+   "sex": "m",
+   "expr": "malandro",
+   "skin": "escuro-1",
+   "eyeColor": "verde",
+   "hairColor": "loiro",
+   "face": "oval",
+   "eyes": "redondo",
+   "brows": "grossa",
+   "nose": "largo",
+   "mouth": "larga",
+   "ears": "redonda",
+   "hair": "cacheado"
+  },
+  "wear": [
+   "fundo:b6e3f4"
+  ]
+ },
+ {
+  "old": "avatar:av06",
+  "persona": {
+   "name": "Bruna Primeira Mão",
+   "sex": "f",
+   "expr": "malandro",
+   "skin": "claro-1",
+   "eyeColor": "azul",
+   "hairColor": "castanho-escuro",
+   "face": "coracao",
+   "eyes": "amendoado",
+   "brows": "media",
+   "nose": "botao",
+   "mouth": "labios",
+   "ears": "redonda",
+   "hair": "ondulado-longo"
+  },
+  "wear": [
+   "fundo:d1d4f9",
+   "chapeu:flor-cabelo"
+  ]
+ },
+ {
+  "old": "avatar:av07",
+  "persona": {
+   "name": "Lucas Primeira Mão",
+   "sex": "m",
+   "expr": "sorridente",
+   "skin": "claro-2",
+   "eyeColor": "castanho-escuro",
+   "hairColor": "preto",
+   "face": "oval",
+   "eyes": "amendoado",
+   "brows": "grossa",
+   "nose": "botao",
+   "mouth": "larga",
+   "ears": "redonda",
+   "hair": "crespo-curto",
+   "beard": "curta"
+  },
+  "wear": [
+   "fundo:c1f4c5"
+  ]
+ },
+ {
+  "old": "avatar:av08",
+  "persona": {
+   "name": "Duda Cartinha",
+   "sex": "f",
+   "expr": "serio",
+   "skin": "medio-1",
+   "eyeColor": "castanho",
+   "hairColor": "preto",
+   "face": "redondo",
+   "eyes": "amendoado",
+   "brows": "media",
+   "nose": "botao",
+   "mouth": "labios-cheios",
+   "ears": "redonda",
+   "hair": "chanel"
+  },
+  "wear": [
+   "fundo:d1d4f9"
+  ]
+ },
+ {
+  "old": "avatar:av09",
+  "persona": {
+   "name": "Edu Cartinha",
+   "sex": "m",
+   "expr": "desconfiado",
+   "skin": "claro-2",
+   "eyeColor": "mel",
+   "hairColor": "preto",
+   "face": "oval",
+   "eyes": "redondo",
+   "brows": "reta-grossa",
+   "nose": "reto",
+   "mouth": "media",
+   "ears": "redonda",
+   "hair": "social-repartido"
+  },
+  "wear": [
+   "fundo:c0aede",
+   "oculos:redondo"
+  ]
+ },
+ {
+  "old": "avatar:av10",
+  "persona": {
+   "name": "Curinga",
+   "sex": "m",
+   "expr": "convencido",
+   "skin": "medio-1",
+   "eyeColor": "castanho",
+   "hairColor": "castanho-escuro",
+   "face": "longo",
+   "eyes": "caido",
+   "brows": "grossa",
+   "nose": "reto",
+   "mouth": "larga",
+   "ears": "redonda",
+   "hair": "espetado"
+  },
+  "wear": [
+   "fundo:ffd5dc"
+  ]
+ },
+ {
+  "old": "avatar:av11",
+  "persona": {
+   "name": "Paulinho",
+   "sex": "m",
+   "expr": "serio",
+   "skin": "medio-2",
+   "eyeColor": "castanho",
+   "hairColor": "castanho-escuro",
+   "face": "coracao",
+   "eyes": "caido",
+   "brows": "media",
+   "nose": "largo",
+   "mouth": "media",
+   "ears": "redonda",
+   "hair": "crespo-curto"
+  },
+  "wear": [
+   "fundo:ffd5dc"
+  ]
+ },
+ {
+  "old": "avatar:av12",
+  "persona": {
+   "name": "Paulinha",
+   "sex": "f",
+   "expr": "desconfiado",
+   "skin": "escuro-2",
+   "eyeColor": "castanho-escuro",
+   "hairColor": "preto",
+   "face": "oval",
+   "eyes": "amendoado",
+   "brows": "media",
+   "nose": "botao",
+   "mouth": "media",
+   "ears": "redonda",
+   "hair": "cacheado-volumoso"
+  },
+  "wear": [
+   "fundo:c1f4c5",
+   "oculos:redondo"
+  ]
+ },
+ {
+  "old": "avatar:av13",
+  "persona": {
+   "name": "Seu Tonico",
+   "sex": "m",
+   "expr": "malandro",
+   "skin": "claro-1",
+   "eyeColor": "castanho",
+   "hairColor": "castanho-escuro",
+   "face": "redondo",
+   "eyes": "redondo",
+   "brows": "media",
+   "nose": "largo",
+   "mouth": "larga",
+   "ears": "redonda",
+   "hair": "social-repartido",
+   "beard": "curta"
+  },
+  "wear": [
+   "fundo:b6e3f4"
+  ]
+ },
+ {
+  "old": "avatar:av14",
+  "persona": {
+   "name": "Bia Malandra",
+   "sex": "f",
+   "expr": "sorridente",
+   "skin": "claro-2",
+   "eyeColor": "castanho-escuro",
+   "hairColor": "castanho",
+   "face": "redondo",
+   "eyes": "grande-cilios",
+   "brows": "media",
+   "nose": "arrebitado",
+   "mouth": "labios",
+   "ears": "redonda",
+   "hair": "ondulado-longo"
+  },
+  "wear": [
+   "fundo:d1d4f9",
+   "chapeu:flor-cabelo"
+  ]
+ },
+ {
+  "old": "avatar:av15",
+  "persona": {
+   "name": "Rafa Sortudo",
+   "sex": "m",
+   "expr": "convencido",
+   "skin": "medio-1",
+   "eyeColor": "castanho-escuro",
+   "hairColor": "castanho",
+   "face": "redondo",
+   "eyes": "redondo",
+   "brows": "reta-grossa",
+   "nose": "largo",
+   "mouth": "larga",
+   "ears": "redonda",
+   "hair": "espetado"
+  },
+  "wear": [
+   "fundo:c1f4c5"
+  ]
+ },
+ {
+  "old": "avatar:av16",
+  "persona": {
+   "name": "Lia do Bar",
+   "sex": "f",
+   "expr": "convencido",
+   "skin": "escuro-2",
+   "eyeColor": "castanho",
+   "hairColor": "preto",
+   "face": "oval",
+   "eyes": "redondo",
+   "brows": "fina-arqueada",
+   "nose": "arrebitado",
+   "mouth": "labios",
+   "ears": "redonda",
+   "hair": "cacheado-volumoso"
+  },
+  "wear": [
+   "fundo:c0aede",
+   "oculos:redondo"
+  ]
+ },
+ {
+  "old": "avatar:av17",
+  "persona": {
+   "name": "Duda Zap",
+   "sex": "m",
+   "expr": "serio",
+   "skin": "claro-2",
+   "eyeColor": "castanho-escuro",
+   "hairColor": "preto",
+   "face": "oval",
+   "eyes": "caido",
+   "brows": "reta-grossa",
+   "nose": "botao",
+   "mouth": "media",
+   "ears": "redonda",
+   "hair": "cacheado"
+  },
+  "wear": [
+   "fundo:ffd5dc"
+  ]
+ },
+ {
+  "old": "avatar:av18",
+  "persona": {
+   "name": "Dona Zefa",
+   "sex": "f",
+   "expr": "malandro",
+   "skin": "escuro-1",
+   "eyeColor": "castanho",
+   "hairColor": "castanho-escuro",
+   "face": "quadrado",
+   "eyes": "grande-cilios",
+   "brows": "media",
+   "nose": "arrebitado",
+   "mouth": "labios-cheios",
+   "ears": "redonda",
+   "hair": "ondulado-longo"
+  },
+  "wear": [
+   "fundo:ffd5dc",
+   "chapeu:flor-cabelo"
+  ]
+ },
+ {
+  "old": "avatar:av19",
+  "persona": {
+   "name": "Caio Mão Leve",
+   "sex": "m",
+   "expr": "sorridente",
+   "skin": "medio-2",
+   "eyeColor": "mel",
+   "hairColor": "ruivo",
+   "face": "quadrado",
+   "eyes": "amendoado",
+   "brows": "grossa",
+   "nose": "reto",
+   "mouth": "larga",
+   "ears": "redonda",
+   "hair": "crespo-curto",
+   "beard": "cheia"
+  },
+  "wear": [
+   "fundo:b6e3f4"
+  ]
+ },
+ {
+  "old": "avatar:av20",
+  "persona": {
+   "name": "Nina Blefe",
+   "sex": "f",
+   "expr": "serio",
+   "skin": "claro-2",
+   "eyeColor": "castanho",
+   "hairColor": "preto",
+   "face": "quadrado",
+   "eyes": "amendoado",
+   "brows": "media",
+   "nose": "arrebitado",
+   "mouth": "labios-cheios",
+   "ears": "redonda",
+   "hair": "ondulado-longo"
+  },
+  "wear": [
+   "fundo:c0aede"
+  ]
+ },
+ {
+  "old": "avatar:av21",
+  "persona": {
+   "name": "Beto Vira",
+   "sex": "m",
+   "expr": "desconfiado",
+   "skin": "medio-2",
+   "eyeColor": "castanho-escuro",
+   "hairColor": "preto",
+   "face": "oval",
+   "eyes": "redondo",
+   "brows": "grossa",
+   "nose": "reto",
+   "mouth": "media",
+   "ears": "redonda",
+   "hair": "social-repartido"
+  },
+  "wear": [
+   "fundo:c1f4c5"
+  ]
+ },
+ {
+  "old": "avatar:av22",
+  "persona": {
+   "name": "Gabi Coringa",
+   "sex": "f",
+   "expr": "desconfiado",
+   "skin": "medio-2",
+   "eyeColor": "mel",
+   "hairColor": "castanho-escuro",
+   "face": "coracao",
+   "eyes": "redondo",
+   "brows": "fina-arqueada",
+   "nose": "arrebitado",
+   "mouth": "labios-cheios",
+   "ears": "redonda",
+   "hair": "espetado"
+  },
+  "wear": [
+   "fundo:ffd5dc"
+  ]
+ },
+ {
+  "old": "avatar:av23",
+  "persona": {
+   "name": "Léo Copas",
+   "sex": "m",
+   "expr": "desconfiado",
+   "skin": "claro-2",
+   "eyeColor": "castanho-escuro",
+   "hairColor": "castanho-escuro",
+   "face": "longo",
+   "eyes": "amendoado",
+   "brows": "media",
+   "nose": "reto",
+   "mouth": "larga",
+   "ears": "redonda",
+   "hair": "social-repartido"
+  },
+  "wear": [
+   "fundo:b6e3f4"
+  ]
+ },
+ {
+  "old": "avatar:av24",
+  "persona": {
+   "name": "Mila Truqueira",
+   "sex": "f",
+   "expr": "sorridente",
+   "skin": "medio-1",
+   "eyeColor": "castanho-escuro",
+   "hairColor": "castanho-escuro",
+   "face": "oval",
+   "eyes": "redondo",
+   "brows": "media",
+   "nose": "botao",
+   "mouth": "labios-cheios",
+   "ears": "redonda",
+   "hair": "cacheado-volumoso"
+  },
+  "wear": [
+   "fundo:c0aede"
+  ]
+ },
+ {
+  "old": "avatar:av25",
+  "persona": {
+   "name": "Rui Sereno",
+   "sex": "m",
+   "expr": "malandro",
+   "skin": "medio-1",
+   "eyeColor": "castanho",
+   "hairColor": "castanho-escuro",
+   "face": "oval",
+   "eyes": "redondo",
+   "brows": "reta-grossa",
+   "nose": "botao",
+   "mouth": "media",
+   "ears": "redonda",
+   "hair": "social-repartido",
+   "beard": "cheia"
+  },
+  "wear": [
+   "fundo:c0aede"
+  ]
+ },
+ {
+  "old": "avatar:av26",
+  "persona": {
+   "name": "Fafá Nove",
+   "sex": "f",
+   "expr": "desconfiado",
+   "skin": "escuro-2",
+   "eyeColor": "castanho-escuro",
+   "hairColor": "castanho-escuro",
+   "face": "longo",
+   "eyes": "amendoado",
+   "brows": "media",
+   "nose": "botao",
+   "mouth": "labios-cheios",
+   "ears": "redonda",
+   "hair": "cacheado-volumoso"
+  },
+  "wear": [
+   "fundo:d1d4f9",
+   "chapeu:flor-cabelo"
+  ]
+ },
+ {
+  "old": "avatar:av27",
+  "persona": {
+   "name": "Cacá",
+   "sex": "m",
+   "expr": "convencido",
+   "skin": "medio-2",
+   "eyeColor": "castanho-escuro",
+   "hairColor": "preto",
+   "face": "coracao",
+   "eyes": "caido",
+   "brows": "grossa",
+   "nose": "reto",
+   "mouth": "media",
+   "ears": "redonda",
+   "hair": "chanel"
+  },
+  "wear": [
+   "fundo:ffd5dc"
+  ]
+ },
+ {
+  "old": "avatar:av28",
+  "persona": {
+   "name": "Juju Pica-fumo",
+   "sex": "f",
+   "expr": "malandro",
+   "skin": "medio-1",
+   "eyeColor": "castanho",
+   "hairColor": "preto",
+   "face": "coracao",
+   "eyes": "grande-cilios",
+   "brows": "media",
+   "nose": "botao",
+   "mouth": "labios",
+   "ears": "redonda",
+   "hair": "cacheado-volumoso"
+  },
+  "wear": [
+   "fundo:c0aede"
+  ]
+ },
+ {
+  "old": "avatar:av29",
+  "persona": {
+   "name": "Vavá",
+   "sex": "m",
+   "expr": "malandro",
+   "skin": "claro-2",
+   "eyeColor": "castanho-escuro",
+   "hairColor": "preto",
+   "face": "coracao",
+   "eyes": "amendoado",
+   "brows": "media",
+   "nose": "botao",
+   "mouth": "larga",
+   "ears": "redonda",
+   "hair": "crespo-curto"
+  },
+  "wear": [
+   "fundo:b6e3f4"
+  ]
+ },
+ {
+  "old": "avatar:av30",
+  "persona": {
+   "name": "Tita Espadilha",
+   "sex": "f",
+   "expr": "serio",
+   "skin": "medio-2",
+   "eyeColor": "castanho",
+   "hairColor": "preto",
+   "face": "redondo",
+   "eyes": "grande-cilios",
+   "brows": "fina-arqueada",
+   "nose": "botao",
+   "mouth": "labios",
+   "ears": "redonda",
+   "hair": "ondulado-longo"
+  },
+  "wear": [
+   "fundo:b6e3f4",
+   "chapeu:flor-cabelo"
+  ]
+ },
+ {
+  "old": "avatar:av31",
+  "persona": {
+   "name": "Dedé",
+   "sex": "m",
+   "expr": "convencido",
+   "skin": "claro-2",
+   "eyeColor": "castanho-escuro",
+   "hairColor": "preto",
+   "face": "quadrado",
+   "eyes": "redondo",
+   "brows": "media",
+   "nose": "largo",
+   "mouth": "larga",
+   "ears": "redonda",
+   "hair": "social-repartido",
+   "beard": "cheia"
+  },
+  "wear": [
+   "fundo:ffd5dc"
+  ]
+ },
+ {
+  "old": "avatar:av32",
+  "persona": {
+   "name": "Dani Sorte",
+   "sex": "f",
+   "expr": "convencido",
+   "skin": "claro-1",
+   "eyeColor": "mel",
+   "hairColor": "castanho-escuro",
+   "face": "quadrado",
+   "eyes": "amendoado",
+   "brows": "fina-arqueada",
+   "nose": "botao",
+   "mouth": "labios-cheios",
+   "ears": "redonda",
+   "hair": "espetado"
+  },
+  "wear": [
+   "fundo:d1d4f9"
+  ]
+ },
+ {
+  "old": "avatar:av49",
+  "persona": {
+   "name": "Juca Blefe",
+   "sex": "m",
+   "expr": "malandro",
+   "skin": "medio-2",
+   "eyeColor": "castanho",
+   "hairColor": "castanho-escuro",
+   "face": "coracao",
+   "eyes": "amendoado",
+   "brows": "reta-grossa",
+   "nose": "reto",
+   "mouth": "larga",
+   "ears": "redonda",
+   "hair": "crespo-curto"
+  },
+  "wear": [
+   "fundo:7a1f2b",
+   "maquiagem:sardas"
+  ]
+ },
+ {
+  "old": "avatar:av50",
+  "persona": {
+   "name": "Lulu Seis",
+   "sex": "f",
+   "expr": "convencido",
+   "skin": "medio-1",
+   "eyeColor": "castanho-escuro",
+   "hairColor": "castanho-escuro",
+   "face": "longo",
+   "eyes": "grande-cilios",
+   "brows": "fina-arqueada",
+   "nose": "arrebitado",
+   "mouth": "labios",
+   "ears": "redonda",
+   "hair": "ondulado-longo"
+  },
+  "wear": [
+   "fundo:0f3d2e",
+   "oculos:redondo",
+   "chapeu:flor-azul"
+  ]
+ },
+ {
+  "old": "avatar:av51",
+  "persona": {
+   "name": "Tião Nove",
+   "sex": "m",
+   "expr": "sorridente",
+   "skin": "claro-2",
+   "eyeColor": "mel",
+   "hairColor": "ruivo",
+   "face": "quadrado",
+   "eyes": "redondo",
+   "brows": "media",
+   "nose": "largo",
+   "mouth": "larga",
+   "ears": "redonda",
+   "hair": "crespo-curto"
+  },
+  "wear": [
+   "fundo:1f7a4d"
+  ]
+ },
+ {
+  "old": "avatar:av52",
+  "persona": {
+   "name": "Rosa dos Ventos",
+   "sex": "f",
+   "expr": "malandro",
+   "skin": "claro-1",
+   "eyeColor": "verde",
+   "hairColor": "castanho",
+   "face": "oval",
+   "eyes": "amendoado",
+   "brows": "media",
+   "nose": "botao",
+   "mouth": "labios-cheios",
+   "ears": "redonda",
+   "hair": "cacheado-volumoso"
+  },
+  "wear": [
+   "fundo:4a2511"
+  ]
+ },
+ {
+  "old": "avatar:av53",
+  "persona": {
+   "name": "Sasha",
+   "sex": "f",
+   "expr": "desconfiado",
+   "skin": "medio-1",
+   "eyeColor": "castanho",
+   "hairColor": "preto",
+   "face": "oval",
+   "eyes": "grande-cilios",
+   "brows": "fina-arqueada",
+   "nose": "arrebitado",
+   "mouth": "media",
+   "ears": "redonda",
+   "hair": "espetado"
+  },
+  "wear": [
+   "fundo:2b4a7a"
+  ]
+ },
+ {
+  "old": "avatar:av54",
+  "persona": {
+   "name": "Marina Bruma",
+   "sex": "f",
+   "expr": "serio",
+   "skin": "claro-1",
+   "eyeColor": "azul",
+   "hairColor": "castanho",
+   "face": "oval",
+   "eyes": "amendoado",
+   "brows": "media",
+   "nose": "botao",
+   "mouth": "labios",
+   "ears": "redonda",
+   "hair": "ondulado-longo"
+  },
+  "wear": [
+   "fundo:7a1f2b",
+   "oculos:redondo",
+   "chapeu:flor-azul"
+  ]
+ },
+ {
+  "old": "avatar:av55",
+  "persona": {
+   "name": "Chico Baralho",
+   "sex": "m",
+   "expr": "sorridente",
+   "skin": "claro-2",
+   "eyeColor": "verde",
+   "hairColor": "preto",
+   "face": "coracao",
+   "eyes": "amendoado",
+   "brows": "reta-grossa",
+   "nose": "reto",
+   "mouth": "media",
+   "ears": "redonda",
+   "hair": "social-repartido"
+  },
+  "wear": [
+   "fundo:7a1f2b",
+   "oculos:redondo"
+  ]
+ },
+ {
+  "old": "avatar:av56",
+  "persona": {
+   "name": "Iara do Rio",
+   "sex": "f",
+   "expr": "sorridente",
+   "skin": "medio-1",
+   "eyeColor": "castanho-escuro",
+   "hairColor": "castanho-escuro",
+   "face": "longo",
+   "eyes": "grande-cilios",
+   "brows": "media",
+   "nose": "botao",
+   "mouth": "labios",
+   "ears": "redonda",
+   "hair": "cacheado-volumoso"
+  },
+  "wear": [
+   "fundo:1f7a4d"
+  ]
+ },
+ {
+  "old": "avatar:av57",
+  "persona": {
+   "name": "Nando Pé",
+   "sex": "m",
+   "expr": "desconfiado",
+   "skin": "medio-1",
+   "eyeColor": "azul",
+   "hairColor": "loiro",
+   "face": "quadrado",
+   "eyes": "redondo",
+   "brows": "reta-grossa",
+   "nose": "reto",
+   "mouth": "larga",
+   "ears": "redonda",
+   "hair": "social-repartido"
+  },
+  "wear": [
+   "fundo:7a1f2b",
+   "maquiagem:sardas"
+  ]
+ },
+ {
+  "old": "avatar:av58",
+  "persona": {
+   "name": "Kim Copas",
+   "sex": "m",
+   "expr": "convencido",
+   "skin": "claro-2",
+   "eyeColor": "verde",
+   "hairColor": "preto",
+   "face": "coracao",
+   "eyes": "redondo",
+   "brows": "grossa",
+   "nose": "botao",
+   "mouth": "media",
+   "ears": "redonda",
+   "hair": "cacheado"
+  },
+  "wear": [
+   "fundo:4a2511",
+   "maquiagem:sardas"
+  ]
+ },
+ {
+  "old": "avatar:av59",
+  "persona": {
+   "name": "Zeca Espadilha",
+   "sex": "m",
+   "expr": "sorridente",
+   "skin": "medio-1",
+   "eyeColor": "azul",
+   "hairColor": "preto",
+   "face": "redondo",
+   "eyes": "redondo",
+   "brows": "grossa",
+   "nose": "largo",
+   "mouth": "larga",
+   "ears": "redonda",
+   "hair": "espetado",
+   "beard": "curta"
+  },
+  "wear": [
+   "fundo:7a1f2b",
+   "maquiagem:sardas"
+  ]
+ },
+ {
+  "old": "avatar:av60",
+  "persona": {
+   "name": "Helena Vinho",
+   "sex": "f",
+   "expr": "serio",
+   "skin": "medio-1",
+   "eyeColor": "castanho",
+   "hairColor": "castanho-escuro",
+   "face": "longo",
+   "eyes": "redondo",
+   "brows": "media",
+   "nose": "arrebitado",
+   "mouth": "media",
+   "ears": "redonda",
+   "hair": "chanel"
+  },
+  "wear": [
+   "fundo:4a2511",
+   "maquiagem:sardas"
+  ]
+ },
+ {
+  "old": "avatar:av61",
+  "persona": {
+   "name": "Capitão Seis",
+   "sex": "m",
+   "expr": "convencido",
+   "skin": "claro-1",
+   "eyeColor": "castanho-escuro",
+   "hairColor": "preto",
+   "face": "quadrado",
+   "eyes": "caido",
+   "brows": "grossa",
+   "nose": "largo",
+   "mouth": "larga",
+   "ears": "redonda",
+   "hair": "crespo-curto"
+  },
+  "wear": [
+   "fundo:4a2511",
+   "maquiagem:sardas"
+  ]
+ },
+ {
+  "old": "avatar:av62",
+  "persona": {
+   "name": "Tereza Mar",
+   "sex": "f",
+   "expr": "convencido",
+   "skin": "medio-1",
+   "eyeColor": "castanho-escuro",
+   "hairColor": "preto",
+   "face": "oval",
+   "eyes": "grande-cilios",
+   "brows": "media",
+   "nose": "botao",
+   "mouth": "labios",
+   "ears": "redonda",
+   "hair": "chanel"
+  },
+  "wear": [
+   "fundo:4a2511",
+   "chapeu:flor-azul"
+  ]
+ },
+ {
+  "old": "avatar:av63",
+  "persona": {
+   "name": "Ariel",
+   "sex": "m",
+   "expr": "sorridente",
+   "skin": "claro-1",
+   "eyeColor": "castanho-escuro",
+   "hairColor": "castanho",
+   "face": "quadrado",
+   "eyes": "redondo",
+   "brows": "reta-grossa",
+   "nose": "largo",
+   "mouth": "larga",
+   "ears": "redonda",
+   "hair": "cacheado"
+  },
+  "wear": [
+   "fundo:0f3d2e"
+  ]
+ },
+ {
+  "old": "avatar:av64",
+  "persona": {
+   "name": "Flora Noite",
+   "sex": "f",
+   "expr": "desconfiado",
+   "skin": "claro-1",
+   "eyeColor": "mel",
+   "hairColor": "ruivo",
+   "face": "redondo",
+   "eyes": "redondo",
+   "brows": "fina-arqueada",
+   "nose": "arrebitado",
+   "mouth": "media",
+   "ears": "redonda",
+   "hair": "chanel"
+  },
+  "wear": [
+   "fundo:7a1f2b"
+  ]
+ },
+ {
+  "old": "avatar:av65",
+  "persona": {
+   "name": "Doutor Truco",
+   "sex": "m",
+   "expr": "desconfiado",
+   "skin": "medio-1",
+   "eyeColor": "castanho-escuro",
+   "hairColor": "preto",
+   "face": "redondo",
+   "eyes": "caido",
+   "brows": "grossa",
+   "nose": "reto",
+   "mouth": "larga",
+   "ears": "redonda",
+   "hair": "social-repartido",
+   "beard": "cheia"
+  },
+  "wear": [
+   "fundo:8a6a25",
+   "oculos:redondo"
+  ]
+ },
+ {
+  "old": "avatar:av66",
+  "persona": {
+   "name": "Ana Brasa",
+   "sex": "f",
+   "expr": "malandro",
+   "skin": "claro-2",
+   "eyeColor": "castanho-escuro",
+   "hairColor": "preto",
+   "face": "redondo",
+   "eyes": "amendoado",
+   "brows": "media",
+   "nose": "arrebitado",
+   "mouth": "labios-cheios",
+   "ears": "redonda",
+   "hair": "cacheado-volumoso"
+  },
+  "wear": [
+   "fundo:f3d98b",
+   "oculos:redondo",
+   "chapeu:flor-dourada"
+  ]
+ },
+ {
+  "old": "avatar:av67",
+  "persona": {
+   "name": "Barão do Zap",
+   "sex": "m",
+   "expr": "sorridente",
+   "skin": "medio-2",
+   "eyeColor": "castanho",
+   "hairColor": "preto",
+   "face": "longo",
+   "eyes": "amendoado",
+   "brows": "media",
+   "nose": "largo",
+   "mouth": "media",
+   "ears": "redonda",
+   "hair": "crespo-curto"
+  },
+  "wear": [
+   "fundo:f3d98b"
+  ]
+ },
+ {
+  "old": "avatar:av68",
+  "persona": {
+   "name": "Bela Ouro",
+   "sex": "f",
+   "expr": "desconfiado",
+   "skin": "claro-2",
+   "eyeColor": "castanho-escuro",
+   "hairColor": "preto",
+   "face": "coracao",
+   "eyes": "grande-cilios",
+   "brows": "media",
+   "nose": "arrebitado",
+   "mouth": "labios",
+   "ears": "redonda",
+   "hair": "chanel"
+  },
+  "wear": [
+   "fundo:f3d98b"
+  ]
+ },
+ {
+  "old": "avatar:av69",
+  "persona": {
+   "name": "Alex Vira",
+   "sex": "m",
+   "expr": "sorridente",
+   "skin": "medio-1",
+   "eyeColor": "castanho",
+   "hairColor": "castanho-escuro",
+   "face": "longo",
+   "eyes": "amendoado",
+   "brows": "grossa",
+   "nose": "botao",
+   "mouth": "larga",
+   "ears": "redonda",
+   "hair": "cacheado"
+  },
+  "wear": [
+   "fundo:f3d98b",
+   "oculos:redondo"
+  ]
+ },
+ {
+  "old": "avatar:av70",
+  "persona": {
+   "name": "Dama Dourada",
+   "sex": "f",
+   "expr": "sorridente",
+   "skin": "claro-1",
+   "eyeColor": "castanho",
+   "hairColor": "castanho-escuro",
+   "face": "coracao",
+   "eyes": "redondo",
+   "brows": "media",
+   "nose": "arrebitado",
+   "mouth": "labios-cheios",
+   "ears": "redonda",
+   "hair": "chanel"
+  },
+  "wear": [
+   "fundo:8a6a25",
+   "oculos:redondo",
+   "chapeu:flor-dourada"
+  ]
+ },
+ {
+  "old": "avatar:av71",
+  "persona": {
+   "name": "Conde Coringa",
+   "sex": "m",
+   "expr": "serio",
+   "skin": "medio-1",
+   "eyeColor": "castanho-escuro",
+   "hairColor": "preto",
+   "face": "quadrado",
+   "eyes": "caido",
+   "brows": "media",
+   "nose": "botao",
+   "mouth": "media",
+   "ears": "redonda",
+   "hair": "espetado",
+   "beard": "cheia"
+  },
+  "wear": [
+   "fundo:8a6a25",
+   "oculos:redondo"
+  ]
+ },
+ {
+  "old": "avatar:av72",
+  "persona": {
+   "name": "Rainha de Copas",
+   "sex": "f",
+   "expr": "sorridente",
+   "skin": "medio-1",
+   "eyeColor": "mel",
+   "hairColor": "preto",
+   "face": "oval",
+   "eyes": "grande-cilios",
+   "brows": "media",
+   "nose": "arrebitado",
+   "mouth": "labios",
+   "ears": "redonda",
+   "hair": "ondulado-longo"
+  },
+  "wear": [
+   "fundo:f3d98b",
+   "oculos:redondo"
+  ]
+ },
+ {
+  "old": "avatar:av73",
+  "persona": {
+   "name": "Duque de Ouros",
+   "sex": "m",
+   "expr": "convencido",
+   "skin": "claro-2",
+   "eyeColor": "azul",
+   "hairColor": "castanho-escuro",
+   "face": "quadrado",
+   "eyes": "caido",
+   "brows": "grossa",
+   "nose": "largo",
+   "mouth": "larga",
+   "ears": "redonda",
+   "hair": "crespo-curto"
+  },
+  "wear": [
+   "fundo:8a6a25",
+   "oculos:redondo"
+  ]
+ },
+ {
+  "old": "avatar:av74",
+  "persona": {
+   "name": "Estrela",
+   "sex": "f",
+   "expr": "sorridente",
+   "skin": "medio-1",
+   "eyeColor": "castanho-escuro",
+   "hairColor": "preto",
+   "face": "redondo",
+   "eyes": "redondo",
+   "brows": "fina-arqueada",
+   "nose": "arrebitado",
+   "mouth": "labios",
+   "ears": "redonda",
+   "hair": "cacheado"
+  },
+  "wear": [
+   "fundo:c9a04a",
+   "oculos:redondo"
+  ]
+ },
+ {
+  "old": "avatar:av75",
+  "persona": {
+   "name": "Rei de Copas",
+   "sex": "m",
+   "expr": "desconfiado",
+   "skin": "medio-2",
+   "eyeColor": "castanho-escuro",
+   "hairColor": "preto",
+   "face": "redondo",
+   "eyes": "caido",
+   "brows": "reta-grossa",
+   "nose": "largo",
+   "mouth": "larga",
+   "ears": "redonda",
+   "hair": "espetado"
+  },
+  "wear": [
+   "fundo:c9a04a",
+   "oculos:redondo"
+  ]
+ },
+ {
+  "old": "avatar:av76",
+  "persona": {
+   "name": "Lady Zap",
+   "sex": "f",
+   "expr": "malandro",
+   "skin": "escuro-2",
+   "eyeColor": "verde",
+   "hairColor": "castanho-escuro",
+   "face": "coracao",
+   "eyes": "grande-cilios",
+   "brows": "media",
+   "nose": "arrebitado",
+   "mouth": "media",
+   "ears": "redonda",
+   "hair": "ondulado-longo"
+  },
+  "wear": [
+   "fundo:f3d98b"
+  ]
+ },
+ {
+  "old": "avatar:tema-viking",
+  "persona": {
+   "skin": "claro-2",
+   "eyeColor": "castanho",
+   "hairColor": "ruivo",
+   "face": "quadrado",
+   "eyes": "amendoado",
+   "brows": "grossa",
+   "nose": "reto",
+   "mouth": "media",
+   "ears": "redonda",
+   "name": "Jarl Ragnar",
+   "sex": "m",
+   "hair": "social-repartido",
+   "beard": "cheia",
+   "expr": "convencido"
+  },
+  "wear": [
+   "chapeu:elmo-viking",
+   "roupa:peles-viking",
+   "fundo:viking"
+  ]
+ },
+ {
+  "old": "avatar:tema-ninja",
+  "persona": {
+   "skin": "claro-2",
+   "eyeColor": "castanho",
+   "hairColor": "preto",
+   "face": "oval",
+   "eyes": "grande-cilios",
+   "brows": "fina-arqueada",
+   "nose": "arrebitado",
+   "mouth": "labios",
+   "ears": "redonda",
+   "name": "Sombra Akane",
+   "sex": "f",
+   "hair": "chanel",
+   "expr": "serio"
+  },
+  "wear": [
+   "chapeu:faixa-ninja",
+   "roupa:ninja",
+   "fundo:ninja"
+  ]
+ },
+ {
+  "old": "avatar:tema-lobisomem",
+  "persona": {
+   "skin": "claro-2",
+   "eyeColor": "castanho",
+   "hairColor": "castanho",
+   "face": "oval",
+   "eyes": "amendoado",
+   "brows": "grossa",
+   "nose": "reto",
+   "mouth": "media",
+   "ears": "redonda",
+   "name": "Uivo de Prata",
+   "sex": "m",
+   "hair": "espetado",
+   "beard": "cheia",
+   "expr": "malandro"
+  },
+  "wear": [
+   "chapeu:orelhas-lobo",
+   "roupa:camisa-rasgada",
+   "fundo:lobisomem"
+  ]
+ },
+ {
+  "old": "avatar:tema-pirata",
+  "persona": {
+   "skin": "claro-2",
+   "eyeColor": "castanho",
+   "hairColor": "ruivo",
+   "face": "oval",
+   "eyes": "grande-cilios",
+   "brows": "fina-arqueada",
+   "nose": "arrebitado",
+   "mouth": "labios",
+   "ears": "redonda",
+   "name": "Capitã Morgana",
+   "sex": "f",
+   "hair": "ondulado-longo",
+   "expr": "malandro"
+  },
+  "wear": [
+   "chapeu:tricornio",
+   "roupa:casaca-pirata",
+   "fundo:pirata"
+  ]
+ },
+ {
+  "old": "avatar:tema-realeza",
+  "persona": {
+   "skin": "claro-2",
+   "eyeColor": "castanho",
+   "hairColor": "castanho-escuro",
+   "face": "oval",
+   "eyes": "amendoado",
+   "brows": "grossa",
+   "nose": "reto",
+   "mouth": "media",
+   "ears": "redonda",
+   "name": "Rei do Cassino",
+   "sex": "m",
+   "hair": "social-repartido",
+   "expr": "convencido"
+  },
+  "wear": [
+   "chapeu:coroa-rei",
+   "roupa:manto-real",
+   "fundo:realeza"
+  ]
+ },
+ {
+  "old": "avatar:jornada-dono-boteco",
+  "persona": {
+   "skin": "medio-1",
+   "eyeColor": "castanho",
+   "hairColor": "castanho-escuro",
+   "face": "redondo",
+   "eyes": "amendoado",
+   "brows": "grossa",
+   "nose": "reto",
+   "mouth": "media",
+   "ears": "redonda",
+   "name": "Dono do Boteco",
+   "sex": "m",
+   "hair": "crespo-curto",
+   "beard": "curta",
+   "expr": "sorridente"
+  },
+  "wear": [
+   "roupa:avental-boteco",
+   "chapeu:bone-boteco",
+   "fundo:boteco"
+  ]
+ },
+ {
+  "old": "avatar:jornada-banqueiro",
+  "persona": {
+   "skin": "claro-2",
+   "eyeColor": "castanho",
+   "hairColor": "preto",
+   "face": "longo",
+   "eyes": "amendoado",
+   "brows": "grossa",
+   "nose": "reto",
+   "mouth": "media",
+   "ears": "redonda",
+   "name": "Banqueiro",
+   "sex": "m",
+   "hair": "social-repartido",
+   "expr": "convencido"
+  },
+  "wear": [
+   "roupa:terno-banqueiro",
+   "oculos:monoculo",
+   "fundo:banqueiro"
+  ]
+ },
+ {
+  "old": "avatar:jornada-lenda",
+  "persona": {
+   "skin": "claro-2",
+   "eyeColor": "castanho",
+   "hairColor": "preto",
+   "face": "oval",
+   "eyes": "amendoado",
+   "brows": "grossa",
+   "nose": "reto",
+   "mouth": "media",
+   "ears": "redonda",
+   "name": "Lenda do Truco",
+   "sex": "m",
+   "hair": "espetado",
+   "expr": "convencido"
+  },
+  "wear": [
+   "chapeu:louros-lenda",
+   "roupa:capa-lenda",
+   "fundo:lenda"
+  ]
+ },
+ {
+  "old": "avatar:mitico-disciplinado",
+  "persona": {
+   "skin": "medio-2",
+   "eyeColor": "castanho",
+   "hairColor": "castanho-escuro",
+   "face": "quadrado",
+   "eyes": "amendoado",
+   "brows": "grossa",
+   "nose": "reto",
+   "mouth": "media",
+   "ears": "redonda",
+   "name": "O Disciplinado",
+   "sex": "m",
+   "hair": "crespo-curto",
+   "expr": "serio"
+  },
+  "wear": [
+   "chapeu:faixa-disciplina",
+   "roupa:kimono-disciplina",
+   "fundo:disciplina"
+  ]
+ },
+ {
+  "old": "avatar:natal-gorro",
+  "persona": {
+   "skin": "claro-2",
+   "eyeColor": "castanho",
+   "hairColor": "preto",
+   "face": "redondo",
+   "eyes": "grande-cilios",
+   "brows": "fina-arqueada",
+   "nose": "arrebitado",
+   "mouth": "labios",
+   "ears": "redonda",
+   "name": "Natalina",
+   "sex": "f",
+   "hair": "chanel",
+   "expr": "malandro"
+  },
+  "wear": [
+   "chapeu:gorro-noel",
+   "roupa:casaco-noel",
+   "fundo:natal"
+  ]
+ },
+ {
+  "old": "avatar:primeira-dama",
+  "persona": {
+   "skin": "claro-2",
+   "eyeColor": "castanho-escuro",
+   "hairColor": "preto",
+   "face": "coracao",
+   "eyes": "grande-cilios",
+   "brows": "fina-arqueada",
+   "nose": "arrebitado",
+   "mouth": "labios-cheios",
+   "ears": "redonda",
+   "name": "Primeira Dama",
+   "sex": "f",
+   "hair": "ondulado-longo",
+   "expr": "sorridente"
+  },
+  "wear": [
+   "chapeu:tiara-dama",
+   "roupa:vestido-dama",
+   "maquiagem:dama",
+   "brinco:gota-dama",
+   "fundo:dama"
+  ]
+ },
+ {
+  "old": "avatar:fundador",
+  "persona": {
+   "skin": "claro-2",
+   "eyeColor": "castanho-escuro",
+   "hairColor": "castanho-escuro",
+   "face": "oval",
+   "eyes": "amendoado",
+   "brows": "grossa",
+   "nose": "reto",
+   "mouth": "media",
+   "ears": "redonda",
+   "name": "Fundador",
+   "sex": "m",
+   "hair": "social-repartido",
+   "expr": "convencido"
+  },
+  "wear": [
+   "roupa:fraque-fundador",
+   "chapeu:cartola-fundador",
+   "fundo:fundador"
+  ]
+ }
+]

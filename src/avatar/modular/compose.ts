@@ -2,7 +2,9 @@
 import { CANVAS } from './anchors';
 import { faceById, FACES } from './geometry';
 import { BROW_STYLES, EAR_STYLES, EXPRESSIONS, EYE_SHAPES, featuresSvg, MOUTH_STYLES, NOSES, PERSONALITIES, ears, type ExprId } from './features';
-import { BEARD_STYLES, beardById, beardSvg, faceSvg, HAIR_STYLES, hairBackSvg, hairById, hairFrontSvg, neckSvg, torsoSvg } from './hair';
+import { BEARD_STYLES, beardById, beardSvg, faceSvg, HAIR_STYLES, hairBackSvg, hairById, hairFrontPoly, hairFrontSvg, neckSvg, torsoSvg } from './hair';
+import { SYMBOL_OF, sweatSvg, symbolSvg } from './symbols';
+import { wearById, type WearItem } from './wear';
 import type { Sex } from './parts';
 
 /** 6 tons de pele (Censo 2022): claros ~43%, médios ~45%, escuros ~12%. A sombra é sempre proporcional ao tom. */
@@ -57,7 +59,9 @@ const darken = (hex: string, k: number) => {
   return `#${f(n >> 16)}${f((n >> 8) & 255)}${f(n & 255)}`;
 };
 
-export function composeSvg(p: Persona, opts: { expr?: ExprId; bg?: number } = {}): string {
+export function composeSvg(p: Persona, opts: { expr?: ExprId; bg?: number; wear?: string[]; symbol?: boolean } = {}): string {
+  const worn = (opts.wear ?? []).map((w) => wearById(w)).filter((w): w is WearItem => !!w);
+  const slot = (k: WearItem['slot']) => worn.find((w) => w.slot === k);
   const skin = SKINS.find((s) => s.id === p.skin) ?? SKINS[0];
   const iris = EYE_COLORS.find((e) => e.id === p.eyeColor)?.c ?? EYE_COLORS[0].c;
   const hairC = HAIR_COLORS.find((h) => h.id === p.hairColor)?.c ?? HAIR_COLORS[0].c;
@@ -65,26 +69,38 @@ export function composeSvg(p: Persona, opts: { expr?: ExprId; bg?: number } = {}
   const hair = hairById(p.hair);
   const beard = p.beard ? beardById(p.beard) : undefined;
   const id = `av${++seq}`;
+  const exprId = opts.expr ?? p.expr;
+  const hairTop = hair ? Math.min(...hairFrontPoly(face, hair).map((q) => q[1])) : face.top;
+  const fundo = slot('fundo');
+  const sym = opts.symbol ? SYMBOL_OF[exprId] : undefined;
   const layers = [
-    `<circle cx="256" cy="256" r="256" fill="${BG[(opts.bg ?? 0) % BG.length]}"/>`,
+    fundo?.bg
+      ? `<defs><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${fundo.bg[0]}"/><stop offset="1" stop-color="${fundo.bg[1]}"/></linearGradient></defs><circle cx="256" cy="256" r="256" fill="url(#${id}g)"/>`
+      : `<circle cx="256" cy="256" r="256" fill="${BG[(opts.bg ?? 0) % BG.length]}"/>`,
     hair ? `<g data-slot="hairBack">${hairBackSvg(face, hair, hairC)}</g>` : '',
-    `<g data-slot="torso">${torsoSvg()}</g>`,
+    `<g data-slot="torso">${slot('roupa')?.svg(face, hairTop) ?? torsoSvg()}</g>`,
     `<g data-slot="neck">${neckSvg(face, skin.base, skin.shade, `${id}n`)}</g>`,
     `<g data-slot="face">${faceSvg(face, skin.base)}</g>`,
-    `<g data-slot="ears">${ears(face, EAR_STYLES.find((e) => e.id === p.ears)?.size ?? 1, skin.base)}</g>`,
+    `<g data-slot="ears">${ears(face, EAR_STYLES.find((e) => e.id === p.ears)?.size ?? 1, skin.base)}${slot('brinco')?.svg(face, hairTop) ?? ''}</g>`,
     featuresSvg({
       eyes: EYE_SHAPES.find((e) => e.id === p.eyes) ?? EYE_SHAPES[0],
       brows: BROW_STYLES.find((b) => b.id === p.brows) ?? BROW_STYLES[0],
       nose: { ...(NOSES.find((n) => n.id === p.nose) ?? NOSES[0]) },
       mouth: MOUTH_STYLES.find((m) => m.id === p.mouth) ?? MOUTH_STYLES[0],
-      expr: EXPRESSIONS[opts.expr ?? p.expr],
+      expr: EXPRESSIONS[exprId],
       iris,
       skin: skin.base,
       browColor: darken(hairC, 0.15),
       face,
-    }).replaceAll('{shade}', skin.shade),
+    }).replaceAll('{shade}', skin.shade).replaceAll('#b8475a', slot('maquiagem')?.lip ?? '#b8475a'),
+    slot('maquiagem') ? `<g data-slot="makeup">${slot('maquiagem')!.svg(face, hairTop)}</g>` : '',
     hair ? `<g data-slot="hairFront">${hairFrontSvg(face, hair, hairC)}</g>` : '',
     beard ? `<g data-slot="beard">${beardSvg(face, beard, hairC)}</g>` : '',
+    slot('oculos') ? `<g data-slot="glasses">${slot('oculos')!.svg(face, hairTop)}</g>` : '',
+    slot('chapeu') ? `<g data-slot="hat">${slot('chapeu')!.svg(face, hairTop)}</g>` : '',
+    // pedido 82: a gota do "correu" fica por cima de tudo (nunca atrás do cabelo); símbolo de mangá opcional, fora do rosto
+    (EXPRESSIONS[exprId] as { sweat?: boolean }).sweat ? sweatSvg() : '',
+    sym ? symbolSvg(sym) : '',
   ].join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CANVAS} ${CANVAS}" width="${CANVAS}" height="${CANVAS}"><defs><clipPath id="${id}c"><circle cx="256" cy="256" r="256"/></clipPath></defs><g clip-path="url(#${id}c)">${layers}</g></svg>`;
 }
