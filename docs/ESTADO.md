@@ -106,6 +106,7 @@ Frentes do Fundador, frases, títulos Fundador/Desenvolvedor, animação do kit 
 céu da moldura, doze do Fundador, entradas do Fundador e da Dama na partida.
 
 ## Ramos em aberto
+- v1.58.3 (pedido 182): painel .ferro-mine removido; view.ferroMine = cartas que sobraram (ordem de view.hand); a mão troca as costas pelas cartas com flip-in (.hand.ferro-up, z-index 120).
 - v1.58.2 (pedido 181): .hand.four pela regra (handSize), não pela contagem; .game .status-line largura total/altura 40px, plaquinha à esquerda, etiqueta flex à direita (2 linhas), título some com etiqueta/Mostrar a mão.
 - v1.58.1 (pedidos 179/180): Duas Viras com a 2ª vira atrasada 550 ms; Mão de Ferro Sempre: truco liberado (bots às cegas usam só rodadas/mesa: ferroOdds), 11 → mão de 11 (vale 3), 11x11 vale 3 sem truco, view.ferroMine no fim da mão, Mostrar a mão liberado. Sem Correr deixou de conflitar.
 - v1.58.0 (pedido 171): recuperação de conta (código, Esqueci minha senha via Actions recovery.yml, e-mail opcional por SMTP, ferramenta do souza no DevPanel). Ver docs/recuperacao.md. Depende de: regras do banco coladas + Secrets do backup.

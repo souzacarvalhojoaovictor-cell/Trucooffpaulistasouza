@@ -242,7 +242,7 @@ export interface PlayerView {
   mao11Team: TeamId | null;
   mao11Decider: Seat | null;
   ferro: boolean;
-  /** Fim de uma mão às cegas: as cartas que este jogador tinha (pedido 179). */
+  /** Fim de uma mão às cegas: as cartas que sobraram na mão deste jogador, na ordem de `hand` (pedido 182). */
   ferroMine?: Card[];
   /** Cartas dos parceiros (somente na mão de 11 para o time que está com 11). */
   partnerHands: { seat: Seat; cards: Card[] }[];

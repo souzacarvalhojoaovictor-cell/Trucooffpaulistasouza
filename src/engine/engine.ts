@@ -603,8 +603,8 @@ export class GameEngine {
       mao11Team: s.mao11Team,
       mao11Decider: s.mao11Decider,
       ferro: s.ferro,
-      // pedido 179: fim da mão às cegas → o jogador vê as próprias cartas que tinha (inclusive a que sobrou)
-      ...(s.ferro && (s.phase === 'handEnd' || s.phase === 'gameOver') ? { ferroMine: (s.initialHands[seat] ?? []).map((c) => ({ ...c })) } : {}),
+      // pedido 182: fim da mão às cegas → o jogador vê as cartas que sobraram na mão dele (mesma ordem de view.hand)
+      ...(s.ferro && (s.phase === 'handEnd' || s.phase === 'gameOver') ? { ferroMine: s.hands[seat].map((c) => ({ ...c })) } : {}),
       partnerHands,
       signals: n > 2 ? s.signals.filter((x) => teamOf(x.seat) === team).map((x) => ({ ...x })) : [],
       votes: s.votes.filter((v) => teamOf(v.seat) === team).map((v) => ({ ...v })),

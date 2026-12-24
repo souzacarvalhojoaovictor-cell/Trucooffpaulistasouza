@@ -32,18 +32,19 @@ describe('Mão de Ferro Sempre (pedidos 179/180)', () => {
     expect(v.truco.value).toBe(3);
     expect(v.legal.canTruco).toBe(false);
   });
-  it('fim da mão: vejo as minhas cartas (Mão de 4 inclusive a que sobrou) e posso mostrar a mão', () => {
+  it('fim da mão: vejo as cartas que sobraram na minha mão e posso mostrar a mão', () => {
     const e = mk([0, 0], 2, 4);
-    const mine = e.initialHandOf(0);
     for (let i = 0; i < 40 && e.getViewFor(0).phase === 'playing'; i++) {
       const s = e.actor()!;
       e.act(s, { type: 'play', index: 0 });
     }
     const v = e.getViewFor(0);
     expect(v.phase === 'handEnd' || v.phase === 'gameOver').toBe(true);
-    expect(v.ferroMine).toEqual(mine);
-    expect(mine.length).toBe(4);
-    expect(e.getViewFor(1).ferroMine).not.toEqual(mine); // a do outro não vem junto
+    const left = e.exportState().s.hands[0];
+    expect(left.length).toBeGreaterThan(0); // Mão de 4: sobra pelo menos uma
+    expect(v.ferroMine).toEqual(left);
+    expect(v.ferroMine!.length).toBe(v.hand.length);
+    expect(e.getViewFor(1).ferroMine).toEqual(e.exportState().s.hands[1]); // cada um só recebe a própria
     if (e.getViewFor(0).handSizes[0] > 0) expect(e.getViewFor(0).legal.canReveal).toBe(true);
   });
   it('bots às cegas decidem truco sem quebrar e sem ver cartas', () => {

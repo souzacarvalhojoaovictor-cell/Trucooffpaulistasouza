@@ -1322,15 +1322,6 @@
 .rec-settings { display: grid; gap: 8px; margin-top: 8px; }
 .rec-mail { display: grid; gap: 6px; }
 .rec-mail .acc-input { padding: 8px 10px; font-size: 0.95rem; }
-/* pedido 179: Mão de Ferro — as próprias cartas no fim da mão */
-.ferro-mine { position: absolute; transform: translate(-50%, -100%); z-index: 60; pointer-events: none; display: grid; justify-items: center; gap: 4px; padding: 6px 10px 8px; border-radius: 12px; background: rgba(0, 0, 0, 0.55); animation: fm-show 5s ease forwards; }
-.ferro-mine small { color: #f3d98b; font: 600 0.75rem/1 'Oswald', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; }
-.ferro-mine .fm-row { display: flex; gap: 4px; }
-.ferro-mine .fm-card { width: calc(var(--w) * 0.72); }
-.ferro-mine .fm-card .card { width: 100%; height: auto; aspect-ratio: 5 / 7; }
-@keyframes fm-show { 0% { opacity: 0; transform: translate(-50%, calc(-100% + 10px)); } 8%, 82% { opacity: 1; transform: translate(-50%, -100%); } 100% { opacity: 0; transform: translate(-50%, -100%); visibility: hidden; } }
-.reduced .ferro-mine { animation: fm-fade 5s linear forwards; }
-@keyframes fm-fade { 0%, 85% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
 /* pedido 181: faixa da sua plaquinha com posição fixa — plaquinha sempre à esquerda; a etiqueta ocupa o espaço
    reservado à direita e quebra em até 2 linhas; o nome tem prioridade (o título encolhe e some antes) */
 .game .status-line { width: 100%; max-width: 100%; align-self: stretch; margin-left: 0; margin-right: 0; justify-content: flex-start; flex-wrap: nowrap; height: 40px; min-height: 40px; align-items: center; }
@@ -1346,3 +1337,7 @@
 .game .status-line:has(> .table-toast, > .ferro-tag, > .reveal-btn) > .me-tag .team-plate .title-badge { display: none; }
 .game .status-line > .table-toast, .game .status-line > .ferro-tag { min-width: 92px; }
 .game .status-line:has(> .table-toast, > .ferro-tag) > .reveal-btn { font-size: 0.74rem; padding: 0 9px; gap: 4px; }
+/* pedido 182: fim da mão às cegas — as cartas que sobraram viram para cima na própria mão, por cima de tudo */
+.game .hand.ferro-up { position: relative; z-index: 120; }
+.hand-slot.ferro-flip > .card-btn { animation: flip-in 0.42s ease-out calc(var(--i) * 90ms) backwards; }
+.reduced .hand-slot.ferro-flip > .card-btn { animation: none; }

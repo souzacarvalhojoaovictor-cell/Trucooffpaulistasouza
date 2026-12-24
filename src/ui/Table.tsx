@@ -469,6 +469,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
     return p.look.kit !== 'kit:classico' ? { kit: p.look.kit, map: p.look.kitMap } : undefined;
   };
   const myKit = kitFor(me);
+  const ferroUp = !!view.ferroMine && view.ferroMine.length === view.hand.length && view.hand.length > 0;
   // pedido 110: a manilha com kit de outro jogador aparece como ele vê (o baralho e os naipes dele dão o fundo do kit)
   const kitLook = (seat: Seat) => (seat === me ? { front, suits } : { front: players[seat]?.look?.front ?? front, suits: players[seat]?.look?.suits ?? suits });
   // duelo: o time adversário usa a plaquinha do amigo (pedido 53)
@@ -999,20 +1000,6 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
           );
         })}
 
-        {/* pedido 179: fim de mão às cegas → o jogador vê as próprias cartas por alguns segundos (só ele; não trava o jogo) */}
-        {view.ferroMine && view.ferroMine.length > 0 && !view.revealed.some((r) => r.seat === view.seat) && (
-          <div key={`fm-${view.handNo}`} className="ferro-mine" style={{ left: lay.played[view.seat].x, top: lay.played[view.seat].y, ['--w' as string]: `${lay.cardW}px` } as CSSProperties} aria-label="Suas cartas nesta mão">
-            <small>Suas cartas</small>
-            <div className="fm-row">
-              {view.ferroMine.map((c, k) => (
-                <div key={k} className="fm-card">
-                  <CardView card={c} vira={view.vira} highlight={highlight} front={front} suits={suits} kit={myKit} still />
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
         {zapFx && <ZapScene key={zapFx.key} fx={zapFx.fx} x={zapFx.x} y={zapFx.y} reduced={reduced} card={zapFx.card} />}
 
         {/* mão mostrada pelo jogador */}
@@ -1084,15 +1071,16 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
             <span className="your-turn">{selected !== null ? 'Toque de novo para jogar' : 'Sua vez: toque numa carta'}</span>
           ) : null}
         </div>
-        <div ref={handRef} className={`hand ${(view.variant?.handSize ?? 3) > 3 || view.hand.length > 3 ? "four" : ""} ${myTurn ? 'active' : ''} ${cover ? 'covering' : ''}`}>
+        <div ref={handRef} className={`hand ${(view.variant?.handSize ?? 3) > 3 || view.hand.length > 3 ? "four" : ""} ${myTurn ? 'active' : ''} ${cover ? 'covering' : ''} ${ferroUp ? 'ferro-up' : ''}`}>
           {handOrder.map((i) => {
-            const c = view.hand[i];
+            // pedido 182: fim de mão às cegas → as cartas que sobraram viram para cima ali mesmo (só você vê)
+            const c = ferroUp ? view.ferroMine![i] : view.hand[i];
             const arrive = showDealAnim ? dealDelay(arrivalOf(me, i) + 380) : 0;
             return (
               <div
                 key={`${view.handNo}-${c ? c.rank + c.suit : 'x' + i}`}
                 data-key={`${view.handNo}-${c ? c.rank + c.suit : 'x' + i}`}
-                className={`hand-slot ${selected === i ? 'is-selected' : ''} ${showDealAnim ? 'deal-flip' : ''} ${c && handDealt && view.openCards?.[me] && c.rank === view.openCards[me]!.rank && c.suit === view.openCards[me]!.suit ? 'open-card' : ''}`}
+                className={`hand-slot ${selected === i ? 'is-selected' : ''} ${showDealAnim ? 'deal-flip' : ''} ${ferroUp ? 'ferro-flip' : ''} ${c && handDealt && view.openCards?.[me] && c.rank === view.openCards[me]!.rank && c.suit === view.openCards[me]!.suit ? 'open-card' : ''}`}
                 style={{ ['--i' as string]: handOrder.indexOf(i), ['--n' as string]: view.hand.length, ['--arrive' as string]: `${arrive}ms`, ['--open-at' as string]: `${flipDelay ?? 0}ms` } as CSSProperties}
               >
                 {c && handDealt && view.openCards?.[me] && c.rank === view.openCards[me]!.rank && c.suit === view.openCards[me]!.suit && (
