@@ -5,7 +5,7 @@ import { ghostFromSummary } from '../src/state/ghost';
 const dev = { exc: exclusivesOf(['title:desenvolvedor', 'title:fundador', 'title:primeira-dama']), team: 'team:fundadores' };
 const dama = { exc: exclusivesOf(['title:primeira-dama']), team: 'team:casal-20' };
 const fund = { exc: exclusivesOf(['title:fundador']) };
-const plain = { team: 'team:nos' };
+const plain = { team: 'team:nos', exc: [] as ('dev' | 'dama' | 'fund')[] };
 
 describe('pedido 206: nome dos times', () => {
   it('Desenvolvedor com peças da Primeira Dama não vira Primeira Dama', () => {

@@ -139,9 +139,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `131-varal-tachinha.md` | Varal da home preso por prego na plaquinha; espaço entre avatar e nome |
 | `132-area-segura-colecao-cantos.md` | Fundo cobrindo a área segura do iPhone; folha de navegação da Coleção (grade x botão) e cantos menos arredondados |
 | `133-naipes-plaquinha.md` | Plaquinha dos naipes na ordem ♦ ♠ ♥ ♣ e com tamanhos iguais |
-<<<<<<< HEAD
 | `135-decoracao-home.md` | Decoração da home por evento (Natal: neve, boneco, montinhos, gorro; Ano Novo; Carnaval) |
-=======
 | `136-inteligencia-bots.md` | Regra fixa (bot nunca rouba; deixar os de cima mais inteligentes) e inteligência por nível |
 | `137-colecao-a-natal.md` | Coleção opção A com ajustes (Manilhas, ícones, cabeçalho da categoria) e Natal na home refeito |
 | `138-iniciante-realista.md` | Jogador de referência Iniciante realista; Fácil "manso" só se preciso |
@@ -211,8 +209,9 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `202-fundador-acabamento.md` | Publica versos/mesas; acabamento do verso Ata de Fundação e da mesa Noite da Fundação; proposta Primeira Dama em ramo |
 | `203-sinais-exclusivos-acima-mitico.md` | Lacre da Ata e Sinal da Rosa animados acima do mítico (bolinha, coleção, menu); regra: itens dos kits exclusivos sempre acima do mítico |
 | `204-fundador-reforco.md` | Ata: título dourado legível, margem azul larga com filigrana, lacre maior, pontas de metal; mesa: tinteiro, castiçal, fita com lacre; otimizar pacote |
+| `205-fundador-ajustes-e-nome-dama.md` | Ata com título em tinta azul e lacre no tamanho anterior; mesa sem castiçal/tinteiro; coração SVG rose gold no nome da Primeira Dama; nenhum emoji |
+| `206-exclusivos-na-partida.md` | Casal 20 só entre parceiros; mesa/abertura: Primeira Dama > Fundador > própria; fantasma leva exclusivos; pétalas aleatórias e translúcidas |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
->>>>>>> origin/main
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
 (nada de dicas durante a partida, só no tutorial e na mão guiada) está descrita nele mesmo.
