@@ -70,7 +70,7 @@ import { JourneyCredits, JourneyEnd, JourneyMap, ModifierBadges } from './screen
 import { ChestsScreen } from './screens/Chests';
 import { MissionsScreen } from './screens/Missions';
 import { EventScreen, EventSlide, LogoLights } from './screens/Event';
-import { decorFor, HomeDecor } from './HomeDecor';
+import { decorFor, HomeDecor, NewYearBanner } from './HomeDecor';
 import { applyEventMatch, applyTrail, claimableEvent, EVENT_BOSS_ID, eventNews, eventPhase } from '../state/event';
 import { NewsTicker } from './NewsTicker';
 import { dismissInvite, shouldInvite } from '../state/accountInvite';
@@ -887,7 +887,9 @@ export function App() {
             )}
             <div className="menu-panel">
               {/* pedido 127: varal de ponta a ponta (fora do logo, que é escalado) */}
-              {evPhase !== 'fora' && <LogoLights phase={evPhase} />}
+              {/* pedido 192: varal de luzes só no Natal (até 25/12); depois, faixa do Ano Novo */}
+              {decor === 'natal' && <LogoLights phase="natal" />}
+              {(decor === 'anonovo' || decor === 'feliz') && <NewYearBanner kind={decor} />}
               <div className="logo-wrap">
                 <Logo />
               </div>

@@ -6,7 +6,28 @@
  *  - reveillon: confete dourado e fogos discretos;
  *  - carnaval: serpentina e confete.
  */
-export type DecorKind = 'natal' | 'reveillon' | 'carnaval';
+import { useEffect, useState } from 'react';
+
+export type DecorKind = 'natal' | 'reveillon' | 'carnaval' | 'anonovo' | 'feliz';
+
+/** Pedido 192: data no horário de Brasília (UTC−3, sem horário de verão), qualquer que seja o fuso do aparelho. */
+export function brt(now: Date): { y: number; m: number; d: number } {
+  const t = new Date(now.getTime() - 3 * 3600 * 1000);
+  return { y: t.getUTCFullYear(), m: t.getUTCMonth(), d: t.getUTCDate() };
+}
+/** Virada do ano em Brasília: 01/01 00:00 BRT = 03:00 UTC. */
+export function newYearAt(year: number): Date {
+  return new Date(Date.UTC(year, 0, 1, 3, 0, 0));
+}
+/** Pedido 192: decoração da home por data (Brasília): Natal até 25/12 23:59; Ano Novo (contagem) de 26/12 a 31/12;
+ *  comemoração "Feliz <ano>" de 01/01 a 07/01; depois, normal. */
+export function seasonDecor(now: Date): 'natal' | 'anonovo' | 'feliz' | null {
+  const { m, d } = brt(now);
+  if (m === 11 && d <= 25) return 'natal';
+  if (m === 11) return 'anonovo';
+  if (m === 0 && d <= 7) return 'feliz';
+  return null;
+}
 
 /** Carnaval: do sábado à quarta-feira de cinzas (terça = Páscoa − 47 dias). */
 export function carnavalActive(now: Date): boolean {
@@ -21,8 +42,10 @@ export function carnavalActive(now: Date): boolean {
   return now >= start && now < end;
 }
 
-export function decorFor(evPhase: 'natal' | 'reveillon' | 'fora', now: Date): DecorKind | null {
-  if (evPhase !== 'fora') return evPhase;
+export function decorFor(_evPhase: 'natal' | 'reveillon' | 'fora', now: Date): DecorKind | null {
+  // pedido 192: a decoração segue a data de Brasília (não depende de publicar no dia)
+  const s = seasonDecor(now);
+  if (s) return s;
   return carnavalActive(now) ? 'carnaval' : null;
 }
 
@@ -158,6 +181,77 @@ function SoftFireworks() {
   );
 }
 
+/** Ano Novo: brilhos dourados parados que cintilam (só opacity/transform). */
+function Sparkles() {
+  const pts = [[8, 12], [22, 30], [86, 10], [72, 26], [14, 58], [90, 52], [6, 82], [94, 78], [50, 6], [36, 70], [64, 88]];
+  return (
+    <div className="hd-sparkles" aria-hidden>
+      {pts.map(([x, y], i) => (
+        <i key={i} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${(i * 0.7) % 4}s` }} />
+      ))}
+    </div>
+  );
+}
+
+/** Comemoração (01/01–07/01): fogos maiores e coloridos. */
+function BigFireworks() {
+  const C = ['#ffd76a', '#ff6b8b', '#7ad8ff', '#b7f28a', '#d7a2ff'];
+  return (
+    <div className="hd-fw hd-fw-big" aria-hidden>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <span key={i} className="hd-burst" style={{ left: `${[12, 32, 70, 88, 50][i]}%`, top: `${[31, 40, 29, 43, 26][i]}%`, animationDelay: `${i * 1.4}s`, ['--fw' as string]: C[i] }}>
+          {Array.from({ length: 14 }, (_, k) => (
+            <i key={k} style={{ transform: `rotate(${k * (360 / 14)}deg)` }} />
+          ))}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** Pedido 192: faixa do Ano Novo no lugar do varal — contagem regressiva até 01/01 00:00 (Brasília) ou "Feliz <ano>". */
+export function NewYearBanner({ kind }: { kind: 'anonovo' | 'feliz' }) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(t);
+  }, []);
+  const { y, m } = brt(now);
+  if (kind === 'feliz') {
+    const year = m === 0 ? y : y + 1;
+    return (
+      <div className="ny-banner ny-feliz" role="status">
+        <span className="ny-feliz-t">Feliz {year}!</span>
+      </div>
+    );
+  }
+  const target = newYearAt(y + 1);
+  const left = Math.max(0, target.getTime() - now.getTime());
+  const dd = Math.floor(left / 86400000);
+  const hh = Math.floor((left % 86400000) / 3600000);
+  const mm = Math.floor((left % 3600000) / 60000);
+  const ss = Math.floor((left % 60000) / 1000);
+  const p2 = (n: number) => String(n).padStart(2, '0');
+  return (
+    <div className="ny-banner ny-count" role="timer" aria-label={`Faltam ${dd} dias e ${hh} horas para ${y + 1}`}>
+      <small>Contagem para {y + 1}</small>
+      <span className="ny-digits tabnum">
+        {dd > 0 && (
+          <>
+            <b>{dd}</b>
+            <em>d</em>
+          </>
+        )}
+        <b>{p2(hh)}</b>
+        <em>:</em>
+        <b>{p2(mm)}</b>
+        <em>:</em>
+        <b>{p2(ss)}</b>
+      </span>
+    </div>
+  );
+}
+
 /** Camada de fundo da home. `lite` (só para comparação): neve caindo + boneco. */
 export function HomeDecor({ kind, lite = false }: { kind: DecorKind; lite?: boolean }) {
   if (kind === 'natal')
@@ -168,6 +262,21 @@ export function HomeDecor({ kind, lite = false }: { kind: DecorKind; lite?: bool
         <div className="hd-snowman-wrap">
           <Snowman />
         </div>
+      </div>
+    );
+  if (kind === 'anonovo')
+    return (
+      <div className="home-decor hd-anonovo" aria-hidden>
+        <Sparkles />
+        <Confetti colors={['#ffd76a', '#f3c24a', '#fff1b8', '#e8e8f0']} n={10} />
+      </div>
+    );
+  if (kind === 'feliz')
+    return (
+      <div className="home-decor hd-feliz" aria-hidden>
+        <SoftFireworks />
+        <BigFireworks />
+        <Confetti colors={['#ffd76a', '#ff6b8b', '#7ad8ff', '#b7f28a', '#fff1b8']} n={18} />
       </div>
     );
   if (kind === 'reveillon')
