@@ -474,6 +474,8 @@ export function CustomFace({ card, front = 'front:classica', suits = 'suits:clas
   let f = FRONT_STYLES[front] ?? FRONT_STYLES['front:classica'];
   const uid = useId().replace(/:/g, '');
   const tier = frontTier(front);
+  // pedido 187: Lendário para cima ganha moldura iridescente e textura holográfica (exclusivos mantêm o metal próprio)
+  const iri = tier >= 4 && f.theme !== 'fundador' && f.theme !== 'dama';
   const rose = f.theme === 'dama';
   const color = suitColor(card.suit, suits);
   // pedido 54: índice ~12% maior e mais perto da borda
@@ -583,12 +585,35 @@ export function CustomFace({ card, front = 'front:classica', suits = 'suits:clas
           <stop offset=".5" stopColor="#fff" stopOpacity=".42" />
           <stop offset="1" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
+        {iri && (
+          <>
+            <linearGradient id={`ir${uid}`} x1="0" y1="0" x2="1" y2="1">
+              {['#ff5fa2', '#ffd36e', '#7dffb0', '#5ec8ff', '#b483ff', '#ff5fa2', '#ffe08a', '#6fe3ff'].map((c, i, a) => (
+                <stop key={i} offset={i / (a.length - 1)} stopColor={c} />
+              ))}
+            </linearGradient>
+            <linearGradient id={`hb${uid}`} x1="0" y1="0" x2="1" y2="0.6" spreadMethod="repeat" gradientUnits="userSpaceOnUse" gradientTransform="scale(90)">
+              {['#ffb3d6', '#fff0b3', '#b8ffd9', '#b3e6ff', '#dcc2ff', '#ffb3d6'].map((c, i, a) => (
+                <stop key={i} offset={i / (a.length - 1)} stopColor={c} />
+              ))}
+            </linearGradient>
+          </>
+        )}
         <clipPath id={`cl${uid}`}>
           <rect x="1" y="1" width="248" height="348" rx="16" />
         </clipPath>
       </defs>
       <rect x="1" y="1" width="248" height="348" rx="16" fill={f.paper2 ? `url(#pp${uid})` : f.paper} stroke="#c8c8c8" strokeWidth="2" />
       {tier >= 5 && <TierUnder theme={f.theme} />}
+      {iri && (
+        <g clipPath={`url(#cl${uid})`} pointerEvents="none">
+          {/* pedido 187: textura holográfica fixa e leve (o brilho animado continua por cima) */}
+          <rect x="1" y="1" width="248" height="348" fill={`url(#hb${uid})`} opacity=".22" />
+          <g stroke="#fff" strokeOpacity=".35" strokeWidth="1">
+            {Array.from({ length: 14 }, (_, i) => <path key={i} d={`M${-120 + i * 34} 0 L${80 + i * 34} 350`} />)}
+          </g>
+        </g>
+      )}
       {f.theme === 'ninja' && (
         <g>
           {/* papel de arroz: fibras */}
@@ -647,7 +672,7 @@ export function CustomFace({ card, front = 'front:classica', suits = 'suits:clas
           <path d="M54 339 L11 339 L11 296" />
         </g>
       )}
-      <TierOver tier={tier} theme={f.theme} border={f.border ?? f.accent} uid={uid} />
+      <TierOver tier={tier} theme={f.theme} border={f.border ?? f.accent} uid={uid} iri={iri} />
       <g transform={`translate(${corner} 13)`}>{idx}</g>
       <g transform={`translate(${250 - corner} 337) rotate(180)`}>{idx}</g>
       {center}
@@ -692,7 +717,7 @@ function TierUnder({ theme }: { theme?: string }) {
   return null;
 }
 /** Camada de cima: filete (Incomum), metal (Épico), enfeites dos exclusivos. */
-function TierOver({ tier, theme, border, uid }: { tier: number; theme?: string; border?: string; uid: string }) {
+function TierOver({ tier, theme, border, uid, iri }: { tier: number; theme?: string; border?: string; uid: string; iri: boolean }) {
   const metal = `url(#mt${uid})`;
   return (
     <g>
@@ -701,14 +726,41 @@ function TierOver({ tier, theme, border, uid }: { tier: number; theme?: string; 
         <g>
           <rect x="3" y="3" width="244" height="344" rx="14.5" fill="none" stroke={metal} strokeWidth={theme === 'fundador' ? 6 : 3.5} />
           {/* cantoneiras metálicas só nos cantos livres (os índices ficam nos outros dois) */}
-          <g fill="none" stroke={metal} strokeWidth="3.2" strokeLinecap="round">
+          {tier < 4 && <g fill="none" stroke={metal} strokeWidth="3.2" strokeLinecap="round">
             <path d="M206 16 H234 V44" />
             <path d="M16 306 V334 H44" />
-          </g>
-          <g fill={metal}>
+          </g>}
+          {tier < 4 && <g fill={metal}>
             <path d="M234 16 m-5 0 l5 -5 l5 5 l-5 5 Z" />
             <path d="M16 334 m-5 0 l5 -5 l5 5 l-5 5 Z" />
+          </g>}
+        </g>
+      )}
+      {iri && (
+        <g>
+          {/* pedido 187: moldura iridescente (arco-íris metálico) por cima do ouro */}
+          <rect x="3" y="3" width="244" height="344" rx="14.5" fill="none" stroke={`url(#ir${uid})`} strokeWidth="5" />
+          <rect x="7.5" y="7.5" width="235" height="335" rx="11.5" fill="none" stroke={`url(#ir${uid})`} strokeWidth="1.4" strokeOpacity=".9" />
+          <rect x="3" y="3" width="244" height="344" rx="14.5" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="1" />
+        </g>
+      )}
+      {tier >= 4 && (
+        <g>
+          {/* cantos mais fortes que os do Épico: cantoneira dupla com joia */}
+          <g fill="none" stroke={iri ? `url(#ir${uid})` : metal} strokeWidth="4.2" strokeLinecap="round">
+            <path d="M196 14 H236 V54" />
+            <path d="M14 296 V336 H54" />
           </g>
+          <g fill="none" stroke={metal} strokeWidth="2" strokeLinecap="round">
+            <path d="M204 22 H228 V46" />
+            <path d="M22 304 V328 H46" />
+          </g>
+          {[[228, 22], [22, 328]].map(([x, y]) => (
+            <g key={x} transform={`translate(${x} ${y})`}>
+              <path d="M0 -8 L8 0 L0 8 L-8 0 Z" fill={iri ? `url(#ir${uid})` : metal} stroke="#fff" strokeWidth="1.2" />
+              <path d="M0 -8 L3 0 L0 8" fill="#fff" fillOpacity=".55" />
+            </g>
+          ))}
         </g>
       )}
       {theme === 'fundador' && (

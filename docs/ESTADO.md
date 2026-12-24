@@ -106,6 +106,7 @@ Frentes do Fundador, frases, títulos Fundador/Desenvolvedor, animação do kit 
 céu da moldura, doze do Fundador, entradas do Fundador e da Dama na partida.
 
 ## Ramos em aberto
+- pedido 187 publicado em v1.58.8: degrau Lendário+ (iri) em cardArt.tsx; obs.: a Holográfica é 'Corte Lendária', raridade mítica (Jornada 100); não há frente nem naipe com raridade lendária hoje.
 - pedido 186 publicado em v1.58.7 (conjuntos, escada de raridade em cardArt.tsx: frontTier/TierUnder/TierOver; CARD_SETS no catálogo). Ramo pedido-185-frentes descartado.
 - v1.58.6 (pedido 185.1): TeamSeal (fundadorArt) no team-badge do Fundador/PD. 185.2 (frentes) no ramo pedido-185-frentes, aguardando aprovação da folha.
 - v1.58.5 (pedido 184): cena 'fundador' (zap) — .zf-decree saiu do `back` para o `front` (z 70); no fundo só noite e raios.
