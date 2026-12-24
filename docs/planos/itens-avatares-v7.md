@@ -1,4 +1,4 @@
-# Itens dos avatares v6 — lista final (proposta, nada no jogo; Fundador: opção A no lugar, aguardando escolha A ou B)
+# Itens dos avatares v7 — lista final (proposta, nada no jogo). Fundador: paletó + óculos dourados (pedido 225)
 
 Cada item tem uma raridade só. Quem tinha vários avatares com o mesmo item recebe esse item uma vez só.
 
@@ -21,7 +21,6 @@ Cada item tem uma raridade só. Quem tinha vários avatares com o mesmo item rec
 | Gorro de Noel | cabeça | Épico | natal-gorro |
 | Coroa de louros | cabeça | Lendário | jornada-lenda |
 | Faixa do Disciplinado | cabeça | Mítico | mitico-disciplinado |
-| Fedora do Fundador | cabeça | Exclusivo | fundador |
 | Tiara delicada | cabeça | Exclusivo | primeira-dama |
 | Óculos redondo | rosto | Comum | av17, av23, av29 |
 | Óculos quadrado | rosto | Incomum | av51, av57, av63 |
@@ -31,6 +30,7 @@ Cada item tem uma raridade só. Quem tinha vários avatares com o mesmo item rec
 | Tapa-olho | rosto | Épico | tema-pirata |
 | Monóculo | rosto | Épico | jornada-banqueiro |
 | Bochecha corada | rosto | Épico | natal-gorro |
+| Óculos dourados do Fundador | rosto | Exclusivo | fundador |
 | Blush de coração | rosto | Exclusivo | primeira-dama |
 | Camisa xadrez fechada | roupa | Comum | av13, av17, av21, av25, av29 |
 | Moletom liso | roupa | Comum | av14, av18, av22, av26, av30 |
