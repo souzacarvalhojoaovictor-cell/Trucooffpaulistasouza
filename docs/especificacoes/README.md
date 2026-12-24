@@ -218,6 +218,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `211-avatares-nova-direcao-chefoes.md` | Fase 3 reprovada; nova direção no estilo antigo; kits de chefões/rivais e eventos nos bots |
 | `212-avatares-feedback-encaixe.md` | Encaixe de acessórios por pontos fixos, teste com todos os cabelos/rostos, PD refeita, piercing na asa do nariz |
 | `213-publicar-kits-pd-lapidar-roupa-bone.md` | Publica kits de chefões/rivais e eventos nos bots pela data; PD lapidada da 1ª versão; roupa e boné em grade de 48 cabelos |
+| `214-avatares-folha3-feedback.md` | PD aprovada (piercing na asa da narina direita dela, biquinho maior); boné/roupa ok; folha de variedade; roupas na nova base; nova tabela de conversão |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
