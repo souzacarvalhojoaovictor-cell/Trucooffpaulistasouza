@@ -77,7 +77,7 @@ export function ProfileScreen({ onAvatar2, save, update, onBack, syncNow, flash,
         )}
       </section>
       {/* pedido 232: no avatar novo a troca de personagem e itens fica só na Coleção > Avatares */}
-      <p className="muted center small">{onAvatar2 ? 'Para trocar personagem e itens, vá à Coleção > Avatares.' : `Para trocar de avatar, vá à Coleção (${avatars.length} ${avatars.length === 1 ? 'liberado' : 'liberados'}).`}</p>
+      <p className="muted center small">{onAvatar2 ? 'Para trocar personagem e itens, vá à Coleção > Perfil > Avatar.' : `Para trocar de avatar, vá à Coleção > Perfil (${avatars.length} ${avatars.length === 1 ? 'liberado' : 'liberados'}).`}</p>
       {picking && <FeaturedPicker save={save} onSave={(ids) => setProfile({ featured: ids })} onClose={() => setPicking(false)} />}
     </div>
   );

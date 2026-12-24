@@ -237,6 +237,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `232-editor-avatar-na-colecao-selo.md` | Editor do avatar novo na Coleção > Avatares (Perfil só mostra); selo Equipado não cobre o selo Mítico |
 | `233-editor-filtro-fundo-raridade-vestido.md` | Editor: filtro por aba, fundo por raridade; vestido da PD assentado nos ombros |
 | `235-maquete-e-etiquetas-conjunto.md` | Reenvio da maquete v2 da Coleção; etiqueta de conjunto curta ("Pirata 3/3") e inteira dentro do card |
+| `237-colecao-hub-previa-fixa-cabelo.md` | Coleção em hub (4 cartões com abas), prévia fixa ao rolar no editor, cabelo saindo por baixo dos itens de cabeça |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base

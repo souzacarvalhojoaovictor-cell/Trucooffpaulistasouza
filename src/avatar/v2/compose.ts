@@ -36,6 +36,21 @@ export interface CharMeta {
 }
 
 const BIG = 'M-1000 -1000 H3000 V3000 H-1000 Z';
+/**
+ * Pedido 237: o cabelo sai por baixo do item de cabeça e cai natural pelos lados.
+ * Em vez de cortar reto na linha da aba (o que deixava um degrau no cabelo ao lado do item),
+ * a área visível começa na largura da faixa do item e abre em curva até os ombros.
+ */
+const SPREAD = 170;
+export function taperClip(y: number, crown?: string): string {
+  const mid = crown ?? 'L760 ' + y;
+  return `M0 ${y + SPREAD} C70 ${y + 120} 205 ${y + 50} 230 ${y} ${mid} C785 ${y + 50} 920 ${y + 120} 990 ${y + SPREAD} L990 3000 L0 3000 Z`;
+}
+/** Recortes antigos com linha reta de ponta a ponta viram recorte em curva (mesma copa). */
+export function softenClip(clip: string): string {
+  const m = /^M0 (\d+) L230 \1 (C[\d ]+ 760 \1) L990 \1 L990 1000 L0 1000 Z$/.exec(clip);
+  return m ? taperClip(Number(m[1]), m[2]) : clip;
+}
 const pick = (l: Layer, top: number): string => (typeof l === 'string' ? l : l ? (l[String(top)] ?? Object.values(l)[0] ?? '') : '');
 
 /** Monta o SVG final de um visual. Itens desconhecidos são ignorados (o personagem aparece com a camiseta). */
@@ -50,9 +65,12 @@ export function composeSvg(tpl: string, meta: CharMeta, look: Look, items: Recor
   const face = sel.map((i) => i.face ?? '').join('');
   const brims = sel.filter((i) => i.brim !== undefined).map((i) => i.brim as number);
   const brim = brims.length ? Math.min(...brims) : null;
-  const hcb = head?.clip ?? BIG;
-  const hc = head?.clip ?? (brim !== null ? `M0 ${brim} H980 V${brim + 980} H0 Z` : BIG);
+  const clip = head?.clip ? softenClip(head.clip) : undefined;
+  const hcb = clip ?? BIG;
+  const hc = clip ?? (brim !== null ? taperClip(brim) : BIG);
   return tpl
+    // aba: em vez do retângulo reto, recorte em curva (o cabelo cai pelos lados)
+    .replace('<rect x="-1000" y="__BRIM__" width="3000" height="3000"/>', () => (brim !== null ? `<path d="${taperClip(brim)}"/>` : '<rect x="-1000" y="-1000" width="3000" height="3000"/>'))
     .replace('__UNDER__', () => under)
     .replace('__MID__', () => mid)
     .replace('__OVER__', () => over)

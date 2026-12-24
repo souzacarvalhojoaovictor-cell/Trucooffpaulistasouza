@@ -5,7 +5,7 @@
  * sem raridade); primeiro os que tenho, depois "Não encontrados" apagado. Itens de conjunto ganham a etiqueta
  * "Conjunto X a/b", que abre o conjunto inteiro. Exclusivos (Fundador / Primeira Dama) invisíveis para quem não tem.
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CheckCircle, Funnel, LockSimple } from '@phosphor-icons/react';
 import { Avatar, Modal, RarityTag } from '../common';
 import { RARITY_RANK, type Rarity } from '../../state/catalog';
@@ -73,6 +73,16 @@ export function AvatarEditor({ save, update, flash }: { save: SaveData; update: 
   const [sheet, setSheet] = useState(false);
   const [sel, setSel] = useState<{ tab: Tab; id: string | null } | null>(null);
   const [setOpen, setSetOpen] = useState<Av2Set | null>(null);
+  // pedido 237: ao rolar, a prévia encolhe e fica fixa no topo
+  const heroRef = useRef<HTMLDivElement>(null);
+  const [mini, setMini] = useState(false);
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([e]) => setMini(!e.isIntersecting && e.boundingClientRect.top < 0), { threshold: 0 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const av = save.av2;
   if (!av) return null;
   const eq = av.eq;
@@ -150,7 +160,25 @@ export function AvatarEditor({ save, update, flash }: { save: SaveData; update: 
 
   return (
     <div className="av2-editor">
-      <div className="av2-hero2">
+      <div className="av2-mini-wrap" aria-hidden={!mini}>
+        <div className={`av2-mini ${mini ? 'on' : ''}`}>
+          <Avatar id={encodeLook(preview)} size={48} frame={frame} />
+          <div className="av2-mini-txt">
+            <b>{sel ? (sel.id === null ? 'Sem item' : selEntry?.name) : charById(eq.char)?.name}</b>
+            {sel && sel.tab !== 'char' && sel.id && v2ItemById(sel.id) && <RarityTag rarity={v2ItemById(sel.id)!.rarity} />}
+          </div>
+          {sel && (selOwn ? (
+            <button className="btn primary small" disabled={selWorn} onClick={equip}>
+              {selWorn ? 'Em uso' : 'Equipar'}
+            </button>
+          ) : (
+            <span className="small muted av2-mini-lock">
+              <LockSimple size={12} weight="bold" /> Não encontrado
+            </span>
+          ))}
+        </div>
+      </div>
+      <div className="av2-hero2" ref={heroRef}>
         <Avatar id={encodeLook(preview)} size={150} frame={frame} />
         <div className="av2-sel">
           {sel ? (

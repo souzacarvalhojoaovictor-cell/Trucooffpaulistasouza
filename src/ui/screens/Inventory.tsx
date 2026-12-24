@@ -1,5 +1,5 @@
 import { eventPhase } from '../../state/event';
-import { Eye, Cards, CardsThree, ChatCircleText, CheckCircle, Club, Clock, Crown, FrameCorners, Funnel, LockSimple, Medal, Megaphone, ShieldStar, Sparkle, SquaresFour, Stack, Star, Storefront, TextAa, UserCircle, UsersThree } from '@phosphor-icons/react';
+import { CaretRight, Eye, Cards, CardsThree, ChatCircleText, CheckCircle, Club, Clock, Crown, FrameCorners, Funnel, LockSimple, Medal, Megaphone, ShieldStar, Sparkle, Stack, Star, Storefront, TextAa, UserCircle, UsersThree } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import { activeFilters, applyCardFilter, applyFilter, CARD_SORTS, DEFAULT_CARD_FILTER, DEFAULT_FILTER, filterRarities, GROUPS, SORTS, type CardRow, type InvFilter } from '../../state/invFilter';
 import { useEffect, useRef, useState } from 'react';
@@ -11,7 +11,8 @@ import type { SaveData } from '../../state/store';
 import { Header } from '../App';
 import { AvatarEditor } from './AvatarEditor';
 import { av2Enabled } from '../../avatar/v2/flag';
-import { Coins, Modal, RarityTag, TitleBadge } from '../common';
+import { Avatar, Coins, Modal, RarityTag, TitleBadge } from '../common';
+import { myAvatarId } from '../../avatar/v2/save';
 import { KitBuilder, PreviewTable } from './ItemPreview';
 import { applyEquip } from '../../state/equip';
 import { countdown, ShelfItem } from './Shop';
@@ -25,8 +26,43 @@ interface Props {
   flash: (t: string) => void;
 }
 
+type Tab = ItemKind | 'colecoes' | 'miticos' | 'cartas';
+type HubId = 'perfil' | 'mesa' | 'partida' | 'conjuntos';
+/** Pedido 237: os 4 cartões do hub e as abas de cada um (Míticos virou filtro de raridade). */
+export const HUB: { id: HubId; label: string; tabs: { id: Tab; label: string }[] }[] = [
+  { id: 'perfil', label: 'Perfil', tabs: [{ id: 'avatar', label: 'Avatar' }, { id: 'frame', label: 'Molduras' }, { id: 'name', label: 'Nomes' }, { id: 'title', label: 'Títulos' }] },
+  { id: 'mesa', label: 'Mesa', tabs: [{ id: 'table', label: 'Mesas' }, { id: 'back', label: 'Versos' }, { id: 'cartas', label: 'Cartas' }, { id: 'kit', label: 'Kits' }, { id: 'board', label: 'Placares' }] },
+  { id: 'partida', label: 'Partida', tabs: [{ id: 'signal', label: 'Sinais' }, { id: 'phrases', label: 'Frases' }, { id: 'shout', label: 'Gritos' }, { id: 'team', label: 'Times' }] },
+  { id: 'conjuntos', label: 'Conjuntos', tabs: [{ id: 'colecoes', label: 'Conjuntos' }] },
+];
+/** Progresso de um cartão do hub: soma das categorias dele (Cartas = frentes + naipes). */
+export function hubProgress(id: HubId, save: SaveData, prog: ReturnType<typeof collectionProgress>): { have: number; total: number } {
+  if (id === 'conjuntos') {
+    const ps = THEMES.map((t) => themeProgress(save, t.id));
+    return { have: ps.filter((p) => p.total > 0 && p.have === p.total).length, total: THEMES.length };
+  }
+  const kinds = HUB.find((g) => g.id === id)!.tabs.flatMap((t) => (t.id === 'cartas' ? ['front', 'suits'] : [t.id]));
+  const k = prog.byKind.filter((c) => kinds.includes(c.kind));
+  let have = k.reduce((a, c) => a + c.have, 0), total = k.reduce((a, c) => a + c.total, 0);
+  if (id === 'perfil') {
+    have += TITLES.filter((t) => isOwned(save.owned, t.id)).length;
+    total += TITLES.length;
+  }
+  return { have, total };
+}
+/** O que está equipado, em texto curto, para o cartão do hub. */
+function hubEquipped(id: HubId, save: SaveData, setName?: string): string {
+  const e = save.equipped as unknown as Record<string, string | undefined>;
+  const nm = (k: string) => (e[k] ? itemById(e[k]!)?.name : undefined);
+  const keys: Record<HubId, string[]> = { perfil: ['frame', 'nameFx', 'title'], mesa: ['table', 'back', 'front', 'kit'], partida: ['signal', 'shout', 'teamUs'], conjuntos: [] };
+  if (id === 'conjuntos') return setName ? `Conjunto em uso: ${setName}` : '';
+  return keys[id].map(nm).filter(Boolean).join(' · ');
+}
+
 export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Props) {
-  const [tab, setTab] = useState<ItemKind | 'colecoes' | 'miticos' | 'cartas'>('avatar');
+  const [tab, setTab] = useState<Tab>('avatar');
+  // pedido 237: Coleção vira hub com 4 cartões (Perfil, Mesa, Partida, Conjuntos), cada um com abas
+  const [hub, setHub] = useState<HubId | null>(null);
   const [open, setOpen] = useState<ShopItem | null>(null);
   const [builder, setBuilder] = useState<string | null>(null);
   const eq = save.equipped;
@@ -44,7 +80,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
   };
   // míticos que você não tem ficam só na aba Míticos (com o requisito)
   // pedido 70: itens Primeira Dama só aparecem para quem os tem (e não contam na coleção)
-  const allOfKind = tab === 'colecoes' || tab === 'miticos' || tab === 'title' || tab === 'cartas' ? [] : [...ownedSecret(save.owned, tab), ...itemsOf(tab).filter((i) => !isMythic(i) || has(i))];
+  const allOfKind = tab === 'colecoes' || tab === 'miticos' || tab === 'title' || tab === 'cartas' ? [] : [...ownedSecret(save.owned, tab), ...itemsOf(tab).filter((i) => !isMythic(i) || has(i) || filter.rarities.includes('mitico'))];
   // pedido 86: exclusivos (Fundador/Primeira Dama) aparecem à parte no contador, e só para quem os tem
   const secretN = tab === 'colecoes' || tab === 'miticos' || tab === 'title' || tab === 'cartas' ? 0 : ownedSecret(save.owned, tab).length;
   // pedido 232: contas no avatar novo editam personagem e itens aqui (Coleção > Avatares)
@@ -89,51 +125,56 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
   // avatares gratuitos não são itens da loja: mostra os liberados também
   return (
     <div className="screen inventory" ref={rootRef}>
-      <Header title="Coleção" onBack={onBack} />
-      <div className="collection-total">
-        <div className="coll-line">
-          <b>Coleção</b>
-          <span className="tabnum">
-            {prog.have}/{prog.total}
-          </span>
-        </div>
-        <div className="coll-bar">
-          <i style={{ width: pct(prog.have, prog.total) }} />
-        </div>
-      </div>
-      {/* pedido 132/137: grade de categorias sempre visível no topo (2 linhas) */}
-      {(() => {
-        const cats: { id: typeof tab; label: string; count: string; done?: boolean; myth?: boolean }[] = [
-          { id: 'miticos', label: 'Míticos', count: `${MYTHICS.filter((m) => mythicUnlocked(save, m)).length}/${MYTHICS.length}`, myth: true },
-          { id: 'colecoes', label: 'Coleções', count: `${THEMES.length}` },
-          ...prog.byKind.flatMap((c) => {
-            // pedido 188: Frentes e Naipes viram um botão só, "Cartas" (contador soma os dois)
-            if (c.kind === 'suits') return [];
-            if (c.kind === 'front') {
-              const su = prog.byKind.find((k) => k.kind === 'suits') ?? { have: 0, total: 0 };
-              const h = c.have + su.have, t = c.total + su.total;
-              return [{ id: 'cartas' as typeof tab, label: 'Cartas', count: `${h}/${t}`, done: h === t }];
-            }
-            return [{ id: c.kind as typeof tab, label: CAT_SHORT[c.kind] ?? c.label, count: `${c.have}/${c.total}`, done: c.have === c.total }];
-          }),
-          { id: 'title', label: 'Títulos', count: `${TITLES.filter((t) => has(t)).length}/${TITLES.length}` },
-        ];
-        const grid = () => (
-          <div className="cat-grid" role="tablist">
-            {cats.map((c) => (
-              <button key={c.id} role="tab" aria-selected={tab === c.id} className={`cat-cell ${tab === c.id ? 'on' : ''} ${c.done ? 'done' : ''} ${c.myth ? 'myth' : ''}`} onClick={() => setTab(c.id)}>
-                {CAT_ICON[c.id] ?? <SquaresFour size={20} weight="duotone" />}
-                <span className="cc-label">{c.label}</span>
-              </button>
-            ))}
+      <Header title={hub ? HUB.find((g) => g.id === hub)!.label : 'Coleção'} onBack={hub ? () => setHub(null) : onBack} />
+      {!hub && (
+        <>
+          <div className="collection-total">
+            <div className="coll-line">
+              <b>Coleção</b>
+              <span className="tabnum">
+                {prog.have}/{prog.total}
+              </span>
+            </div>
+            <div className="coll-bar">
+              <i style={{ width: pct(prog.have, prog.total) }} />
+            </div>
           </div>
-        );
-        return grid();
-      })()}
-      {v2Av && <AvatarEditor save={save} update={update} flash={flash} />}
-      {tab === 'miticos' && <MythicTab save={save} onOpen={setOpen} />}
-      {tab === 'cartas' && <CardsTable save={save} isEq={isEq} onOpen={setOpen} onEquip={equip} prog={prog} />}
-      {tab === 'title' && (
+          <div className="hub-list">
+            {HUB.map((g) => {
+              const p = hubProgress(g.id, save, prog);
+              const eqText = hubEquipped(g.id, save, bonus?.name);
+              return (
+                <button key={g.id} className={`hub-card hub-${g.id}`} onClick={() => { setHub(g.id); setTab(g.tabs[0].id); }}>
+                  {g.id === 'perfil' && <Avatar id={myAvatarId(save)} frame={eq.frame} size={92} className="hub-avatar" />}
+                  <div className="hub-main">
+                    <div className="hub-top">
+                      <b className="hub-name">{g.label}</b>
+                      <span className="hub-count tabnum">{p.have}/{p.total}</span>
+                    </div>
+                    <div className="coll-bar thin"><i style={{ width: pct(p.have, p.total) }} /></div>
+                    {eqText && <span className="hub-eq">{eqText}</span>}
+                    <span className="hub-tabs">{g.tabs.map((t) => t.label).join(' · ')}</span>
+                  </div>
+                  <CaretRight size={20} weight="bold" className="hub-go" />
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+      {hub && HUB.find((g) => g.id === hub)!.tabs.length > 1 && (
+        <div className="tabs coll-main-tabs" role="tablist">
+          {HUB.find((g) => g.id === hub)!.tabs.map((t) => (
+            <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+      )}
+      {hub && v2Av && <AvatarEditor save={save} update={update} flash={flash} />}
+      {hub && tab === 'miticos' && <MythicTab save={save} onOpen={setOpen} />}
+      {hub && tab === 'cartas' && <CardsTable save={save} isEq={isEq} onOpen={setOpen} onEquip={equip} prog={prog} />}
+      {hub && tab === 'title' && (
         <div className="title-list">
           <p className="small muted center">O título aparece embaixo do seu nome na mesa, no perfil e para os amigos.</p>
           {[...ownedSecret(save.owned, 'title'), ...TITLES].map((t) => {
@@ -152,7 +193,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
           })}
         </div>
       )}
-      {tab === 'colecoes' && (
+      {hub && tab === 'colecoes' && (
         <div className="theme-list">
           {THEMES.map((t) => {
             const p = themeProgress(save, t.id);
@@ -208,7 +249,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
         </div>
       )}
       {/* pedido 137: cabeçalho da categoria aberta (ícone, nome em fonte de título, contagem destacada e barra caprichada) */}
-      {grid && <div className="cat-head">
+      {hub && grid && <div className="cat-head">
         <span className="ch-icon">{CAT_ICON[tab]}</span>
         <div className="ch-main">
           <div className="ch-top">
@@ -222,7 +263,7 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
           <Funnel size={18} weight={nActive ? 'fill' : 'bold'} />{nActive ? <span className="filter-count">{nActive}</span> : null}
         </button>
       </div>}
-      {grid && nActive > 0 && (
+      {hub && grid && nActive > 0 && (
         <p className="small muted filter-summary">
           Mostrando {items.length} de {allOfKind.length} ·{' '}
           <button className="btn link" onClick={() => setF(DEFAULT_FILTER)}>
@@ -230,10 +271,10 @@ export function Inventory({ save, update, onBack, onShop, onJourney, flash }: Pr
           </button>
         </p>
       )}
-      {grid && items.length === 0 && <p className="muted center">Nenhum item com esses filtros.</p>}
+      {hub && grid && items.length === 0 && <p className="muted center">Nenhum item com esses filtros.</p>}
       {filtersOpen && <FilterSheet value={filter} hasDama={ownedSecret(save.owned).some((i) => i.rarity === 'dama')} hasFundador={hasFundador(save.owned)} onChange={setF} onClose={() => setFiltersOpen(false)} />}
-      {tab === 'kit' && nActive === 0 && <CardSets save={save} onOpen={setOpen} />}
-      {grid && <div className="shelf grid">
+      {hub && tab === 'kit' && nActive === 0 && <CardSets save={save} onOpen={setOpen} />}
+      {hub && grid && <div className="shelf grid">
         {items.map((it) => {
           if (!has(it))
             return (
@@ -367,7 +408,7 @@ const CAT_ICON: Record<string, ReactNode> = {
 };
 
 /** Aba Míticos (pedido 55): todas as recompensas míticas, com requisito e barra de progresso. */
-function MythicTab({ save, onOpen }: { save: SaveData; onOpen: (it: ShopItem) => void }) {
+export function MythicTab({ save, onOpen }: { save: SaveData; onOpen: (it: ShopItem) => void }) {
   return (
     <div className="myth-list">
       <p className="small muted myth-intro">Os itens mais raros do jogo. Nunca aparecem na loja, em baús ou em presentes: só pela Jornada e pelas conquistas mais difíceis.</p>

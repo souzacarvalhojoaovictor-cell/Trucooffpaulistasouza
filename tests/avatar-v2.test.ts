@@ -243,3 +243,26 @@ describe('pedido 232: conjuntos do editor', () => {
     expect(AV2_SETS.every((s) => s.items.length >= 2)).toBe(true);
   });
 });
+
+describe('pedido 237: cabelo sob itens de cabeça', () => {
+  it('aba vira recorte em curva (sem corte reto de ponta a ponta)', async () => {
+    const { taperClip, softenClip } = await import('../src/avatar/v2/compose');
+    expect(taperClip(356)).toMatch(/^M0 526 C/);
+    expect(softenClip('M0 330 L230 330 C330 344 680 344 760 330 L990 330 L990 1000 L0 1000 Z')).toBe(taperClip(330, 'C330 344 680 344 760 330'));
+    const bone = 'M252 340 C330 352 680 352 758 340 Z';
+    expect(softenClip(bone)).toBe(bone);
+  });
+});
+
+describe('pedido 237: hub da Coleção', () => {
+  it('4 cartões; Míticos não é mais categoria; progresso soma as abas', async () => {
+    const { HUB, hubProgress } = await import('../src/ui/screens/Inventory');
+    const { collectionProgress } = await import('../src/state/catalog');
+    expect(HUB.map((g) => g.id)).toEqual(['perfil', 'mesa', 'partida', 'conjuntos']);
+    expect(HUB.flatMap((g) => g.tabs.map((t) => t.id))).not.toContain('miticos');
+    const owned: string[] = [];
+    const prog = collectionProgress(owned);
+    const all = (['perfil', 'mesa', 'partida'] as const).reduce((a, id) => a + hubProgress(id, { owned } as never, prog).total, 0);
+    expect(all).toBeGreaterThanOrEqual(prog.total);
+  });
+});
