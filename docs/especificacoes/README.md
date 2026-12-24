@@ -232,6 +232,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `225-feedback-v6-fundador-rabo-noel.md` | Feedback v6: Fundador com óculos dourados; rabo, cacheado, tigelinha, coroa e gorro de Noel v3 |
 | `226-feedback-v7-tigelinha-noel-rabo.md` | Feedback v7: tigelinha corte de cuia, gorro de Noel largo x original, rabo volta à versão anterior |
 | `227-avatar-v2-implementar-desligado.md` | Avatar v2 no jogo desligado por interruptor: personagem + itens, tela nova, migração, conta de teste com travas, código de teste, aviso Mudanças |
+| `228-avatar-v2-aprovado-publicar-regras.md` | Avatar v2 aprovado: publicar desligado (lista vazia), regras 192+227 num arquivo só |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
