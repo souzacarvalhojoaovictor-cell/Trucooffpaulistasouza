@@ -812,7 +812,7 @@ export function App() {
         // folha de comparação: ?decor=lite mostra só neve caindo + boneco
         const decorLite = typeof location !== 'undefined' && location.search.includes('decor=lite');
         return (
-          <div className={`screen menu menu-clean ${evPhase !== 'fora' ? `ev-${evPhase}` : ''} ${decor === 'natal' && !decorLite ? 'decor-natal-full' : ''} ${decor === 'natal' ? 'decor-natal' : ''}`}>
+          <div className={`screen menu menu-clean ${evPhase !== 'fora' ? `ev-${evPhase}` : ''} ${decor === 'natal' && !decorLite ? 'decor-natal-full' : ''} ${decor === 'natal' ? 'decor-natal decor-fest' : ''} ${decor === 'anonovo' || decor === 'feliz' ? `decor-ny decor-fest ${decorLite ? '' : 'decor-ny-full'}` : ''}`}>
             <FloatingDecor />
             {/* pedido 135: decoração por evento (sem evento: home limpa) */}
             {decor && <HomeDecor kind={decor} lite={decorLite} />}
@@ -888,8 +888,10 @@ export function App() {
             <div className="menu-panel">
               {/* pedido 127: varal de ponta a ponta (fora do logo, que é escalado) */}
               {/* pedido 192: varal de luzes só no Natal (até 25/12); depois, faixa do Ano Novo */}
-              {decor === 'natal' && <LogoLights phase="natal" />}
               {(decor === 'anonovo' || decor === 'feliz') && <NewYearBanner kind={decor} />}
+              {decor === 'natal' && <LogoLights phase="natal" />}
+              {/* pedido 193: no Ano Novo, o varal fica de luzes douradas */}
+              {(decor === 'anonovo' || decor === 'feliz') && <LogoLights phase="reveillon" />}
               <div className="logo-wrap">
                 <Logo />
               </div>

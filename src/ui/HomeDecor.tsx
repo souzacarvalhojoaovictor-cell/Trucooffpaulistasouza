@@ -183,7 +183,7 @@ function SoftFireworks() {
 
 /** Ano Novo: brilhos dourados parados que cintilam (só opacity/transform). */
 function Sparkles() {
-  const pts = [[8, 12], [22, 30], [86, 10], [72, 26], [14, 58], [90, 52], [6, 82], [94, 78], [50, 6], [36, 70], [64, 88]];
+  const pts = [[8, 12], [22, 30], [86, 10], [72, 26], [14, 58], [90, 52], [6, 82], [94, 70], [50, 6], [36, 64], [64, 78]];
   return (
     <div className="hd-sparkles" aria-hidden>
       {pts.map(([x, y], i) => (
@@ -193,23 +193,94 @@ function Sparkles() {
   );
 }
 
-/** Comemoração (01/01–07/01): fogos maiores e coloridos. */
+/** Comemoração (01/01–07/01): fogos grandes e coloridos concentrados no topo. */
 function BigFireworks() {
-  const C = ['#ffd76a', '#ff6b8b', '#7ad8ff', '#b7f28a', '#d7a2ff'];
+  const C = ['#ffd76a', '#ff6b8b', '#7ad8ff', '#b7f28a', '#d7a2ff', '#ffb35c', '#fff1b8', '#ff6b8b', '#7ad8ff'];
+  const P: [number, number][] = [[14, 8], [50, 4], [84, 9], [30, 17], [70, 16], [8, 26], [92, 25], [40, 28], [62, 27]];
   return (
     <div className="hd-fw hd-fw-big" aria-hidden>
-      {[0, 1, 2, 3, 4].map((i) => (
-        <span key={i} className="hd-burst" style={{ left: `${[12, 32, 70, 88, 50][i]}%`, top: `${[31, 40, 29, 43, 26][i]}%`, animationDelay: `${i * 1.4}s`, ['--fw' as string]: C[i] }}>
-          {Array.from({ length: 14 }, (_, k) => (
-            <i key={k} style={{ transform: `rotate(${k * (360 / 14)}deg)` }} />
+      {P.map(([x, y], i) => (
+        <span key={i} className="hd-burst" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${(i * 0.67) % 6}s`, ['--fw' as string]: C[i] }}>
+          {Array.from({ length: 16 }, (_, k) => (
+            <i key={k} style={{ transform: `rotate(${k * 22.5}deg)` }} />
           ))}
+          <b />
         </span>
       ))}
     </div>
   );
 }
 
-/** Pedido 192: faixa do Ano Novo no lugar do varal — contagem regressiva até 01/01 00:00 (Brasília) ou "Feliz <ano>". */
+/** Canto do Ano Novo (no lugar do boneco): duas taças brindando na frente de um leque de cartas "2027". */
+function NewYearCorner({ year }: { year: number }) {
+  const ink = '#1a1410';
+  const digits = String(year).split('');
+  const flute = (
+    <>
+      <path d="M-8 0 L8 0 Q7.2 24 1.6 34 L1.6 55 Q2 58 10 60 L-10 60 Q-2 58 -1.6 55 L-1.6 34 Q-7.2 24 -8 0 Z" fill="rgba(255,255,255,.22)" stroke={ink} strokeWidth="2.4" strokeLinejoin="round" />
+      <path d="M-7.2 7 L7.2 7 Q6.4 23 1.2 32 L-1.2 32 Q-6.4 23 -7.2 7 Z" fill="url(#nyWine)" />
+      <path d="M-7.2 7 Q0 9.5 7.2 7" stroke="#fff6cf" strokeWidth="1.4" fill="none" />
+      <path d="M-5 3 Q-5.4 16 -2.4 26" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" fill="none" opacity=".75" />
+      <circle className="ny-bub" cx="-1.5" cy="26" r="1" fill="#fff8dc" />
+      <circle className="ny-bub b2" cx="1.8" cy="24" r=".8" fill="#fff8dc" />
+      <circle className="ny-bub b3" cx="0" cy="29" r=".9" fill="#fff8dc" />
+    </>
+  );
+  return (
+    <svg className="hd-snowman hd-nycorner" viewBox="0 0 120 130" aria-hidden>
+      <defs>
+        <linearGradient id="nyWine" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffe9a3" />
+          <stop offset="1" stopColor="#e2a92e" />
+        </linearGradient>
+        <linearGradient id="nyCard" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fffaf0" />
+          <stop offset="1" stopColor="#f1e3c0" />
+        </linearGradient>
+        <linearGradient id="nyGold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fff1b8" />
+          <stop offset=".5" stopColor="#e7b84a" />
+          <stop offset="1" stopColor="#9c6b14" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="60" cy="124" rx="50" ry="5.5" fill="rgba(0,0,0,.32)" />
+      {/* taças brindando */}
+      <g transform="translate(74 34) rotate(14) scale(.92)">{flute}</g>
+      <g transform="translate(93 34) rotate(-14) scale(.92)">{flute}</g>
+      {/* leque de cartas com o ano */}
+      <g transform="translate(40 126)">
+        {digits.map((d, i) => (
+          <g key={i} transform={`rotate(${(i - 1.5) * 21}) translate(-13 -54)`}>
+            <rect width="26" height="38" rx="3" fill="url(#nyCard)" stroke={ink} strokeWidth="2" />
+            <rect x="2.2" y="2.2" width="21.6" height="33.6" rx="2" fill="none" stroke="url(#nyGold)" strokeWidth="1.4" />
+            <text x="4" y="17" fontSize="15" fontWeight="800" fill={i % 2 ? '#c8202f' : ink} fontFamily="Oswald, system-ui, sans-serif">{d}</text>
+          </g>
+        ))}
+      </g>
+      {/* tim-tim: estrela e respingos */}
+      <g className="ny-clink" transform="translate(83.5 27)">
+        <path d="M0 -9 L2.2 -2.2 L9 0 L2.2 2.2 L0 9 L-2.2 2.2 L-9 0 L-2.2 -2.2 Z" fill="#fff4c2" stroke="#e2a92e" strokeWidth="1" />
+        <path d="M-6 -11 Q-9 -16 -12 -15 M6 -11 Q9 -16 12 -15 M0 -12 L0 -18" stroke="#ffe08a" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+        <circle cx="-13" cy="-9" r="1.4" fill="#ffe08a" />
+        <circle cx="13" cy="-9" r="1.4" fill="#ffe08a" />
+      </g>
+    </svg>
+  );
+}
+
+/** Chão do Ano Novo: brilho dourado e confete caído (no lugar da neve). */
+function GoldGround() {
+  const C = ['#ffd76a', '#f3c24a', '#fff1b8', '#e0a93a', '#ff6b8b', '#7ad8ff'];
+  return (
+    <div className="hd-gground" aria-hidden>
+      {Array.from({ length: 26 }, (_, i) => (
+        <i key={i} style={{ left: `${(i * 37) % 97 + 1}%`, bottom: `${6 + ((i * 13) % 30)}px`, background: C[i % C.length], transform: `rotate(${(i * 47) % 180}deg)` }} />
+      ))}
+    </div>
+  );
+}
+
+/** Pedido 192: faixa do Ano Novo — contagem regressiva até 01/01 00:00 (Brasília) ou "Feliz <ano>". */
 export function NewYearBanner({ kind }: { kind: 'anonovo' | 'feliz' }) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -227,26 +298,22 @@ export function NewYearBanner({ kind }: { kind: 'anonovo' | 'feliz' }) {
   }
   const target = newYearAt(y + 1);
   const left = Math.max(0, target.getTime() - now.getTime());
-  const dd = Math.floor(left / 86400000);
-  const hh = Math.floor((left % 86400000) / 3600000);
-  const mm = Math.floor((left % 3600000) / 60000);
-  const ss = Math.floor((left % 60000) / 1000);
-  const p2 = (n: number) => String(n).padStart(2, '0');
+  const parts: [number, string][] = [
+    [Math.floor(left / 86400000), 'dias'],
+    [Math.floor((left % 86400000) / 3600000), 'horas'],
+    [Math.floor((left % 3600000) / 60000), 'min'],
+    [Math.floor((left % 60000) / 1000), 'seg'],
+  ];
   return (
-    <div className="ny-banner ny-count" role="timer" aria-label={`Faltam ${dd} dias e ${hh} horas para ${y + 1}`}>
+    <div className="ny-banner ny-count" role="timer" aria-label={`Faltam ${parts[0][0]} dias e ${parts[1][0]} horas para ${y + 1}`}>
       <small>Contagem para {y + 1}</small>
       <span className="ny-digits tabnum">
-        {dd > 0 && (
-          <>
-            <b>{dd}</b>
-            <em>d</em>
-          </>
-        )}
-        <b>{p2(hh)}</b>
-        <em>:</em>
-        <b>{p2(mm)}</b>
-        <em>:</em>
-        <b>{p2(ss)}</b>
+        {parts.map(([v, l], i) => (
+          <span key={l} className="ny-cell">
+            <b>{i === 0 ? v : String(v).padStart(2, '0')}</b>
+            <em>{l}</em>
+          </span>
+        ))}
       </span>
     </div>
   );
@@ -266,17 +333,25 @@ export function HomeDecor({ kind, lite = false }: { kind: DecorKind; lite?: bool
     );
   if (kind === 'anonovo')
     return (
-      <div className="home-decor hd-anonovo" aria-hidden>
+      <div className={`home-decor hd-ny hd-anonovo ${lite ? 'hd-lite' : ''}`} aria-hidden>
         <Sparkles />
-        <Confetti colors={['#ffd76a', '#f3c24a', '#fff1b8', '#e8e8f0']} n={10} />
+        <Confetti colors={['#ffd76a', '#f3c24a', '#fff1b8', '#e8e8f0']} n={12} />
+        {!lite && <GoldGround />}
+        <div className="hd-snowman-wrap">
+          <NewYearCorner year={brt(new Date()).y + 1} />
+        </div>
       </div>
     );
   if (kind === 'feliz')
     return (
-      <div className="home-decor hd-feliz" aria-hidden>
+      <div className={`home-decor hd-ny hd-feliz ${lite ? 'hd-lite' : ''}`} aria-hidden>
         <SoftFireworks />
         <BigFireworks />
         <Confetti colors={['#ffd76a', '#ff6b8b', '#7ad8ff', '#b7f28a', '#fff1b8']} n={18} />
+        {!lite && <GoldGround />}
+        <div className="hd-snowman-wrap">
+          <NewYearCorner year={brt(new Date()).y} />
+        </div>
       </div>
     );
   if (kind === 'reveillon')

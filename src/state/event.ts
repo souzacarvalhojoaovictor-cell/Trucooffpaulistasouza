@@ -66,6 +66,8 @@ export function eventNews(now = new Date()): EventNews[] {
   const d = now.getDate();
   const natal = 'Evento de Natal no Boteco';
   const rev = 'Evento de Ano Novo no Boteco';
+  // pedido 193: a partir de 26/12 a home já é de Ano Novo — o letreiro não mostra mais o Natal
+  if (m === 11 && d >= 26 && d <= 30) return [{ phase: 'reveillon', text: `${rev} de 31/12 a 06/01`, current: false }];
   if (m === 11 && d <= 30)
     return [
       { phase: 'natal', text: `${natal} até 30/12`, current: true },
