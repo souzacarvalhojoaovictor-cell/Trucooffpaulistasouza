@@ -117,6 +117,15 @@ describe('pedido 260: ninguém fica com o desenho antigo', () => {
     expect(art['chefe-face-clube-barao'].over).toContain('#d6d6d2');
     expect(art['chefe-face-clube-barao'].over).not.toContain('#2a1a10');
   });
+  it('pedido 269: capuz do Mestre em duas camadas (trás + frente) e faixa no molde da máscara ninja; Barão sem língua de fora', () => {
+    const art = JSON.parse(fs.readFileSync('public/avatars-v2/items.json', 'utf8')) as Record<string, ItemArt>;
+    const h = art['chefe-head-lendas-sem-nome'];
+    expect(h.under).toBeTruthy();
+    expect(h.over).toBeTruthy();
+    expect(h.over).not.toContain('linearGradient');
+    expect(art['chefe-face-lendas-sem-nome'].over).toContain(String(art.mascara.over).split('"')[1]);
+    expect(fs.readFileSync('public/avatars-v2/clube-barao.svg', 'utf8')).not.toMatch(/#(e0707c)/i);
+  });
   it('pedido 261: av12 com os óculos escuros do desenho antigo', () => {
     expect(lookFromLegacy('av12')?.face).toBe('oculosSol');
   });

@@ -476,20 +476,6 @@
    "bot": 1
   },
   {
-   "id": "chefe-head-lendas-sem-nome",
-   "name": "Capuz de manto do Sem Nome",
-   "slot": "head",
-   "rarity": "lendario",
-   "bot": 1
-  },
-  {
-   "id": "chefe-face-lendas-sem-nome",
-   "name": "Faixa de tecido do Sem Nome",
-   "slot": "face",
-   "rarity": "lendario",
-   "bot": 1
-  },
-  {
    "id": "oculosRedondoOuroMamae",
    "name": "Óculos redondo dourado (Mamãe Noel)",
    "slot": "face",
@@ -500,6 +486,20 @@
    "id": "chefe-outfit-clube-barao",
    "name": "Fraque do Barão",
    "slot": "outfit",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-head-lendas-sem-nome",
+   "name": "Capuz do Sem Nome",
+   "slot": "head",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-face-lendas-sem-nome",
+   "name": "Faixa de tecido do Sem Nome",
+   "slot": "face",
    "rarity": "lendario",
    "bot": 1
   }
