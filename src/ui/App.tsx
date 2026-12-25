@@ -1,4 +1,4 @@
-import { AV2_ROLLBACK, av2Enabled, isTestAccount, setFlagUid } from '../avatar/v2/flag';
+import { rollback as av2Rollback, av2Enabled, isTestAccount, setFlagUid } from '../avatar/v2/flag';
 import { migrateAv2, restoreLegacyAvatars } from '../avatar/v2/save';
 import { Av2Notice, AvatarV2Screen } from './screens/AvatarV2';
 import { DAMA_ITEMS, teamName, type ShopItem } from '../state/catalog';
@@ -176,9 +176,15 @@ export function App() {
 
   // pedido 227: migração (ida) e conversão de avatares novos em personagem + itens — só com o interruptor ligado
   useEffect(() => {
-    if (!av2On || !save.profile) return;
-    const next = AV2_ROLLBACK ? restoreLegacyAvatars(save) : migrateAv2(save);
-    if (next !== save && (AV2_ROLLBACK ? !!save.av2 : true)) update(() => next);
+    if (!save.profile) return;
+    // pedido 256: volta geral — quem tem o avatar novo volta para o antigo (o interruptor desliga o av2 para todos)
+    if (av2Rollback()) {
+      if (save.av2) update((s) => (s.av2 ? restoreLegacyAvatars(s) : s));
+      return;
+    }
+    if (!av2On) return;
+    const next = migrateAv2(save);
+    if (next !== save) update(() => next);
   }, [av2On, save, update]);
 
   // ---- conta: sincroniza ao abrir, ao voltar a conexão, ao sair do app e após mudanças (com atraso)

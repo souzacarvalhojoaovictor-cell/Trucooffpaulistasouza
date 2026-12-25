@@ -1,8 +1,8 @@
 /** Pedido 227: avatar v2 (personagem + itens) desligado por interruptor, migração, volta, nuvem, conta de teste. */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { defaultSave, type SaveData } from '../src/state/store';
 import { mergeSaves } from '../src/state/cloud';
-import { AV2_UIDS, TEST_UIDS, av2Enabled, isTestAccount, setFlagUid, TEST_MAX_LEVEL } from '../src/avatar/v2/flag';
+import { AV2_FOR_ALL, AV2_ROLLBACK, AV2_UIDS, TEST_UIDS, av2Enabled, isTestAccount, setAv2FlagsForTest, setFlagUid, TEST_MAX_LEVEL } from '../src/avatar/v2/flag';
 import { CONV, EXCLUSIVE_ITEMS, ITEMS, CHARS } from '../src/avatar/v2/catalog';
 import { av2Public, decodeLook, encodeLook, equipItem, lookFromLegacy, migrateAv2, myAvatarId, restoreLegacyAvatars, setLook, syncAv2 } from '../src/avatar/v2/save';
 import { composeSvg } from '../src/avatar/v2/compose';
@@ -26,7 +26,10 @@ const strip = (s: SaveData) => {
   delete c.legacyAvatars;
   return c;
 };
+// os testes antigos simulam o interruptor desligado (como era antes do pedido 256)
+beforeEach(() => setAv2FlagsForTest({ forAll: false }));
 afterEach(() => {
+  setAv2FlagsForTest({});
   setFlagUid(null);
   AV2_UIDS.length = 0;
   TEST_UIDS.length = 0;
@@ -191,6 +194,64 @@ describe('partida misturada novo x antigo', () => {
     expect(decodeLook('v2:av13.oculosSol.gorroLiso.')).toEqual({ char: 'av13', head: null, face: null, outfit: null });
     expect(decodeLook(encodeLook({ char: 'av13', face: 'oculosSol' }))).toEqual({ char: 'av13', head: null, face: 'oculosSol', outfit: null });
     expect(fallbackId('v2:av13.gorroLiso..')).toBe('av13');
+  });
+});
+
+describe('pedido 256: ligado para todos', () => {
+  it('publicado ligado para todos (com e sem conta); volta geral desliga para todos, até a conta de teste', () => {
+    expect(AV2_FOR_ALL).toBe(true);
+    expect(AV2_ROLLBACK).toBe(false);
+    setAv2FlagsForTest({});
+    expect(av2Enabled(null)).toBe(true);
+    expect(av2Enabled('qualquer')).toBe(true);
+    TEST_UIDS.push(UID);
+    setAv2FlagsForTest({ rollback: true });
+    expect(av2Enabled(null)).toBe(false);
+    expect(av2Enabled('qualquer')).toBe(false);
+    expect(av2Enabled(UID)).toBe(false);
+  });
+  it('1) save antigo intacto: a migração só acrescenta av2 e a cópia legacyAvatars', () => {
+    const d = defaultSave();
+    const s: SaveData = { ...save(['av13', 'av49', 'fundador'], 'av49', 40), coins: 1234, equipped: { ...d.equipped, frame: 'frame:ouro' } };
+    const before = JSON.stringify(s);
+    const m = migrateAv2(s);
+    expect(JSON.stringify(s)).toBe(before);
+    expect(strip(m)).toEqual(s);
+    expect(m.legacyAvatars!.owned).toEqual(s.owned.filter((o) => o.startsWith('avatar:')));
+    expect(m.legacyAvatars!.profileAvatar).toBe('av49');
+  });
+  it('2) junção com a nuvem: nada some e o maior progresso fica', () => {
+    const old = save(['av13'], 'av13', 5);
+    const local = migrateAv2({ ...old, coins: 100 });
+    const remote: SaveData = { ...old, coins: 900, owned: [...old.owned, 'frame:ouro', 'avatar:av26'], stats: { ...old.stats, '2x2': { ...old.stats['2x2'], games: 50 } } };
+    for (const m of [mergeSaves(null, local, remote), mergeSaves(null, remote, local)]) {
+      expect(m.coins).toBe(900);
+      expect(m.stats['2x2'].games).toBe(50);
+      expect(m.owned).toEqual(expect.arrayContaining([...local.owned, ...remote.owned]));
+      for (const k of new Set([...Object.keys(local), ...Object.keys(remote)])) expect(k in m).toBe(true);
+      expect(m.av2!.chars).toEqual(expect.arrayContaining(local.av2!.chars));
+      expect(m.legacyAvatars).toEqual(local.legacyAvatars);
+    }
+  });
+  it('4) aviso Mudanças: uma vez por jogador migrado; fechado não volta (nem pela nuvem nem migrando de novo)', () => {
+    const m = migrateAv2(save(['av13'], 'av13', 3));
+    expect(m.av2!.notice).toBe(1);
+    const seen = { ...m, av2: { ...m.av2!, notice: 0 as const } };
+    expect(migrateAv2(seen).av2!.notice).toBe(0);
+    expect(mergeSaves(null, seen, m).av2!.notice).toBe(0);
+    expect(mergeSaves(null, m, seen).av2!.notice).toBe(0);
+    const src = fs.readFileSync('src/ui/screens/AvatarV2.tsx', 'utf8');
+    expect(src).toMatch(/useState\(3\)/);
+    expect(src).toMatch(/disabled=\{left > 0\}/);
+  });
+  it('volta geral: devolve o avatar antigo e mantém o progresso; religar converte de novo igual', () => {
+    const s = save(['av13', 'av49'], 'av49');
+    const m = { ...migrateAv2(s), coins: 777 };
+    const back = restoreLegacyAvatars(m);
+    expect(back.av2).toBeUndefined();
+    expect(back.profile!.avatar).toBe('av49');
+    expect(back.coins).toBe(777);
+    expect(migrateAv2(back).av2!.chars).toEqual(m.av2!.chars);
   });
 });
 
