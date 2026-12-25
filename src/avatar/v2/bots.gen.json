@@ -455,13 +455,6 @@
    "bot": 1
   },
   {
-   "id": "chefe-outfit-clube-barao",
-   "name": "Traje do Barão",
-   "slot": "outfit",
-   "rarity": "lendario",
-   "bot": 1
-  },
-  {
    "id": "chefe-head-clube-rosa",
    "name": "Rosa no cabelo",
    "slot": "head",
@@ -500,6 +493,13 @@
    "id": "oculosRedondoOuroMamae",
    "name": "Óculos redondo dourado (Mamãe Noel)",
    "slot": "face",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-outfit-clube-barao",
+   "name": "Fraque do Barão",
+   "slot": "outfit",
    "rarity": "lendario",
    "bot": 1
   }

@@ -108,6 +108,15 @@ describe('pedido 260: ninguém fica com o desenho antigo', () => {
     expect(art.oculosRedondoOuroMamae.ear).toBe('clip');
     expect(art['chefe-face-clube-barao'].over).toContain('cx="664" cy="462"');
   });
+  it('pedido 268: Barão com fraque no molde do terno (colarinho ligado ao pescoço) e bigode guidão grisalho', () => {
+    const art = JSON.parse(fs.readFileSync('public/avatars-v2/items.json', 'utf8')) as Record<string, ItemArt>;
+    const o = art['chefe-outfit-clube-barao'];
+    expect(o.mid).toContain('fill="SKIN"');
+    expect(o.over ?? '').toBe('');
+    expect(o.mid).toContain('#7a1426');
+    expect(art['chefe-face-clube-barao'].over).toContain('#d6d6d2');
+    expect(art['chefe-face-clube-barao'].over).not.toContain('#2a1a10');
+  });
   it('pedido 261: av12 com os óculos escuros do desenho antigo', () => {
     expect(lookFromLegacy('av12')?.face).toBe('oculosSol');
   });

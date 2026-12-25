@@ -266,6 +266,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `265-mapa-marcos-e-avatar-dos-chefoes.md` | Marcos de estrelas fora dos nós; avatar dos chefões completo (cache) |
 | `266-mapa-chefoes-e-faixas.md` | Rosa, Barão e Sem Nome em peças do molde; faixa do mundo longe da coroa |
 | `267-mestre-mamae-barao.md` | Mestre com capuz de manto e faixa; óculos da Mamãe; monóculo do Barão |
+| `268-barao-fraque-e-mestre-alinhado.md` | Bigode guidão e fraque do Barão; capuz e faixa do Mestre alinhados |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
