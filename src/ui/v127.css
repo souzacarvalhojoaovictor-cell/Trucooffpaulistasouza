@@ -1637,3 +1637,6 @@
 .sg-roseglint { position: absolute; left: calc(6% + var(--i) * 12%); top: calc(14% + var(--i) * 9%); width: 5px; height: 5px; opacity: 0;
   background: linear-gradient(#ffe6dc, #ffe6dc) center / 100% 1px no-repeat, linear-gradient(#ffe6dc, #ffe6dc) center / 1px 100% no-repeat; animation: sgx-glint 4s ease-in-out infinite; animation-delay: calc(var(--i) * -0.55s); }
 .reduced-fx :is(.sgx-sheen, .sgx-ring, .sgx-p, .sgx-petal, .sgx-glint, .sg-goldp, .sg-roseglint) { animation: none; opacity: 0; }
+/* pedido 260: a etiqueta da MINHA carta aberta acompanha a chegada dessa carta (vira junto com ela),
+   em vez de esperar a distribuição de todos terminar */
+.hand-slot .open-tag.late { animation-delay: calc(var(--arrive, 0ms) + 300ms); }

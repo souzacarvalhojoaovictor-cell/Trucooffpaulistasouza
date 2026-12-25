@@ -1,5 +1,7 @@
 /** Pedido 227: personagens, itens (51) e tabela de conversão do avatar v2 (dados gerados das maquetes aprovadas). */
 import data from './data.gen.json';
+/** Pedido 260: chefões, rivais e personagens do evento (só bots): desenhados no sistema novo, fora da Coleção. */
+import bots from './bots.gen.json';
 import type { Rarity } from '../../state/catalog';
 import type { Slot } from './compose';
 
@@ -37,7 +39,12 @@ export const CHARS: CharDef[] = (data.chars as CharDef[]).map((c) => ({ ...c }))
 export const ITEMS: ItemDef[] = (data.items as { id: string; name: string; slot: Slot; rarity: string }[]).map((i) => ({ ...i, rarity: rarityOf(i.id, i.rarity) }));
 export const CONV: Record<string, { char: string; items: string[] }> = data.conv as Record<string, { char: string; items: string[] }>;
 
-const CHAR_BY = new Map(CHARS.map((c) => [c.id, c]));
-const ITEM_BY = new Map(ITEMS.map((i) => [i.id, i]));
+/** Pedido 260: personagens/itens só de bots (chefões, evento): nunca aparecem na Coleção, na loja nem nas contagens. */
+export const BOT_CHARS: CharDef[] = (bots.chars as CharDef[]).map((c) => ({ ...c }));
+export const BOT_ITEMS: ItemDef[] = (bots.items as { id: string; name: string; slot: Slot; rarity: string }[]).map((i) => ({ ...i, rarity: i.rarity as Rarity }));
+export const BOT_CONV: Record<string, { char: string; items: string[] }> = bots.conv as Record<string, { char: string; items: string[] }>;
+
+const CHAR_BY = new Map([...CHARS, ...BOT_CHARS].map((c) => [c.id, c]));
+const ITEM_BY = new Map([...ITEMS, ...BOT_ITEMS].map((i) => [i.id, i]));
 export const charById = (id: string | null | undefined) => (id ? CHAR_BY.get(id) : undefined);
 export const v2ItemById = (id: string | null | undefined) => (id ? ITEM_BY.get(id) : undefined);

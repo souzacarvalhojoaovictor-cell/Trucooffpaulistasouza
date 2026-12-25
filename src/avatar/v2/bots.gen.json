@@ -1,0 +1,385 @@
+{
+ "chars": [
+  {
+   "id": "chefe-ze",
+   "name": "Zé do Zap",
+   "g": "m",
+   "skin": "d9a079",
+   "top": 81,
+   "tee": "w",
+   "special": 1,
+   "bot": 1,
+   "ear": null
+  },
+  {
+   "id": "clube-rosa",
+   "name": "Dona Rosa",
+   "g": "f",
+   "skin": "f0c7a4",
+   "top": 132,
+   "tee": "w",
+   "special": 1,
+   "bot": 1,
+   "ear": null
+  },
+  {
+   "id": "clube-barao",
+   "name": "Barão",
+   "g": "m",
+   "skin": "e0ac85",
+   "top": 118,
+   "tee": "w",
+   "special": 1,
+   "bot": 1,
+   "ear": null
+  },
+  {
+   "id": "cassino-roleta",
+   "name": "Madame Roleta",
+   "g": "f",
+   "skin": "f0c7a4",
+   "top": 60,
+   "tee": "w",
+   "special": 1,
+   "bot": 1,
+   "ear": null
+  },
+  {
+   "id": "cassino-coringa",
+   "name": "Coringa Mascarado",
+   "g": "m",
+   "skin": "eebf9f",
+   "top": 123,
+   "tee": "w",
+   "special": 1,
+   "bot": 1,
+   "ear": null
+  },
+  {
+   "id": "salao-comendador",
+   "name": "Comendador",
+   "g": "m",
+   "skin": "d9a079",
+   "top": 81,
+   "tee": "w",
+   "special": 1,
+   "bot": 1,
+   "ear": null
+  },
+  {
+   "id": "salao-banqueira",
+   "name": "A Banqueira",
+   "g": "f",
+   "skin": "bf8358",
+   "top": 138,
+   "tee": "w",
+   "special": 1,
+   "bot": 1,
+   "ear": null
+  },
+  {
+   "id": "lendas-sem-nome",
+   "name": "Mestre Sem Nome",
+   "g": "m",
+   "skin": "e0ac85",
+   "top": 110,
+   "tee": "w",
+   "special": 1,
+   "bot": 1,
+   "ear": null
+  },
+  {
+   "id": "lendas-rei",
+   "name": "Rei do Truco",
+   "g": "m",
+   "skin": "8f5b3a",
+   "top": 109,
+   "tee": "w",
+   "special": 1,
+   "bot": 1,
+   "ear": null
+  },
+  {
+   "id": "evento-noel",
+   "name": "Noel do Zap",
+   "g": "m",
+   "skin": "f6d3bd",
+   "top": 81,
+   "tee": "w",
+   "special": 1,
+   "bot": 1,
+   "ear": null
+  },
+  {
+   "id": "natal-duende",
+   "name": "Duende Pimpão",
+   "g": "m",
+   "skin": "f6d3bd",
+   "top": 115,
+   "tee": "w",
+   "special": 1,
+   "bot": 1,
+   "ear": null
+  },
+  {
+   "id": "natal-rena",
+   "name": "Rena Faísca",
+   "g": "f",
+   "skin": "eebf9f",
+   "top": 110,
+   "tee": "w",
+   "special": 1,
+   "bot": 1,
+   "ear": null
+  },
+  {
+   "id": "natal-boneco",
+   "name": "Boneco de Neve",
+   "g": "m",
+   "skin": "f4f4f8",
+   "top": 36,
+   "tee": "w",
+   "special": 1,
+   "bot": 1,
+   "ear": null
+  },
+  {
+   "id": "natal-mamae",
+   "name": "Mamãe Noel",
+   "g": "f",
+   "skin": "f6d3bd",
+   "top": 142,
+   "tee": "w",
+   "special": 1,
+   "bot": 1,
+   "ear": null
+  },
+  {
+   "id": "natal-coral",
+   "name": "Coral da Praça",
+   "g": "m",
+   "skin": "a86b45",
+   "top": 208,
+   "tee": "w",
+   "special": 1,
+   "bot": 1,
+   "ear": null
+  },
+  {
+   "id": "natal-chefe-duende",
+   "name": "Chefe dos Duendes",
+   "g": "m",
+   "skin": "f0c7a4",
+   "top": 135,
+   "tee": "w",
+   "special": 1,
+   "bot": 1,
+   "ear": null
+  }
+ ],
+ "items": [
+  {
+   "id": "chefe-clube-rosa",
+   "name": "Traje de Dona Rosa",
+   "slot": "outfit",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-clube-barao",
+   "name": "Traje de Barão",
+   "slot": "outfit",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-cassino-roleta",
+   "name": "Traje de Madame Roleta",
+   "slot": "outfit",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-cassino-coringa",
+   "name": "Traje de Coringa Mascarado",
+   "slot": "outfit",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-salao-comendador",
+   "name": "Traje de Comendador",
+   "slot": "outfit",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-salao-banqueira",
+   "name": "Traje de A Banqueira",
+   "slot": "outfit",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-lendas-sem-nome",
+   "name": "Traje de Mestre Sem Nome",
+   "slot": "outfit",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-lendas-rei",
+   "name": "Traje de Rei do Truco",
+   "slot": "outfit",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-evento-noel",
+   "name": "Traje de Noel do Zap",
+   "slot": "outfit",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-natal-duende",
+   "name": "Traje de Duende Pimpão",
+   "slot": "outfit",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-natal-rena",
+   "name": "Traje de Rena Faísca",
+   "slot": "outfit",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-natal-boneco",
+   "name": "Traje de Boneco de Neve",
+   "slot": "outfit",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-natal-mamae",
+   "name": "Traje de Mamãe Noel",
+   "slot": "outfit",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-natal-coral",
+   "name": "Traje de Coral da Praça",
+   "slot": "outfit",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-natal-chefe-duende",
+   "name": "Traje de Chefe dos Duendes",
+   "slot": "outfit",
+   "rarity": "lendario",
+   "bot": 1
+  }
+ ],
+ "conv": {
+  "chefe-ze": {
+   "char": "chefe-ze",
+   "items": [
+    "oculosQuadrado"
+   ]
+  },
+  "clube-rosa": {
+   "char": "clube-rosa",
+   "items": [
+    "chefe-clube-rosa"
+   ]
+  },
+  "clube-barao": {
+   "char": "clube-barao",
+   "items": [
+    "chefe-clube-barao"
+   ]
+  },
+  "cassino-roleta": {
+   "char": "cassino-roleta",
+   "items": [
+    "chefe-cassino-roleta"
+   ]
+  },
+  "cassino-coringa": {
+   "char": "cassino-coringa",
+   "items": [
+    "chefe-cassino-coringa"
+   ]
+  },
+  "salao-comendador": {
+   "char": "salao-comendador",
+   "items": [
+    "chefe-salao-comendador"
+   ]
+  },
+  "salao-banqueira": {
+   "char": "salao-banqueira",
+   "items": [
+    "chefe-salao-banqueira"
+   ]
+  },
+  "lendas-sem-nome": {
+   "char": "lendas-sem-nome",
+   "items": [
+    "chefe-lendas-sem-nome"
+   ]
+  },
+  "lendas-rei": {
+   "char": "lendas-rei",
+   "items": [
+    "chefe-lendas-rei"
+   ]
+  },
+  "evento-noel": {
+   "char": "evento-noel",
+   "items": [
+    "chefe-evento-noel"
+   ]
+  },
+  "natal-duende": {
+   "char": "natal-duende",
+   "items": [
+    "chefe-natal-duende"
+   ]
+  },
+  "natal-rena": {
+   "char": "natal-rena",
+   "items": [
+    "chefe-natal-rena"
+   ]
+  },
+  "natal-boneco": {
+   "char": "natal-boneco",
+   "items": [
+    "chefe-natal-boneco"
+   ]
+  },
+  "natal-mamae": {
+   "char": "natal-mamae",
+   "items": [
+    "chefe-natal-mamae"
+   ]
+  },
+  "natal-coral": {
+   "char": "natal-coral",
+   "items": [
+    "chefe-natal-coral"
+   ]
+  },
+  "natal-chefe-duende": {
+   "char": "natal-chefe-duende",
+   "items": [
+    "chefe-natal-chefe-duende"
+   ]
+  }
+ }
+}

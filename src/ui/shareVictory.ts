@@ -4,6 +4,8 @@
  * NUNCA dados de conta, e-mail, senha, token ou códigos.
  */
 import { avatarUrl, itemById } from '../state/catalog';
+import { fallbackId, lookForId, lookUrl } from '../avatar/v2/render';
+import { myAvatarId } from '../avatar/v2/save';
 import type { MatchSummary } from '../state/controller';
 import type { SaveData } from '../state/store';
 
@@ -48,7 +50,8 @@ export function shareCardData(save: SaveData, summary: MatchSummary, setup: Para
     mode: modeLabel(setup),
     player: (save.profile?.name || 'Jogador').slice(0, 24),
     playerTitle: t,
-    avatar: save.profile?.avatar ?? 'av01',
+    // pedido 260: o visual em uso (avatar novo quando ligado)
+    avatar: myAvatarId(save),
     highlight: summary.highlights[0] ?? '',
     game: 'Truco Paulista',
   };
@@ -105,7 +108,8 @@ export async function renderShareImage(c: ShareCard): Promise<Blob | null> {
   text(c.title, 300, 130, '#ffe79a');
   g.shadowBlur = 0;
   // avatar
-  const av = await loadImg(avatarUrl(c.avatar));
+  const look = lookForId(c.avatar);
+  const av = await loadImg(look ? await lookUrl(look).catch(() => avatarUrl(fallbackId(c.avatar))) : avatarUrl(fallbackId(c.avatar)));
   const ay = 420, ar = 110;
   g.save();
   g.beginPath();

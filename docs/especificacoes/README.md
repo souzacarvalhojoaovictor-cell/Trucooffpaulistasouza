@@ -258,6 +258,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `257-regras-nao-valiam.md` | Regras escolhidas que não chegavam à partida (causa e correção) |
 | `258-quadro-do-jogador.md` | Quadro do jogador por cima de tudo; sinais do parceiro em destaque |
 | `259-sinais-no-estilo-do-jogador.md` | Sinais do quadro no estilo de sinal que o jogador equipou |
+| `260-dona-rosa-avatar-e-olho-carta-aberta.md` | Chefões/evento no avatar novo + olhinho da carta aberta junto com a distribuição |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base

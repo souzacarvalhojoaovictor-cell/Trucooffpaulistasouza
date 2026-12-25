@@ -7,7 +7,7 @@
  * Volta (rollback): `restoreLegacyAvatars` tira o `av2` e devolve o avatar em uso; nada que foi ganho se perde.
  */
 import type { SaveData } from '../../state/store';
-import { CONV, charById, v2ItemById } from './catalog';
+import { BOT_CONV, CONV, charById, v2ItemById } from './catalog';
 import { SLOTS, type Look, type Slot } from './compose';
 import { av2Enabled } from './flag';
 
@@ -38,7 +38,8 @@ export const legacyOwned = (s: SaveData) => s.owned.filter((o) => o.startsWith('
 
 /** Visual equivalente a um avatar antigo (personagem + itens da tabela de conversão). */
 export function lookFromLegacy(id: string): Look | null {
-  const c = CONV[id];
+  // pedido 260: chefões/evento (só bots) também viram personagem + itens
+  const c = CONV[id] ?? BOT_CONV[id];
   if (!c) return charById(id) ? { char: id } : null;
   const look: Look = { char: c.char };
   for (const it of c.items) {

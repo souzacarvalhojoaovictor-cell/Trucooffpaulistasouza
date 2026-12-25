@@ -6,6 +6,13 @@ import { useId } from 'react';
 import type { CSSProperties, ReactElement } from 'react';
 import iconData from '../generated/icons.json';
 import { avatarUrl } from '../state/catalog';
+import { fallbackId, lookForId, useLookUrl } from '../avatar/v2/render';
+
+/** Pedido 260: medalha do rival no avatar novo (o desenho antigo só enquanto carrega ou com o sistema desligado). */
+function MedalImg({ id }: { id: string }) {
+  const url = useLookUrl(lookForId(id));
+  return <img className="pt-medal" src={url ?? avatarUrl(fallbackId(id))} alt="" draggable={false} />;
+}
 import { RIVALS } from '../state/rivals';
 
 const ICONS = (iconData as { icons: Record<string, string> }).icons;
@@ -53,7 +60,7 @@ export function PantheonBack() {
           const a = (i / RIVALS.length) * Math.PI * 2 - Math.PI / 2;
           return (
             <span key={r.id} className="pt-medal-h" style={{ left: `${50 + Math.cos(a) * 33}%`, top: `${((70 + Math.sin(a) * 33) / 140) * 100}%` }}>
-              <img className="pt-medal" src={avatarUrl(r.avatar)} alt="" draggable={false} />
+              <MedalImg id={r.avatar} />
             </span>
           );
         })}
