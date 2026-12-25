@@ -394,6 +394,12 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
       .filter((x) => x.age < SIG_MS);
   };
   const replaySigs = (seat: Seat) => setSigReplay((r) => ({ ...r, [seat]: Date.now() }));
+  /** Pedido 259: bolinha do sinal no estilo que AQUELE jogador equipou (o mesmo dos balões da mesa; bots com o deles). */
+  const sigStyleCls = (seat: Seat) => {
+    const id = players.find((pl) => pl.seat === seat)?.look?.signal;
+    return `${signalFx(id)} ${signalFx(id)}-g ${signalTierCls(id)}`;
+  };
+  const sigIdOf = (seat: Seat) => players.find((pl) => pl.seat === seat)?.look?.signal;
   const sigHistory = (seat: Seat, cls: string) => {
     const items = sigItems(seat);
     return items.length > 0 ? (
@@ -895,7 +901,12 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                     <ul>
                       {Object.entries(counts).map(([t, c]) => (
                         <li key={t}>
-                          <SignalIcon type={t as SignalType} size={44} />
+                          <span className="sig-ball">
+                            <span className={`sig-h-item sig-still ${sigStyleCls(p.seat)}`}>
+                              <SignalGlyph type={t as SignalType} />
+                              <SigExtras id={sigIdOf(p.seat)} />
+                            </span>
+                          </span>
                           <span>{SIGNAL_LABEL[t as SignalType].replace(/^[♦♠♥♣] /, '')}{c > 1 ? <em> ×{c}</em> : null}</span>
                         </li>
                       ))}

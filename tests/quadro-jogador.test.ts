@@ -19,6 +19,22 @@ describe('pedido 258: quadro do jogador', () => {
     expect(i('peek-sigs')).toBeLessThan(i("'Ver mais'"));
     expect(panel).toContain('Nenhum sinal nesta mão');
     expect(panel).toMatch(/SIGNAL_LABEL\[t as SignalType\]/);
-    expect(panel).toMatch(/size=\{44\}/);
+  });
+});
+
+describe('pedido 259: sinais do quadro no estilo do jogador', () => {
+  it('usa a mesma bolinha dos balões da mesa, com o estilo daquele jogador (exclusivos e animações), parada', () => {
+    const panel = src.slice(src.indexOf('pedido 258: quadro do jogador'));
+    expect(panel).toMatch(/className=\{`sig-h-item sig-still \$\{sigStyleCls\(p\.seat\)\}`\}/);
+    expect(panel).toMatch(/<SigExtras id=\{sigIdOf\(p\.seat\)\} \/>/);
+    expect(src).toMatch(/const sigStyleCls = \(seat: Seat\) => \{\s*const id = players\.find\(\(pl\) => pl\.seat === seat\)\?\.look\?\.signal;/);
+    const css = fs.readFileSync('src/ui/theme.css', 'utf8');
+    expect(css).toMatch(/\.sig-h-item\.sig-still \{ animation: none; opacity: 1;/);
+  });
+  it('estilos dos exclusivos existem: Lacre da Ata e Sinal da Rosa', async () => {
+    const { signalFx } = await import('../src/ui/SignalIcon');
+    expect(signalFx('signal:fundador')).toBe('sgs-fundador');
+    expect(signalFx('signal:dama')).toBe('sgs-dama');
+    expect(signalFx(undefined)).toBe('sgs-classico');
   });
 });

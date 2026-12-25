@@ -4437,3 +4437,7 @@ button.jportal { font: inherit; color: inherit; cursor: pointer; }
 .peek-more { align-self: flex-start; }
 .peek-details { display: flex; flex-direction: column; gap: 2px; font-size: 0.8rem; color: rgba(245, 235, 215, 0.75); }
 .peek-details .ghost-note { display: block; color: #d9d0ff; line-height: 1.3; }
+/* pedido 259: no quadro, a bolinha do estilo do jogador fica parada (sem sumir) e maior; as animações do estilo continuam */
+.sig-h-item.sig-still { animation: none; opacity: 1; position: relative; }
+.peek-sigs .sig-ball { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; }
+.peek-sigs .sig-ball .sig-h-item { transform: scale(1.65); }
