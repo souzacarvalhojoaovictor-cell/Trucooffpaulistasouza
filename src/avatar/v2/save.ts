@@ -53,9 +53,11 @@ export function syncAv2(s: SaveData): SaveData {
   const a = s.av2;
   if (!a) return s;
   const todo = legacyOwned(s).filter((x) => !a.conv.includes(x) && CONV[x]);
-  if (!todo.length) return s;
+  // pedido 252: item novo num conjunto já convertido (ex.: caneta do Fundador) chega para quem já tem; nunca tira nada
+  const extra = a.conv.flatMap((x) => CONV[x]?.items ?? []).filter((i) => !a.items.includes(i));
+  if (!todo.length && !extra.length) return s;
   const chars = [...a.chars];
-  const items = [...a.items];
+  const items = [...a.items, ...extra];
   for (const x of todo) {
     chars.push(CONV[x].char);
     items.push(...CONV[x].items);

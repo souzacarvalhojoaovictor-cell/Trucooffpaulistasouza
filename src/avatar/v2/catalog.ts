@@ -11,6 +11,8 @@ export interface CharDef {
   top: number;
   tee: 'w' | 'b';
   special?: number;
+  /** pedido 252: orelha visível [cx, cy, rx, ry] */
+  ear?: number[] | null;
 }
 export interface ItemDef {
   id: string;
@@ -20,7 +22,7 @@ export interface ItemDef {
 }
 
 /** Itens exclusivos: só para os donos, invisíveis para quem não tem e nunca em bots. */
-export const FUND_ITEMS = ['paletoFund', 'oculosFund'];
+export const FUND_ITEMS = ['paletoFund', 'oculosFund', 'canetaFund'];
 export const DAMA_ITEMS = ['tiara', 'blushPD', 'vestido'];
 export const EXCLUSIVE_ITEMS = new Set([...FUND_ITEMS, ...DAMA_ITEMS]);
 export const EXCLUSIVE_CHARS = new Set(['fundador', 'primeira-dama']);

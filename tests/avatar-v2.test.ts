@@ -32,15 +32,15 @@ afterEach(() => {
 });
 
 describe('dados do avatar v2', () => {
-  it('72 personagens (60 comuns + 12 especiais) e 51 itens, cada um com uma raridade', () => {
+  it('72 personagens (60 comuns + 12 especiais) e 52 itens, cada um com uma raridade', () => {
     expect(CHARS).toHaveLength(72);
-    expect(ITEMS).toHaveLength(51);
+    expect(ITEMS).toHaveLength(52);
     for (const c of Object.values(CONV)) for (const it of c.items) expect(ITEMS.some((i) => i.id === it)).toBe(true);
   });
   it('exclusivos só saem do Fundador e da Primeira Dama', () => {
     for (const [id, c] of Object.entries(CONV)) {
       const exc = c.items.filter((i) => EXCLUSIVE_ITEMS.has(i));
-      if (id === 'fundador') expect(exc).toEqual(['paletoFund', 'oculosFund']);
+      if (id === 'fundador') expect(exc).toEqual(['paletoFund', 'oculosFund', 'canetaFund']);
       else if (id === 'primeira-dama') expect(exc).toEqual(['tiara', 'blushPD', 'vestido']);
       else expect(exc).toEqual([]);
     }
@@ -135,7 +135,16 @@ describe('migração (ida, volta, idempotência)', () => {
     const m = migrateAv2(save(['av13', 'tema-viking'], 'av13'));
     for (const i of EXCLUSIVE_ITEMS) expect(m.av2!.items).not.toContain(i);
     const f = migrateAv2(save(['fundador'], 'fundador'));
-    expect(f.av2!.eq).toEqual({ char: 'fundador', face: 'oculosFund', outfit: 'paletoFund' });
+    expect(f.av2!.eq).toEqual({ char: 'fundador', head: 'canetaFund', face: 'oculosFund', outfit: 'paletoFund' });
+  });
+  it('pedido 252: quem já tinha o Fundador ganha a caneta, sem perder nada nem mudar o visual', () => {
+    const f = migrateAv2(save(['fundador'], 'fundador'));
+    const old = { ...f, av2: { ...f.av2!, items: f.av2!.items.filter((i) => i !== 'canetaFund'), eq: { char: 'fundador', face: 'oculosFund' } } };
+    const m = migrateAv2(old);
+    expect(m.av2!.items).toEqual(expect.arrayContaining(['paletoFund', 'oculosFund', 'canetaFund']));
+    expect(m.av2!.eq).toEqual({ char: 'fundador', face: 'oculosFund' });
+    const n = migrateAv2(save(['av13'], 'av13'));
+    expect(n.av2!.items).not.toContain('canetaFund');
   });
 });
 

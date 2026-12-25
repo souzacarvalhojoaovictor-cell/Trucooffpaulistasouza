@@ -245,6 +245,13 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `244-fundador-pd-imagem-da-folha.md` | Fundador e PD com a imagem da folha, cabelo em camada própria, óculos tartaruga, nome Fundador (v1.63.0) |
 | `245-cards-exclusivos-personagens.md` | Cards dos personagens Fundador/PD no fundo exclusivo (aba, prévia, Conjuntos); nome da prévia em 2 linhas (v1.63.1) |
 | `246-itens-fundador-opcoes.md` | Paletó e óculos do Fundador refeitos + item de cabeça novo (opções, aguardando aprovação) |
+| `247-itens-fundador-rodada-2.md` | Itens do Fundador, 2ª rodada: paletó com condecoração, óculos de grau, caneta (opções) |
+| `248-borboleta-fundador-terno-banqueiro.md` | Gravata-borboleta exclusiva do Fundador; Banqueiro com "Terno com gravata" |
+| `249-borboleta-maior.md` | Borboleta maior, centralizada na gola, visível em 48 px |
+| `250-itens-fundador-desenhos.md` | Óculos, caneta e borboleta a partir dos desenhos anexados; condecoração no peito; queixo do Fundador |
+| `251-regras-camadas-caneta.md` | Regras para aplicar itens (camadas, personagem intacto); caneta atrás da orelha |
+| `252-caneta-haste-borboleta.md` | Caneta deitada na orelha, haste dos óculos atrás da orelha, borboleta sem a tira |
+| `253-cabelo-sobre-itens-de-rosto.md` | Cabelo por cima dos itens de rosto e por baixo dos de cabeça; hastes alongadas; publicar |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
