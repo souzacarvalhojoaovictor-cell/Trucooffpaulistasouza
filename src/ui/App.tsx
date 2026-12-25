@@ -88,6 +88,8 @@ import { Lobby, onlineBlocked, onlineMe, OnlineHome, useInvites } from './screen
 import { connectOnline, onlineConfigured } from '../online/db';
 import { activeRoom, createRoom, joinRoom, RoomError, setActive, type RoomSession } from '../online/room';
 import { onlineCoinsDelta, onlinePayout } from '../online/settle';
+import { cleanMods } from '../state/roomRules';
+import { rulesText } from './screens/RoomRules';
 
 export type GameSetup = {
   mode: ModeKey;
@@ -351,6 +353,7 @@ export function App() {
         aggressive: setup.aggressive,
         stake: setup.stake,
         journey: setup.journey,
+        ...(setup.mods?.length && setup.stake === null && !setup.journey ? { mods: [...setup.mods] } : {}),
       };
       update((s) => ({ ...s, lastMode: setup.journey ? s.lastMode : setup.mode, lastStake: setup.stake ?? s.lastStake, lastSetup: last }));
     }
@@ -1020,7 +1023,7 @@ export function App() {
             ? `Jornada · Fase ${last.journey} · ${lastLevel?.name ?? ''}`
             : last.kind === 'apostado'
               ? `Apostado · ${last.mode} · aposta ${last.stake}`
-              : `Normal · ${last.mode} · ${LEVEL_LABEL[last.level]}`;
+              : `Normal · ${last.mode} · ${LEVEL_LABEL[last.level]}${last.mods?.length ? ` · ${rulesText(cleanMods(last.mods))}` : ''}`;
         return (
           <PlayChoice
             save={save}
@@ -1040,7 +1043,7 @@ export function App() {
                 ? () =>
                     last!.kind === 'jornada'
                       ? startJourney(last!.journey!)
-                      : startGame({ mode: last!.mode, level: last!.level, aggressive: last!.aggressive, stake: last!.stake })
+                      : startGame({ mode: last!.mode, level: last!.level, aggressive: last!.aggressive, stake: last!.stake, mods: last!.kind === 'normal' && last!.mods?.length ? cleanMods(last!.mods) : undefined })
                 : null
             }
           />
@@ -1286,7 +1289,7 @@ export function App() {
         return <Credits onBack={() => setScreen({ id: 'menu' })} />;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [screen, save, daily, toClaim, gifts, giftMe, playOnline, onlineBusy, invites, resumeCode, streakHidden, streakView, friendReqs, reveal, giftListOpen, damaReplay]);
+  }, [screen, save, roomMods, invite, av2On, daily, toClaim, gifts, giftMe, playOnline, onlineBusy, invites, resumeCode, streakHidden, streakView, friendReqs, reveal, giftListOpen, damaReplay]);
 
   // cena de desbloqueio mítico: nunca no meio da partida
   const mythScene = screen.id === 'game' || screen.id === 'lobby' || screen.id === 'onboarding' || screen.id === 'tutorial' ? null : (pendingMythicScenes(save)[0] ?? null);

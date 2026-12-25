@@ -129,6 +129,8 @@ export interface LastSetup {
   aggressive: boolean;
   stake: number | null;
   journey?: number;
+  /** Pedido 257: regras da sala escolhidas para a partida normal (o "Repetir" joga com as mesmas). */
+  mods?: string[];
 }
 
 /** Missões sorteadas de um período (dia ou semana). */
