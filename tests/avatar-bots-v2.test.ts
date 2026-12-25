@@ -41,7 +41,7 @@ describe('pedido 260: ninguém fica com o desenho antigo', () => {
       expect(svg).not.toMatch(/__[A-Z]+__/);
       for (const i of BOT_CONV[c.id].items) expect(v2ItemById(i)).toBeTruthy();
     }
-    expect(lookForId('clube-rosa')).toEqual({ char: 'clube-rosa', outfit: 'chefe-clube-rosa' });
+    expect(lookForId('clube-rosa')).toEqual({ char: 'clube-rosa', head: 'chefe-head-clube-rosa', outfit: 'chefe-outfit-clube-rosa' });
   });
   it('pedido 261: trajes viram itens de verdade, cada um no seu encaixe (cabeça / rosto / roupa)', () => {
     const art = JSON.parse(fs.readFileSync('public/avatars-v2/items.json', 'utf8')) as Record<string, ItemArt & { slot: string }>;
@@ -92,6 +92,13 @@ describe('pedido 260: ninguém fica com o desenho antigo', () => {
     // máscara dominó: peça única com dois furos (evenodd), sem nada até a orelha
     expect(String(mask.over)).toMatch(/fill-rule="evenodd"/);
     expect((String(mask.over).match(/<path/g) ?? []).length).toBe(1);
+  });
+  it('pedido 266: nenhum chefão com traje antigo inteiro; Barão com cartola do molde do catálogo; roupas sem a camiseta padrão', () => {
+    const art = JSON.parse(fs.readFileSync('public/avatars-v2/items.json', 'utf8')) as Record<string, ItemArt>;
+    for (const c of Object.values(BOT_CONV)) for (const i of c.items) expect(i).not.toMatch(/^chefe-(clube|cassino|salao|lendas|natal|evento)-/);
+    expect(BOT_CONV['clube-barao'].items).toContain('cartolaBarao');
+    expect(art.cartolaBarao.clip).toBe(art.cartola.clip);
+    for (const b of ['clube-rosa', 'lendas-sem-nome']) expect(art[`chefe-outfit-${b}`].mid, b).toBeTruthy();
   });
   it('pedido 261: av12 com os óculos escuros do desenho antigo', () => {
     expect(lookFromLegacy('av12')?.face).toBe('oculosSol');

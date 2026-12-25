@@ -259,27 +259,6 @@
  ],
  "items": [
   {
-   "id": "chefe-clube-rosa",
-   "name": "Traje de Dona Rosa",
-   "slot": "outfit",
-   "rarity": "lendario",
-   "bot": 1
-  },
-  {
-   "id": "chefe-clube-barao",
-   "name": "Traje de Barão",
-   "slot": "outfit",
-   "rarity": "lendario",
-   "bot": 1
-  },
-  {
-   "id": "chefe-lendas-sem-nome",
-   "name": "Traje de Mestre Sem Nome",
-   "slot": "outfit",
-   "rarity": "lendario",
-   "bot": 1
-  },
-  {
    "id": "chefe-outfit-evento-noel",
    "name": "Casaco do Noel",
    "slot": "outfit",
@@ -460,6 +439,55 @@
    "slot": "outfit",
    "rarity": "lendario",
    "bot": 1
+  },
+  {
+   "id": "cartolaBarao",
+   "name": "Cartola do Barão",
+   "slot": "head",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-face-clube-barao",
+   "name": "Monóculo e bigode do Barão",
+   "slot": "face",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-outfit-clube-barao",
+   "name": "Traje do Barão",
+   "slot": "outfit",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-head-clube-rosa",
+   "name": "Rosa no cabelo",
+   "slot": "head",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-outfit-clube-rosa",
+   "name": "Blusa vinho com colar",
+   "slot": "outfit",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-head-lendas-sem-nome",
+   "name": "Capuz e venda do Sem Nome",
+   "slot": "head",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-outfit-lendas-sem-nome",
+   "name": "Quimono cinza-escuro",
+   "slot": "outfit",
+   "rarity": "lendario",
+   "bot": 1
   }
  ],
  "conv": {
@@ -472,13 +500,16 @@
   "clube-rosa": {
    "char": "clube-rosa",
    "items": [
-    "chefe-clube-rosa"
+    "chefe-head-clube-rosa",
+    "chefe-outfit-clube-rosa"
    ]
   },
   "clube-barao": {
    "char": "clube-barao",
    "items": [
-    "chefe-clube-barao"
+    "cartolaBarao",
+    "chefe-face-clube-barao",
+    "chefe-outfit-clube-barao"
    ]
   },
   "cassino-roleta": {
@@ -514,7 +545,8 @@
   "lendas-sem-nome": {
    "char": "lendas-sem-nome",
    "items": [
-    "chefe-lendas-sem-nome"
+    "chefe-head-lendas-sem-nome",
+    "chefe-outfit-lendas-sem-nome"
    ]
   },
   "lendas-rei": {

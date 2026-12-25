@@ -243,7 +243,8 @@ export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { sav
   const openWorlds = WORLDS.filter((w) => w.from <= current && LEVELS.some((l) => l.id === w.from));
   // o mapa mostra o mundo inteiro (20 fases); as que ainda não existem aparecem como "em breve"
   const slots = Array.from({ length: world.to - world.from + 1 }, (_, i) => world.from + i);
-  const height = slots.length * STEP + 260;
+  // pedido 266: folga no topo: a faixa do próximo mundo não encosta na coroa do chefão
+  const height = slots.length * STEP + 330;
   const yOf = (i: number) => height - 150 - i * STEP;
   const path = useMemo(() => {
     const pts = slots.map((_, i) => [xOf(i), yOf(i)] as const);
