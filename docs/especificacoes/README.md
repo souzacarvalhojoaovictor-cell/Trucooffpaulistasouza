@@ -253,6 +253,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `252-caneta-haste-borboleta.md` | Caneta deitada na orelha, haste dos óculos atrás da orelha, borboleta sem a tira |
 | `253-cabelo-sobre-itens-de-rosto.md` | Cabelo por cima dos itens de rosto e por baixo dos de cabeça; hastes alongadas; publicar |
 | `254-codigo-teste-kits.md` | Código de presente da conta de teste com os kits completos Fundador + Primeira Dama (uso único) |
+| `255-ordenar-ajustes-rapidos.md` | Ordenar mão automático também nos Ajustes rápidos da Pausa |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base

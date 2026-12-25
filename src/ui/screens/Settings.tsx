@@ -19,8 +19,8 @@ const TIMER_OPTS: { v: 9 | 12 | 18; l: string }[] = [
   { v: 18, l: '18s' },
 ];
 
-/** Pedido 124: ajustes rápidos da Pausa (só som, música e tempo por jogada; o resto fica no menu principal). */
-export function QuickSettings({ settings, onChange, timer = true }: { timer?: boolean; settings: Settings; onChange: (s: Settings) => void }) {
+/** Pedido 124: ajustes rápidos da Pausa (som, música, tempo por jogada e, pedido 255, ordenar mão; o resto fica no menu principal). */
+export function QuickSettings({ settings, onChange, timer = true, sort = timer }: { timer?: boolean; sort?: boolean; settings: Settings; onChange: (s: Settings) => void }) {
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => onChange({ ...settings, [k]: v });
   return (
     <div className="s-list">
@@ -33,6 +33,11 @@ export function QuickSettings({ settings, onChange, timer = true }: { timer?: bo
       </SRow>
       {settings.music && <SVol label="Volume da música" value={settings.musicVolume} onChange={(v) => set('musicVolume', v)} />}
       {timer && <TimerRow settings={settings} onChange={onChange} />}
+      {sort && (
+        <SRow icon={<SortAscending size={20} weight="duotone" />} label="Ordenar mão" info="Da mais fraca para a mais forte, Zap na ponta direita.">
+          <OnOff label="Ordenar mão" value={settings.autoSortHand} onChange={(v) => set('autoSortHand', v)} />
+        </SRow>
+      )}
     </div>
   );
 }
