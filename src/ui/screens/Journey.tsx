@@ -29,7 +29,8 @@ import {
   Timer,
   TrendDown,
 } from '@phosphor-icons/react';
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { placeMilestones, type Box } from '../journeyLayout';
 import { itemById, RARITY } from '../../state/catalog';
 import { ItemThumb } from './ItemPreview';
 import { CHEST_COLOR } from '../../state/chests';
@@ -200,6 +201,8 @@ const WORLD_SHORT: Record<number, string> = { 1: 'Boteco', 2: 'Clube', 3: 'Cassi
 export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onBack: () => void; onPlay: (id: number) => void; focus?: number; flash: (t: string) => void }) {
   const [open, setOpen] = useState<JourneyLevel | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const worldRef = useRef<HTMLDivElement>(null);
+  const [msPos, setMsPos] = useState<Record<number, { x: number; y: number }>>({});
   const current = unlockedUpTo(save);
   const stars = totalStars(save);
   // pedido 158: estrelas possíveis nas fases já jogadas e as deixadas para trás (fases com menos de 3)
@@ -210,6 +213,33 @@ export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { sav
   const [missGo, setMissGo] = useState<number | null>(null);
   const [wid, setWid] = useState(() => (focus !== undefined ? worldOf(focus)?.id : undefined) ?? worldOf(current)?.id ?? 1);
   const world = WORLDS.find((w) => w.id === wid) ?? worldOf(1)!;
+  // pedido 265: marcos de estrelas nunca em cima de nó, nome ou estrelas (medidos de verdade na tela)
+  useLayoutEffect(() => {
+    const root = worldRef.current;
+    if (!root) return;
+    const run = () => {
+      const r0 = root.getBoundingClientRect();
+      if (!r0.width) return;
+      const box = (el: Element): Box => {
+        const r = el.getBoundingClientRect();
+        return { x: r.left - r0.left + r.width / 2, y: r.top - r0.top + r.height / 2, w: r.width, h: r.height };
+      };
+      const obstacles = [...root.querySelectorAll('.jnode, .jnode .jpin, .jportal, .world-banner')].map(box);
+      const ms = [...root.querySelectorAll<HTMLElement>('.jmilestone')].map((el) => {
+        const i = Number(el.dataset.after);
+        const r = el.getBoundingClientRect();
+        const pt = (k: number) => ({ x: (xOf(k) / 100) * r0.width, y: yOf(k) });
+        return { key: Number(el.dataset.ms), w: r.width, h: r.height, a: pt(i), b: pt(i + 1) };
+      });
+      const next = placeMilestones(r0.width, obstacles, ms);
+      setMsPos((p) => (JSON.stringify(p) === JSON.stringify(next) ? p : next));
+    };
+    run();
+    const ro = new ResizeObserver(run);
+    ro.observe(root);
+    return () => ro.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [world.id, current, stars]);
   const openWorlds = WORLDS.filter((w) => w.from <= current && LEVELS.some((l) => l.id === w.from));
   // o mapa mostra o mundo inteiro (20 fases); as que ainda não existem aparecem como "em breve"
   const slots = Array.from({ length: world.to - world.from + 1 }, (_, i) => world.from + i);
@@ -304,7 +334,7 @@ export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { sav
         </div>
       )}
       <div className="journey-scroll" ref={scrollRef} key={world.id}>
-        <div className={`journey-world scene-${world.scene}`} style={{ height }}>
+        <div ref={worldRef} className={`journey-world scene-${world.scene}`} style={{ height }}>
           {world.scene === 'clube' && <ClubScene height={height} />}
           {world.scene === 'cassino' && <CasinoScene height={height} />}
           {world.scene === 'salao' && <SalaoScene height={height} />}
@@ -373,7 +403,9 @@ export function JourneyMap({ save, update, onBack, onPlay, focus, flash }: { sav
               <button
                 key={m.stars}
                 className={`jmilestone ${st}`}
-                style={{ left: `${(xOf(i) + xOf(i + 1)) / 2 + (xOf(i) > 50 ? -18 : 18)}%`, top: (yOf(i) + yOf(i + 1)) / 2, ['--tier' as string]: CHEST_COLOR[m.chest] }}
+                data-ms={m.stars}
+                data-after={i}
+                style={{ left: msPos[m.stars] ? msPos[m.stars].x : `${(xOf(i) + xOf(i + 1)) / 2 + (xOf(i) > 50 ? -18 : 18)}%`, top: msPos[m.stars]?.y ?? (yOf(i) + yOf(i + 1)) / 2, ['--tier' as string]: CHEST_COLOR[m.chest] }}
                 onClick={() => {
                   if (st === 'ready') {
                     update((s) => claimMilestone(s, m));

@@ -4,17 +4,23 @@ import { composeSvg, type ItemArt, type Look } from './compose';
 import { charById } from './catalog';
 import { av2Enabled } from './flag';
 import { decodeLook, lookFromLegacy } from './save';
+import { APP_VERSION } from '../../version';
 
 const BASE = () => `${import.meta.env.BASE_URL}avatars-v2/`;
+/**
+ * Pedido 265: o service worker guarda esta pasta (CacheFirst). Sem a versão no endereço, o items.json antigo
+ * ficava para sempre e os itens novos (dos chefões) eram ignorados: chefe aparecia de camiseta padrão.
+ */
+const V = `?v=${APP_VERSION}`;
 let itemsP: Promise<Record<string, ItemArt>> | null = null;
 const tplP = new Map<string, Promise<string>>();
 const urls = new Map<string, string>();
 
-const loadItems = () => (itemsP ??= fetch(`${BASE()}items.json`).then((r) => r.json() as Promise<Record<string, ItemArt>>).catch((e) => ((itemsP = null), Promise.reject(e))));
+const loadItems = () => (itemsP ??= fetch(`${BASE()}items.json${V}`).then((r) => r.json() as Promise<Record<string, ItemArt>>).catch((e) => ((itemsP = null), Promise.reject(e))));
 const loadTpl = (id: string) => {
   let p = tplP.get(id);
   if (!p) {
-    p = fetch(`${BASE()}${id}.svg`).then((r) => {
+    p = fetch(`${BASE()}${id}.svg${V}`).then((r) => {
       if (!r.ok) throw new Error('avatar v2 ' + id);
       return r.text();
     });
