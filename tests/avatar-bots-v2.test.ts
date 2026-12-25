@@ -77,6 +77,15 @@ describe('pedido 260: ninguém fica com o desenho antigo', () => {
       for (const m of o.matchAll(/(?:cx|x)="(-?\d+)"|(?:cy|y)="(-?\d+)"/g)) expect(Number(m[1] ?? m[2]), it.id).toBeGreaterThanOrEqual(0);
     }
   });
+  it('pedido 263: máscara do Coringa sem haste até a orelha; boneco com roupa própria e cenoura maior', () => {
+    const art = JSON.parse(fs.readFileSync('public/avatars-v2/items.json', 'utf8')) as Record<string, ItemArt>;
+    const mask = art['chefe-face-cassino-coringa'];
+    expect(mask.ear).toBeUndefined();
+    expect(String(mask.over)).not.toMatch(/L300 474/);
+    expect(BOT_CONV['natal-boneco'].items).toContain('chefe-outfit-natal-boneco');
+    expect(art['chefe-outfit-natal-boneco'].mid).toBeTruthy();
+    expect(String(art['chefe-face-natal-boneco'].over)).toMatch(/scale\(1\.45\)/);
+  });
   it('pedido 261: av12 com os óculos escuros do desenho antigo', () => {
     expect(lookFromLegacy('av12')?.face).toBe('oculosSol');
   });
