@@ -476,16 +476,30 @@
    "bot": 1
   },
   {
+   "id": "chefe-outfit-lendas-sem-nome",
+   "name": "Quimono cinza-escuro",
+   "slot": "outfit",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
    "id": "chefe-head-lendas-sem-nome",
-   "name": "Capuz e venda do Sem Nome",
+   "name": "Capuz de manto do Sem Nome",
    "slot": "head",
    "rarity": "lendario",
    "bot": 1
   },
   {
-   "id": "chefe-outfit-lendas-sem-nome",
-   "name": "Quimono cinza-escuro",
-   "slot": "outfit",
+   "id": "chefe-face-lendas-sem-nome",
+   "name": "Faixa de tecido do Sem Nome",
+   "slot": "face",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "oculosRedondoOuroMamae",
+   "name": "Óculos redondo dourado (Mamãe Noel)",
+   "slot": "face",
    "rarity": "lendario",
    "bot": 1
   }
@@ -546,6 +560,7 @@
    "char": "lendas-sem-nome",
    "items": [
     "chefe-head-lendas-sem-nome",
+    "chefe-face-lendas-sem-nome",
     "chefe-outfit-lendas-sem-nome"
    ]
   },
@@ -589,7 +604,7 @@
    "char": "natal-mamae",
    "items": [
     "chefe-head-natal-mamae",
-    "oculosRedondoOuro",
+    "oculosRedondoOuroMamae",
     "chefe-outfit-natal-mamae"
    ]
   },

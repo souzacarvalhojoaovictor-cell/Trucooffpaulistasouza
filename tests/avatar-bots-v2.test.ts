@@ -59,7 +59,7 @@ describe('pedido 260: ninguém fica com o desenho antigo', () => {
     expect(BOT_CONV['evento-noel'].items).toContain('gorroNoel');
     // pedido 262: versões de bots de peças do catálogo (mesmo molde): cartola de faixa dourada, óculos redondo dourado
     expect(BOT_CONV['salao-comendador'].items).toContain('cartolaOuro');
-    expect(BOT_CONV['natal-mamae'].items).toContain('oculosRedondoOuro');
+    expect(BOT_CONV['natal-mamae'].items).toContain('oculosRedondoOuroMamae');
     expect(art.cartolaOuro.clip).toBe(art.cartola.clip);
     expect(art.oculosRedondoOuro.ear).toBe(art.oculosRedondo.ear);
     // duendes: duas orelhas (a de trás atrás da cabeça) e gorro no molde do gorro de Noel
@@ -99,6 +99,14 @@ describe('pedido 260: ninguém fica com o desenho antigo', () => {
     expect(BOT_CONV['clube-barao'].items).toContain('cartolaBarao');
     expect(art.cartolaBarao.clip).toBe(art.cartola.clip);
     for (const b of ['clube-rosa', 'lendas-sem-nome']) expect(art[`chefe-outfit-${b}`].mid, b).toBeTruthy();
+  });
+  it('pedido 267: Sem Nome sem tarja, com capuz e faixa; Mamãe com óculos menor; monóculo do Barão no olho', () => {
+    const art = JSON.parse(fs.readFileSync('public/avatars-v2/items.json', 'utf8')) as Record<string, ItemArt>;
+    expect(BOT_CONV['lendas-sem-nome'].items).toEqual(['chefe-head-lendas-sem-nome', 'chefe-face-lendas-sem-nome', 'chefe-outfit-lendas-sem-nome']);
+    expect(art['chefe-head-lendas-sem-nome'].over).not.toContain('#0c0c12');
+    expect(BOT_CONV['natal-mamae'].items).toContain('oculosRedondoOuroMamae');
+    expect(art.oculosRedondoOuroMamae.ear).toBe('clip');
+    expect(art['chefe-face-clube-barao'].over).toContain('cx="664" cy="462"');
   });
   it('pedido 261: av12 com os óculos escuros do desenho antigo', () => {
     expect(lookFromLegacy('av12')?.face).toBe('oculosSol');
