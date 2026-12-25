@@ -9,7 +9,12 @@
    "tee": "w",
    "special": 1,
    "bot": 1,
-   "ear": null
+   "ear": [
+    274,
+    534,
+    52,
+    72
+   ]
   },
   {
    "id": "clube-rosa",
@@ -20,7 +25,12 @@
    "tee": "w",
    "special": 1,
    "bot": 1,
-   "ear": null
+   "ear": [
+    274,
+    534,
+    52,
+    72
+   ]
   },
   {
    "id": "clube-barao",
@@ -31,7 +41,12 @@
    "tee": "w",
    "special": 1,
    "bot": 1,
-   "ear": null
+   "ear": [
+    274,
+    534,
+    52,
+    72
+   ]
   },
   {
    "id": "cassino-roleta",
@@ -42,7 +57,12 @@
    "tee": "w",
    "special": 1,
    "bot": 1,
-   "ear": null
+   "ear": [
+    274,
+    534,
+    52,
+    72
+   ]
   },
   {
    "id": "cassino-coringa",
@@ -53,7 +73,12 @@
    "tee": "w",
    "special": 1,
    "bot": 1,
-   "ear": null
+   "ear": [
+    274,
+    534,
+    52,
+    72
+   ]
   },
   {
    "id": "salao-comendador",
@@ -64,7 +89,12 @@
    "tee": "w",
    "special": 1,
    "bot": 1,
-   "ear": null
+   "ear": [
+    274,
+    534,
+    52,
+    72
+   ]
   },
   {
    "id": "salao-banqueira",
@@ -75,7 +105,12 @@
    "tee": "w",
    "special": 1,
    "bot": 1,
-   "ear": null
+   "ear": [
+    274,
+    534,
+    52,
+    72
+   ]
   },
   {
    "id": "lendas-sem-nome",
@@ -86,7 +121,12 @@
    "tee": "w",
    "special": 1,
    "bot": 1,
-   "ear": null
+   "ear": [
+    274,
+    534,
+    52,
+    72
+   ]
   },
   {
    "id": "lendas-rei",
@@ -97,7 +137,12 @@
    "tee": "w",
    "special": 1,
    "bot": 1,
-   "ear": null
+   "ear": [
+    274,
+    534,
+    52,
+    72
+   ]
   },
   {
    "id": "evento-noel",
@@ -108,7 +153,12 @@
    "tee": "w",
    "special": 1,
    "bot": 1,
-   "ear": null
+   "ear": [
+    274,
+    534,
+    52,
+    72
+   ]
   },
   {
    "id": "natal-duende",
@@ -119,7 +169,12 @@
    "tee": "w",
    "special": 1,
    "bot": 1,
-   "ear": null
+   "ear": [
+    274,
+    534,
+    52,
+    72
+   ]
   },
   {
    "id": "natal-rena",
@@ -130,7 +185,12 @@
    "tee": "w",
    "special": 1,
    "bot": 1,
-   "ear": null
+   "ear": [
+    274,
+    534,
+    52,
+    72
+   ]
   },
   {
    "id": "natal-boneco",
@@ -141,18 +201,28 @@
    "tee": "w",
    "special": 1,
    "bot": 1,
-   "ear": null
+   "ear": [
+    274,
+    534,
+    52,
+    72
+   ]
   },
   {
    "id": "natal-mamae",
    "name": "Mamãe Noel",
    "g": "f",
    "skin": "f6d3bd",
-   "top": 142,
+   "top": 156,
    "tee": "w",
    "special": 1,
    "bot": 1,
-   "ear": null
+   "ear": [
+    274,
+    534,
+    52,
+    72
+   ]
   },
   {
    "id": "natal-coral",
@@ -163,7 +233,12 @@
    "tee": "w",
    "special": 1,
    "bot": 1,
-   "ear": null
+   "ear": [
+    274,
+    534,
+    52,
+    72
+   ]
   },
   {
    "id": "natal-chefe-duende",
@@ -174,7 +249,12 @@
    "tee": "w",
    "special": 1,
    "bot": 1,
-   "ear": null
+   "ear": [
+    274,
+    534,
+    52,
+    72
+   ]
   }
  ],
  "items": [
@@ -193,28 +273,63 @@
    "bot": 1
   },
   {
-   "id": "chefe-cassino-roleta",
-   "name": "Traje de Madame Roleta",
+   "id": "chefe-head-cassino-roleta",
+   "name": "Chapéu de Madame Roleta",
+   "slot": "head",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-outfit-cassino-roleta",
+   "name": "Traje de Madame Roleta com brincos",
    "slot": "outfit",
    "rarity": "lendario",
    "bot": 1
   },
   {
-   "id": "chefe-cassino-coringa",
+   "id": "chefe-head-cassino-coringa",
+   "name": "Chapéu de bobo de Coringa Mascarado",
+   "slot": "head",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-outfit-cassino-coringa",
    "name": "Traje de Coringa Mascarado",
    "slot": "outfit",
    "rarity": "lendario",
    "bot": 1
   },
   {
-   "id": "chefe-salao-comendador",
+   "id": "chefe-face-salao-comendador",
+   "name": "Bigode branco",
+   "slot": "face",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-outfit-salao-comendador",
    "name": "Traje de Comendador",
    "slot": "outfit",
    "rarity": "lendario",
    "bot": 1
   },
   {
-   "id": "chefe-salao-banqueira",
+   "id": "chefe-head-salao-banqueira",
+   "name": "Chapéu de A Banqueira",
+   "slot": "head",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-face-salao-banqueira",
+   "name": "Brincos de esmeralda",
+   "slot": "face",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-outfit-salao-banqueira",
    "name": "Traje de A Banqueira",
    "slot": "outfit",
    "rarity": "lendario",
@@ -228,56 +343,112 @@
    "bot": 1
   },
   {
-   "id": "chefe-lendas-rei",
+   "id": "chefe-outfit-lendas-rei",
    "name": "Traje de Rei do Truco",
    "slot": "outfit",
    "rarity": "lendario",
    "bot": 1
   },
   {
-   "id": "chefe-evento-noel",
-   "name": "Traje de Noel do Zap",
+   "id": "chefe-outfit-evento-noel",
+   "name": "Casaco do Noel",
    "slot": "outfit",
    "rarity": "lendario",
    "bot": 1
   },
   {
-   "id": "chefe-natal-duende",
-   "name": "Traje de Duende Pimpão",
-   "slot": "outfit",
+   "id": "chefe-head-natal-duende",
+   "name": "Chapéu de Duende Pimpão",
+   "slot": "head",
    "rarity": "lendario",
    "bot": 1
   },
   {
-   "id": "chefe-natal-rena",
-   "name": "Traje de Rena Faísca",
-   "slot": "outfit",
+   "id": "chefe-face-natal-duende",
+   "name": "Orelha de duende",
+   "slot": "face",
    "rarity": "lendario",
    "bot": 1
   },
   {
-   "id": "chefe-natal-boneco",
+   "id": "chefe-head-natal-rena",
+   "name": "Chapéu de Rena Faísca",
+   "slot": "head",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-face-natal-rena",
+   "name": "Nariz vermelho",
+   "slot": "face",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-head-natal-boneco",
+   "name": "Chapéu de Boneco de Neve",
+   "slot": "head",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-face-natal-boneco",
+   "name": "Nariz de cenoura",
+   "slot": "face",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-outfit-natal-boneco",
    "name": "Traje de Boneco de Neve",
    "slot": "outfit",
    "rarity": "lendario",
    "bot": 1
   },
   {
-   "id": "chefe-natal-mamae",
+   "id": "chefe-head-natal-mamae",
+   "name": "Chapéu de Mamãe Noel",
+   "slot": "head",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-outfit-natal-mamae",
    "name": "Traje de Mamãe Noel",
    "slot": "outfit",
    "rarity": "lendario",
    "bot": 1
   },
   {
-   "id": "chefe-natal-coral",
+   "id": "chefe-head-natal-coral",
+   "name": "Protetor de orelha de pompom",
+   "slot": "head",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-outfit-natal-coral",
    "name": "Traje de Coral da Praça",
    "slot": "outfit",
    "rarity": "lendario",
    "bot": 1
   },
   {
-   "id": "chefe-natal-chefe-duende",
+   "id": "chefe-head-natal-chefe-duende",
+   "name": "Chapéu de Chefe dos Duendes",
+   "slot": "head",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-face-natal-chefe-duende",
+   "name": "Orelha de duende",
+   "slot": "face",
+   "rarity": "lendario",
+   "bot": 1
+  },
+  {
+   "id": "chefe-outfit-natal-chefe-duende",
    "name": "Traje de Chefe dos Duendes",
    "slot": "outfit",
    "rarity": "lendario",
@@ -306,25 +477,32 @@
   "cassino-roleta": {
    "char": "cassino-roleta",
    "items": [
-    "chefe-cassino-roleta"
+    "chefe-head-cassino-roleta",
+    "chefe-outfit-cassino-roleta"
    ]
   },
   "cassino-coringa": {
    "char": "cassino-coringa",
    "items": [
-    "chefe-cassino-coringa"
+    "chefe-head-cassino-coringa",
+    "oculosSol",
+    "chefe-outfit-cassino-coringa"
    ]
   },
   "salao-comendador": {
    "char": "salao-comendador",
    "items": [
-    "chefe-salao-comendador"
+    "cartola",
+    "chefe-face-salao-comendador",
+    "chefe-outfit-salao-comendador"
    ]
   },
   "salao-banqueira": {
    "char": "salao-banqueira",
    "items": [
-    "chefe-salao-banqueira"
+    "chefe-head-salao-banqueira",
+    "chefe-face-salao-banqueira",
+    "chefe-outfit-salao-banqueira"
    ]
   },
   "lendas-sem-nome": {
@@ -336,49 +514,60 @@
   "lendas-rei": {
    "char": "lendas-rei",
    "items": [
-    "chefe-lendas-rei"
+    "coroa",
+    "chefe-outfit-lendas-rei"
    ]
   },
   "evento-noel": {
    "char": "evento-noel",
    "items": [
-    "chefe-evento-noel"
+    "gorroNoel",
+    "chefe-outfit-evento-noel"
    ]
   },
   "natal-duende": {
    "char": "natal-duende",
    "items": [
-    "chefe-natal-duende"
+    "chefe-head-natal-duende",
+    "chefe-face-natal-duende"
    ]
   },
   "natal-rena": {
    "char": "natal-rena",
    "items": [
-    "chefe-natal-rena"
+    "chefe-head-natal-rena",
+    "chefe-face-natal-rena"
    ]
   },
   "natal-boneco": {
    "char": "natal-boneco",
    "items": [
-    "chefe-natal-boneco"
+    "chefe-head-natal-boneco",
+    "chefe-face-natal-boneco",
+    "chefe-outfit-natal-boneco"
    ]
   },
   "natal-mamae": {
    "char": "natal-mamae",
    "items": [
-    "chefe-natal-mamae"
+    "chefe-head-natal-mamae",
+    "oculosRedondo",
+    "chefe-outfit-natal-mamae"
    ]
   },
   "natal-coral": {
    "char": "natal-coral",
    "items": [
-    "chefe-natal-coral"
+    "chefe-head-natal-coral",
+    "chefe-outfit-natal-coral"
    ]
   },
   "natal-chefe-duende": {
    "char": "natal-chefe-duende",
    "items": [
-    "chefe-natal-chefe-duende"
+    "chefe-head-natal-chefe-duende",
+    "chefe-face-natal-chefe-duende",
+    "chefe-outfit-natal-chefe-duende"
    ]
   }
  }

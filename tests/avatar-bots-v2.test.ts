@@ -43,6 +43,34 @@ describe('pedido 260: ninguém fica com o desenho antigo', () => {
     }
     expect(lookForId('clube-rosa')).toEqual({ char: 'clube-rosa', outfit: 'chefe-clube-rosa' });
   });
+  it('pedido 261: trajes viram itens de verdade, cada um no seu encaixe (cabeça / rosto / roupa)', () => {
+    const art = JSON.parse(fs.readFileSync('public/avatars-v2/items.json', 'utf8')) as Record<string, ItemArt & { slot: string }>;
+    for (const [id, c] of Object.entries(BOT_CONV)) {
+      const slots = c.items.map((i) => v2ItemById(i)!.slot);
+      expect(new Set(slots).size, id).toBe(slots.length);
+      for (const i of c.items) {
+        expect(art[i], i).toBeTruthy();
+        expect(art[i].slot ?? v2ItemById(i)!.slot).toBe(v2ItemById(i)!.slot);
+      }
+    }
+    // peças do catálogo onde já existe uma equivalente (encaixe e recorte prontos)
+    expect(BOT_CONV['lendas-rei'].items).toContain('coroa');
+    expect(BOT_CONV['salao-comendador'].items).toContain('cartola');
+    expect(BOT_CONV['evento-noel'].items).toContain('gorroNoel');
+    expect(BOT_CONV['natal-mamae'].items).toContain('oculosRedondo');
+    expect(BOT_CONV['cassino-coringa'].items).toContain('oculosSol');
+    // narizes, orelhas e brincos em peça própria de rosto
+    for (const b of ['natal-rena', 'natal-boneco', 'natal-duende', 'natal-chefe-duende', 'salao-banqueira']) expect(BOT_CONV[b].items).toContain(`chefe-face-${b}`);
+    // nada passa do círculo (0..980) nas peças novas
+    for (const it of BOT_ITEMS.filter((i) => /^chefe-(head|face)-/.test(i.id))) {
+      const o = String(art[it.id].over);
+      if (o.includes('scale(')) continue;
+      for (const m of o.matchAll(/(?:cx|x)="(-?\d+)"|(?:cy|y)="(-?\d+)"/g)) expect(Number(m[1] ?? m[2]), it.id).toBeGreaterThanOrEqual(0);
+    }
+  });
+  it('pedido 261: av12 com os óculos escuros do desenho antigo', () => {
+    expect(lookFromLegacy('av12')?.face).toBe('oculosSol');
+  });
   it('personagens e itens de chefe ficam fora da Coleção, da loja e das contagens', () => {
     expect(CHARS.some((c) => BOT_CHARS.some((b) => b.id === c.id))).toBe(false);
     expect(ITEMS.some((i) => BOT_ITEMS.some((b) => b.id === i.id))).toBe(false);
