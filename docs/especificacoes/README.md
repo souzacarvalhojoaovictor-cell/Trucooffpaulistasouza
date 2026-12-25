@@ -256,6 +256,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `255-ordenar-ajustes-rapidos.md` | Ordenar mão automático também nos Ajustes rápidos da Pausa |
 | `256-avatar-novo-para-todos.md` | Avatar novo ligado para todos; como desligar geral |
 | `257-regras-nao-valiam.md` | Regras escolhidas que não chegavam à partida (causa e correção) |
+| `258-quadro-do-jogador.md` | Quadro do jogador por cima de tudo; sinais do parceiro em destaque |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base

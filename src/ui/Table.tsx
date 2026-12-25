@@ -124,6 +124,7 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
   const [cover, setCover] = useState(false);
   const [panel, setPanel] = useState<null | 'signal' | 'chat' | 'pause' | 'fold' | 'quit' | 'log'>(null);
   const [peek, setPeek] = useState<Seat | null>(null);
+  const [peekMore, setPeekMore] = useState(false);
   const [pauseTab, setPauseTab] = useState<'goals' | 'quick'>('goals');
   // pedido 114: histórico de sinais — cada sinal fica ~5 s (some do mais antigo para o mais novo);
   // tocar no avatar mostra de novo os sinais da mão daquele jogador
@@ -841,43 +842,81 @@ export function Table({ setup, save, onAchievement, onProfile, onSettings, onFin
                   ))}
                 </div>
               )}
-              {peek === p.seat && (
-                <div className="peek" onClick={() => setPeek(null)}>
-                  <Avatar id={avOf(p)} size={44} frame={p.look.frame} />
-                  <PlayerName name={p.name} fx={p.look.nameFx} />
-                  <TitleBadge id={p.look.title} small />
-                  <span className="muted small">{partner ? 'Parceiro' : 'Adversário'}</span>
-                  {p.ghost && (
-                    <span className="ghost-note small">
-                      <KitIcon name="ghost" size={13} /> Bot jogando no lugar de <b>{p.ghost}</b>
-                      {setup.ghost && <em className="muted">Estilo: {styleText(setup.ghost.style)}</em>}
-                    </span>
-                  )}
-                  {p.rankPoints !== undefined && (
-                    <span className="small ghost-rank">
-                      Ranqueado <RankBadge points={p.rankPoints} size={16} />
-                    </span>
-                  )}
-                  <span className="small">Moldura: {itemById(p.look.frame)?.name ?? 'Nenhuma'}</span>
-                  <span className="small">Nome: {itemById(p.look.nameFx)?.name ?? 'Padrão'}</span>
-                  <span className="small">Kit: {itemById(p.look.kit)?.name ?? 'Clássico'}</span>
-                  {partner && n > 2 && (
-                    <>
-                      <b className="small">Sinais nesta mão</b>
-                      {view.signals.filter((s) => s.seat === p.seat).length === 0 && <span className="muted small">Nenhum</span>}
-                      {/* histórico agrupado: o mesmo sinal repetido aparece como quantidade (A ×2) */}
-                      <span className="sig-row">
-                        {[...new Set(view.signals.filter((s) => s.seat === p.seat).map((s) => s.type))].map((t) => (
-                          <SignalIcon key={t} type={t} size={22} />
-                        ))}
-                      </span>
-                    </>
-                  )}
-                </div>
-              )}
             </div>
           );
         })}
+
+        {/* pedido 258: quadro do jogador por cima de tudo (cartas, avatares, animações), com a mesa escurecida atrás */}
+        {peek !== null && (() => {
+          const p = players.find((x) => x.seat === peek);
+          if (!p || p.seat === me) return null;
+          const partner = p.team === view.team;
+          const showSigs = partner && n > 2;
+          const mine = view.signals.filter((x) => x.seat === p.seat);
+          const counts = mine.reduce<Record<string, number>>((m, x) => ({ ...m, [x.type]: (m[x.type] ?? 0) + 1 }), {});
+          const details = (
+            <>
+              {p.ghost && (
+                <span className="ghost-note small">
+                  <KitIcon name="ghost" size={13} /> Bot jogando no lugar de <b>{p.ghost}</b>
+                  {setup.ghost && <em className="muted">Estilo: {styleText(setup.ghost.style)}</em>}
+                </span>
+              )}
+              {p.rankPoints !== undefined && (
+                <span className="small ghost-rank">
+                  Ranqueado <RankBadge points={p.rankPoints} size={16} />
+                </span>
+              )}
+              <span className="small">Moldura: {itemById(p.look.frame)?.name ?? 'Nenhuma'}</span>
+              <span className="small">Nome: {itemById(p.look.nameFx)?.name ?? 'Padrão'}</span>
+              <span className="small">Kit: {itemById(p.look.kit)?.name ?? 'Clássico'}</span>
+              {p.look.team && <span className="small">Time: {itemById(p.look.team)?.name ?? p.look.team}</span>}
+              {p.look.title && <span className="small">Título: {itemById(p.look.title)?.name ?? p.look.title}</span>}
+            </>
+          );
+          return (
+            <Modal onClose={() => { setPeek(null); setPeekMore(false); }} className="peek-sheet">
+              <div className="peek-head">
+                <Avatar id={avOf(p)} size={64} frame={p.look.frame} />
+                <div className="peek-id">
+                  <PlayerName name={p.name} fx={p.look.nameFx} />
+                  <TitleBadge id={p.look.title} small />
+                  <span className="muted small">{partner ? 'Parceiro' : 'Adversário'}</span>
+                </div>
+              </div>
+              {showSigs && (
+                <section className="peek-sigs" aria-label="Sinais nesta mão">
+                  <b>Sinais nesta mão</b>
+                  {view.variant?.noSignals ? (
+                    <p className="peek-nosig">Parceiro mudo: sem sinais nesta partida</p>
+                  ) : mine.length === 0 ? (
+                    <p className="peek-nosig">Nenhum sinal nesta mão</p>
+                  ) : (
+                    <ul>
+                      {Object.entries(counts).map(([t, c]) => (
+                        <li key={t}>
+                          <SignalIcon type={t as SignalType} size={44} />
+                          <span>{SIGNAL_LABEL[t as SignalType].replace(/^[♦♠♥♣] /, '')}{c > 1 ? <em> ×{c}</em> : null}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              )}
+              {showSigs ? (
+                <>
+                  <button type="button" className="btn ghost small peek-more" aria-expanded={peekMore} onClick={() => setPeekMore((v) => !v)}>
+                    {peekMore ? 'Ver menos' : 'Ver mais'}
+                  </button>
+                  {peekMore && <div className="peek-details">{details}</div>}
+                </>
+              ) : (
+                <div className="peek-details">{details}</div>
+              )}
+              <button type="button" className="btn primary wide" onClick={() => { setPeek(null); setPeekMore(false); }}>Fechar</button>
+            </Modal>
+          );
+        })()}
 
         {/* centro: monte + vira atravessada embaixo */}
         <div className="center-pile" style={{ left: lay.deck.x, top: lay.deck.y, transform: `scale(${lay.deckScale})` }}>
