@@ -6,7 +6,8 @@ import { AV2_UIDS, TEST_UIDS, av2Enabled, isTestAccount, setFlagUid, TEST_MAX_LE
 import { CONV, EXCLUSIVE_ITEMS, ITEMS, CHARS } from '../src/avatar/v2/catalog';
 import { av2Public, decodeLook, encodeLook, equipItem, lookFromLegacy, migrateAv2, myAvatarId, restoreLegacyAvatars, setLook, syncAv2 } from '../src/avatar/v2/save';
 import { composeSvg } from '../src/avatar/v2/compose';
-import { checkGiftHash, GIFT_CODES, TEST_GIFT_AVATARS } from '../src/state/gifts';
+import { applyGift, checkGiftHash, GIFT_CODES, TEST_GIFT_AVATARS, TEST_GIFT_KITS } from '../src/state/gifts';
+import { DAMA_ITEMS, FUNDADOR_ITEMS } from '../src/state/catalog';
 import { unlockedUpTo } from '../src/state/journey';
 import { trailUnlocked, TRAIL_LEVELS, eventState } from '../src/state/event';
 import { ghostFromSummary } from '../src/state/ghost';
@@ -194,7 +195,7 @@ describe('partida misturada novo x antigo', () => {
 });
 
 describe('conta de teste', () => {
-  const testGift = GIFT_CODES.find((g) => g.onlyTest)!;
+  const testGift = GIFT_CODES.find((g) => g.reward === 'teste-avatares')!;
   it('código de teste: só para a conta de teste, uma vez só, com os avatares antigos pedidos', async () => {
     expect(testGift.hash).toMatch(/^[0-9a-f]{64}$/);
     expect(testGift.global).toBe(true);
@@ -208,6 +209,27 @@ describe('conta de teste', () => {
     if (r.ok) expect(r.items.map((i) => i.id).sort()).toEqual(TEST_GIFT_AVATARS.map((a) => `avatar:${a}`).filter((id) => !s.owned.includes(id)).sort());
     expect((await checkGiftHash({ ...s, redeemed: [testGift.hash] }, testGift.hash, undefined, async () => 'ok')).ok).toBe(false);
     expect((await checkGiftHash(s, testGift.hash, undefined, async () => 'taken')).ok).toBe(false);
+  });
+  it('pedido 254: código dos kits Fundador + PD só na conta de teste, uma vez só, com tudo do kit', async () => {
+    const kits = GIFT_CODES.find((g) => g.reward === 'teste-kits')!;
+    expect(kits.onlyTest && kits.global).toBe(true);
+    const s = save([], 'av01');
+    setFlagUid('outra');
+    const no = await checkGiftHash(s, kits.hash, undefined, async () => 'ok');
+    expect(no.ok ? '' : no.error).toBe('Código inválido.');
+    if (!TEST_UIDS.includes(UID)) TEST_UIDS.push(UID);
+    setFlagUid(UID);
+    const r = await checkGiftHash(s, kits.hash, undefined, async () => 'ok');
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.items.map((i) => i.id).sort()).toEqual([...FUNDADOR_ITEMS, ...DAMA_ITEMS].map((i) => i.id).sort());
+    expect(r.items.map((i) => i.id)).not.toContain('title:desenvolvedor');
+    expect(TEST_GIFT_KITS().map((i) => i.id)).toEqual(expect.arrayContaining(['signal:fundador', 'signal:dama', 'team:fundadores', 'team:casal-20']));
+    const got = migrateAv2(applyGift(s, r));
+    expect(got.av2!.chars).toEqual(expect.arrayContaining(['fundador', 'primeira-dama']));
+    expect(got.av2!.items).toEqual(expect.arrayContaining(['paletoFund', 'oculosFund', 'canetaFund', 'tiara', 'blushPD', 'vestido']));
+    expect((await checkGiftHash(got, kits.hash, undefined, async () => 'ok')).ok).toBe(false);
+    expect((await checkGiftHash(s, kits.hash, undefined, async () => 'taken')).ok).toBe(false);
   });
   it('conta de teste não resgata outros códigos', async () => {
     TEST_UIDS.push(UID);

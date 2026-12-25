@@ -7,7 +7,7 @@ import { isTestAccount } from '../avatar/v2/flag';
  */
 import { noteAcq } from './acq';
 import { claimed, record, rid } from './rewards';
-import { ALL_ITEMS, CATEGORIES, DAMA_ITEMS, isDama, itemById, itemsOf, type ShopItem } from './catalog';
+import { ALL_ITEMS, CATEGORIES, DAMA_ITEMS, FUNDADOR_ITEMS, isDama, itemById, itemsOf, type ShopItem } from './catalog';
 import { MYTHICS } from './mythic';
 import type { SaveData } from './store';
 
@@ -17,7 +17,7 @@ export interface GiftDef {
    * 'cat-each': 1 item aleatório de cada categoria da loja, de qualquer raridade.
    * 'pidao': 1 item Épico + 1 Raro de outra categoria + 100 moedas (pedido 54).
    */
-  reward: 'cat-each' | 'pidao' | 'mythic-all' | 'mythic-each' | 'dama' | 'dono' | 'signals-all' | 'teste-avatares';
+  reward: 'cat-each' | 'pidao' | 'mythic-all' | 'mythic-each' | 'dama' | 'dono' | 'signals-all' | 'teste-avatares' | 'teste-kits';
   /** Pedido 227: só vale para a CONTA DE TESTE (para as outras contas é um código inválido). */
   onlyTest?: boolean;
   /* 'signals-all': todos os estilos de sinal, menos os exclusivos Fundador / Primeira Dama (pedido 200). */
@@ -43,6 +43,8 @@ export const GIFT_CODES: GiftDef[] = [
   { hash: '064243232f910c15e18b75025cbb0c9419fd1bee4e6cc6f1a1567e3bbf6a921e', reward: 'signals-all' },
   // pedido 227: avatares antigos para testar a migração do avatar v2 — só a conta de teste, uma vez só
   { hash: '0f487cdcb891452492d711f5d4ecdf70678eddc89d4c9e1d65f5093beb31b01f', reward: 'teste-avatares', global: true, onlyTest: true },
+  // pedido 254: kits completos Fundador + Primeira Dama — só a conta de teste, uma vez só
+  { hash: '6ce0012881834e5341ece9b2fb80d7a1ba71bcec61980073bbaf49788eeaf732', reward: 'teste-kits', global: true, onlyTest: true },
 ];
 /** Mensagem do envelope do kit Primeira Dama (pedido 70). */
 /** Pedido 80: o texto do bilhete fica cifrado com o próprio código (só quem digita o código consegue ler). */
@@ -78,6 +80,9 @@ export const TEST_GIFT_AVATARS = [
   'av66', 'av67', 'av69', 'av73',
   'tema-viking', 'tema-pirata', 'jornada-banqueiro', 'natal-gorro', 'jornada-lenda', 'mitico-disciplinado', 'fundador', 'primeira-dama',
 ];
+
+/** Pedido 254: kits completos do código de teste (sem o título Desenvolvedor, que não faz parte do kit). */
+export const TEST_GIFT_KITS = (): ShopItem[] => [...FUNDADOR_ITEMS, ...DAMA_ITEMS];
 
 /** Mensagens do código "Pidão", sorteadas antes de abrir o presente. */
 export const PIDAO_MESSAGES = [
@@ -157,6 +162,11 @@ export async function checkGiftHash(save: SaveData, hash: string, rand?: () => n
     if (gift.reward === 'teste-avatares') {
       const items = TEST_GIFT_AVATARS.map((a) => itemById(`avatar:${a}`)).filter((i): i is ShopItem => !!i && !save.owned.includes(i.id));
       return { ok: true, items, hash, coins: 0, stamp: ['TESTE', 'AVATARES ANTIGOS'], message: 'Avatares antigos para testar a migração para personagem + itens.' };
+    }
+    if (gift.reward === 'teste-kits') {
+      // pedido 254: tudo o que os donos reais recebem (o personagem vira personagem + itens no avatar novo)
+      const items = TEST_GIFT_KITS().filter((i) => !save.owned.includes(i.id));
+      return { ok: true, items, hash, coins: 0, stamp: ['TESTE', 'FUNDADOR + PRIMEIRA DAMA'], message: 'Kits completos do Fundador e da Primeira Dama para testar.' };
     }
     if (gift.reward === 'dama') return { ok: true, items: [...DAMA_ITEMS], hash, coins: 0, dama: true, stamp: ['PRIMEIRA DAMA', 'ÚNICO NO JOGO'] };
     if (gift.reward === 'dono') return {
