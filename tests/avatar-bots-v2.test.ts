@@ -55,12 +55,21 @@ describe('pedido 260: ninguém fica com o desenho antigo', () => {
     }
     // peças do catálogo onde já existe uma equivalente (encaixe e recorte prontos)
     expect(BOT_CONV['lendas-rei'].items).toContain('coroa');
-    expect(BOT_CONV['salao-comendador'].items).toContain('cartola');
+    expect(BOT_CONV['natal-boneco'].items).toContain('cartola');
     expect(BOT_CONV['evento-noel'].items).toContain('gorroNoel');
-    expect(BOT_CONV['natal-mamae'].items).toContain('oculosRedondo');
-    expect(BOT_CONV['cassino-coringa'].items).toContain('oculosSol');
+    // pedido 262: versões de bots de peças do catálogo (mesmo molde): cartola de faixa dourada, óculos redondo dourado
+    expect(BOT_CONV['salao-comendador'].items).toContain('cartolaOuro');
+    expect(BOT_CONV['natal-mamae'].items).toContain('oculosRedondoOuro');
+    expect(art.cartolaOuro.clip).toBe(art.cartola.clip);
+    expect(art.oculosRedondoOuro.ear).toBe(art.oculosRedondo.ear);
+    // duendes: duas orelhas (a de trás atrás da cabeça) e gorro no molde do gorro de Noel
+    for (const d of ['natal-duende', 'natal-chefe-duende']) {
+      const ears = art[`chefe-face-${d}`];
+      expect(ears.under && ears.over).toBeTruthy();
+      expect(art[`chefe-head-${d}`].clip).toBe(art.gorroNoel.clip);
+    }
     // narizes, orelhas e brincos em peça própria de rosto
-    for (const b of ['natal-rena', 'natal-boneco', 'natal-duende', 'natal-chefe-duende', 'salao-banqueira']) expect(BOT_CONV[b].items).toContain(`chefe-face-${b}`);
+    for (const b of ['natal-rena', 'natal-boneco', 'natal-duende', 'natal-chefe-duende', 'cassino-coringa', 'salao-comendador']) expect(BOT_CONV[b].items).toContain(`chefe-face-${b}`);
     // nada passa do círculo (0..980) nas peças novas
     for (const it of BOT_ITEMS.filter((i) => /^chefe-(head|face)-/.test(i.id))) {
       const o = String(art[it.id].over);

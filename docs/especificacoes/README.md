@@ -260,6 +260,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `259-sinais-no-estilo-do-jogador.md` | Sinais do quadro no estilo de sinal que o jogador equipou |
 | `260-dona-rosa-avatar-e-olho-carta-aberta.md` | Chefões/evento no avatar novo + olhinho da carta aberta junto com a distribuição |
 | `261-trajes-dos-chefoes-como-itens.md` | Trajes dos chefões em peças de cabeça/rosto/roupa, tudo no lugar |
+| `262-itens-novos-dos-chefoes.md` | Itens novos dos chefões no molde dos itens do catálogo |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
