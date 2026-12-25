@@ -84,7 +84,14 @@ describe('pedido 260: ninguém fica com o desenho antigo', () => {
     expect(String(mask.over)).not.toMatch(/L300 474/);
     expect(BOT_CONV['natal-boneco'].items).toContain('chefe-outfit-natal-boneco');
     expect(art['chefe-outfit-natal-boneco'].mid).toBeTruthy();
-    expect(String(art['chefe-face-natal-boneco'].over)).toMatch(/scale\(1\.45\)/);
+    // pedido 264: cenoura ~2x mais comprida (base no meio do rosto, ponta para o lado)
+    const xs = [...String(art['chefe-face-natal-boneco'].over).matchAll(/[ML](\d+) \d+/g)].map((m) => Number(m[1]));
+    expect(Math.max(...xs) - 600).toBeGreaterThan(250);
+    // pedido 264: chapéu de bobo com base de tecido atrás das pontas (não aparece couro cabeludo)
+    expect(String(art['chefe-head-cassino-coringa'].over).startsWith('<path d="M234 334')).toBe(true);
+    // máscara dominó: peça única com dois furos (evenodd), sem nada até a orelha
+    expect(String(mask.over)).toMatch(/fill-rule="evenodd"/);
+    expect((String(mask.over).match(/<path/g) ?? []).length).toBe(1);
   });
   it('pedido 261: av12 com os óculos escuros do desenho antigo', () => {
     expect(lookFromLegacy('av12')?.face).toBe('oculosSol');

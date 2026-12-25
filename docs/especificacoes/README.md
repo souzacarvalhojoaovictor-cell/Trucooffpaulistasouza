@@ -262,6 +262,7 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `261-trajes-dos-chefoes-como-itens.md` | Trajes dos chefões em peças de cabeça/rosto/roupa, tudo no lugar |
 | `262-itens-novos-dos-chefoes.md` | Itens novos dos chefões no molde dos itens do catálogo |
 | `263-mascara-coringa-e-roupa-boneco.md` | Máscara do Coringa sem haste; cenoura maior e casaco do Boneco |
+| `264-chapeu-e-mascara-do-coringa-cenoura.md` | Chapéu com base e máscara dominó do Coringa; cenoura 2x |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base
