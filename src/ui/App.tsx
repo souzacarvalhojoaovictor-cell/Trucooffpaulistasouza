@@ -31,6 +31,8 @@ import {
   Trophy,
 } from '@phosphor-icons/react';
 import { TopBar } from './common';
+import { useSwipeBack } from './swipeBack';
+import { NatalGiftPreview } from './screens/NatalGiftPreview';
 import { MenuSide } from './MenuSide';
 import { MenuTop } from './MenuTop';
 import { localDate } from '../state/store';
@@ -1310,6 +1312,7 @@ export function App() {
         />
       )}
       <RecoveryWatcher flash={flash} />
+      {import.meta.env.DEV && location.search.includes('natalgift') && <NatalGiftPreview save={save} />}
       {toast && <div className={`app-toast ${screen.id === 'menu' ? 'at-top' : ''}`}>{toast}</div>}
       {chestTip && (
         <div className="chest-tip" role="status" style={{ top: chestTip.top, ['--ax' as string]: `${chestTip.x}px` } as React.CSSProperties}>
@@ -1321,8 +1324,11 @@ export function App() {
 }
 
 export function Header({ title, onBack }: { title: string; onBack: () => void }) {
+  // pedido 270: arrastar da borda esquerda chama este mesmo onBack (só no app instalado)
+  const ref = useRef<HTMLElement>(null);
+  useSwipeBack(onBack, ref);
   return (
-    <header className="header">
+    <header className="header" ref={ref}>
       <button className="btn icon" onClick={onBack} aria-label="Voltar">
         <ArrowLeft size={22} weight="bold" />
       </button>

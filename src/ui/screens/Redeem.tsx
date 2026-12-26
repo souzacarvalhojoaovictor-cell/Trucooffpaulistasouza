@@ -8,6 +8,8 @@ import type { SaveData } from '../../state/store';
 import { Modal, RarityTag } from '../common';
 import { ItemThumb } from './ItemPreview';
 import { DamaGift, equipAll, keepDamaNote } from './DamaGift';
+import { NatalGift } from './NatalGift';
+import type { ChestTier } from '../../state/chests';
 
 /** "Resgatar código": campo do código e, se válido, o presente abrindo com os itens. */
 export function RedeemModal({ save, update, onClose }: { save: SaveData; update: (fn: (s: SaveData) => SaveData) => void; onClose: () => void }) {
@@ -22,6 +24,8 @@ export function RedeemModal({ save, update, onClose }: { save: SaveData; update:
   const [stamp, setStamp] = useState<[string, string]>(['PIDÃO', 'CERTIFICADO']);
   /** Pedido 70: presente Primeira Dama (envelope em tela cheia). */
   const [dama, setDama] = useState<{ items: ShopItem[]; message: string } | null>(null);
+  /** Pedidos 272/273: presente de Natal (folha vermelha com a mensagem formada pela neve). */
+  const [natal, setNatal] = useState<{ items: ShopItem[]; message: string; coins: number; chests: ChestTier[] } | null>(null);
   const submit = async () => {
     setBusy(true);
     setError('');
@@ -31,13 +35,17 @@ export function RedeemModal({ save, update, onClose }: { save: SaveData; update:
       if (!cloudConfigured() || !ses || !navigator.onLine) return 'offline';
       return claimGlobalCode(hash, ses.username);
     };
-    const r = await checkGiftCode(save, code, undefined, claim);
+    const r = await checkGiftCode(save, code, undefined, claim, getSession()?.username);
     setBusy(false);
     if (!r.ok) {
       setError(r.error);
       return;
     }
     update((s) => applyGift(s, r));
+    if (r.natal) {
+      setNatal({ items: r.items, message: r.message ?? 'Feliz Natal!', coins: r.coins, chests: r.chests ?? [] });
+      return;
+    }
     if (r.dama) {
       setDama({ items: r.items, message: r.message ?? '' });
       keepDamaNote(r.message ?? '');
@@ -54,6 +62,7 @@ export function RedeemModal({ save, update, onClose }: { save: SaveData; update:
     sound.play('legend');
   };
   const label = (it: ShopItem) => CATEGORIES.find((c) => c.kind === it.kind)?.label ?? '';
+  if (natal) return <NatalGift message={natal.message} items={natal.items} coins={natal.coins} chests={natal.chests} save={save} onClose={onClose} />;
   if (dama)
     return (
       <DamaGift

@@ -268,6 +268,10 @@ itens já possuídos PODEM aparecer na loja, com carimbo COMPRADO).
 | `267-mestre-mamae-barao.md` | Mestre com capuz de manto e faixa; óculos da Mamãe; monóculo do Barão |
 | `268-barao-fraque-e-mestre-alinhado.md` | Bigode guidão e fraque do Barão; capuz e faixa do Mestre alinhados |
 | `269-boca-do-barao-e-capuz-do-mestre.md` | Boca discreta do Barão; capuz do Mestre em camadas e faixa no molde ninja |
+| `270-voltar-arrastando-da-borda.md` | Arrastar da borda esquerda para voltar (só no app instalado) |
+| `271-grade-de-premios-da-trilha.md` | Grade de prêmios da trilha sem sobreposição; descrição inteira |
+| `272-codigo-de-natal-nineiva.md` | Código de Natal da @nineiva com todos os cosméticos do evento |
+| `273-animacao-do-presente-de-natal.md` | Animação do presente de Natal e código da conta de teste |
 | `134-plaquinha-prego.md` | Prego inteiro dentro da plaquinha, naipes centralizados, ♣ sem buraco |
 
 Observação: o ajuste 04 chegou como "complemento do ajuste de dicas"; a regra-base

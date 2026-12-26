@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
+import { installSwipeBack } from './ui/swipeBack';
 import { App } from './ui/App';
 import './ui/styles.css';
 import './ui/theme.css';
@@ -28,6 +29,8 @@ if (typeof document !== 'undefined' && document.fonts) void Promise.all(['400 16
 void import('./ui/inkWrite').then((m) => m.preloadInkFont());
 
 createRoot(document.getElementById('root')!).render(<App />);
+// pedido 270: arrastar da borda esquerda para voltar (só no app instalado)
+installSwipeBack();
 
 // tela de carregamento (index.html): some depois que o app monta, com um mínimo para não piscar
 const boot = document.getElementById('boot');

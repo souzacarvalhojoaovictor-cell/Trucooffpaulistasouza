@@ -10,6 +10,20 @@ import { claimed, record, rid } from './rewards';
 import { ALL_ITEMS, CATEGORIES, DAMA_ITEMS, FUNDADOR_ITEMS, isDama, itemById, itemsOf, type ShopItem } from './catalog';
 import { MYTHICS } from './mythic';
 import type { SaveData } from './store';
+import { TRAIL_LEVELS, TRAIL_PRIZES } from './event';
+import { grantChest, type ChestTier } from './chests';
+
+/** Pedido 272: todos os cosméticos do Natal no Boteco (prêmios da trilha, das fases e do chefão) + moedas e baús da trilha. */
+export const NATAL_GIFT_ITEMS = (): string[] =>
+  Array.from(new Set([...TRAIL_LEVELS.map((l) => l.reward.item), ...TRAIL_PRIZES.map((p) => p.item), ...ALL_ITEMS.filter((i) => (i as { event?: string }).event === 'natal').map((i) => i.id)].filter((x): x is string => !!x)));
+export const NATAL_GIFT_COINS = (): number => TRAIL_PRIZES.reduce((a, p) => a + (p.coins ?? 0), 0) + TRAIL_LEVELS.reduce((a, l) => a + (l.reward.coins ?? 0), 0);
+export const NATAL_GIFT_CHESTS = (): ChestTier[] => TRAIL_PRIZES.flatMap((p) => (p.chest ? [p.chest] : []));
+
+/** Hash do usuário para os códigos de uma conta só (o nome não fica no código-fonte em claro). */
+export async function hashGiftUser(u: string): Promise<string> {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`truco-user:${u.trim().toLowerCase()}`));
+  return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
+}
 
 export interface GiftDef {
   hash: string;
@@ -17,7 +31,9 @@ export interface GiftDef {
    * 'cat-each': 1 item aleatório de cada categoria da loja, de qualquer raridade.
    * 'pidao': 1 item Épico + 1 Raro de outra categoria + 100 moedas (pedido 54).
    */
-  reward: 'cat-each' | 'pidao' | 'mythic-all' | 'mythic-each' | 'dama' | 'dono' | 'signals-all' | 'teste-avatares' | 'teste-kits';
+  reward: 'cat-each' | 'pidao' | 'mythic-all' | 'mythic-each' | 'dama' | 'dono' | 'signals-all' | 'teste-avatares' | 'teste-kits' | 'natal-ni';
+  /** Pedido 272: só vale para a conta com este usuário (hash de `truco-user:<usuário>`); para as outras é inválido. */
+  onlyUser?: string;
   /** Pedido 227: só vale para a CONTA DE TESTE (para as outras contas é um código inválido). */
   onlyTest?: boolean;
   /* 'signals-all': todos os estilos de sinal, menos os exclusivos Fundador / Primeira Dama (pedido 200). */
@@ -45,6 +61,10 @@ export const GIFT_CODES: GiftDef[] = [
   { hash: '0f487cdcb891452492d711f5d4ecdf70678eddc89d4c9e1d65f5093beb31b01f', reward: 'teste-avatares', global: true, onlyTest: true },
   // pedido 254: kits completos Fundador + Primeira Dama — só a conta de teste, uma vez só
   { hash: '6ce0012881834e5341ece9b2fb80d7a1ba71bcec61980073bbaf49788eeaf732', reward: 'teste-kits', global: true, onlyTest: true },
+  // pedido 272/273: presentes do Natal no Boteco para a @nineiva (só a conta dela) — uma vez só, vale fora do evento
+  { hash: '42bf3ee0f48b4d76cae843b2d200d3b0f919e0989b0c50af9a657bac8fa97b0a', reward: 'natal-ni', global: true, onlyUser: '9557731b176e7c70c4fb4b05b98df872a871f25ffc86fedb8a4d8cfd8677f1e4', note: '1GAWizosInp4cSq1F0pODTcSgwVHWaMzaQCCJzT08Cfni2xk143/xfckWRH4al9A17pibivK4Yln9BgPjREjBXh1i/y+niKDQI6g3xnnUf1Grcjw1nt8OhaNVBo0q5cMvKoSyIDFflPnlk8OEG/LvkMDsmfay2Ph169hUpmXDsgi0159IRacBZIo/GqCT08fHr5UwyKv+HcsJBuMWoeceTn/i6rDRhmiiq1zuL8v/HL4d8IpzGzreaFm2glIpauPDsLVujrWmBWxqzCKnl5PDoQMsR9l1E6G3B6D' },
+  // pedido 273: o mesmo presente para conferir na conta de teste (uma vez só)
+  { hash: '81371c55e45cc3c6ed901eaab60f91b5857934c95495f5a0129b97f8263197e3', reward: 'natal-ni', global: true, onlyTest: true, note: 'vXi5cKT/bSk+iYGHGeCNCJZQjjhtQBMN8JMbR8tXGKO6KKZWdvDRDAeD3l/PtFsexu7JF4b46k4G5F/ElgtAlKgs7vnsWUSeGNHB+NRC+THfw1WF4V+ZdKAHrhXROFs6ea+GGh1BQPNhQ++SyZR4o98skdTYCj4/TJCKLKqv3mlNF/DzgmrSQw6APH0dagzGyTsT93f4iy4bcmgvZIlP0vml9qZfmXPKGFpJdoQPUnu31EXVBva2kgomTu3itu9X3jhRb+O0uK1o0VKmdC49SeIL8iqRchl3vRHV' },
 ];
 /** Mensagem do envelope do kit Primeira Dama (pedido 70). */
 /** Pedido 80: o texto do bilhete fica cifrado com o próprio código (só quem digita o código consegue ler). */
@@ -133,13 +153,13 @@ export function rollPidaoGift(owned: string[], rand: () => number = Math.random)
 }
 
 export type RedeemResult =
-  | { ok: true; items: ShopItem[]; hash: string; coins: number; message?: string; stamp?: [string, string]; mythicAll?: boolean; dama?: boolean }
+  | { ok: true; items: ShopItem[]; hash: string; coins: number; message?: string; stamp?: [string, string]; mythicAll?: boolean; dama?: boolean; natal?: boolean; chests?: ChestTier[] }
   | { ok: false; error: string };
 
-export async function checkGiftCode(save: SaveData, code: string, rand?: () => number, claim?: GlobalClaim): Promise<RedeemResult> {
+export async function checkGiftCode(save: SaveData, code: string, rand?: () => number, claim?: GlobalClaim, username?: string): Promise<RedeemResult> {
   if (!code.trim()) return { ok: false, error: 'Digite o código.' };
   const hash = await hashGiftCode(code);
-  const r = await checkGiftHash(save, hash, rand, claim);
+  const r = await checkGiftHash(save, hash, rand, claim, username);
   const note = GIFT_CODES.find((g) => g.hash === hash)?.note;
   if (r.ok && note) {
     const msg = await openNote(note, code);
@@ -148,8 +168,10 @@ export async function checkGiftCode(save: SaveData, code: string, rand?: () => n
   return r;
 }
 
-export async function checkGiftHash(save: SaveData, hash: string, rand?: () => number, claim?: GlobalClaim): Promise<RedeemResult> {
+export async function checkGiftHash(save: SaveData, hash: string, rand?: () => number, claim?: GlobalClaim, username?: string): Promise<RedeemResult> {
   const gift = GIFT_CODES.find((g) => g.hash === hash);
+  // pedido 272: código de uma conta só — para as outras contas é um código inválido
+  if (gift?.onlyUser && (!username || (await hashGiftUser(username)) !== gift.onlyUser)) return { ok: false, error: 'Código inválido.' };
   // pedido 227: a conta de teste só resgata o código de teste; o código de teste não existe para as outras contas
   if (!gift || (gift.onlyTest && !isTestAccount())) return { ok: false, error: 'Código inválido.' };
   if (isTestAccount() && !gift.onlyTest) return { ok: false, error: 'Conta de teste: só o código de teste pode ser resgatado.' };
@@ -167,6 +189,10 @@ export async function checkGiftHash(save: SaveData, hash: string, rand?: () => n
       // pedido 254: tudo o que os donos reais recebem (o personagem vira personagem + itens no avatar novo)
       const items = TEST_GIFT_KITS().filter((i) => !save.owned.includes(i.id));
       return { ok: true, items, hash, coins: 0, stamp: ['TESTE', 'FUNDADOR + PRIMEIRA DAMA'], message: 'Kits completos do Fundador e da Primeira Dama para testar.' };
+    }
+    if (gift.reward === 'natal-ni') {
+      const items = NATAL_GIFT_ITEMS().map((id) => itemById(id)).filter((i): i is ShopItem => !!i && !save.owned.includes(i.id));
+      return { ok: true, items, hash, coins: NATAL_GIFT_COINS(), chests: NATAL_GIFT_CHESTS(), natal: true };
     }
     if (gift.reward === 'dama') return { ok: true, items: [...DAMA_ITEMS], hash, coins: 0, dama: true, stamp: ['PRIMEIRA DAMA', 'ÚNICO NO JOGO'] };
     if (gift.reward === 'dono') return {
@@ -203,8 +229,10 @@ export async function checkGiftHash(save: SaveData, hash: string, rand?: () => n
   return { ok: true, items: rollCategoryGift(save.owned, rand), hash, coins: 0 };
 }
 
-export function applyGift(save: SaveData, r: { items: ShopItem[]; hash: string; coins?: number; mythicAll?: boolean }): SaveData {
+export function applyGift(save: SaveData, r: { items: ShopItem[]; hash: string; coins?: number; mythicAll?: boolean; chests?: ChestTier[] }): SaveData {
   const coins = r.coins ?? 0;
+  // pedido 272: baús do presente vão para "Meus baús"
+  if (r.chests?.length) save = r.chests.reduce((s, t) => grantChest(s, t, 'Presente de Natal'), save);
   // presente com todos os míticos: sem as 8 cenas de desbloqueio em sequência (o presente já é a cena)
   // pedido 200: mítico que chega por código (ex.: Constelação no código dos sinais) também não abre a cena de conquista
   const viaCode = MYTHICS.filter((m) => m.items.some((id) => r.items.some((i) => i.id === id))).map((m) => m.id);
